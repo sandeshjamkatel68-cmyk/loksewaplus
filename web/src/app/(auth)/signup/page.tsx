@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { createClient } from "@/lib/supabase/client";
+import { startOAuth } from "@/lib/supabase/oauth";
 import { signUpSchema, type SignUpInput } from "@/lib/schemas/auth";
 import { useT } from "@/lib/i18n/language-context";
 
@@ -52,12 +53,8 @@ export default function SignUpPage() {
 
   async function oauth(provider: "google" | "facebook") {
     setServerError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error) setServerError(error.message);
+    const errorMessage = await startOAuth(provider);
+    if (errorMessage) setServerError(errorMessage);
   }
 
   if (submittedEmail) {

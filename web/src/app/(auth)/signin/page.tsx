@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { startOAuth } from "@/lib/supabase/oauth";
 import { signInSchema, type SignInInput } from "@/lib/schemas/auth";
 
 function SignInForm() {
@@ -64,12 +65,8 @@ function SignInForm() {
 
   async function oauth(provider: "google" | "facebook") {
     setServerError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error) setServerError(error.message);
+    const errorMessage = await startOAuth(provider);
+    if (errorMessage) setServerError(errorMessage);
   }
 
   return (

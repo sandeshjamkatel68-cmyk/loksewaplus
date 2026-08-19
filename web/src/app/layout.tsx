@@ -5,6 +5,7 @@ import { LanguageProvider } from "@/lib/i18n/language-context";
 import { QueryClientProvider } from "@/lib/query-client-provider";
 import { ThemeProvider } from "@/lib/theme-context";
 import { AppSplash } from "@/components/app-splash";
+import { NativeOAuthListener } from "@/components/native-oauth-listener";
 
 // Runs before hydration so a stored "dark"/"system"+OS-dark choice
 // doesn't flash light first. Light stays the default with no script at
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <QueryClientProvider>
             <LanguageProvider>
               <AppSplash />
+              <NativeOAuthListener />
               {children}
             </LanguageProvider>
           </QueryClientProvider>
