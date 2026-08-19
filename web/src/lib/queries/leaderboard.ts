@@ -32,6 +32,7 @@ export function useLeaderboard(scope: string, period: string) {
       const { data, error } = await supabase
         .from("profiles")
         .select("id, first_name, last_name, xp")
+        .gt("xp", 0)
         .order("xp", { ascending: false })
         .limit(50);
       if (error) throw error;
@@ -51,7 +52,7 @@ export function useLeaderboard(scope: string, period: string) {
           .select("first_name, last_name, xp")
           .eq("id", user.id)
           .single();
-        if (myProfile) {
+        if (myProfile && myProfile.xp > 0) {
           const { count } = await supabase
             .from("profiles")
             .select("*", { count: "exact", head: true })

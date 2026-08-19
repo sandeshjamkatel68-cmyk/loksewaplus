@@ -16,7 +16,20 @@
     </style>
 
 
+    <!--
+      Android 12+ (API 31+) owns the launch splash via its own
+      SplashScreen API — it always draws the launcher icon in its own
+      centered icon frame regardless of what's in `android:background`,
+      so pointing that at our full custom splash.png just produced a
+      broken-looking double image (full art underneath, tiny icon
+      circle stacked on top). The supported pattern instead: a solid
+      brand-color backdrop plus the real launcher icon, sized and
+      centered the way every other Android 12+ app's launch screen
+      works.
+    -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

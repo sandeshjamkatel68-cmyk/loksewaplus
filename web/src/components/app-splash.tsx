@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 
 const SESSION_KEY = "loksewaplus:splash-shown";
 
 /**
- * Brief animated branding screen shown once per session on cold load —
- * mainly for the Capacitor-wrapped mobile app, where the native splash
- * (a static image, no animation possible there) hands off to this
- * WebView. Matches the native splash's ink background for a seamless
- * transition, then fades out into the real app. Client-side
- * navigations never re-trigger it (sessionStorage-gated), only a true
- * fresh load does.
+ * Brief animated branding screen shown once per session on cold load,
+ * for the *website* only. Skipped entirely inside the Capacitor
+ * Android app — that already gets its own native static splash on
+ * launch, and stacking this animated one right after it read as two
+ * different splash screens back to back rather than one smooth
+ * handoff, so the native app just goes straight to content.
  */
 export function AppSplash() {
   // Lazy initializer, not an effect: decides + records "already shown"
@@ -23,6 +23,7 @@ export function AppSplash() {
   // reschedule them, permanently stranding the splash visible.
   const [phase, setPhase] = useState<"hidden" | "visible" | "exiting">(() => {
     if (typeof window === "undefined") return "hidden";
+    if (Capacitor.isNativePlatform()) return "hidden";
     if (window.sessionStorage.getItem(SESSION_KEY)) return "hidden";
     window.sessionStorage.setItem(SESSION_KEY, "1");
     return "visible";
