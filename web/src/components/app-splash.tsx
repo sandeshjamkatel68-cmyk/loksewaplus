@@ -35,14 +35,25 @@ export function AppSplash() {
     setPhase("visible");
   }, []);
 
+  // One timer per phase, not both scheduled together off "visible": a
+  // single effect keyed on `phase` that fires setTimeout(1000) *and*
+  // setTimeout(1450) both re-runs when phase flips to "exiting" (its
+  // own dependency), and that re-run's cleanup cancels the still-
+  // pending 1450ms timer before the guard blocks rescheduling it —
+  // phase gets permanently stuck at "exiting", opacity 0 but still
+  // `fixed inset-0` in the DOM, silently eating every click on the
+  // page forever. Caught by a Playwright click that timed out in
+  // production. Splitting the transition into one timer per phase
+  // fixes it: each phase schedules only its own next step.
   useEffect(() => {
-    if (phase !== "visible") return;
-    const exitTimer = setTimeout(() => setPhase("exiting"), 1000);
-    const hideTimer = setTimeout(() => setPhase("hidden"), 1450);
-    return () => {
-      clearTimeout(exitTimer);
-      clearTimeout(hideTimer);
-    };
+    if (phase === "visible") {
+      const t = setTimeout(() => setPhase("exiting"), 1000);
+      return () => clearTimeout(t);
+    }
+    if (phase === "exiting") {
+      const t = setTimeout(() => setPhase("hidden"), 450);
+      return () => clearTimeout(t);
+    }
   }, [phase]);
 
   if (phase === "hidden") return null;
@@ -50,7 +61,7 @@ export function AppSplash() {
   return (
     <div
       className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink transition-opacity duration-[450ms] ease-out ${
-        phase === "exiting" ? "opacity-0" : "opacity-100"
+        phase === "exiting" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       aria-hidden="true"
     >
