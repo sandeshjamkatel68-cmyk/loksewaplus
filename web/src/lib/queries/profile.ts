@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import type { Database } from "@/lib/supabase/database.types";
@@ -107,4 +107,29 @@ export function useUploadAvatar() {
   }
 
   return { uploadAvatar };
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { userId: string; firstName: string; lastName: string }) => {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("profiles")
+        .update({ first_name: input.firstName, last_name: input.lastName })
+        .eq("id", input.userId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY }),
+  });
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (newPassword: string) => {
+      const supabase = createClient();
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+    },
+  });
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { Bell } from "lucide-react";
 import { LanguageToggle } from "./language-toggle";
+import { NotificationBell } from "./notification-bell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
@@ -21,14 +21,7 @@ export function TopBar({ title }: { title?: string }) {
       </div>
       <div className="flex items-center gap-3">
         <LanguageToggle />
-        <button
-          type="button"
-          disabled
-          title="Notifications are coming soon"
-          className="flex size-9 items-center justify-center rounded-full border border-border text-foreground opacity-50"
-        >
-          <Bell className="size-4.5 size-[18px]" />
-        </button>
+        <NotificationBell />
         <Avatar className="size-9 md:hidden">
           {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={fullName} />}
           <AvatarFallback>{initial}</AvatarFallback>

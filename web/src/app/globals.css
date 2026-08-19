@@ -35,6 +35,7 @@
 :root[data-theme="dark"] {
   --background: #0b1220;
   --foreground: #eef2f7;
+  --surface: #1a2740;
   --card: #1a2740;
   --card-foreground: #eef2f7;
   --primary: #eef2f7;

@@ -6,22 +6,33 @@ import { Camera, ChevronRight, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
-import { useCurrentProfile, useUploadAvatar } from "@/lib/queries/profile";
+import { useChangePassword, useCurrentProfile, useUpdateProfile, useUploadAvatar } from "@/lib/queries/profile";
 import { useMfaFactors, useUnenrollMfa } from "@/lib/queries/mfa";
 import { useTheme, type ThemeChoice } from "@/lib/theme-context";
 import { cn } from "@/lib/utils";
 
-function Row({ label, right }: { label: string; right?: React.ReactNode }) {
+function Row({ label, right, onClick, disabled, disabledHint }: { label: string; right?: React.ReactNode; onClick?: () => void; disabled?: boolean; disabledHint?: string }) {
   return (
-    <div className="flex items-center justify-between border-b border-border px-4 py-3.5 last:border-0">
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={disabled ? disabledHint : undefined}
+      className={cn(
+        "flex w-full items-center justify-between border-b border-border px-4 py-3.5 text-left last:border-0",
+        disabled ? "cursor-not-allowed opacity-50" : "hover:bg-muted/50",
+      )}
+    >
       <span className="text-sm font-medium">{label}</span>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         {right}
         <ChevronRight className="size-4" />
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -37,6 +48,25 @@ export default function SettingsPage() {
   const { data: mfaFactors } = useMfaFactors();
   const unenrollMfa = useUnenrollMfa();
   const verifiedFactor = mfaFactors?.find((f) => f.status === "verified");
+
+  const updateProfile = useUpdateProfile();
+  const changePassword = useChangePassword();
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const [pwOpen, setPwOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwSuccess, setPwSuccess] = useState(false);
+
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const displayName = profile
     ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Student"
@@ -70,6 +100,60 @@ export default function SettingsPage() {
       setUploadError((err as Error).message);
     } finally {
       setUploading(false);
+    }
+  }
+
+  function openEditDialog() {
+    setFirstName(profile?.first_name ?? "");
+    setLastName(profile?.last_name ?? "");
+    setEditError(null);
+    setEditOpen(true);
+  }
+
+  async function handleSaveProfile() {
+    if (!user) return;
+    setEditError(null);
+    try {
+      await updateProfile.mutateAsync({ userId: user.id, firstName: firstName.trim(), lastName: lastName.trim() });
+      setEditOpen(false);
+    } catch (e) {
+      setEditError((e as Error).message);
+    }
+  }
+
+  async function handleChangePassword() {
+    setPwError(null);
+    setPwSuccess(false);
+    if (newPassword.length < 8) {
+      setPwError("Password must be at least 8 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwError("Passwords don't match.");
+      return;
+    }
+    try {
+      await changePassword.mutateAsync(newPassword);
+      setPwSuccess(true);
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (e) {
+      setPwError((e as Error).message);
+    }
+  }
+
+  async function handleDeleteAccount() {
+    setDeleteError(null);
+    setDeleting(true);
+    try {
+      const res = await fetch("/api/account/delete", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to delete account");
+      await signOut();
+      router.push("/");
+    } catch (e) {
+      setDeleteError((e as Error).message);
+      setDeleting(false);
     }
   }
 
@@ -123,8 +207,8 @@ export default function SettingsPage() {
         <p className="bg-muted px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           Account
         </p>
-        <Row label="Edit profile" />
-        <Row label="Change password" />
+        <Row label="Edit profile" onClick={openEditDialog} />
+        <Row label="Change password" onClick={() => { setPwError(null); setPwSuccess(false); setPwOpen(true); }} />
         <div className="flex items-center justify-between border-b border-border px-4 py-3.5 last:border-0">
           <span className="text-sm font-medium">Two-factor authentication</span>
           {verifiedFactor ? (
@@ -150,7 +234,12 @@ export default function SettingsPage() {
             </button>
           )}
         </div>
-        <Row label="Active sessions" />
+        <Row
+          label="Active sessions"
+          disabled
+          disabledHint="Coming soon — Supabase doesn't expose a way for a user to list their own active sessions across devices yet"
+          right={<Badge variant="outline">Coming soon</Badge>}
+        />
       </Card>
 
       <Card className="overflow-hidden p-0">
@@ -178,13 +267,92 @@ export default function SettingsPage() {
             ))}
           </div>
         </div>
-        <Row label="Daily study reminder" right={<span>08:00 AM</span>} />
+        <Row
+          label="Daily study reminder"
+          disabled
+          disabledHint="Coming soon — needs push/email delivery infrastructure that isn't built yet"
+          right={<Badge variant="outline">Coming soon</Badge>}
+        />
       </Card>
 
       <Button variant="secondary" className="w-full" onClick={handleSignOut}>
         Sign out
       </Button>
-      <Button variant="destructive" className="w-full">Delete account</Button>
+      <Button variant="destructive" className="w-full" onClick={() => { setDeleteError(null); setDeleteConfirmText(""); setDeleteOpen(true); }}>
+        Delete account
+      </Button>
+
+      {/* Edit profile */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit profile</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {editError && <p className="text-sm text-wrong">{editError}</p>}
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">First name</p>
+              <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Last name</p>
+              <Input value={lastName} onChange={(e) => setLastName(e.target.value)} />
+            </div>
+            <Button className="w-full" onClick={handleSaveProfile} disabled={updateProfile.isPending}>
+              {updateProfile.isPending && <Loader2 className="size-4 animate-spin" />} Save changes
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Change password */}
+      <Dialog open={pwOpen} onOpenChange={setPwOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change password</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {pwError && <p className="text-sm text-wrong">{pwError}</p>}
+            {pwSuccess && <p className="text-sm text-correct">Password updated.</p>}
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">New password</p>
+              <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Confirm new password</p>
+              <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+            </div>
+            <Button className="w-full" onClick={handleChangePassword} disabled={changePassword.isPending}>
+              {changePassword.isPending && <Loader2 className="size-4 animate-spin" />} Update password
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete account */}
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete account</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              This permanently deletes your account and all your data. This can&apos;t be undone. Type{" "}
+              <span className="font-semibold text-foreground">DELETE</span> to confirm.
+            </p>
+            {deleteError && <p className="text-sm text-wrong">{deleteError}</p>}
+            <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" />
+            <Button
+              variant="destructive"
+              className="w-full"
+              disabled={deleteConfirmText !== "DELETE" || deleting}
+              onClick={handleDeleteAccount}
+            >
+              {deleting && <Loader2 className="size-4 animate-spin" />} Permanently delete my account
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
