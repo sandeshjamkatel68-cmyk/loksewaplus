@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Loksewa Plus</string>
+    <string name="title_activity_main">Loksewa Plus</string>
+    <string name="package_name">com.loksewaplus.app</string>
+    <string name="custom_url_scheme">com.loksewaplus.app</string>
+</resources>
