@@ -9,13 +9,11 @@ export function useAdminDashboardStats() {
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
 
-      const [
-        { count: totalUsers },
-        { count: publishedSets },
-        { count: inReviewQuestions },
-        { count: pendingSubjective },
-        { count: newSignupsToday },
-      ] = await Promise.all([
+      // allSettled, not all: these are 5 independent counts feeding 4
+      // separate stat tiles — one transient network hiccup on any single
+      // request shouldn't leave every tile stuck on "Loading..." forever.
+      // A settled-but-failed count just falls back to 0 for that tile.
+      const results = await Promise.allSettled([
         supabase.from("profiles").select("*", { count: "exact", head: true }),
         supabase.from("question_sets").select("*", { count: "exact", head: true }).eq("status", "published"),
         supabase.from("questions").select("*", { count: "exact", head: true }).eq("status", "in_review"),
@@ -27,11 +25,16 @@ export function useAdminDashboardStats() {
         supabase.from("profiles").select("*", { count: "exact", head: true }).gte("created_at", todayStart.toISOString()),
       ]);
 
+      const count = (r: (typeof results)[number]) =>
+        r.status === "fulfilled" ? (r.value.count ?? 0) : 0;
+      const [totalUsers, publishedSets, inReviewQuestions, pendingSubjective, newSignupsToday] =
+        results.map(count);
+
       return {
-        totalUsers: totalUsers ?? 0,
-        publishedSets: publishedSets ?? 0,
-        pendingReviews: (inReviewQuestions ?? 0) + (pendingSubjective ?? 0),
-        newSignupsToday: newSignupsToday ?? 0,
+        totalUsers,
+        publishedSets,
+        pendingReviews: inReviewQuestions + pendingSubjective,
+        newSignupsToday,
       };
     },
   });
