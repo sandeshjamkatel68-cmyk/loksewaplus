@@ -19,6 +19,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { PerformanceChart } from "@/components/dashboard/performance-chart";
 import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { useRoomsList } from "@/lib/queries/rooms";
 import {
   useContinueAttempt,
   useDashboardNotices,
@@ -26,6 +27,15 @@ import {
   useMistakeBankSummary,
   useRecentPerformance,
 } from "@/lib/queries/dashboard";
+
+function formatStartsIn(scheduledAt: string): string {
+  const diffMs = new Date(scheduledAt).getTime() - Date.now();
+  if (diffMs <= 0) return "starting soon";
+  const minutes = Math.round(diffMs / 60000);
+  if (minutes < 60) return `starts in ${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  return `starts in ${hours} hour${hours === 1 ? "" : "s"}`;
+}
 
 export default function DashboardPage() {
   const { t, language } = useT();
@@ -35,6 +45,12 @@ export default function DashboardPage() {
   const { data: performance } = useRecentPerformance();
   const { data: continueAttempt } = useContinueAttempt();
   const { data: notices } = useDashboardNotices();
+  const { data: rooms } = useRoomsList();
+
+  const liveRoom = rooms?.find((r) => r.status === "live");
+  const nextScheduledRoom = rooms
+    ?.filter((r) => r.status === "scheduled" && r.scheduled_at)
+    .sort((a, b) => new Date(a.scheduled_at!).getTime() - new Date(b.scheduled_at!).getTime())[0];
 
   const displayName = profile
     ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Student"
@@ -64,22 +80,25 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        {/* Live room banner — rooms feature isn't wired to real data yet */}
-        <Card className="flex items-center justify-between border-ink bg-ink p-4 text-paper">
-          <div className="flex items-center gap-3">
-            <span className="relative flex size-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-secondary" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold">Live now — Kharidar Model Test</p>
-              <p className="text-xs text-paper/70">340 joined</p>
+        {/* Live room banner — only shown when a room is actually live */}
+        {liveRoom && (
+          <Card className="flex items-center justify-between border-ink bg-ink p-4 text-paper">
+            <div className="flex items-center gap-3">
+              <span className="relative flex size-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-75" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-secondary" />
+              </span>
+              <div>
+                <p className={`text-sm font-semibold ${language === "ne" ? "lang-ne" : ""}`}>
+                  Live now — {language === "ne" ? liveRoom.title_ne : liveRoom.title_en}
+                </p>
+              </div>
             </div>
-          </div>
-          <Button asChild variant="inverted" size="sm">
-            <Link href="/app/rooms">Join room</Link>
-          </Button>
-        </Card>
+            <Button asChild variant="inverted" size="sm">
+              <Link href={`/app/rooms/${liveRoom.id}`}>Join room</Link>
+            </Button>
+          </Card>
+        )}
 
         {/* Continue where you left off — real, only shown if an in-progress attempt exists */}
         {continueAttempt && (
@@ -200,15 +219,17 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Live rooms card (secondary, desktop) — rooms feature not wired yet */}
+        {/* Upcoming rooms */}
         <Card>
           <CardHeader className="flex-row items-center gap-2 space-y-0">
             <Radio className="size-4 text-secondary" />
             <CardTitle>Upcoming rooms</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Morning Batch · Kharidar Prep starts in 2 hours.
+            <p className={`text-sm text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
+              {nextScheduledRoom
+                ? `${language === "ne" ? nextScheduledRoom.title_ne : nextScheduledRoom.title_en} · ${formatStartsIn(nextScheduledRoom.scheduled_at!)}`
+                : "No rooms scheduled right now."}
             </p>
             <Button asChild variant="outlined" size="sm" className="mt-3">
               <Link href="/app/rooms">

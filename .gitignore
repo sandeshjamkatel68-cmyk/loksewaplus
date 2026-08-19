@@ -2,3 +2,4 @@
 # .next, .env*, etc. This root file catches anything outside it.
 .DS_Store
 Thumbs.db
+.vercel
