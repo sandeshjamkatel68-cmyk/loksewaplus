@@ -6,9 +6,10 @@ import { useCurrentProfile } from "@/lib/queries/profile";
 import { writeAuditLog } from "./audit-log";
 
 export const IMPORT_FIELDS = [
-  "question_en",
-  "question_ne",
-  "type",
+  "question_type",
+  "body_en",
+  "body_ne",
+  "primary_language",
   "option_a_en",
   "option_a_ne",
   "option_b_en",
@@ -17,39 +18,44 @@ export const IMPORT_FIELDS = [
   "option_c_ne",
   "option_d_en",
   "option_d_ne",
-  "correct_answer",
+  "option_e_en",
+  "option_e_ne",
+  "correct_options",
+  "correct_text",
+  "correct_numeric",
+  "numeric_tolerance",
   "explanation_en",
   "explanation_ne",
   "difficulty",
   "marks",
   "negative_marks",
-  "category",
-  "level",
-  "subject",
-  "topic",
+  "topic_path",
   "source",
+  "year_asked",
+  "image_url",
+  "status",
 ] as const;
 
 export type ImportField = (typeof IMPORT_FIELDS)[number];
 
 const REQUIRED_FIELDS: ImportField[] = [
-  "question_en",
-  "question_ne",
-  "option_a_en",
-  "option_a_ne",
-  "option_b_en",
-  "option_b_ne",
-  "correct_answer",
+  "question_type",
+  "body_en",
+  "body_ne",
   "difficulty",
   "marks",
-  "category",
-  "level",
-  "subject",
-  "topic",
+  "topic_path",
+  "status",
 ];
 
+const QUESTION_TYPES = new Set(["mcq_single", "mcq_multi", "true_false", "fill_blank", "numeric"]);
 const DIFFICULTIES = new Set(["easy", "medium", "hard"]);
-const OPTION_LETTERS = ["A", "B", "C", "D"] as const;
+const STATUSES = new Set(["draft", "in_review", "published", "retired"]);
+const OPTION_LETTERS = ["A", "B", "C", "D", "E"] as const;
+const TRUE_FALSE_OPTIONS = [
+  { label: "A" as const, textEn: "True", textNe: "सत्य" },
+  { label: "B" as const, textEn: "False", textNe: "गलत" },
+];
 
 export type ParsedFile = { headers: string[]; rows: Record<string, string>[] };
 
@@ -85,9 +91,13 @@ export type MappedQuestion = {
   rowNumber: number;
   questionEn: string;
   questionNe: string;
-  type: "mcq_single" | "mcq_multi" | "true_false" | "subjective";
-  options: { label: "A" | "B" | "C" | "D"; textEn: string; textNe: string }[];
-  correctLabel: "A" | "B" | "C" | "D";
+  type: "mcq_single" | "mcq_multi" | "true_false" | "fill_blank" | "numeric";
+  primaryLanguage: "en" | "ne" | null;
+  options: { label: "A" | "B" | "C" | "D" | "E"; textEn: string; textNe: string }[];
+  correctLabels: ("A" | "B" | "C" | "D" | "E")[];
+  correctText: string;
+  correctNumeric: number | null;
+  numericTolerance: number;
   explanationEn: string;
   explanationNe: string;
   difficulty: "easy" | "medium" | "hard";
@@ -98,6 +108,9 @@ export type MappedQuestion = {
   subject: string;
   topic: string;
   source: string;
+  yearAsked: number | null;
+  imageUrl: string;
+  status: "draft" | "in_review" | "published" | "retired";
 };
 
 export type ValidationError = { row: number; field: string; message: string };
@@ -112,66 +125,135 @@ export function validateRows(
   rows.forEach((row, i) => {
     const rowNumber = i + 1;
     const get = (field: ImportField) => (mapping[field] ? (row[mapping[field]!] ?? "").trim() : "");
+    const rowErrors: ValidationError[] = [];
+    const fail = (field: string, message: string) => rowErrors.push({ row: rowNumber, field, message });
 
     for (const field of REQUIRED_FIELDS) {
-      if (!get(field)) {
-        errors.push({ row: rowNumber, field, message: "Required field is empty" });
-      }
+      if (!get(field)) fail(field, "Required field is empty");
+    }
+
+    const type = get("question_type").toLowerCase();
+    if (get("question_type") && !QUESTION_TYPES.has(type)) {
+      fail("question_type", `"${get("question_type")}" must be one of mcq_single, mcq_multi, true_false, fill_blank, numeric`);
     }
 
     const difficulty = get("difficulty").toLowerCase();
     if (get("difficulty") && !DIFFICULTIES.has(difficulty)) {
-      errors.push({ row: rowNumber, field: "difficulty", message: `"${get("difficulty")}" is not easy/medium/hard` });
+      fail("difficulty", `"${get("difficulty")}" is not easy/medium/hard`);
+    }
+
+    const status = (get("status") || "draft").toLowerCase();
+    if (get("status") && !STATUSES.has(status)) {
+      fail("status", `"${get("status")}" is not draft/in_review/published/retired`);
     }
 
     const marks = Number(get("marks"));
     if (get("marks") && (Number.isNaN(marks) || marks <= 0)) {
-      errors.push({ row: rowNumber, field: "marks", message: "Marks must be a positive number" });
+      fail("marks", "Marks must be a positive number");
     }
 
     const negativeMarksRaw = get("negative_marks");
     const negativeMarks = negativeMarksRaw ? Number(negativeMarksRaw) : 0;
     if (negativeMarksRaw && Number.isNaN(negativeMarks)) {
-      errors.push({ row: rowNumber, field: "negative_marks", message: "Negative marks must be a number" });
+      fail("negative_marks", "Negative marks must be a number");
     }
 
-    const options: { label: "A" | "B" | "C" | "D"; textEn: string; textNe: string }[] = [];
-    for (const letter of OPTION_LETTERS) {
-      const textEn = get(`option_${letter.toLowerCase()}_en` as ImportField);
-      const textNe = get(`option_${letter.toLowerCase()}_ne` as ImportField);
-      if (textEn && textNe) options.push({ label: letter, textEn, textNe });
-    }
-    if (options.length < 2) {
-      errors.push({ row: rowNumber, field: "options", message: "At least 2 complete options (A, B) are required" });
+    const yearAskedRaw = get("year_asked");
+    const yearAsked = yearAskedRaw ? Number(yearAskedRaw) : null;
+    if (yearAskedRaw && (Number.isNaN(yearAsked) || !Number.isInteger(yearAsked))) {
+      fail("year_asked", "Year asked must be a whole number");
     }
 
-    const correctAnswer = get("correct_answer").toUpperCase();
-    const correctLabel = OPTION_LETTERS.find((l) => l === correctAnswer);
-    if (get("correct_answer") && !correctLabel) {
-      errors.push({ row: rowNumber, field: "correct_answer", message: `"${get("correct_answer")}" is not A/B/C/D` });
-    } else if (correctLabel && !options.some((o) => o.label === correctLabel)) {
-      errors.push({ row: rowNumber, field: "correct_answer", message: `Option ${correctLabel} has no text for this row` });
+    const primaryLanguageRaw = get("primary_language").toLowerCase();
+    if (primaryLanguageRaw && primaryLanguageRaw !== "en" && primaryLanguageRaw !== "ne") {
+      fail("primary_language", `"${get("primary_language")}" must be en or ne`);
     }
 
-    const hasRowErrors = errors.some((e) => e.row === rowNumber);
-    if (!hasRowErrors && correctLabel) {
+    const topicPathRaw = get("topic_path");
+    const topicParts = topicPathRaw.split(">").map((p) => p.trim()).filter(Boolean);
+    if (topicPathRaw && topicParts.length !== 4) {
+      fail("topic_path", `Expected "Category > Level > Subject > Topic", got ${topicParts.length} segment(s)`);
+    }
+
+    let options: { label: "A" | "B" | "C" | "D" | "E"; textEn: string; textNe: string }[] = [];
+    let correctLabels: ("A" | "B" | "C" | "D" | "E")[] = [];
+    let correctText = "";
+    let correctNumeric: number | null = null;
+    const numericToleranceRaw = get("numeric_tolerance");
+    const numericTolerance = numericToleranceRaw ? Number(numericToleranceRaw) : 0;
+
+    if (type === "mcq_single" || type === "mcq_multi") {
+      for (const letter of OPTION_LETTERS) {
+        const textEn = get(`option_${letter.toLowerCase()}_en` as ImportField);
+        const textNe = get(`option_${letter.toLowerCase()}_ne` as ImportField);
+        if (textEn && textNe) options.push({ label: letter, textEn, textNe });
+      }
+      if (options.length < 2) fail("options", "At least 2 complete options (A, B) are required");
+
+      const rawLabels = get("correct_options").toUpperCase().split(",").map((s) => s.trim()).filter(Boolean);
+      const labels = rawLabels.filter((l): l is (typeof OPTION_LETTERS)[number] => (OPTION_LETTERS as readonly string[]).includes(l));
+      if (rawLabels.length === 0) {
+        fail("correct_options", "Required field is empty");
+      } else if (labels.length !== rawLabels.length) {
+        fail("correct_options", `"${get("correct_options")}" contains a letter outside A-E`);
+      } else if (type === "mcq_single" && labels.length !== 1) {
+        fail("correct_options", "mcq_single requires exactly one correct option");
+      } else if (labels.some((l) => !options.some((o) => o.label === l))) {
+        fail("correct_options", "References an option with no text for this row");
+      } else {
+        correctLabels = labels;
+      }
+    } else if (type === "true_false") {
+      options = TRUE_FALSE_OPTIONS;
+      const raw = get("correct_options").toLowerCase();
+      if (raw !== "true" && raw !== "false") {
+        fail("correct_options", `"${get("correct_options")}" must be true or false for a true_false row`);
+      } else {
+        correctLabels = [raw === "true" ? "A" : "B"];
+      }
+    } else if (type === "fill_blank") {
+      correctText = get("correct_text");
+      if (!correctText) fail("correct_text", "Required field is empty");
+    } else if (type === "numeric") {
+      const raw = get("correct_numeric");
+      correctNumeric = raw ? Number(raw) : null;
+      if (!raw) {
+        fail("correct_numeric", "Required field is empty");
+      } else if (Number.isNaN(correctNumeric)) {
+        fail("correct_numeric", `"${raw}" is not a number`);
+      }
+      if (numericToleranceRaw && Number.isNaN(numericTolerance)) {
+        fail("numeric_tolerance", "Numeric tolerance must be a number");
+      }
+    }
+
+    errors.push(...rowErrors);
+
+    if (rowErrors.length === 0) {
       valid.push({
         rowNumber,
-        questionEn: get("question_en"),
-        questionNe: get("question_ne"),
-        type: (get("type") || "mcq_single") as MappedQuestion["type"],
+        questionEn: get("body_en"),
+        questionNe: get("body_ne"),
+        type: type as MappedQuestion["type"],
+        primaryLanguage: (primaryLanguageRaw || null) as MappedQuestion["primaryLanguage"],
         options,
-        correctLabel,
+        correctLabels,
+        correctText,
+        correctNumeric,
+        numericTolerance,
         explanationEn: get("explanation_en"),
         explanationNe: get("explanation_ne"),
         difficulty: difficulty as MappedQuestion["difficulty"],
         marks,
         negativeMarks,
-        category: get("category"),
-        level: get("level"),
-        subject: get("subject"),
-        topic: get("topic"),
+        category: topicParts[0],
+        level: topicParts[1],
+        subject: topicParts[2],
+        topic: topicParts[3],
         source: get("source"),
+        yearAsked,
+        imageUrl: get("image_url"),
+        status: status as MappedQuestion["status"],
       });
     }
   });
@@ -338,24 +420,41 @@ export function useCommitImport() {
             marks: row.marks,
             negative_marks: row.negativeMarks,
             source: row.source || null,
-            status: "draft",
+            image_url: row.imageUrl || null,
+            year_asked: row.yearAsked,
+            primary_language: row.primaryLanguage,
+            status: row.status,
             created_by: user.id,
           })
           .select()
           .single();
         if (qErr) throw qErr;
 
-        const { error: optErr } = await supabase.from("question_options").insert(
-          row.options.map((o, i) => ({
+        if (row.type === "mcq_single" || row.type === "mcq_multi" || row.type === "true_false") {
+          const { error: optErr } = await supabase.from("question_options").insert(
+            row.options.map((o, i) => ({
+              question_id: question.id,
+              label: o.label,
+              text_en: o.textEn,
+              text_ne: o.textNe,
+              is_correct: row.correctLabels.includes(o.label),
+              sort_order: i + 1,
+            })),
+          );
+          if (optErr) throw optErr;
+        } else if (row.type === "fill_blank") {
+          const { error: keyErr } = await supabase
+            .from("question_answer_key")
+            .insert({ question_id: question.id, correct_text: row.correctText });
+          if (keyErr) throw keyErr;
+        } else if (row.type === "numeric") {
+          const { error: keyErr } = await supabase.from("question_answer_key").insert({
             question_id: question.id,
-            label: o.label,
-            text_en: o.textEn,
-            text_ne: o.textNe,
-            is_correct: o.label === row.correctLabel,
-            sort_order: i + 1,
-          })),
-        );
-        if (optErr) throw optErr;
+            correct_numeric: row.correctNumeric,
+            numeric_tolerance: row.numericTolerance,
+          });
+          if (keyErr) throw keyErr;
+        }
 
         const { error: topicErr } = await supabase.from("question_topics").insert({ question_id: question.id, topic_id: topicId });
         if (topicErr) throw topicErr;

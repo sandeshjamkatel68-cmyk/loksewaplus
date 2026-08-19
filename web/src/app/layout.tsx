@@ -51,7 +51,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="ne"
+      lang="en"
       className={`${poppins.variable} ${mukta.variable} ${ibmPlexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >

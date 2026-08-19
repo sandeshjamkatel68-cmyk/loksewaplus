@@ -9,7 +9,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 type Role = "student" | "staff" | "reviewer" | "admin";
 type Difficulty = "easy" | "medium" | "hard";
-type QuestionType = "mcq_single" | "mcq_multi" | "true_false" | "subjective";
+type QuestionType = "mcq_single" | "mcq_multi" | "true_false" | "subjective" | "fill_blank" | "numeric";
 type QuestionStatus = "draft" | "in_review" | "published" | "retired";
 type SetMode = "practice" | "mock" | "daily" | "room";
 type SetAccess = "free" | "premium";
@@ -152,10 +152,21 @@ export type Database = {
           review_comment: string | null;
           language_parity: boolean;
           version: number;
+          year_asked: number | null;
+          primary_language: "en" | "ne" | null;
           created_at: string;
           updated_at: string;
         },
         "type"
+      >;
+      question_answer_key: Table<
+        {
+          question_id: string;
+          correct_text: string | null;
+          correct_numeric: number | null;
+          numeric_tolerance: number;
+        },
+        "question_id"
       >;
       question_options: Table<
         {
@@ -602,6 +613,8 @@ export type Database = {
           is_correct: boolean | null;
           is_bookmarked: boolean;
           marks_awarded: number | null;
+          correct_text: string | null;
+          correct_numeric: number | null;
           options: {
             id: string;
             label: "A" | "B" | "C" | "D" | "E";

@@ -23,28 +23,34 @@ import {
 const steps = ["Upload", "Map columns", "Validate", "Commit"];
 
 const FIELD_LABELS: Record<ImportField, string> = {
-  question_en: "Question EN *",
-  question_ne: "Question NE *",
-  type: "Type",
-  option_a_en: "Option A EN *",
-  option_a_ne: "Option A NE *",
-  option_b_en: "Option B EN *",
-  option_b_ne: "Option B NE *",
+  question_type: "Question Type *",
+  body_en: "Body EN *",
+  body_ne: "Body NE *",
+  primary_language: "Primary Language",
+  option_a_en: "Option A EN",
+  option_a_ne: "Option A NE",
+  option_b_en: "Option B EN",
+  option_b_ne: "Option B NE",
   option_c_en: "Option C EN",
   option_c_ne: "Option C NE",
   option_d_en: "Option D EN",
   option_d_ne: "Option D NE",
-  correct_answer: "Correct Answer *",
+  option_e_en: "Option E EN",
+  option_e_ne: "Option E NE",
+  correct_options: "Correct Options",
+  correct_text: "Correct Text",
+  correct_numeric: "Correct Numeric",
+  numeric_tolerance: "Numeric Tolerance",
   explanation_en: "Explanation EN",
   explanation_ne: "Explanation NE",
   difficulty: "Difficulty *",
   marks: "Marks *",
   negative_marks: "Negative Marks",
-  category: "Category *",
-  level: "Level *",
-  subject: "Subject *",
-  topic: "Topic *",
+  topic_path: "Topic Path *",
   source: "Source",
+  year_asked: "Year Asked",
+  image_url: "Image URL",
+  status: "Status *",
 };
 
 export default function ImportWizardPage() {
@@ -62,7 +68,7 @@ export default function ImportWizardPage() {
 
   const canGoNext =
     (step === 0 && !!parsed) ||
-    (step === 1 && ["question_en", "question_ne", "option_a_en", "option_a_ne", "option_b_en", "option_b_ne", "correct_answer", "difficulty", "marks", "category", "level", "subject", "topic"].every((f) => !!mapping[f as ImportField])) ||
+    (step === 1 && ["question_type", "body_en", "body_ne", "difficulty", "marks", "topic_path", "status"].every((f) => !!mapping[f as ImportField])) ||
     step === 2;
 
   async function handleFile(f: File) {
@@ -308,7 +314,7 @@ export default function ImportWizardPage() {
                   <Check className="size-4 text-correct" />
                   <div>
                     <p className="text-sm font-semibold text-correct">Import complete</p>
-                    <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported as drafts.</p>
+                    <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported with their CSV status honored.</p>
                   </div>
                 </Card>
                 <p className="mb-2 text-sm font-semibold">Taxonomy summary</p>

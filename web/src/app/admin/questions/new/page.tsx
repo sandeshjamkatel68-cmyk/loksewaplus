@@ -18,22 +18,30 @@ import {
 import { useCreateQuestion } from "@/lib/queries/admin/questions";
 
 const LABELS = ["A", "B", "C", "D"] as const;
+const TRUE_FALSE_OPTIONS = [
+  { label: "A" as const, textEn: "True", textNe: "सत्य" },
+  { label: "B" as const, textEn: "False", textNe: "गलत" },
+];
 
+type QType = "mcq_single" | "mcq_multi" | "true_false" | "subjective" | "fill_blank" | "numeric";
 type Rubric = { criterionEn: string; criterionNe: string; points: number };
 
 export default function NewQuestionPage() {
   const router = useRouter();
-  const [type, setType] = useState<"mcq_single" | "subjective">("mcq_single");
+  const [type, setType] = useState<QType>("mcq_single");
   const [questionEn, setQuestionEn] = useState("");
   const [questionNe, setQuestionNe] = useState("");
   const [explanationEn, setExplanationEn] = useState("");
   const [explanationNe, setExplanationNe] = useState("");
   const [optionsEn, setOptionsEn] = useState<Record<string, string>>({ A: "", B: "", C: "", D: "" });
   const [optionsNe, setOptionsNe] = useState<Record<string, string>>({ A: "", B: "", C: "", D: "" });
-  const [correct, setCorrect] = useState<"A" | "B" | "C" | "D">("A");
+  const [correctLabels, setCorrectLabels] = useState<string[]>(["A"]);
   const [modelAnswerEn, setModelAnswerEn] = useState("");
   const [modelAnswerNe, setModelAnswerNe] = useState("");
   const [rubric, setRubric] = useState<Rubric[]>([{ criterionEn: "", criterionNe: "", points: 1 }]);
+  const [correctText, setCorrectText] = useState("");
+  const [correctNumeric, setCorrectNumeric] = useState("");
+  const [numericTolerance, setNumericTolerance] = useState("0");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
   const [marks, setMarks] = useState("1");
   const [negativeMarks, setNegativeMarks] = useState("0");
@@ -51,15 +59,41 @@ export default function NewQuestionPage() {
 
   const createQuestion = useCreateQuestion();
 
+  const isMcqLike = type === "mcq_single" || type === "mcq_multi" || type === "true_false";
+
+  function selectType(next: QType) {
+    setType(next);
+    setCorrectLabels(["A"]);
+    if (next === "true_false") {
+      setOptionsEn((p) => ({ ...p, A: TRUE_FALSE_OPTIONS[0].textEn, B: TRUE_FALSE_OPTIONS[1].textEn }));
+      setOptionsNe((p) => ({ ...p, A: TRUE_FALSE_OPTIONS[0].textNe, B: TRUE_FALSE_OPTIONS[1].textNe }));
+    }
+  }
+
+  function toggleCorrectLabel(label: string) {
+    if (type === "mcq_multi") {
+      setCorrectLabels((prev) => (prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]));
+    } else {
+      setCorrectLabels([label]);
+    }
+  }
+
   const parity =
-    type === "mcq_single"
+    type === "mcq_single" || type === "mcq_multi"
       ? questionEn.trim().length > 0 &&
         questionNe.trim().length > 0 &&
-        LABELS.every((l) => optionsEn[l].trim().length > 0 && optionsNe[l].trim().length > 0)
-      : questionEn.trim().length > 0 &&
-        questionNe.trim().length > 0 &&
-        modelAnswerEn.trim().length > 0 &&
-        modelAnswerNe.trim().length > 0;
+        LABELS.every((l) => optionsEn[l].trim().length > 0 && optionsNe[l].trim().length > 0) &&
+        correctLabels.length > 0
+      : type === "true_false"
+        ? questionEn.trim().length > 0 && questionNe.trim().length > 0
+        : type === "fill_blank"
+          ? questionEn.trim().length > 0 && questionNe.trim().length > 0 && correctText.trim().length > 0
+          : type === "numeric"
+            ? questionEn.trim().length > 0 && questionNe.trim().length > 0 && correctNumeric.trim().length > 0
+            : questionEn.trim().length > 0 &&
+              questionNe.trim().length > 0 &&
+              modelAnswerEn.trim().length > 0 &&
+              modelAnswerNe.trim().length > 0;
 
   async function submit(status: "draft" | "in_review") {
     setError(null);
@@ -72,39 +106,41 @@ export default function NewQuestionPage() {
       return;
     }
     try {
+      const base = {
+        questionEn,
+        questionNe,
+        explanationEn,
+        explanationNe,
+        difficulty,
+        marks: Number(marks) || 1,
+        source,
+        topicIds: topicId ? [topicId] : [],
+        status,
+      };
       const question = await createQuestion.mutateAsync(
-        type === "mcq_single"
+        isMcqLike
           ? {
+              ...base,
               type,
-              questionEn,
-              questionNe,
-              explanationEn,
-              explanationNe,
-              options: LABELS.map((l) => ({ label: l, textEn: optionsEn[l], textNe: optionsNe[l] })),
-              correctLabel: correct,
-              difficulty,
-              marks: Number(marks) || 1,
+              options:
+                type === "true_false"
+                  ? TRUE_FALSE_OPTIONS
+                  : LABELS.map((l) => ({ label: l, textEn: optionsEn[l], textNe: optionsNe[l] })),
+              correctLabels: correctLabels as ("A" | "B" | "C" | "D" | "E")[],
               negativeMarks: Number(negativeMarks) || 0,
-              source,
-              topicIds: topicId ? [topicId] : [],
-              status,
             }
-          : {
-              type,
-              questionEn,
-              questionNe,
-              explanationEn,
-              explanationNe,
-              modelAnswerEn,
-              modelAnswerNe,
-              rubric: rubric.filter((r) => r.criterionEn.trim() || r.criterionNe.trim()),
-              difficulty,
-              marks: Number(marks) || 1,
-              negativeMarks: 0,
-              source,
-              topicIds: topicId ? [topicId] : [],
-              status,
-            },
+          : type === "subjective"
+            ? {
+                ...base,
+                type,
+                modelAnswerEn,
+                modelAnswerNe,
+                rubric: rubric.filter((r) => r.criterionEn.trim() || r.criterionNe.trim()),
+                negativeMarks: 0,
+              }
+            : type === "fill_blank"
+              ? { ...base, type, correctText, negativeMarks: Number(negativeMarks) || 0 }
+              : { ...base, type, correctNumeric: Number(correctNumeric) || 0, numericTolerance: Number(numericTolerance) || 0, negativeMarks: Number(negativeMarks) || 0 },
       );
       router.push(`/admin/questions?highlight=${question.id}`);
     } catch (e) {
@@ -156,41 +192,113 @@ export default function NewQuestionPage() {
             </div>
           </div>
 
-          {type === "mcq_single" ? (
+          {type === "mcq_single" || type === "mcq_multi" ? (
+            <div className="mt-6">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-sm font-semibold">Options</p>
+                <p className="text-xs text-muted-foreground">
+                  {type === "mcq_multi" ? "Select all correct answers" : "Select correct answer"}
+                </p>
+              </div>
+              <div className="space-y-2.5">
+                {LABELS.map((label) => {
+                  const isCorrect = correctLabels.includes(label);
+                  return (
+                    <div
+                      key={label}
+                      className={`flex items-center gap-3 rounded-lg border p-3 ${isCorrect ? "border-correct bg-correct/5" : "border-border"}`}
+                    >
+                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full font-data text-xs font-semibold ${isCorrect ? "bg-correct text-white" : "border border-border"}`}>
+                        {label}
+                      </span>
+                      <Input
+                        placeholder={`विकल्प ${label}`}
+                        className="lang-ne"
+                        value={optionsNe[label]}
+                        onChange={(e) => setOptionsNe((p) => ({ ...p, [label]: e.target.value }))}
+                      />
+                      <Input
+                        placeholder={`Option ${label}`}
+                        value={optionsEn[label]}
+                        onChange={(e) => setOptionsEn((p) => ({ ...p, [label]: e.target.value }))}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toggleCorrectLabel(label)}
+                        className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${isCorrect ? "border-correct bg-correct" : "border-border"} ${type === "mcq_single" ? "rounded-full" : "rounded-md"}`}
+                      >
+                        {isCorrect && <Check className="size-3 text-white" />}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : type === "true_false" ? (
             <div className="mt-6">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-sm font-semibold">Options</p>
                 <p className="text-xs text-muted-foreground">Select correct answer</p>
               </div>
               <div className="space-y-2.5">
-                {LABELS.map((label) => (
-                  <div
-                    key={label}
-                    className={`flex items-center gap-3 rounded-lg border p-3 ${correct === label ? "border-correct bg-correct/5" : "border-border"}`}
-                  >
-                    <span className={`flex size-7 shrink-0 items-center justify-center rounded-full font-data text-xs font-semibold ${correct === label ? "bg-correct text-white" : "border border-border"}`}>
-                      {label}
-                    </span>
-                    <Input
-                      placeholder={`विकल्प ${label}`}
-                      className="lang-ne"
-                      value={optionsNe[label]}
-                      onChange={(e) => setOptionsNe((p) => ({ ...p, [label]: e.target.value }))}
-                    />
-                    <Input
-                      placeholder={`Option ${label}`}
-                      value={optionsEn[label]}
-                      onChange={(e) => setOptionsEn((p) => ({ ...p, [label]: e.target.value }))}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setCorrect(label)}
-                      className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${correct === label ? "border-correct bg-correct" : "border-border"}`}
+                {TRUE_FALSE_OPTIONS.map((opt) => {
+                  const isCorrect = correctLabels.includes(opt.label);
+                  return (
+                    <div
+                      key={opt.label}
+                      className={`flex items-center gap-3 rounded-lg border p-3 ${isCorrect ? "border-correct bg-correct/5" : "border-border"}`}
                     >
-                      {correct === label && <Check className="size-3 text-white" />}
-                    </button>
-                  </div>
-                ))}
+                      <span className={`flex size-7 shrink-0 items-center justify-center rounded-full font-data text-xs font-semibold ${isCorrect ? "bg-correct text-white" : "border border-border"}`}>
+                        {opt.label}
+                      </span>
+                      <p className="flex-1 text-sm lang-ne">{opt.textNe}</p>
+                      <p className="flex-1 text-sm">{opt.textEn}</p>
+                      <button
+                        type="button"
+                        onClick={() => toggleCorrectLabel(opt.label)}
+                        className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${isCorrect ? "border-correct bg-correct" : "border-border"}`}
+                      >
+                        {isCorrect && <Check className="size-3 text-white" />}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : type === "fill_blank" ? (
+            <div className="mt-6">
+              <p className="mb-1.5 text-sm font-semibold">Correct answer(s)</p>
+              <p className="mb-2 text-xs text-muted-foreground">
+                Separate accepted alternatives with a pipe, e.g. Kathmandu|kathmandu city
+              </p>
+              <Input
+                placeholder="Correct answer..."
+                value={correctText}
+                onChange={(e) => setCorrectText(e.target.value)}
+              />
+            </div>
+          ) : type === "numeric" ? (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-1.5 text-sm font-semibold">Correct value</p>
+                <Input
+                  type="number"
+                  step="any"
+                  placeholder="e.g. 42"
+                  value={correctNumeric}
+                  onChange={(e) => setCorrectNumeric(e.target.value)}
+                />
+              </div>
+              <div>
+                <p className="mb-1.5 text-sm font-semibold">Tolerance (±)</p>
+                <Input
+                  type="number"
+                  step="any"
+                  min="0"
+                  placeholder="0"
+                  value={numericTolerance}
+                  onChange={(e) => setNumericTolerance(e.target.value)}
+                />
               </div>
             </div>
           ) : (
@@ -303,17 +411,22 @@ export default function NewQuestionPage() {
           <Card className="space-y-4 p-4">
             <div>
               <p className="mb-1.5 text-sm font-semibold">Type</p>
-              <div className="flex gap-1 rounded-lg border border-border p-1">
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-border p-1">
                 {(
                   [
-                    { value: "mcq_single" as const, label: "MCQ" },
+                    { value: "mcq_single" as const, label: "Single choice" },
+                    { value: "mcq_multi" as const, label: "Multi choice" },
+                    { value: "true_false" as const, label: "True/False" },
+                    { value: "fill_blank" as const, label: "Fill in blank" },
+                    { value: "numeric" as const, label: "Numeric" },
                     { value: "subjective" as const, label: "Subjective" },
                   ]
                 ).map((t) => (
                   <button
                     key={t.value}
-                    onClick={() => setType(t.value)}
-                    className={`flex-1 rounded-md py-1.5 text-sm ${type === t.value ? "bg-ink text-paper" : "text-muted-foreground"}`}
+                    type="button"
+                    onClick={() => selectType(t.value)}
+                    className={`rounded-md py-1.5 text-sm ${type === t.value ? "bg-ink text-paper" : "text-muted-foreground"}`}
                   >
                     {t.label}
                   </button>
@@ -334,12 +447,12 @@ export default function NewQuestionPage() {
                 ))}
               </div>
             </div>
-            <div className={type === "mcq_single" ? "grid grid-cols-2 gap-3" : ""}>
+            <div className={type !== "subjective" ? "grid grid-cols-2 gap-3" : ""}>
               <div>
                 <p className="mb-1.5 text-sm font-semibold">Marks</p>
                 <Input value={marks} onChange={(e) => setMarks(e.target.value)} type="number" step="0.5" min="0" />
               </div>
-              {type === "mcq_single" && (
+              {type !== "subjective" && (
                 <div>
                   <p className="mb-1.5 text-sm font-semibold text-wrong">Negative</p>
                   <Input value={negativeMarks} onChange={(e) => setNegativeMarks(e.target.value)} type="number" step="0.1" min="0" />

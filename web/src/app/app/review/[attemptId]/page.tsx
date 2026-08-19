@@ -23,7 +23,9 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
   const toggleBookmark = useToggleUserBookmark();
 
   const isUnattempted = (r: { type: string; selected_option_ids: string[]; subjective_answer: string | null }) =>
-    r.type === "subjective" ? !r.subjective_answer?.trim() : r.selected_option_ids.length === 0;
+    r.type === "subjective" || r.type === "fill_blank" || r.type === "numeric"
+      ? !r.subjective_answer?.trim()
+      : r.selected_option_ids.length === 0;
 
   const counts = useMemo(() => {
     const all = rows?.length ?? 0;
@@ -116,21 +118,17 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
                 />
                 {bookmarkedIds?.has(question.question_id) ? "Saved" : "Save"}
               </Button>
-              {question.type !== "subjective" && (
+              {question.type !== "subjective" && question.marks_awarded !== null && (
               <span
                 className={`rounded border px-2 py-0.5 font-data text-xs font-semibold ${
                   question.is_correct
                     ? "border-correct text-correct"
-                    : question.selected_option_ids.length === 0
+                    : isUnattempted(question)
                       ? "border-muted-foreground text-muted-foreground"
                       : "border-wrong text-wrong"
                 }`}
               >
-                {question.is_correct
-                  ? "CORRECT"
-                  : question.selected_option_ids.length === 0
-                    ? "UNATTEMPTED"
-                    : "INCORRECT"}
+                {question.is_correct ? "CORRECT" : isUnattempted(question) ? "UNATTEMPTED" : "INCORRECT"}
               </span>
               )}
             </div>
@@ -168,6 +166,34 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
                     <Info className="size-3.5" /> Reviewer feedback
                   </p>
                   <p className="text-sm">{question.reviewer_feedback}</p>
+                </div>
+              )}
+            </div>
+          ) : question.type === "fill_blank" || question.type === "numeric" ? (
+            <div className="space-y-3">
+              <div>
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Your answer</p>
+                <div
+                  className={cn(
+                    "rounded-lg border p-4 text-sm",
+                    question.is_correct
+                      ? "border-correct bg-correct/5"
+                      : question.subjective_answer
+                        ? "border-wrong bg-wrong/5"
+                        : "border-border bg-muted",
+                  )}
+                >
+                  {question.subjective_answer || <span className="text-muted-foreground">No answer submitted.</span>}
+                </div>
+              </div>
+              {!question.is_correct && (
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Correct answer</p>
+                  <div className="rounded-lg border border-correct bg-correct/5 p-4 text-sm">
+                    {question.type === "fill_blank"
+                      ? question.correct_text?.split("|").join(" / ")
+                      : question.correct_numeric}
+                  </div>
                 </div>
               )}
             </div>

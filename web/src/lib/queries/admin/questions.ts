@@ -40,15 +40,24 @@ type NewQuestionInput = {
   status: "draft" | "in_review";
 } & (
   | {
-      type: "mcq_single";
-      options: { label: "A" | "B" | "C" | "D"; textEn: string; textNe: string }[];
-      correctLabel: "A" | "B" | "C" | "D";
+      type: "mcq_single" | "mcq_multi" | "true_false";
+      options: { label: "A" | "B" | "C" | "D" | "E"; textEn: string; textNe: string }[];
+      correctLabels: ("A" | "B" | "C" | "D" | "E")[];
     }
   | {
       type: "subjective";
       modelAnswerEn: string;
       modelAnswerNe: string;
       rubric: { criterionEn: string; criterionNe: string; points: number }[];
+    }
+  | {
+      type: "fill_blank";
+      correctText: string;
+    }
+  | {
+      type: "numeric";
+      correctNumeric: number;
+      numericTolerance: number;
     }
 );
 
@@ -79,19 +88,19 @@ export function useCreateQuestion() {
         .single();
       if (qErr) throw qErr;
 
-      if (input.type === "mcq_single") {
+      if (input.type === "mcq_single" || input.type === "mcq_multi" || input.type === "true_false") {
         const { error: optErr } = await supabase.from("question_options").insert(
           input.options.map((o, i) => ({
             question_id: question.id,
             label: o.label,
             text_en: o.textEn,
             text_ne: o.textNe,
-            is_correct: o.label === input.correctLabel,
+            is_correct: input.correctLabels.includes(o.label),
             sort_order: i + 1,
           })),
         );
         if (optErr) throw optErr;
-      } else {
+      } else if (input.type === "subjective") {
         const { error: modelErr } = await supabase.from("question_model_answers").insert({
           question_id: question.id,
           answer_en: input.modelAnswerEn,
@@ -111,6 +120,18 @@ export function useCreateQuestion() {
           );
           if (rubricErr) throw rubricErr;
         }
+      } else if (input.type === "fill_blank") {
+        const { error: keyErr } = await supabase
+          .from("question_answer_key")
+          .insert({ question_id: question.id, correct_text: input.correctText });
+        if (keyErr) throw keyErr;
+      } else if (input.type === "numeric") {
+        const { error: keyErr } = await supabase.from("question_answer_key").insert({
+          question_id: question.id,
+          correct_numeric: input.correctNumeric,
+          numeric_tolerance: input.numericTolerance,
+        });
+        if (keyErr) throw keyErr;
       }
 
       if (input.topicIds.length > 0) {

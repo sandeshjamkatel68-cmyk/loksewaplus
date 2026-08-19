@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { QuestionPalette } from "@/components/quiz/question-palette";
@@ -65,7 +66,11 @@ export default function QuizRunnerPage({
     const set = new Set<number>();
     questions.forEach((q, i) => {
       const a = answersByQuestion.get(q.id);
-      if (q.type === "subjective" ? (a?.subjectiveAnswer.trim().length ?? 0) > 0 : (a?.selectedOptionIds.length ?? 0) > 0) {
+      if (
+        q.type === "subjective" || q.type === "fill_blank" || q.type === "numeric"
+          ? (a?.subjectiveAnswer.trim().length ?? 0) > 0
+          : (a?.selectedOptionIds.length ?? 0) > 0
+      ) {
         set.add(i + 1);
       }
     });
@@ -106,7 +111,7 @@ export default function QuizRunnerPage({
     if (!attemptData || submitting) return;
     setSubmitting(true);
     try {
-      if (question?.type === "subjective") {
+      if (question?.type === "subjective" || question?.type === "fill_blank" || question?.type === "numeric") {
         await saveSubjectiveAnswer.mutateAsync({ questionId: question.id, answer: subjectiveDraft });
       }
       await submitAttempt.mutateAsync(attemptData.attempt.id);
@@ -192,6 +197,22 @@ export default function QuizRunnerPage({
             <Textarea
               placeholder="Type your answer here..."
               className="min-h-48"
+              value={subjectiveDraft}
+              onChange={(e) => setSubjectiveDraft(e.target.value)}
+              onBlur={handleSubjectiveBlur}
+            />
+          ) : question.type === "fill_blank" ? (
+            <Input
+              placeholder="Type your answer here..."
+              value={subjectiveDraft}
+              onChange={(e) => setSubjectiveDraft(e.target.value)}
+              onBlur={handleSubjectiveBlur}
+            />
+          ) : question.type === "numeric" ? (
+            <Input
+              type="number"
+              inputMode="decimal"
+              placeholder="Enter a number..."
               value={subjectiveDraft}
               onChange={(e) => setSubjectiveDraft(e.target.value)}
               onBlur={handleSubjectiveBlur}
