@@ -10,6 +10,21 @@ const STAFF_ROLES = new Set(["staff", "reviewer", "admin"]);
  * only) — the fix for `/admin` previously being open to anyone.
  */
 export async function updateSession(request: NextRequest) {
+  // /auth/callback is mid-handshake: it's exchanging a fresh PKCE code
+  // for a session using a code-verifier cookie that was just written
+  // client-side seconds ago. Running the generic getUser()-based
+  // session refresh on this same request first — before the route
+  // handler's own exchangeCodeForSession() runs — lets Supabase's
+  // "no valid session yet, normalize auth cookies" cleanup clear that
+  // verifier cookie (it shares the same sb-* prefix as session
+  // cookies) out from under the exchange, which is why OAuth
+  // consistently failed on the first attempt and worked on a retry
+  // (a retry is a wholly fresh code + verifier pair). This route
+  // doesn't need — and must not get — that logic run ahead of it.
+  if (request.nextUrl.pathname.startsWith("/auth/callback")) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
