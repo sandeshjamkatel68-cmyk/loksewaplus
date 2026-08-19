@@ -3,7 +3,6 @@ import { ArrowRight, BookOpenCheck, Radio, Trophy, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { categories } from "@/lib/mock/data";
-import { NativeAppGate } from "@/components/native-app-gate";
 
 const features = [
   {
@@ -30,7 +29,6 @@ const features = [
 
 export default function LandingPage() {
   return (
-    <NativeAppGate>
     <div className="min-h-screen bg-paper text-ink">
       <header className="sticky top-0 z-30 border-b border-border bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
@@ -152,6 +150,5 @@ export default function LandingPage() {
         </div>
       </footer>
     </div>
-    </NativeAppGate>
   );
 }
