@@ -131,14 +131,16 @@ export default function DashboardPage() {
         {/* Quick actions */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
-            { href: "/app/exams", label: "Exams", icon: ClipboardList },
-            { href: "/app/play/daily", label: "Daily quiz", icon: HelpCircle },
-            { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
-            { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
-          ].map(({ href, label, icon: Icon }) => (
+            { href: "/app/exams", label: "Exams", icon: ClipboardList, tint: "bg-secondary/10 text-secondary" },
+            { href: "/app/play/daily", label: "Daily quiz", icon: HelpCircle, tint: "bg-flag/10 text-flag" },
+            { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct" },
+            { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
+          ].map(({ href, label, icon: Icon, tint }) => (
             <Link key={href} href={href}>
-              <Card className="flex flex-col items-center justify-center gap-2 p-4 text-center hover:border-ink/40">
-                <Icon className="size-5 text-secondary" />
+              <Card className="flex flex-col items-center justify-center gap-2.5 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <span className={`flex size-11 items-center justify-center rounded-full ${tint}`}>
+                  <Icon className="size-5" />
+                </span>
                 <span className="text-sm font-medium">{label}</span>
               </Card>
             </Link>
@@ -173,8 +175,10 @@ export default function DashboardPage() {
       <div className="space-y-5">
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">
-          <div className="flex items-center gap-2 text-flag">
-            <Target className="size-4" />
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-9 items-center justify-center rounded-full bg-flag/15 text-flag">
+              <Target className="size-4.5" />
+            </span>
             <p className="text-sm font-semibold">{t("dashboard.mistakeBank")}</p>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -221,8 +225,10 @@ export default function DashboardPage() {
 
         {/* Upcoming rooms */}
         <Card>
-          <CardHeader className="flex-row items-center gap-2 space-y-0">
-            <Radio className="size-4 text-secondary" />
+          <CardHeader className="flex-row items-center gap-2.5 space-y-0">
+            <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+              <Radio className="size-4.5" />
+            </span>
             <CardTitle>Upcoming rooms</CardTitle>
           </CardHeader>
           <CardContent>

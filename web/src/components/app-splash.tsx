@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 
 const SESSION_KEY = "loksewaplus:splash-shown";
@@ -14,20 +14,26 @@ const SESSION_KEY = "loksewaplus:splash-shown";
  * handoff, so the native app just goes straight to content.
  */
 export function AppSplash() {
-  // Lazy initializer, not an effect: decides + records "already shown"
-  // exactly once per real mount. Scheduling the fade timers in a
-  // *separate* effect keyed on `phase` (below) matters because React's
-  // dev-mode Strict Mode mounts every component twice (mount → cleanup
-  // → mount again) — an early-return-guarded effect here would let the
-  // first mount's timers get cleared on cleanup with nothing left to
-  // reschedule them, permanently stranding the splash visible.
-  const [phase, setPhase] = useState<"hidden" | "visible" | "exiting">(() => {
-    if (typeof window === "undefined") return "hidden";
-    if (Capacitor.isNativePlatform()) return "hidden";
-    if (window.sessionStorage.getItem(SESSION_KEY)) return "hidden";
+  // Always starts "hidden" so server and client render identically on
+  // first paint (a lazy useState initializer that reads
+  // window/sessionStorage here would make the client's first render
+  // disagree with the server's, which is a real hydration mismatch —
+  // caught via Next's dev-mode overlay, not just theoretical). The
+  // decision to show happens in an effect below, after hydration.
+  const [phase, setPhase] = useState<"hidden" | "visible" | "exiting">("hidden");
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    // Strict Mode (dev) mounts every component twice; the ref (unlike
+    // a plain guarded early-return) survives that so this body still
+    // only ever runs once per real mount.
+    if (startedRef.current) return;
+    if (Capacitor.isNativePlatform()) return;
+    if (window.sessionStorage.getItem(SESSION_KEY)) return;
+    startedRef.current = true;
     window.sessionStorage.setItem(SESSION_KEY, "1");
-    return "visible";
-  });
+    setPhase("visible");
+  }, []);
 
   useEffect(() => {
     if (phase !== "visible") return;

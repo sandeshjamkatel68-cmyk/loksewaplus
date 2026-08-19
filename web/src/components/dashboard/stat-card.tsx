@@ -18,7 +18,11 @@ export function StatCard({
         <p className="text-xs font-medium text-muted-foreground">{label}</p>
         <p className="font-data text-2xl font-semibold tabular-nums">{value}</p>
       </div>
-      {icon && <div className="text-muted-foreground">{icon}</div>}
+      {icon && (
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
+          {icon}
+        </div>
+      )}
     </Card>
   );
 }

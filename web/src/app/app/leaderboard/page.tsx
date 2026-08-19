@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Trophy } from "lucide-react";
+import Link from "next/link";
+import { Loader2, Sparkles, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLeaderboard } from "@/lib/queries/leaderboard";
@@ -70,7 +72,7 @@ export default function LeaderboardPage() {
           {/* Podium — adapts to however many real entries exist (1-3),
               rather than always reserving 3 grid slots and leaving
               phantom empty columns when fewer users have any XP yet. */}
-          <Card className="flex items-end justify-center gap-6 bg-ink p-6 text-paper sm:gap-10">
+          <Card className="flex items-end justify-center gap-6 bg-gradient-to-b from-ink to-ink/90 p-6 text-paper sm:gap-10">
             {(top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3).map((entry) => {
               if (!entry) return null;
               const isFirst = entry.rank === 1;
@@ -122,6 +124,24 @@ export default function LeaderboardPage() {
               </Card>
             )}
           </div>
+
+          {/* Genuinely few real entries so far — an honest nudge instead
+              of trailing off into blank space. */}
+          {rows.length < 3 && (
+            <Card className="flex flex-col items-center gap-2 border-dashed p-6 text-center">
+              <span className="flex size-11 items-center justify-center rounded-full bg-flag/10 text-flag">
+                <Sparkles className="size-5" />
+              </span>
+              <p className="text-sm font-semibold">Rankings are still filling up</p>
+              <p className="max-w-xs text-sm text-muted-foreground">
+                Only {rows.length} {rows.length === 1 ? "aspirant has" : "aspirants have"} scored so far — play a
+                set and claim an early spot.
+              </p>
+              <Button asChild size="sm" className="mt-1">
+                <Link href="/app/exams">Start a quiz</Link>
+              </Button>
+            </Card>
+          )}
         </>
       )}
     </div>
