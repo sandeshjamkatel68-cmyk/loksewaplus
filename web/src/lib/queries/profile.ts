@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { User } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/client";
+import type { Database } from "@/lib/supabase/database.types";
+
+type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+
+const PROFILE_QUERY_KEY = ["current-profile"];
+
+/**
+ * Client-side session + profile hook, used by the app chrome (sidebar,
+ * topbar, settings) to show the real logged-in user instead of the
+ * mock. Backed by the shared React Query cache (not local component
+ * state) so every instance of this hook across the app — sidebar,
+ * topbar, settings page, admin shell — reflects the same data. That
+ * matters concretely for things like avatar upload: without a shared
+ * cache, uploading a new picture on the Settings page updated only
+ * that page's own state, leaving the sidebar/topbar showing the old
+ * picture until a full reload.
+ */
+export function useCurrentProfile() {
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const supabase = createClient();
+    let active = true;
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      setUser(data.user);
+      setAuthLoading(false);
+    });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setAuthLoading(false);
+      queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+    });
+
+    return () => {
+      active = false;
+      subscription.subscription.unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: [...PROFILE_QUERY_KEY, user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<Profile | null> => {
+      const supabase = createClient();
+      const { data } = await supabase.from("profiles").select("*").eq("id", user!.id).single();
+      return data;
+    },
+  });
+
+  async function signOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+  }
+
+  async function refreshProfile() {
+    await queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
+  }
+
+  return {
+    user,
+    profile: profile ?? null,
+    isLoading: authLoading || (!!user && profileLoading),
+    signOut,
+    refreshProfile,
+  };
+}
+
+/**
+ * Uploads to the public `avatars` Storage bucket under <user_id>/<file>
+ * (RLS restricts writes to a user's own folder — see
+ * supabase/migrations/0022_avatars_storage.sql), then points
+ * profiles.avatar_url at the resulting public URL.
+ */
+export function useUploadAvatar() {
+  async function uploadAvatar(userId: string, file: File): Promise<string> {
+    const supabase = createClient();
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `${userId}/avatar-${Date.now()}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("avatars")
+      .upload(path, file, { upsert: true, cacheControl: "3600" });
+    if (uploadError) throw uploadError;
+
+    const { data: publicUrlData } = supabase.storage.from("avatars").getPublicUrl(path);
+    const avatarUrl = publicUrlData.publicUrl;
+
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ avatar_url: avatarUrl })
+      .eq("id", userId);
+    if (updateError) throw updateError;
+
+    return avatarUrl;
+  }
+
+  return { uploadAvatar };
+}

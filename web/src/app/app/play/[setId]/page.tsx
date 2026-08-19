@@ -1,0 +1,295 @@
+"use client";
+
+import { use, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Bookmark, Grid3x3, Loader2, Timer, X } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { OMRBubble } from "@/components/quiz/omr-bubble";
+import { QuestionPalette } from "@/components/quiz/question-palette";
+import { LanguageToggle } from "@/components/app-shell/language-toggle";
+import { useT } from "@/lib/i18n/language-context";
+import { cn } from "@/lib/utils";
+import {
+  useClearAnswer,
+  useOrCreateAttempt,
+  useSaveAnswer,
+  useSaveSubjectiveAnswer,
+  useSetWithQuestions,
+  useSubmitAttempt,
+  useToggleBookmark,
+} from "@/lib/queries/quiz";
+
+export default function QuizRunnerPage({
+  params,
+}: {
+  params: Promise<{ setId: string }>;
+}) {
+  const { setId } = use(params);
+  const router = useRouter();
+  const { language } = useT();
+  const [current, setCurrent] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+
+  const { data: setData, isLoading: setLoading, isError: setError } = useSetWithQuestions(setId);
+  const { data: attemptData, isLoading: attemptLoading } = useOrCreateAttempt(setId);
+  const saveAnswer = useSaveAnswer(attemptData?.attempt.id);
+  const saveSubjectiveAnswer = useSaveSubjectiveAnswer(attemptData?.attempt.id);
+  const clearAnswer = useClearAnswer(attemptData?.attempt.id);
+  const toggleBookmark = useToggleBookmark(attemptData?.attempt.id);
+  const submitAttempt = useSubmitAttempt();
+  const [subjectiveDraft, setSubjectiveDraft] = useState<string>("");
+
+  const questions = setData?.questions ?? [];
+  const total = questions.length;
+  const question = questions[current - 1];
+
+  const answersByQuestion = useMemo(() => {
+    const map = new Map<string, { selectedOptionIds: string[]; bookmarked: boolean; subjectiveAnswer: string }>();
+    for (const a of attemptData?.answers ?? []) {
+      map.set(a.question_id, {
+        selectedOptionIds: a.selected_option_ids,
+        bookmarked: a.is_bookmarked,
+        subjectiveAnswer: a.subjective_answer ?? "",
+      });
+    }
+    return map;
+  }, [attemptData]);
+
+  const answered = useMemo(() => {
+    const set = new Set<number>();
+    questions.forEach((q, i) => {
+      const a = answersByQuestion.get(q.id);
+      if (q.type === "subjective" ? (a?.subjectiveAnswer.trim().length ?? 0) > 0 : (a?.selectedOptionIds.length ?? 0) > 0) {
+        set.add(i + 1);
+      }
+    });
+    return set;
+  }, [questions, answersByQuestion]);
+
+  useEffect(() => {
+    if (question) setSubjectiveDraft(answersByQuestion.get(question.id)?.subjectiveAnswer ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [question?.id]);
+
+  function handleSubjectiveBlur() {
+    if (!question) return;
+    saveSubjectiveAnswer.mutate({ questionId: question.id, answer: subjectiveDraft });
+  }
+
+  const bookmarked = useMemo(() => {
+    const set = new Set<number>();
+    questions.forEach((q, i) => {
+      if (answersByQuestion.get(q.id)?.bookmarked) set.add(i + 1);
+    });
+    return set;
+  }, [questions, answersByQuestion]);
+
+  const selectedOptionId = question ? answersByQuestion.get(question.id)?.selectedOptionIds[0] : undefined;
+  const isBookmarked = question ? (answersByQuestion.get(question.id)?.bookmarked ?? false) : false;
+
+  // Countdown for timed sets; count-up for untimed practice sets.
+  const durationSeconds = setData?.set.duration_seconds ?? 0;
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const interval = setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => clearInterval(interval);
+  }, []);
+  const remaining = durationSeconds > 0 ? Math.max(0, durationSeconds - elapsed) : null;
+
+  async function handleSubmit() {
+    if (!attemptData || submitting) return;
+    setSubmitting(true);
+    try {
+      if (question?.type === "subjective") {
+        await saveSubjectiveAnswer.mutateAsync({ questionId: question.id, answer: subjectiveDraft });
+      }
+      await submitAttempt.mutateAsync(attemptData.attempt.id);
+      router.push(`/app/result/${attemptData.attempt.id}`);
+    } catch {
+      setSubmitting(false);
+    }
+  }
+
+  useEffect(() => {
+    if (remaining === 0 && !submitting) {
+      handleSubmit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [remaining]);
+
+  if (setLoading || attemptLoading) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Loading quiz...
+      </div>
+    );
+  }
+
+  if (setError || !setData || total === 0 || !question) {
+    return (
+      <Card className="mx-auto max-w-lg p-6 text-center text-sm text-muted-foreground">
+        This set couldn&apos;t be loaded.
+        <div className="mt-4">
+          <Button asChild variant="outlined">
+            <Link href="/app/exams">Back to exams</Link>
+          </Button>
+        </div>
+      </Card>
+    );
+  }
+
+  function formatTime(totalSeconds: number) {
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  }
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="space-y-4">
+        {/* Header */}
+        <div className="flex items-center justify-between rounded-xl bg-ink px-4 py-3 text-paper">
+          <div className="flex items-center gap-2">
+            <Link href="/app/exams" className="opacity-80 hover:opacity-100">
+              <X className="size-5" />
+            </Link>
+            <div>
+              <p className="text-sm font-semibold">
+                {language === "ne" ? setData.set.title_ne : setData.set.title_en}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 font-data text-sm">
+              <Timer className="size-4" /> {formatTime(remaining ?? elapsed)}
+            </span>
+            <LanguageToggle />
+          </div>
+        </div>
+        <Progress value={(current / total) * 100} indicatorClassName="bg-secondary" />
+
+        {/* Question card */}
+        <Card className="p-5">
+          <div className="mb-3 flex flex-wrap items-center gap-2 font-data text-xs text-muted-foreground">
+            <span>QUESTION {current} | {total}</span>
+            <Badge variant="outline">{question.marks} MARK</Badge>
+            <Badge variant="outline" className="capitalize">{question.difficulty}</Badge>
+          </div>
+          <h2 className={cn("mb-1 text-lg font-semibold", language === "ne" && "lang-ne")}>
+            {language === "ne" ? question.questionNe : question.questionEn}
+          </h2>
+          <p className="mb-5 text-sm text-muted-foreground">
+            {language === "ne" ? question.questionEn : question.questionNe}
+          </p>
+
+          {question.type === "subjective" ? (
+            <Textarea
+              placeholder="Type your answer here..."
+              className="min-h-48"
+              value={subjectiveDraft}
+              onChange={(e) => setSubjectiveDraft(e.target.value)}
+              onBlur={handleSubjectiveBlur}
+            />
+          ) : (
+            <div className="space-y-2.5">
+              {question.options.map((opt) => (
+                <OMRBubble
+                  key={opt.id}
+                  letter={opt.label}
+                  label={language === "ne" ? opt.textNe : opt.textEn}
+                  sublabel={language === "ne" ? opt.textEn : opt.textNe}
+                  state={selectedOptionId === opt.id ? "selected" : "default"}
+                  onClick={() => saveAnswer.mutate({ questionId: question.id, optionId: opt.id })}
+                />
+              ))}
+            </div>
+          )}
+        </Card>
+
+        {/* Footer controls */}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant={isBookmarked ? "primary" : "outlined"}
+            size="sm"
+            onClick={() => toggleBookmark.mutate({ questionId: question.id, bookmarked: !isBookmarked })}
+          >
+            <Bookmark className="size-4" /> Bookmark
+          </Button>
+          <Button variant="outlined" size="sm" onClick={() => clearAnswer.mutate({ questionId: question.id })}>
+            Clear selection
+          </Button>
+
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outlined" size="sm" className="lg:hidden">
+                <Grid3x3 className="size-4" /> {current}/{total}
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="bottom">
+              <SheetHeader>
+                <SheetTitle>Questions</SheetTitle>
+                <p className="text-sm text-muted-foreground">
+                  {answered.size} answered · {total - answered.size} remaining · {bookmarked.size} bookmarked
+                </p>
+              </SheetHeader>
+              <QuestionPalette
+                total={total}
+                current={current}
+                answered={answered}
+                bookmarked={bookmarked}
+                onSelect={setCurrent}
+              />
+              <Button size="lg" className="mt-2" onClick={handleSubmit} disabled={submitting}>
+                {submitting && <Loader2 className="size-4 animate-spin" />} Submit test
+              </Button>
+            </SheetContent>
+          </Sheet>
+
+          <div className="ml-auto flex gap-2">
+            <Button
+              variant="outlined"
+              disabled={current === 1}
+              onClick={() => setCurrent((c) => Math.max(1, c - 1))}
+            >
+              Previous
+            </Button>
+            {current === total ? (
+              <Button onClick={handleSubmit} disabled={submitting}>
+                {submitting && <Loader2 className="size-4 animate-spin" />} Submit
+              </Button>
+            ) : (
+              <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop palette sidebar */}
+      <Card className="hidden h-fit p-4 lg:block">
+        <p className="mb-3 text-sm font-semibold">Question navigator</p>
+        <QuestionPalette
+          total={total}
+          current={current}
+          answered={answered}
+          bookmarked={bookmarked}
+          onSelect={setCurrent}
+        />
+        <div className="mt-4 space-y-1.5 text-xs text-muted-foreground">
+          <p><span className="mr-2 inline-block size-2.5 rounded-full bg-ink" /> Answered</p>
+          <p><span className="mr-2 inline-block size-2.5 rounded-full border border-border" /> Unanswered</p>
+          <p><span className="mr-2 inline-block size-2.5 rounded-full border border-flag" /> Bookmarked</p>
+          <p><span className="mr-2 inline-block size-2.5 rounded-full border border-wrong" /> Current</p>
+        </div>
+        <Button size="lg" className="mt-5 w-full" onClick={handleSubmit} disabled={submitting}>
+          {submitting && <Loader2 className="size-4 animate-spin" />} Submit test
+        </Button>
+      </Card>
+    </div>
+  );
+}

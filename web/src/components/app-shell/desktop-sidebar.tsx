@@ -1,0 +1,66 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useT } from "@/lib/i18n/language-context";
+import { primaryNav, secondaryNav } from "./nav-items";
+import { cn } from "@/lib/utils";
+import { useCurrentProfile } from "@/lib/queries/profile";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+export function DesktopSidebar() {
+  const pathname = usePathname();
+  const { t } = useT();
+  const { profile, user } = useCurrentProfile();
+  const displayName = profile
+    ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || user?.email || "Student"
+    : user?.email ?? "…";
+
+  const items = [...primaryNav.slice(0, 4), ...secondaryNav];
+
+  return (
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-card px-4 py-6 md:flex">
+      <Link href="/app/dashboard" className="mb-8 flex items-center gap-2 px-2">
+        <span className="flex size-9 items-center justify-center rounded-lg bg-ink font-headline text-sm font-bold text-paper">
+          L+
+        </span>
+        <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
+      </Link>
+
+      <nav className="flex-1 space-y-1">
+        {items.map(({ href, labelKey, icon: Icon }) => {
+          const active = pathname === href || pathname.startsWith(`${href}/`);
+          return (
+            <Link
+              key={href + labelKey}
+              href={href}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                active ? "bg-ink text-paper" : "text-foreground hover:bg-muted",
+              )}
+            >
+              <Icon className="size-4.5 size-[18px]" />
+              {t(labelKey)}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <Link
+        href="/app/settings"
+        className="flex items-center gap-3 rounded-lg border border-border p-3"
+      >
+        <Avatar className="size-9">
+          {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={displayName} />}
+          <AvatarFallback>{displayName.charAt(0).toUpperCase()}</AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{displayName}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {profile ? `${profile.xp.toLocaleString()} XP` : " "}
+          </p>
+        </div>
+      </Link>
+    </aside>
+  );
+}

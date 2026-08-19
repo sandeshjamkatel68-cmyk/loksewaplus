@@ -1,0 +1,62 @@
+import type { NextConfig } from "next";
+
+// Supabase project host, derived from the same public URL the client
+// already uses — needed in CSP connect-src/img-src (REST + Realtime
+// websocket + Storage-served avatar images all live on this origin).
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const supabaseHost = supabaseUrl.replace(/^https?:\/\//, "");
+
+// Next.js App Router streams RSC payloads via inline <script> tags that
+// differ per request, so a hash-based script-src can't allow them —
+// only 'unsafe-inline' (static rendering, kept) or per-request nonces
+// (would force every page dynamic — rejected, see next.config.ts
+// commit notes). React's own output-escaping remains the primary XSS
+// defense either way; this app also loads no third-party scripts, the
+// main thing 'unsafe-inline' would otherwise expose.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: https://${supabaseHost}`,
+  "font-src 'self'",
+  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost}`,
+  "frame-src 'none'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+];
+
+// CSP and HSTS are production-only:
+// - Next dev's Fast Refresh relies on eval() and injects its own
+//   inline scripts, which the strict script-src below would block.
+// - HSTS pins the browser to HTTPS-only for this host for up to two
+//   years — sending it in dev would make http://localhost:3000
+//   permanently redirect to a nonexistent https origin until manually
+//   cleared in the browser.
+if (process.env.NODE_ENV === "production") {
+  securityHeaders.push(
+    { key: "Content-Security-Policy", value: csp },
+    { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  );
+}
+
+const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
+    ];
+  },
+};
+
+export default nextConfig;

@@ -1,0 +1,261 @@
+import { useEffect } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createClient } from "@/lib/supabase/client";
+import { useCurrentProfile } from "@/lib/queries/profile";
+
+function generateJoinCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no ambiguous chars
+  return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+}
+
+export function useMyGroups() {
+  const { user } = useCurrentProfile();
+
+  return useQuery({
+    queryKey: ["my-groups", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const supabase = createClient();
+
+      const { data: memberships, error } = await supabase
+        .from("group_members")
+        .select("group_id, study_groups(id, name, slug, join_code)")
+        .eq("user_id", user!.id);
+      if (error) throw error;
+
+      const groups = memberships.map((m) => m.study_groups as unknown as {
+        id: string; name: string; slug: string; join_code: string;
+      });
+
+      const results = await Promise.all(
+        groups.map(async (g) => {
+          const { count } = await supabase
+            .from("group_members")
+            .select("*", { count: "exact", head: true })
+            .eq("group_id", g.id);
+          const { data: lastMsg } = await supabase
+            .from("group_messages")
+            .select("body")
+            .eq("group_id", g.id)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          return { ...g, memberCount: count ?? 0, lastMessage: lastMsg?.body ?? null };
+        }),
+      );
+
+      return results;
+    },
+  });
+}
+
+export function useCreateGroup() {
+  const { user } = useCurrentProfile();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: { name: string }) => {
+      if (!user) throw new Error("Not signed in");
+      const supabase = createClient();
+      const slug = input.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Date.now().toString(36);
+
+      const { data: group, error } = await supabase
+        .from("study_groups")
+        .insert({ name: input.name, slug, owner_id: user.id, join_code: generateJoinCode() })
+        .select()
+        .single();
+      if (error) throw error;
+
+      const { error: memberErr } = await supabase
+        .from("group_members")
+        .insert({ group_id: group.id, user_id: user.id, role: "owner" });
+      if (memberErr) throw memberErr;
+
+      return group;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["my-groups"] }),
+  });
+}
+
+export function useJoinGroup() {
+  const { user } = useCurrentProfile();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: { joinCode: string }) => {
+      if (!user) throw new Error("Not signed in");
+      const supabase = createClient();
+
+      const { data: group, error: findErr } = await supabase
+        .from("study_groups")
+        .select("id")
+        .eq("join_code", input.joinCode.trim().toUpperCase())
+        .maybeSingle();
+      if (findErr) throw findErr;
+      if (!group) throw new Error("No group found with that code.");
+
+      const { error } = await supabase
+        .from("group_members")
+        .insert({ group_id: group.id, user_id: user.id, role: "member" });
+      if (error) {
+        if (error.code === "23505") throw new Error("You're already in this group.");
+        throw error;
+      }
+
+      return group;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["my-groups"] }),
+  });
+}
+
+export function useGroup(groupId: string) {
+  return useQuery({
+    queryKey: ["group", groupId],
+    enabled: !!groupId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data: group, error } = await supabase.from("study_groups").select("*").eq("id", groupId).single();
+      if (error) throw error;
+
+      const { count } = await supabase
+        .from("group_members")
+        .select("*", { count: "exact", head: true })
+        .eq("group_id", groupId);
+
+      return { ...group, memberCount: count ?? 0 };
+    },
+  });
+}
+
+type GroupMessage = {
+  id: string;
+  group_id: string;
+  user_id: string;
+  body: string | null;
+  created_at: string;
+  author?: { first_name: string | null; last_name: string | null } | null;
+};
+
+export function useGroupMessages(groupId: string) {
+  const queryClient = useQueryClient();
+  const queryKey = ["group-messages", groupId];
+
+  const query = useQuery({
+    queryKey,
+    enabled: !!groupId,
+    queryFn: async (): Promise<GroupMessage[]> => {
+      const supabase = createClient();
+      const { data: messages, error } = await supabase
+        .from("group_messages")
+        .select("*")
+        .eq("group_id", groupId)
+        .order("created_at", { ascending: true })
+        .limit(100);
+      if (error) throw error;
+
+      const userIds = [...new Set(messages.map((m) => m.user_id))];
+      const { data: authors } = userIds.length
+        ? await supabase.from("profiles").select("id, first_name, last_name").in("id", userIds)
+        : { data: [] as { id: string; first_name: string | null; last_name: string | null }[] };
+      const authorMap = new Map((authors ?? []).map((a) => [a.id, a]));
+
+      return messages.map((m) => ({ ...m, author: authorMap.get(m.user_id) ?? null }));
+    },
+  });
+
+  useEffect(() => {
+    if (!groupId) return;
+    const supabase = createClient();
+    let cancelled = false;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    // Realtime's Postgres Changes authorization needs realtime.setAuth()
+    // to have run (wired up async via onAuthStateChange) before the
+    // channel joins — otherwise RLS evaluates the subscription as
+    // anonymous and silently drops every event with no error. Waiting
+    // for a real session here avoids that race.
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (cancelled || !session) return;
+      // Belt-and-suspenders: set it explicitly rather than trusting the
+      // internal onAuthStateChange listener already fired by this point.
+      supabase.realtime.setAuth(session.access_token);
+
+      channel = supabase
+        .channel(`group-messages-${groupId}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "group_messages", filter: `group_id=eq.${groupId}` },
+          async (payload) => {
+            const newMessage = payload.new as GroupMessage;
+            const { data: author } = await supabase
+              .from("profiles")
+              .select("first_name, last_name")
+              .eq("id", newMessage.user_id)
+              .single();
+
+            queryClient.setQueryData<GroupMessage[]>(queryKey, (prev) => {
+              if (!prev) return prev;
+              if (prev.some((m) => m.id === newMessage.id)) return prev;
+              return [...prev, { ...newMessage, author }];
+            });
+          },
+        )
+        .subscribe();
+    });
+
+    return () => {
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groupId]);
+
+  return query;
+}
+
+export function useSendMessage(groupId: string) {
+  const { user } = useCurrentProfile();
+
+  return useMutation({
+    mutationFn: async (body: string) => {
+      if (!user) throw new Error("Not signed in");
+      const supabase = createClient();
+      const { error } = await supabase.from("group_messages").insert({ group_id: groupId, user_id: user.id, body });
+      if (error) throw error;
+    },
+  });
+}
+
+export function useGroupResources(groupId: string) {
+  return useQuery({
+    queryKey: ["group-resources", groupId],
+    enabled: !!groupId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("group_resources")
+        .select("*")
+        .eq("group_id", groupId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useGroupSharedQuestions(groupId: string) {
+  return useQuery({
+    queryKey: ["group-shared-questions", groupId],
+    enabled: !!groupId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("group_shared_questions")
+        .select("*, questions(question_en, question_ne)")
+        .eq("group_id", groupId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+}

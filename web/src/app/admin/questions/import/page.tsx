@@ -1,0 +1,355 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { AlertTriangle, Check, Download, Loader2, Upload } from "lucide-react";
+import { AdminShell } from "@/components/admin/admin-shell";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import {
+  IMPORT_FIELDS,
+  errorsToCsv,
+  guessMapping,
+  parseImportFile,
+  useCommitImport,
+  validateRows,
+  type ImportField,
+  type MappedQuestion,
+  type ParsedFile,
+  type ValidationError,
+} from "@/lib/queries/admin/import";
+
+const steps = ["Upload", "Map columns", "Validate", "Commit"];
+
+const FIELD_LABELS: Record<ImportField, string> = {
+  question_en: "Question EN *",
+  question_ne: "Question NE *",
+  type: "Type",
+  option_a_en: "Option A EN *",
+  option_a_ne: "Option A NE *",
+  option_b_en: "Option B EN *",
+  option_b_ne: "Option B NE *",
+  option_c_en: "Option C EN",
+  option_c_ne: "Option C NE",
+  option_d_en: "Option D EN",
+  option_d_ne: "Option D NE",
+  correct_answer: "Correct Answer *",
+  explanation_en: "Explanation EN",
+  explanation_ne: "Explanation NE",
+  difficulty: "Difficulty *",
+  marks: "Marks *",
+  negative_marks: "Negative Marks",
+  category: "Category *",
+  level: "Level *",
+  subject: "Subject *",
+  topic: "Topic *",
+  source: "Source",
+};
+
+export default function ImportWizardPage() {
+  const [step, setStep] = useState(0);
+  const [file, setFile] = useState<File | null>(null);
+  const [parsed, setParsed] = useState<ParsedFile | null>(null);
+  const [mapping, setMapping] = useState<Partial<Record<ImportField, string>>>({});
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [validation, setValidation] = useState<{ valid: MappedQuestion[]; errors: ValidationError[] } | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [commitResult, setCommitResult] = useState<{ successCount: number; created: Record<string, string[]> } | null>(null);
+  const [commitError, setCommitError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const commitImport = useCommitImport();
+
+  const canGoNext =
+    (step === 0 && !!parsed) ||
+    (step === 1 && ["question_en", "question_ne", "option_a_en", "option_a_ne", "option_b_en", "option_b_ne", "correct_answer", "difficulty", "marks", "category", "level", "subject", "topic"].every((f) => !!mapping[f as ImportField])) ||
+    step === 2;
+
+  async function handleFile(f: File) {
+    setFile(f);
+    setParseError(null);
+    try {
+      const result = await parseImportFile(f);
+      setParsed(result);
+      setMapping(guessMapping(result.headers));
+    } catch {
+      setParsed(null);
+      setParseError("Could not parse this file. Make sure it's a valid CSV or Excel file.");
+    }
+  }
+
+  function goToValidate() {
+    if (!parsed) return;
+    setValidation(validateRows(parsed.rows, mapping));
+    setStep(2);
+  }
+
+  async function handleCommit() {
+    if (!validation || !file) return;
+    setCommitError(null);
+    setProgress({ done: 0, total: validation.valid.length });
+    try {
+      const result = await commitImport.mutateAsync({
+        filename: file.name,
+        rows: validation.valid,
+        totalRowCount: parsed?.rows.length ?? validation.valid.length,
+        errorCount: validation.errors.length,
+        onProgress: setProgress,
+      });
+      setCommitResult({ successCount: result.successCount, created: result.created as Record<string, string[]> });
+      setStep(3);
+    } catch (e) {
+      setCommitError((e as Error).message);
+    }
+  }
+
+  function downloadErrorReport() {
+    if (!validation) return;
+    const csv = errorsToCsv(validation.errors);
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "import-errors.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const previewRows = useMemo(() => parsed?.rows.slice(0, 10) ?? [], [parsed]);
+
+  return (
+    <AdminShell title="Import Question Bank">
+      <Card className="mb-5 p-5">
+        <div className="mb-6 flex items-center">
+          {steps.map((label, i) => (
+            <div key={label} className="flex flex-1 items-center last:flex-none">
+              <div className="flex flex-col items-center gap-1.5">
+                <span
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-full border-2 font-data text-xs font-semibold",
+                    i < step ? "border-correct bg-correct text-white" : i === step ? "border-secondary text-secondary" : "border-border text-muted-foreground",
+                  )}
+                >
+                  {i < step ? <Check className="size-4" /> : i + 1}
+                </span>
+                <span className="text-xs font-medium">{label}</span>
+              </div>
+              {i < steps.length - 1 && (
+                <span className={cn("mx-2 h-0.5 flex-1", i < step ? "bg-correct" : "bg-border")} />
+              )}
+            </div>
+          ))}
+        </div>
+
+        {step === 0 && (
+          <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
+            <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-border p-8 text-center">
+              <Upload className="size-8 text-muted-foreground" />
+              <p className="text-sm font-medium">Drop your CSV or Excel file here</p>
+              <p className="text-xs text-muted-foreground">Supported formats: .csv, .xls, .xlsx</p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,.xls,.xlsx"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleFile(f);
+                }}
+              />
+              <Button size="sm" className="mt-2" onClick={() => fileInputRef.current?.click()}>
+                Browse Files
+              </Button>
+              <a href="/question-import-template.csv" download className="mt-1 text-xs text-secondary">
+                Download the template file
+              </a>
+              {parseError && <p className="mt-2 text-xs text-wrong">{parseError}</p>}
+              {file && parsed && (
+                <Card className="mt-3 w-full p-3 text-left text-xs">
+                  <p className="font-medium">{file.name}</p>
+                  <p className="mt-1 flex items-center gap-1 text-correct">
+                    <Check className="size-3" /> {parsed.rows.length.toLocaleString()} rows detected
+                  </p>
+                </Card>
+              )}
+            </div>
+            <Card className="overflow-x-auto p-0">
+              <p className="border-b border-border p-3 text-sm font-semibold">
+                Data Preview {parsed ? `· Showing first ${previewRows.length} of ${parsed.rows.length} rows` : ""}
+              </p>
+              {!parsed && <p className="p-4 text-sm text-muted-foreground">Upload a file to preview its rows.</p>}
+              {parsed && (
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border text-left text-muted-foreground">
+                      <th className="p-2">#</th>
+                      {parsed.headers.slice(0, 5).map((h) => (
+                        <th key={h} className="p-2">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {previewRows.map((r, i) => (
+                      <tr key={i} className="border-b border-border last:border-0">
+                        <td className="p-2">{i + 1}</td>
+                        {parsed.headers.slice(0, 5).map((h) => (
+                          <td key={h} className="max-w-[160px] truncate p-2">{r[h]}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Card>
+          </div>
+        )}
+
+        {step === 1 && parsed && (
+          <div>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Map each application field to a column from your file. Fields marked * are required.
+            </p>
+            <Card className="p-0">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs uppercase text-muted-foreground">
+                    <th className="p-3">Application field</th><th className="p-3">File column</th><th className="p-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {IMPORT_FIELDS.map((field) => {
+                    const isRequired = FIELD_LABELS[field].includes("*");
+                    const value = mapping[field] ?? "";
+                    const ok = !!value || !isRequired;
+                    return (
+                      <tr key={field} className="border-b border-border last:border-0">
+                        <td className="p-3 font-medium">{FIELD_LABELS[field]}</td>
+                        <td className="p-3">
+                          <select
+                            className="w-full max-w-[220px] rounded-lg border border-input bg-surface px-2 py-1.5 font-data text-xs"
+                            value={value}
+                            onChange={(e) =>
+                              setMapping((m) => ({ ...m, [field]: e.target.value || undefined }))
+                            }
+                          >
+                            <option value="">-- Select column --</option>
+                            {parsed.headers.map((h) => (
+                              <option key={h} value={h}>{h}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="p-3">
+                          {ok ? <Check className="size-4 text-correct" /> : <AlertTriangle className="size-4 text-flag" />}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Card>
+          </div>
+        )}
+
+        {step === 2 && validation && (
+          <div>
+            <div className="mb-4 flex gap-3">
+              <Badge variant="success">{validation.valid.length} valid</Badge>
+              <Badge variant="danger">{validation.errors.length} errors</Badge>
+              {validation.errors.length > 0 && (
+                <Button variant="outlined" size="sm" className="ml-auto" onClick={downloadErrorReport}>
+                  <Download className="size-3.5" /> Download error report
+                </Button>
+              )}
+            </div>
+            <Card className="max-h-96 overflow-y-auto p-0">
+              {validation.errors.length === 0 ? (
+                <p className="p-4 text-sm text-muted-foreground">No validation errors — every row is ready to import.</p>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-left text-xs uppercase text-muted-foreground">
+                      <th className="p-3">Row #</th><th className="p-3">Field</th><th className="p-3">Error</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {validation.errors.map((e, i) => (
+                      <tr key={i} className="border-b border-border last:border-0">
+                        <td className="p-3">{e.row}</td>
+                        <td className="p-3 font-data">{e.field}</td>
+                        <td className="p-3 text-wrong">{e.message}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Card>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div>
+            {commitError && (
+              <Card className="mb-4 flex items-center gap-2 border-wrong/30 bg-wrong/5 p-4">
+                <AlertTriangle className="size-4 text-wrong" />
+                <p className="text-sm text-wrong">{commitError}</p>
+              </Card>
+            )}
+            {!commitResult && !commitError && (
+              <Card className="flex flex-col items-center gap-3 p-10 text-center">
+                <Loader2 className="size-6 animate-spin text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  Importing {progress ? `${progress.done} / ${progress.total}` : "questions"}...
+                </p>
+              </Card>
+            )}
+            {commitResult && (
+              <>
+                <Card className="mb-4 flex items-center gap-2 border-correct/30 bg-correct/5 p-4">
+                  <Check className="size-4 text-correct" />
+                  <div>
+                    <p className="text-sm font-semibold text-correct">Import complete</p>
+                    <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported as drafts.</p>
+                  </div>
+                </Card>
+                <p className="mb-2 text-sm font-semibold">Taxonomy summary</p>
+                <p className="text-sm text-muted-foreground">
+                  Created {commitResult.created.categories.length} categories, {commitResult.created.levels.length} levels,{" "}
+                  {commitResult.created.subjects.length} subjects, {commitResult.created.topics.length} topics.
+                </p>
+                {(["categories", "levels", "subjects", "topics"] as const).map(
+                  (k) =>
+                    commitResult.created[k].length > 0 && (
+                      <p key={k} className="mt-1 text-xs text-muted-foreground">
+                        <span className="font-medium capitalize">{k}:</span> {commitResult.created[k].join(", ")}
+                      </p>
+                    ),
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        <div className="mt-6 flex justify-between">
+          <Button variant="outlined" disabled={step === 0 || step === 3} onClick={() => setStep((s) => Math.max(0, s - 1))}>
+            Back
+          </Button>
+          {step < 2 && (
+            <Button disabled={!canGoNext} onClick={() => (step === 1 ? goToValidate() : setStep((s) => s + 1))}>
+              Next: {steps[step + 1]}
+            </Button>
+          )}
+          {step === 2 && (
+            <Button disabled={validation?.valid.length === 0 || commitImport.isPending} onClick={handleCommit}>
+              {commitImport.isPending && <Loader2 className="size-4 animate-spin" />} Commit import
+            </Button>
+          )}
+          {step === 3 && commitResult && (
+            <Button asChild>
+              <a href="/admin/questions">Go to review queue</a>
+            </Button>
+          )}
+        </div>
+      </Card>
+    </AdminShell>
+  );
+}

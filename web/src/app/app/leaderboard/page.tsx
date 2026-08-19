@@ -1,0 +1,129 @@
+"use client";
+
+import { useState } from "react";
+import { Loader2, Trophy } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLeaderboard } from "@/lib/queries/leaderboard";
+import { cn } from "@/lib/utils";
+
+export default function LeaderboardPage() {
+  const [scope, setScope] = useState("global");
+  const [period, setPeriod] = useState("all");
+  const { data, isLoading } = useLeaderboard(scope, period);
+
+  const supported = scope === "global" && period === "all";
+  const rows = data?.rows ?? [];
+  const top3 = rows.slice(0, 3);
+  const rest = rows.slice(3);
+  const me = data?.me;
+  const meInTop = me && rows.some((r) => r.id === me.id);
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <div className="flex items-center justify-between">
+        <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Rankings</h1>
+        <Trophy className="size-6 text-flag" />
+      </div>
+
+      <Tabs value={scope} onValueChange={setScope}>
+        <TabsList>
+          <TabsTrigger value="global">Global</TabsTrigger>
+          <TabsTrigger value="category">Category</TabsTrigger>
+          <TabsTrigger value="level">Level</TabsTrigger>
+          <TabsTrigger value="institution">Institution</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      <Tabs value={period} onValueChange={setPeriod}>
+        <TabsList>
+          <TabsTrigger value="today">Today</TabsTrigger>
+          <TabsTrigger value="week">This week</TabsTrigger>
+          <TabsTrigger value="month">This month</TabsTrigger>
+          <TabsTrigger value="all">All time</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {!supported && (
+        <Card className="p-6 text-center text-sm text-muted-foreground">
+          This ranking view isn&apos;t available yet — only the global, all-time leaderboard is live so
+          far.
+        </Card>
+      )}
+
+      {supported && isLoading && (
+        <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Loading rankings...
+        </div>
+      )}
+
+      {supported && !isLoading && rows.length === 0 && (
+        <Card className="p-6 text-center text-sm text-muted-foreground">
+          No one has earned XP yet — be the first!
+        </Card>
+      )}
+
+      {supported && !isLoading && rows.length > 0 && (
+        <>
+          {/* Podium — adapts to however many real entries exist (1-3),
+              rather than always reserving 3 grid slots and leaving
+              phantom empty columns when fewer users have any XP yet. */}
+          <Card className="flex items-end justify-center gap-6 bg-ink p-6 text-paper sm:gap-10">
+            {(top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3).map((entry) => {
+              if (!entry) return null;
+              const isFirst = entry.rank === 1;
+              return (
+                <div key={entry.id} className="flex flex-col items-center gap-2">
+                  <Avatar className={cn("border-2", isFirst ? "size-16 border-flag" : "size-12 border-paper/30")}>
+                    <AvatarFallback className="bg-white/10 text-paper">{entry.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <Badge
+                    className={cn("border-white/20 bg-transparent", isFirst ? "text-flag" : "text-paper")}
+                  >
+                    #{entry.rank}
+                  </Badge>
+                  <p className="text-center text-sm font-semibold">{entry.name}</p>
+                  <p className="font-data text-xs text-flag">{entry.xp.toLocaleString()} XP</p>
+                </div>
+              );
+            })}
+          </Card>
+
+          <div className="space-y-2">
+            {rest.map((entry) => (
+              <Card
+                key={entry.id}
+                className={cn("flex items-center gap-3 p-3", me?.id === entry.id && "border-2 border-secondary")}
+              >
+                <span className="w-6 text-center font-data text-sm text-muted-foreground">{entry.rank}</span>
+                <Avatar className="size-9">
+                  <AvatarFallback>{entry.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{entry.name}</p>
+                </div>
+                <p className="font-data text-sm font-semibold">{entry.xp.toLocaleString()} XP</p>
+              </Card>
+            ))}
+
+            {me && !meInTop && (
+              <Card className="flex items-center gap-3 border-2 border-secondary p-3">
+                <span className="w-6 text-center font-data text-sm font-semibold text-secondary">{me.rank}</span>
+                <Avatar className="size-9">
+                  <AvatarFallback>{me.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{me.name}</p>
+                  <Badge variant="sindoor" className="mt-0.5">You</Badge>
+                </div>
+                <p className="font-data text-sm font-semibold">{me.xp.toLocaleString()} XP</p>
+              </Card>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

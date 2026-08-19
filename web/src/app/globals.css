@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand tokens — see design/Screenshot 073837 (style guide) */
+  --ink: #101b2d;
+  --paper: #f4f6f8;
+  --surface: #ffffff;
+  --sindoor: #c8102e;
+  --tertiary: #e0a800;
+  --correct: #0f8a5f;
+  --wrong: #c8102e;
+  --skipped: #94a3b8;
+  --flag: #e0a800;
+  --slate: #5a6b84;
+  --rule: #dde3ea;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--sindoor);
+  --secondary-foreground: #ffffff;
+  --muted: #e9edf1;
+  --muted-foreground: var(--slate);
+  --accent: var(--tertiary);
+  --accent-foreground: var(--ink);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--ink);
+  --radius: 0.75rem;
+}
+
+:root[data-theme="dark"] {
+  --background: #0b1220;
+  --foreground: #eef2f7;
+  --card: #1a2740;
+  --card-foreground: #eef2f7;
+  --primary: #eef2f7;
+  --primary-foreground: #101b2d;
+  --secondary: #e8455f;
+  --secondary-foreground: #ffffff;
+  --muted: #24334f;
+  --muted-foreground: #a9b7cc;
+  --accent: #f0b429;
+  --accent-foreground: #101b2d;
+  --border: #33445f;
+  --input: #33445f;
+  --ring: #eef2f7;
+}
+
+/*
+ * Deliberately NOT auto-switching on `prefers-color-scheme`. Every
+ * reference design is light-only; dark mode only activates when a user
+ * explicitly picks it in Settings (see lib/theme-context.tsx), which
+ * sets data-theme="dark" on <html>. Previously this block matched OS
+ * dark-mode preference unconditionally, silently dropping users with
+ * OS dark mode on into an unfinished, low-contrast theme they never
+ * asked for and had no way to turn off (Settings' theme buttons didn't
+ * actually do anything yet).
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sindoor: var(--sindoor);
+  --color-tertiary: var(--tertiary);
+  --color-correct: var(--correct);
+  --color-wrong: var(--wrong);
+  --color-skipped: var(--skipped);
+  --color-flag: var(--flag);
+  --color-slate: var(--slate);
+  --color-rule: var(--rule);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Poppins covers Latin only — Mukta (Devanagari-capable) is the
+     fallback so Nepali text doesn't drop to a random system font. No
+     italic anywhere: both are loaded with style: normal only. */
+  --font-headline: var(--font-poppins), var(--font-mukta), "Segoe UI", sans-serif;
+  --font-body: var(--font-poppins), var(--font-mukta), "Segoe UI", sans-serif;
+  --font-data: var(--font-plex-mono), "Consolas", monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+.font-headline {
+  font-family: var(--font-headline);
+}
+
+.font-data,
+.tabular-nums {
+  font-family: var(--font-data);
+}
+
+.lang-ne {
+  line-height: 1.75;
+}
+
+.lang-en {
+  line-height: 1.6;
+}
+
+* {
+  border-color: var(--border);
+}

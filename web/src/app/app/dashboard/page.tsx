@@ -1,0 +1,223 @@
+"use client";
+
+import Link from "next/link";
+import {
+  ArrowRight,
+  Bookmark,
+  ClipboardList,
+  Flame,
+  HelpCircle,
+  Loader2,
+  Radio,
+  Target,
+  Trophy,
+  Zap,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { StatCard } from "@/components/dashboard/stat-card";
+import { PerformanceChart } from "@/components/dashboard/performance-chart";
+import { useT } from "@/lib/i18n/language-context";
+import { useCurrentProfile } from "@/lib/queries/profile";
+import {
+  useContinueAttempt,
+  useDashboardNotices,
+  useDashboardStats,
+  useMistakeBankSummary,
+  useRecentPerformance,
+} from "@/lib/queries/dashboard";
+
+export default function DashboardPage() {
+  const { t, language } = useT();
+  const { profile, isLoading: profileLoading } = useCurrentProfile();
+  const { data: stats } = useDashboardStats();
+  const { data: mistakes } = useMistakeBankSummary();
+  const { data: performance } = useRecentPerformance();
+  const { data: continueAttempt } = useContinueAttempt();
+  const { data: notices } = useDashboardNotices();
+
+  const displayName = profile
+    ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Student"
+    : "";
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-3">
+      <div className="space-y-5 lg:col-span-2">
+        {/* Greeting strip */}
+        <div>
+          <p className={`font-headline text-2xl font-semibold sm:text-3xl ${language === "ne" ? "lang-ne" : "lang-en"}`}>
+            {profileLoading ? (
+              <Loader2 className="inline size-6 animate-spin text-muted-foreground" />
+            ) : (
+              <>
+                {t("dashboard.greeting")}, {displayName}
+              </>
+            )}
+          </p>
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+            {t("dashboard.subtitle")}
+            {(profile?.streak_days ?? 0) > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-flag/10 px-2 py-0.5 text-xs font-semibold text-flag">
+                <Flame className="size-3.5" /> {profile!.streak_days} day streak
+              </span>
+            )}
+          </p>
+        </div>
+
+        {/* Live room banner — rooms feature isn't wired to real data yet */}
+        <Card className="flex items-center justify-between border-ink bg-ink p-4 text-paper">
+          <div className="flex items-center gap-3">
+            <span className="relative flex size-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary opacity-75" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-secondary" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold">Live now — Kharidar Model Test</p>
+              <p className="text-xs text-paper/70">340 joined</p>
+            </div>
+          </div>
+          <Button asChild variant="inverted" size="sm">
+            <Link href="/app/rooms">Join room</Link>
+          </Button>
+        </Card>
+
+        {/* Continue where you left off — real, only shown if an in-progress attempt exists */}
+        {continueAttempt && (
+          <Card className="border-none bg-secondary p-5 text-secondary-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wide text-white/80">
+              Continue where you left off
+            </p>
+            <p className="mt-1 font-headline text-lg font-semibold">
+              {language === "ne"
+                ? (continueAttempt.attempt.question_sets as { title_ne: string })?.title_ne
+                : (continueAttempt.attempt.question_sets as { title_en: string })?.title_en}
+            </p>
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/25">
+              <div
+                className="h-full rounded-full bg-white"
+                style={{
+                  width: `${continueAttempt.total > 0 ? (continueAttempt.answered / continueAttempt.total) * 100 : 0}%`,
+                }}
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between text-sm">
+              <span>{continueAttempt.answered}/{continueAttempt.total}</span>
+              <Button asChild variant="inverted" size="sm">
+                <Link href={`/app/play/${continueAttempt.attempt.set_id}`}>Resume</Link>
+              </Button>
+            </div>
+          </Card>
+        )}
+
+        {/* Quick actions */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { href: "/app/exams", label: "Exams", icon: ClipboardList },
+            { href: "/app/play/daily", label: "Daily quiz", icon: HelpCircle },
+            { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
+            { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
+          ].map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href}>
+              <Card className="flex flex-col items-center justify-center gap-2 p-4 text-center hover:border-ink/40">
+                <Icon className="size-5 text-secondary" />
+                <span className="text-sm font-medium">{label}</span>
+              </Card>
+            </Link>
+          ))}
+        </div>
+
+        {/* Stats row */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard label={t("dashboard.examsTaken")} value={stats?.examsTaken ?? "—"} icon={<ClipboardList className="size-5" />} />
+          <StatCard label={t("dashboard.averageScore")} value={stats ? `${stats.averageScore}%` : "—"} icon={<Target className="size-5" />} />
+          <StatCard label="Global rank" value={stats ? `#${stats.globalRank}` : "—"} icon={<Trophy className="size-5" />} />
+          <StatCard label="Total XP" value={stats?.totalXp ?? "—"} icon={<Zap className="size-5" />} />
+        </div>
+
+        {/* Performance chart */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Your progress</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {performance && performance.length >= 2 ? (
+              <PerformanceChart data={performance} />
+            ) : (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                Complete a few more exams to see your trend here.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="space-y-5">
+        {/* Mistake bank */}
+        <Card className="border-flag/40 bg-flag/5 p-5">
+          <div className="flex items-center gap-2 text-flag">
+            <Target className="size-4" />
+            <p className="text-sm font-semibold">{t("dashboard.mistakeBank")}</p>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {mistakes
+              ? mistakes.unmasteredCount > 0
+                ? `${mistakes.unmasteredCount} questions you got wrong are waiting`
+                : "No unmastered mistakes right now — nice work"
+              : "Loading..."}
+          </p>
+          <Button asChild className="mt-4 w-full" disabled={!mistakes?.unmasteredCount}>
+            <Link href="/app/mistakes">{t("dashboard.practiceMistakes")}</Link>
+          </Button>
+        </Card>
+
+        {/* Notices */}
+        <Card>
+          <CardHeader className="flex-row items-center justify-between space-y-0">
+            <CardTitle>{t("dashboard.notices")}</CardTitle>
+            <Link href="/app/notices" className="text-sm font-medium text-secondary">
+              {t("common.viewAll")}
+            </Link>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {notices && notices.length === 0 && (
+              <p className="text-sm text-muted-foreground">No notices yet.</p>
+            )}
+            {notices?.map((n) => (
+              <div key={n.id} className="flex gap-2 border-b border-border pb-3 last:border-0 last:pb-0">
+                <span
+                  className={`mt-1.5 size-1.5 shrink-0 rounded-full ${n.priority === "high" ? "bg-secondary" : "bg-slate"}`}
+                />
+                <div>
+                  <p className="text-sm font-medium leading-snug">
+                    {language === "ne" ? n.title_ne : n.title_en}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(n.publish_at).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Live rooms card (secondary, desktop) — rooms feature not wired yet */}
+        <Card>
+          <CardHeader className="flex-row items-center gap-2 space-y-0">
+            <Radio className="size-4 text-secondary" />
+            <CardTitle>Upcoming rooms</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Morning Batch · Kharidar Prep starts in 2 hours.
+            </p>
+            <Button asChild variant="outlined" size="sm" className="mt-3">
+              <Link href="/app/rooms">
+                View rooms <ArrowRight className="size-3.5" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,159 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Loader2, Plus, Upload } from "lucide-react";
+import { AdminShell } from "@/components/admin/admin-shell";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useAdminQuestions, usePublishQuestion, useRetireQuestion } from "@/lib/queries/admin/questions";
+
+const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
+  published: "success",
+  in_review: "warning",
+  draft: "default",
+  retired: "danger",
+};
+
+export default function AdminQuestionsPage() {
+  return (
+    <Suspense>
+      <AdminQuestionsPageInner />
+    </Suspense>
+  );
+}
+
+function AdminQuestionsPageInner() {
+  const searchParams = useSearchParams();
+  const [status, setStatus] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
+
+  const { data: questions, isLoading } = useAdminQuestions({ status, difficulty, search });
+  const publish = usePublishQuestion();
+  const retire = useRetireQuestion();
+
+  return (
+    <AdminShell title="Questions">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          <Badge variant="outline" className="mr-2">{questions?.length ?? 0} shown</Badge>
+          Manage the central repository for all examination questions.
+        </p>
+        <div className="flex gap-2">
+          <Button asChild variant="outlined">
+            <Link href="/admin/questions/import">
+              <Upload className="size-4" /> Import CSV
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/admin/questions/new">
+              <Plus className="size-4" /> New question
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      <Card className="mb-4 flex flex-wrap gap-3 p-4">
+        <Input
+          placeholder="Search questions (English)..."
+          className="max-w-xs"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        {["", "draft", "in_review", "published", "retired"].map((s) => (
+          <Button
+            key={s || "all"}
+            variant={status === s ? "primary" : "outlined"}
+            size="sm"
+            onClick={() => setStatus(s)}
+          >
+            {s || "All statuses"}
+          </Button>
+        ))}
+        {["", "easy", "medium", "hard"].map((d) => (
+          <Button
+            key={d || "all-diff"}
+            variant={difficulty === d ? "primary" : "outlined"}
+            size="sm"
+            onClick={() => setDifficulty(d)}
+          >
+            {d || "All difficulties"}
+          </Button>
+        ))}
+      </Card>
+
+      {isLoading && (
+        <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Loading questions...
+        </div>
+      )}
+
+      {!isLoading && questions && questions.length === 0 && (
+        <Card className="p-6 text-center text-sm text-muted-foreground">
+          No questions match these filters.
+        </Card>
+      )}
+
+      {(publish.isError || retire.isError) && (
+        <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">
+          {(publish.error as Error)?.message || (retire.error as Error)?.message}
+        </Card>
+      )}
+
+      {!isLoading && questions && questions.length > 0 && (
+        <Card className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Question</TableHead>
+                <TableHead>Difficulty</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Marks</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {questions.map((q) => (
+                <TableRow key={q.id}>
+                  <TableCell>
+                    <p className="font-data text-xs text-muted-foreground">#{q.id.slice(0, 8)}</p>
+                    <p className="max-w-sm truncate font-medium">{q.question_en || q.question_ne}</p>
+                  </TableCell>
+                  <TableCell className="capitalize">{q.difficulty}</TableCell>
+                  <TableCell><Badge variant={statusVariant[q.status]}>{q.status}</Badge></TableCell>
+                  <TableCell>{q.marks}</TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      {q.status === "published" && (
+                        <Button size="sm" variant="outlined" onClick={() => retire.mutate(q.id)} disabled={retire.isPending}>
+                          Retire
+                        </Button>
+                      )}
+                      {q.status !== "published" && q.status !== "retired" && (
+                        <Button size="sm" variant="outlined" onClick={() => publish.mutate(q.id)} disabled={publish.isPending}>
+                          Publish
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+    </AdminShell>
+  );
+}

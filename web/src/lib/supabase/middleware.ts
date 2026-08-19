@@ -1,0 +1,77 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+const STAFF_ROLES = new Set(["staff", "reviewer", "admin"]);
+
+/**
+ * Refreshes the Supabase session cookie on every request so Server
+ * Components always see a valid (non-expired) session, and gates
+ * `/app/*` (any session) and `/admin/*` (staff/reviewer/admin role
+ * only) — the fix for `/admin` previously being open to anyone.
+ */
+export async function updateSession(request: NextRequest) {
+  let supabaseResponse = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          supabaseResponse = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options),
+          );
+        },
+      },
+    },
+  );
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname } = request.nextUrl;
+  const isAppRoute = pathname.startsWith("/app");
+  const isAdminRoute = pathname.startsWith("/admin");
+  const isMfaRoute = pathname.startsWith("/mfa");
+
+  if ((isAppRoute || isAdminRoute) && !user) {
+    const signInUrl = new URL("/signin", request.url);
+    signInUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(signInUrl);
+  }
+
+  if ((isAppRoute || isAdminRoute) && user && !isMfaRoute) {
+    // A user who has enrolled a TOTP factor but hasn't challenged it
+    // this session (aal1, next level aal2) must not reach any
+    // authenticated page until they do.
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal && aal.nextLevel === "aal2" && aal.nextLevel !== aal.currentLevel) {
+      return NextResponse.redirect(new URL("/mfa", request.url));
+    }
+  }
+
+  if (isAdminRoute && user) {
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+    if (!profile || !STAFF_ROLES.has(profile.role)) {
+      return NextResponse.redirect(new URL("/app/dashboard", request.url));
+    }
+
+    // MFA is mandatory for staff/reviewer/admin — a verified-role user
+    // with no factor at all gets routed to enroll before entering.
+    if (!isMfaRoute) {
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      const hasVerifiedFactor = factors?.totp.some((f) => f.status === "verified");
+      if (!hasVerifiedFactor) {
+        return NextResponse.redirect(new URL("/mfa?enroll=required", request.url));
+      }
+    }
+  }
+
+  return supabaseResponse;
+}

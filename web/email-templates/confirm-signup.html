@@ -1,0 +1,39 @@
+<!--
+  Paste into Supabase Dashboard → Authentication → Email Templates →
+  "Confirm signup". Uses Supabase's own template variables
+  ({{ .ConfirmationURL }}) — do not rename them.
+-->
+<div style="background-color:#f5f5f0;padding:32px 16px;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" style="max-width:480px;margin:0 auto;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e2dc;">
+    <tr>
+      <td style="background-color:#0b1220;padding:24px 32px;">
+        <span style="display:inline-block;width:32px;height:32px;background-color:#c8102e;color:#ffffff;border-radius:8px;text-align:center;line-height:32px;font-weight:bold;font-size:16px;">L+</span>
+        <span style="color:#ffffff;font-size:18px;font-weight:600;margin-left:10px;vertical-align:middle;">लोकसेवा Plus</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:32px;">
+        <h1 style="margin:0 0 8px;font-size:20px;color:#0b1220;">Confirm your email</h1>
+        <p style="margin:0 0 4px;font-size:15px;color:#44403c;line-height:1.5;">
+          इमेल पुष्टि गर्नुहोस् — तपाईंको खाता सक्रिय गर्न तलको बटन क्लिक गर्नुहोस्।
+        </p>
+        <p style="margin:0 0 24px;font-size:15px;color:#44403c;line-height:1.5;">
+          Welcome to Loksewa Plus. Click the button below to confirm your email address and activate your account.
+        </p>
+        <p style="text-align:center;margin:0 0 24px;">
+          <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#c8102e;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 28px;border-radius:8px;">
+            Confirm email address
+          </a>
+        </p>
+        <p style="margin:0;font-size:13px;color:#78716c;line-height:1.5;">
+          If you didn't create an account with Loksewa Plus, you can safely ignore this email.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:16px 32px;background-color:#f5f5f0;border-top:1px solid #e2e2dc;">
+        <p style="margin:0;font-size:12px;color:#a8a29e;">Loksewa Plus — Bilingual Loksewa exam preparation.</p>
+      </td>
+    </tr>
+  </table>
+</div>

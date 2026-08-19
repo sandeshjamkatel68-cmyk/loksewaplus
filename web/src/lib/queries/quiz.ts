@@ -1,0 +1,289 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { createClient } from "@/lib/supabase/client";
+import { useCurrentProfile } from "@/lib/queries/profile";
+
+export type RunnerQuestion = {
+  id: string;
+  type: string;
+  questionEn: string;
+  questionNe: string;
+  difficulty: string;
+  marks: number;
+  options: { id: string; label: string; textEn: string; textNe: string }[];
+};
+
+export function useSetWithQuestions(setId: string) {
+  return useQuery({
+    queryKey: ["set-with-questions", setId],
+    queryFn: async () => {
+      const supabase = createClient();
+
+      const { data: set, error: setErr } = await supabase
+        .from("question_sets")
+        .select("*")
+        .eq("id", setId)
+        .single();
+      if (setErr) throw setErr;
+
+      const { data: setQuestions, error: sqErr } = await supabase
+        .from("set_questions")
+        .select("sort_order, marks_override, questions(*)")
+        .eq("set_id", setId)
+        .order("sort_order");
+      if (sqErr) throw sqErr;
+
+      const questionIds = setQuestions.map((sq) => (sq.questions as { id: string }).id);
+      const { data: options, error: optErr } = await supabase
+        .from("question_options_public")
+        .select("*")
+        .in("question_id", questionIds)
+        .order("sort_order");
+      if (optErr) throw optErr;
+
+      const questions: RunnerQuestion[] = setQuestions.map((sq) => {
+        const q = sq.questions as {
+          id: string;
+          type: string;
+          question_en: string;
+          question_ne: string;
+          difficulty: string;
+          marks: number;
+        };
+        return {
+          id: q.id,
+          type: q.type,
+          questionEn: q.question_en,
+          questionNe: q.question_ne,
+          difficulty: q.difficulty,
+          marks: sq.marks_override ?? q.marks,
+          options: options
+            .filter((o) => o.question_id === q.id)
+            .map((o) => ({ id: o.id, label: o.label, textEn: o.text_en, textNe: o.text_ne })),
+        };
+      });
+
+      return { set, questions };
+    },
+    enabled: !!setId,
+  });
+}
+
+export function useOrCreateAttempt(setId: string) {
+  const { user } = useCurrentProfile();
+
+  return useQuery({
+    queryKey: ["attempt-for-set", setId, user?.id],
+    enabled: !!setId && !!user,
+    queryFn: async () => {
+      const supabase = createClient();
+
+      const { data: existing, error: findErr } = await supabase
+        .from("attempts")
+        .select("*")
+        .eq("user_id", user!.id)
+        .eq("set_id", setId)
+        .eq("status", "in_progress")
+        .order("started_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (findErr) throw findErr;
+
+      let attempt = existing;
+
+      if (!attempt) {
+        const { data: created, error: createErr } = await supabase
+          .from("attempts")
+          .insert({ user_id: user!.id, set_id: setId, status: "in_progress" })
+          .select("*")
+          .single();
+        if (createErr) throw createErr;
+        attempt = created;
+
+        // Pre-seed one attempt_answers row per question so unanswered
+        // questions still get graded as "skipped" instead of vanishing
+        // from submit_attempt's loop entirely.
+        const { data: setQuestions, error: sqErr } = await supabase
+          .from("set_questions")
+          .select("question_id")
+          .eq("set_id", setId);
+        if (sqErr) throw sqErr;
+
+        const { error: seedErr } = await supabase.from("attempt_answers").insert(
+          setQuestions.map((sq) => ({ attempt_id: attempt!.id, question_id: sq.question_id })),
+        );
+        if (seedErr) throw seedErr;
+      }
+
+      const { data: answers, error: answersErr } = await supabase
+        .from("attempt_answers")
+        .select("question_id, selected_option_ids, is_bookmarked, subjective_answer")
+        .eq("attempt_id", attempt.id);
+      if (answersErr) throw answersErr;
+
+      return { attempt, answers };
+    },
+  });
+}
+
+export function useSaveAnswer(attemptId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ questionId, optionId }: { questionId: string; optionId: string }) => {
+      if (!attemptId) return;
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("attempt_answers")
+        .upsert(
+          { attempt_id: attemptId, question_id: questionId, selected_option_ids: [optionId] },
+          { onConflict: "attempt_id,question_id" },
+        );
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
+  });
+}
+
+export function useSaveSubjectiveAnswer(attemptId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ questionId, answer }: { questionId: string; answer: string }) => {
+      if (!attemptId) return;
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("attempt_answers")
+        .upsert(
+          { attempt_id: attemptId, question_id: questionId, subjective_answer: answer },
+          { onConflict: "attempt_id,question_id" },
+        );
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
+  });
+}
+
+export function useClearAnswer(attemptId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ questionId }: { questionId: string }) => {
+      if (!attemptId) return;
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("attempt_answers")
+        .upsert(
+          { attempt_id: attemptId, question_id: questionId, selected_option_ids: [] },
+          { onConflict: "attempt_id,question_id" },
+        );
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
+  });
+}
+
+export function useToggleBookmark(attemptId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ questionId, bookmarked }: { questionId: string; bookmarked: boolean }) => {
+      if (!attemptId) return;
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("attempt_answers")
+        .upsert(
+          { attempt_id: attemptId, question_id: questionId, is_bookmarked: bookmarked },
+          { onConflict: "attempt_id,question_id" },
+        );
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
+  });
+}
+
+export function useSubmitAttempt() {
+  return useMutation({
+    mutationFn: async (attemptId: string) => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("submit_attempt", { p_attempt_id: attemptId });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useAttemptResult(attemptId: string) {
+  return useQuery({
+    queryKey: ["attempt-result", attemptId],
+    enabled: !!attemptId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data: attempt, error } = await supabase
+        .from("attempts")
+        .select("*, question_sets(title_en, title_ne, pass_percentage)")
+        .eq("id", attemptId)
+        .single();
+      if (error) throw error;
+
+      const { count: bookmarkedCount } = await supabase
+        .from("attempt_answers")
+        .select("*", { count: "exact", head: true })
+        .eq("attempt_id", attemptId)
+        .eq("is_bookmarked", true);
+
+      let comparisonAvg: number | null = null;
+      if (attempt.set_id) {
+        const { data: others } = await supabase
+          .from("attempts")
+          .select("percentage")
+          .eq("set_id", attempt.set_id)
+          .neq("id", attemptId)
+          .in("status", ["submitted", "evaluated"]);
+        if (others && others.length > 0) {
+          comparisonAvg =
+            others.reduce((sum, o) => sum + (o.percentage ?? 0), 0) / others.length;
+        }
+      }
+
+      return { attempt, comparisonAvg, bookmarkedCount: bookmarkedCount ?? 0 };
+    },
+  });
+}
+
+export function useToggleUserBookmark() {
+  const { user } = useCurrentProfile();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ questionId, bookmarked }: { questionId: string; bookmarked: boolean }) => {
+      if (!user) return;
+      const supabase = createClient();
+      if (bookmarked) {
+        const { error } = await supabase
+          .from("user_bookmarks")
+          .upsert({ user_id: user.id, question_id: questionId }, { onConflict: "user_id,question_id" });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("user_bookmarks")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("question_id", questionId);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
+      queryClient.invalidateQueries({ queryKey: ["bookmarked-question-ids"] });
+    },
+  });
+}
+
+export function useAttemptReview(attemptId: string) {
+  return useQuery({
+    queryKey: ["attempt-review", attemptId],
+    enabled: !!attemptId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("get_attempt_review", { p_attempt_id: attemptId });
+      if (error) throw error;
+      return data;
+    },
+  });
+}

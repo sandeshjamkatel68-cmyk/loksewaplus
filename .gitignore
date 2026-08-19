@@ -1,0 +1,4 @@
+# Next.js app lives in web/ — its own .gitignore covers node_modules,
+# .next, .env*, etc. This root file catches anything outside it.
+.DS_Store
+Thumbs.db

@@ -1,0 +1,62 @@
+import { Check, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export type OMRState = "default" | "selected" | "correct" | "wrong" | "disabled";
+
+const letterClasses: Record<OMRState, string> = {
+  default: "border-border text-foreground bg-transparent",
+  selected: "border-ink bg-ink text-paper",
+  correct: "border-correct bg-correct text-white",
+  wrong: "border-wrong bg-wrong text-white",
+  disabled: "border-border text-muted-foreground bg-transparent",
+};
+
+const rowClasses: Record<OMRState, string> = {
+  default: "border-border hover:border-ink/40",
+  selected: "border-ink/60 bg-ink/5",
+  correct: "border-correct/50 bg-correct/10",
+  wrong: "border-wrong/50 bg-wrong/10",
+  disabled: "border-border opacity-60",
+};
+
+export function OMRBubble({
+  letter,
+  label,
+  sublabel,
+  state = "default",
+  onClick,
+  className,
+}: {
+  letter: string;
+  label: string;
+  sublabel?: string;
+  state?: OMRState;
+  onClick?: () => void;
+  className?: string;
+}) {
+  const Comp = onClick ? "button" : "div";
+  return (
+    <Comp
+      type={onClick ? "button" : undefined}
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-colors sm:p-4",
+        rowClasses[state],
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-full border-2 font-data text-sm font-semibold",
+          letterClasses[state],
+        )}
+      >
+        {state === "correct" ? <Check className="size-4" /> : state === "wrong" ? <X className="size-4" /> : letter}
+      </span>
+      <span className="flex-1">
+        <span className="block text-[15px] font-medium">{label}</span>
+        {sublabel && <span className="block text-sm text-muted-foreground">{sublabel}</span>}
+      </span>
+    </Comp>
+  );
+}
