@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins, Mukta, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n/language-context";
@@ -46,6 +46,18 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Loksewa Plus",
   description: "Bilingual Loksewa exam preparation platform",
+};
+
+// Without this, mobile browsers (and the Android WebView) lay the
+// page out on a wide desktop-like virtual canvas and zoom-to-fit it —
+// which is why the md: desktop sidebar was showing up on phones, and
+// why the whole page could be panned/moved around like a photo instead
+// of behaving like an app screen.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
