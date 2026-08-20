@@ -73,11 +73,11 @@ export default function DashboardPage() {
     : "";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
-      <div className="space-y-5 lg:col-span-2">
+    <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
+      <div className="space-y-6 lg:col-span-2">
         {/* Greeting strip */}
         <div>
-          <p className={`font-headline text-2xl font-semibold sm:text-3xl ${language === "ne" ? "lang-ne" : "lang-en"}`}>
+          <p className={`font-headline text-3xl font-semibold sm:text-4xl ${language === "ne" ? "lang-ne" : "lang-en"}`}>
             {profileLoading ? (
               <Loader2 className="inline size-6 animate-spin text-muted-foreground" />
             ) : (
@@ -145,7 +145,7 @@ export default function DashboardPage() {
         )}
 
         {/* Quick actions */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             { href: "/app/exams", label: "Exams", icon: ClipboardList, tint: "bg-secondary/10 text-secondary" },
             { href: "/app/play/daily", label: "Daily quiz", icon: HelpCircle, tint: "bg-flag/10 text-flag" },
@@ -153,8 +153,8 @@ export default function DashboardPage() {
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
           ].map(({ href, label, icon: Icon, tint }) => (
             <Link key={href} href={href}>
-              <Card className="flex flex-col items-center justify-center gap-2.5 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                <span className={`flex size-11 items-center justify-center rounded-full ${tint}`}>
+              <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <span className={`flex size-12 items-center justify-center rounded-full ${tint}`}>
                   <Icon className="size-5" />
                 </span>
                 <span className="text-sm font-medium">{label}</span>
@@ -164,7 +164,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Stats row */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <StatCard label={t("dashboard.examsTaken")} value={stats?.examsTaken ?? "—"} icon={<ClipboardList className="size-5" />} />
           <StatCard label={t("dashboard.averageScore")} value={stats ? `${stats.averageScore}%` : "—"} icon={<Target className="size-5" />} />
           <StatCard label="Global rank" value={stats ? `#${stats.globalRank}` : "—"} icon={<Trophy className="size-5" />} />
@@ -180,7 +180,7 @@ export default function DashboardPage() {
             {performance && performance.length >= 2 ? (
               <PerformanceChart data={performance} />
             ) : (
-              <p className="py-8 text-center text-sm text-muted-foreground">
+              <p className="py-12 text-center text-sm text-muted-foreground">
                 Complete a few more exams to see your trend here.
               </p>
             )}
@@ -188,7 +188,7 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-6">
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">
           <div className="flex items-center gap-2.5">
