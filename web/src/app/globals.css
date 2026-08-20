@@ -32,7 +32,7 @@
   --radius: 0.75rem;
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --background: #0b1220;
   --foreground: #eef2f7;
   --surface: #1a2740;
@@ -49,6 +49,35 @@
   --border: #33445f;
   --input: #33445f;
   --ring: #eef2f7;
+}
+
+/*
+ * The public marketing page (app/page.tsx) is light-only by design
+ * (see the note above) regardless of a visitor's stored in-app theme
+ * preference — it mixes hardcoded brand tokens (bg-paper, text-ink,
+ * which never change) with themed tokens (text-foreground, bg-surface,
+ * which do), so if the dark block above cascades onto it the two sets
+ * mismatch: light sections get dark-on-dark or light-on-light text.
+ * The page wraps itself in a `data-theme="light"` element to force
+ * these back to light regardless of an ancestor's data-theme="dark".
+ */
+[data-theme="light"] {
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --surface: #ffffff;
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--sindoor);
+  --secondary-foreground: #ffffff;
+  --muted: #e9edf1;
+  --muted-foreground: var(--slate);
+  --accent: var(--tertiary);
+  --accent-foreground: var(--ink);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--ink);
 }
 
 /*
