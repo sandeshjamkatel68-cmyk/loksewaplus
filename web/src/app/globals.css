@@ -133,10 +133,28 @@
   --font-data: var(--font-plex-mono), "Consolas", monospace;
 }
 
+/* Safety net: nothing in the app should ever cause the whole page to
+   scroll horizontally (felt as "the page moving left and right" on
+   mobile, especially with rubber-band bounce). Any element that's
+   legitimately wider than its container — a tab bar, a wide table —
+   must scope its own overflow-x: auto instead of leaking to the page. */
+html {
+  overflow-x: hidden;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* Tailwind's preflight resets <button> to cursor: default (matching
+   native OS controls) instead of cursor: pointer — on the web that
+   reads as "this isn't clickable," which is exactly backwards for a
+   quiz app where every option/action is a <button>. */
+button:not(:disabled) {
+  cursor: pointer;
 }
 
 h1,

@@ -24,6 +24,7 @@ import {
   useSetWithQuestions,
   useSubmitAttempt,
   useToggleBookmark,
+  useToggleUserBookmark,
 } from "@/lib/queries/quiz";
 
 export default function QuizRunnerPage({
@@ -43,6 +44,7 @@ export default function QuizRunnerPage({
   const saveSubjectiveAnswer = useSaveSubjectiveAnswer(attemptData?.attempt.id);
   const clearAnswer = useClearAnswer(attemptData?.attempt.id);
   const toggleBookmark = useToggleBookmark(attemptData?.attempt.id);
+  const toggleUserBookmark = useToggleUserBookmark();
   const submitAttempt = useSubmitAttempt();
   const [subjectiveDraft, setSubjectiveDraft] = useState<string>("");
 
@@ -238,7 +240,11 @@ export default function QuizRunnerPage({
           <Button
             variant={isBookmarked ? "primary" : "outlined"}
             size="sm"
-            onClick={() => toggleBookmark.mutate({ questionId: question.id, bookmarked: !isBookmarked })}
+            onClick={() => {
+              const bookmarked = !isBookmarked;
+              toggleBookmark.mutate({ questionId: question.id, bookmarked });
+              toggleUserBookmark.mutate({ questionId: question.id, bookmarked });
+            }}
           >
             <Bookmark className="size-4" /> Bookmark
           </Button>

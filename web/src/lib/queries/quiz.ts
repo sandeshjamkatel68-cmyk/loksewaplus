@@ -12,6 +12,56 @@ export type RunnerQuestion = {
   options: { id: string; label: string; textEn: string; textNe: string }[];
 };
 
+type AttemptAnswerRow = {
+  question_id: string;
+  selected_option_ids: string[];
+  is_bookmarked: boolean;
+  subjective_answer: string | null;
+};
+type AttemptForSetData = { attempt: { id: string; [k: string]: unknown }; answers: AttemptAnswerRow[] };
+
+/**
+ * Patches the cached attempt-for-set answers immediately on click,
+ * instead of waiting for the save round-trip + refetch before the UI
+ * reflects a selection — that wait is what made picking an MCQ option
+ * or clearing/bookmarking one feel sluggish. Matched by key prefix
+ * (not the full [setId, userId] key) since only one such query is ever
+ * active during a quiz session. Rolled back in onError, reconciled
+ * with the server in onSettled.
+ */
+function patchAttemptAnswer(
+  queryClient: ReturnType<typeof useQueryClient>,
+  questionId: string,
+  patch: Partial<AttemptAnswerRow>,
+) {
+  const previous = queryClient.getQueriesData<AttemptForSetData>({ queryKey: ["attempt-for-set"] });
+  queryClient.setQueriesData<AttemptForSetData>({ queryKey: ["attempt-for-set"] }, (old) => {
+    if (!old) return old;
+    const exists = old.answers.some((a) => a.question_id === questionId);
+    const answers = exists
+      ? old.answers.map((a) => (a.question_id === questionId ? { ...a, ...patch } : a))
+      : [
+          ...old.answers,
+          {
+            question_id: questionId,
+            selected_option_ids: [],
+            is_bookmarked: false,
+            subjective_answer: null,
+            ...patch,
+          },
+        ];
+    return { ...old, answers };
+  });
+  return previous;
+}
+
+function rollbackAttemptAnswer(
+  queryClient: ReturnType<typeof useQueryClient>,
+  previous: [readonly unknown[], AttemptForSetData | undefined][],
+) {
+  previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
+}
+
 export function useSetWithQuestions(setId: string) {
   return useQuery({
     queryKey: ["set-with-questions", setId],
@@ -139,7 +189,10 @@ export function useSaveAnswer(attemptId: string | undefined) {
         );
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
+    onMutate: ({ questionId, optionId }) =>
+      ({ previous: patchAttemptAnswer(queryClient, questionId, { selected_option_ids: [optionId] }) }),
+    onError: (_err, _vars, context) => context && rollbackAttemptAnswer(queryClient, context.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
   });
 }
 
@@ -157,7 +210,10 @@ export function useSaveSubjectiveAnswer(attemptId: string | undefined) {
         );
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
+    onMutate: ({ questionId, answer }) =>
+      ({ previous: patchAttemptAnswer(queryClient, questionId, { subjective_answer: answer }) }),
+    onError: (_err, _vars, context) => context && rollbackAttemptAnswer(queryClient, context.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
   });
 }
 
@@ -175,7 +231,10 @@ export function useClearAnswer(attemptId: string | undefined) {
         );
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
+    onMutate: ({ questionId }) =>
+      ({ previous: patchAttemptAnswer(queryClient, questionId, { selected_option_ids: [] }) }),
+    onError: (_err, _vars, context) => context && rollbackAttemptAnswer(queryClient, context.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
   });
 }
 
@@ -193,7 +252,10 @@ export function useToggleBookmark(attemptId: string | undefined) {
         );
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
+    onMutate: ({ questionId, bookmarked }) =>
+      ({ previous: patchAttemptAnswer(queryClient, questionId, { is_bookmarked: bookmarked }) }),
+    onError: (_err, _vars, context) => context && rollbackAttemptAnswer(queryClient, context.previous),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["attempt-for-set"] }),
   });
 }
 
