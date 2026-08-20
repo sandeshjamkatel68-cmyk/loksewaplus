@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
 
 const SESSION_KEY = "loksewaplus:splash-shown";
 
 /**
- * Brief animated branding screen shown once per session on cold load,
- * for the *website* only. Skipped entirely inside the Capacitor
- * Android app — that already gets its own native static splash on
- * launch, and stacking this animated one right after it read as two
- * different splash screens back to back rather than one smooth
- * handoff, so the native app just goes straight to content.
+ * Animated branding screen shown once per session on cold load, on
+ * both the website and the Android app. Android still shows its own
+ * native static launch image first (android:windowBackground) — that
+ * frame is an unavoidable OS-level thing that paints before the
+ * WebView/JS has even started, so it can't be this animation or run
+ * any longer than the OS takes to hand off. This component is what
+ * actually runs afterward on both platforms, so it's the one place
+ * that needs to match — previously it was skipped entirely on native,
+ * leaving Android with only that static image and no real animated
+ * loading screen at all.
  */
 export function AppSplash() {
   // Always starts "hidden" so server and client render identically on
@@ -28,7 +31,6 @@ export function AppSplash() {
     // a plain guarded early-return) survives that so this body still
     // only ever runs once per real mount.
     if (startedRef.current) return;
-    if (Capacitor.isNativePlatform()) return;
     if (window.sessionStorage.getItem(SESSION_KEY)) return;
     startedRef.current = true;
     window.sessionStorage.setItem(SESSION_KEY, "1");
@@ -47,7 +49,7 @@ export function AppSplash() {
   // fixes it: each phase schedules only its own next step.
   useEffect(() => {
     if (phase === "visible") {
-      const t = setTimeout(() => setPhase("exiting"), 1000);
+      const t = setTimeout(() => setPhase("exiting"), 2200);
       return () => clearTimeout(t);
     }
     if (phase === "exiting") {
