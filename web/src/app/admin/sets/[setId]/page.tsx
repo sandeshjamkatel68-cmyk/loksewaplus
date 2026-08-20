@@ -96,11 +96,12 @@ function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; su
               No matching questions in this subject's bank.
             </p>
           )}
-          {results?.map((q) => (
+          {results?.map((q, i) => (
             <label
               key={q.id}
               className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 hover:bg-muted"
             >
+              <span className="w-5 shrink-0 font-data text-xs text-muted-foreground">{i + 1}</span>
               <Checkbox checked={selected.has(q.id)} onCheckedChange={() => toggle(q.id)} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{q.question_en || q.question_ne}</p>
