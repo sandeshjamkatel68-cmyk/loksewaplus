@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Capacitor } from "@capacitor/core";
 import { Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -19,23 +18,11 @@ function SignInForm() {
   const searchParams = useSearchParams();
   const [serverError, setServerError] = useState<string | null>(null);
 
-  // The native app's entry URL is this page directly (see
-  // capacitor.config.ts — chosen specifically so an unauthenticated
-  // user never has to see the marketing landing page flash by first).
-  // An already-authenticated user opening the app still lands here
-  // first, so bounce them straight to the dashboard.
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
-    let cancelled = false;
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data }) => {
-      if (cancelled || !data.session) return;
-      router.replace("/app/dashboard");
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [router]);
+  // An already-authenticated user reopening the native app (which
+  // enters directly on this page — see capacitor.config.ts) or hitting
+  // this URL on the web is bounced to the dashboard server-side, before
+  // this page ever renders — see the isAuthPage check in
+  // lib/supabase/middleware.ts. No client-side redirect needed here.
 
   const {
     register,

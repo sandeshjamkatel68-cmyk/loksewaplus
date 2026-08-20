@@ -55,6 +55,17 @@ export async function updateSession(request: NextRequest) {
   const isAdminRoute = pathname.startsWith("/admin");
   const isMfaRoute = pathname.startsWith("/mfa");
 
+  // An already-signed-in user hitting the landing page or sign-in/up
+  // forms (e.g. reopening the native app, which enters on /signin, or
+  // a stale bookmark) should never see those forms at all — redirect
+  // here, before any HTML renders, instead of letting the page paint
+  // and then bouncing client-side (which is what caused the sign-up
+  // link to visibly flash for a moment before landing on the dashboard).
+  const isAuthPage = pathname === "/" || pathname.startsWith("/signin") || pathname.startsWith("/signup");
+  if (isAuthPage && user) {
+    return NextResponse.redirect(new URL("/app/dashboard", request.url));
+  }
+
   if ((isAppRoute || isAdminRoute) && !user) {
     const signInUrl = new URL("/signin", request.url);
     signInUrl.searchParams.set("redirect", pathname);
