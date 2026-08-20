@@ -223,7 +223,30 @@ export type Database = {
           created_at: string;
           updated_at: string;
         },
-        "title_en" | "title_ne" | "slug"
+        "title_en" | "title_ne" | "slug",
+        [
+          {
+            foreignKeyName: "question_sets_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_sets_level_id_fkey";
+            columns: ["level_id"];
+            isOneToOne: false;
+            referencedRelation: "levels";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_sets_subject_id_fkey";
+            columns: ["subject_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+        ]
       >;
       set_questions: Table<
         { set_id: string; question_id: string; sort_order: number; marks_override: number | null },
@@ -234,6 +257,13 @@ export type Database = {
             columns: ["question_id"];
             isOneToOne: false;
             referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "set_questions_set_id_fkey";
+            columns: ["set_id"];
+            isOneToOne: false;
+            referencedRelation: "question_sets";
             referencedColumns: ["id"];
           },
         ]

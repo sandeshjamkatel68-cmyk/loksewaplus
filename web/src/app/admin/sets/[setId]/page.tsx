@@ -1,0 +1,332 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowDown, ArrowUp, Loader2, Plus, Trash2, X } from "lucide-react";
+import { AdminShell } from "@/components/admin/admin-shell";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { useAdminCategories, useAdminLevels, useAdminSubjects } from "@/lib/queries/admin/taxonomy";
+import {
+  useAddQuestionToSet,
+  useAdminSet,
+  useDeleteSet,
+  useQuestionBankForSubject,
+  useRemoveQuestionFromSet,
+  useReorderSetQuestions,
+  useSetStatus,
+  useUpdateSet,
+} from "@/lib/queries/admin/sets";
+
+const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
+  published: "success",
+  draft: "default",
+  archived: "danger",
+};
+
+function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; subjectId: string; excludeIds: string[] }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const { data: results, isLoading } = useQuestionBankForSubject(subjectId, search, excludeIds);
+  const addQuestion = useAddQuestionToSet(setId);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm">
+          <Plus className="size-4" /> Add question
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Add a question to this set</DialogTitle>
+        </DialogHeader>
+        <Input
+          placeholder="Search this subject's question bank (English)..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <div className="mt-3 max-h-80 space-y-2 overflow-y-auto">
+          {isLoading && (
+            <div className="flex justify-center py-4">
+              <Loader2 className="size-4 animate-spin text-muted-foreground" />
+            </div>
+          )}
+          {!isLoading && results?.length === 0 && (
+            <p className="py-3 text-center text-sm text-muted-foreground">
+              No matching questions in this subject's bank.
+            </p>
+          )}
+          {results?.map((q) => (
+            <div key={q.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{q.question_en || q.question_ne}</p>
+                <p className="text-xs capitalize text-muted-foreground">{q.type.replace("_", " ")} · {q.status}</p>
+              </div>
+              <Button
+                size="sm"
+                variant="outlined"
+                disabled={addQuestion.isPending}
+                onClick={() => addQuestion.mutate(q.id)}
+              >
+                Add
+              </Button>
+            </div>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function EditSetPage({ params }: { params: Promise<{ setId: string }> }) {
+  const { setId } = use(params);
+  const router = useRouter();
+  const { data, isLoading } = useAdminSet(setId);
+  const { data: categories } = useAdminCategories();
+
+  const [categoryId, setCategoryId] = useState<string | undefined>();
+  const [levelId, setLevelId] = useState<string | undefined>();
+  const [subjectId, setSubjectId] = useState<string | undefined>();
+  const { data: levels } = useAdminLevels(categoryId);
+  const { data: subjects } = useAdminSubjects(levelId);
+
+  const [titleEn, setTitleEn] = useState("");
+  const [titleNe, setTitleNe] = useState("");
+  const [setNumber, setSetNumber] = useState("");
+  const [durationMinutes, setDurationMinutes] = useState("20");
+  const [passPercentage, setPassPercentage] = useState("40");
+  const [access, setAccess] = useState<"free" | "premium">("free");
+  const [error, setError] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    if (!data || hydrated) return;
+    setCategoryId(data.set.category_id ?? undefined);
+    setLevelId(data.set.level_id ?? undefined);
+    setSubjectId(data.set.subject_id ?? undefined);
+    setTitleEn(data.set.title_en);
+    setTitleNe(data.set.title_ne);
+    setSetNumber(data.set.set_number ?? "");
+    setDurationMinutes(String(Math.round(data.set.duration_seconds / 60)));
+    setPassPercentage(String(data.set.pass_percentage));
+    setAccess(data.set.access as "free" | "premium");
+    setHydrated(true);
+  }, [data, hydrated]);
+
+  const updateSet = useUpdateSet(setId);
+  const setStatus = useSetStatus(setId);
+  const deleteSet = useDeleteSet();
+  const removeQuestion = useRemoveQuestionFromSet(setId);
+  const reorder = useReorderSetQuestions(setId);
+
+  async function saveMeta() {
+    setError(null);
+    if (!categoryId || !levelId || !subjectId) {
+      setError("Select a category, level, and subject.");
+      return;
+    }
+    try {
+      await updateSet.mutateAsync({
+        titleEn,
+        titleNe,
+        categoryId,
+        levelId,
+        subjectId,
+        setNumber,
+        descriptionEn: data?.set.description_en ?? "",
+        descriptionNe: data?.set.description_ne ?? "",
+        durationSeconds: (Number(durationMinutes) || 0) * 60,
+        passPercentage: Number(passPercentage) || 40,
+        mode: (data?.set.mode as "practice" | "mock" | "daily" | "room") ?? "practice",
+        access,
+      });
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  async function handleDelete() {
+    if (!confirm("Delete this set permanently? This cannot be undone.")) return;
+    try {
+      await deleteSet.mutateAsync(setId);
+      router.push("/admin/sets");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  function move(index: number, dir: -1 | 1) {
+    if (!data) return;
+    const ids = data.questions.map((q) => q.question_id);
+    const target = index + dir;
+    if (target < 0 || target >= ids.length) return;
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    reorder.mutate(ids);
+  }
+
+  if (isLoading || !data) {
+    return (
+      <AdminShell title="Set">
+        <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Loading set...
+        </div>
+      </AdminShell>
+    );
+  }
+
+  return (
+    <AdminShell title={data.set.title_en}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <h2 className="font-headline text-xl font-semibold">{data.set.title_en}</h2>
+          <Badge variant={statusVariant[data.set.status]}>{data.set.status}</Badge>
+        </div>
+        <div className="flex gap-2">
+          {data.set.status !== "published" && (
+            <Button size="sm" onClick={() => setStatus.mutate("published")} disabled={setStatus.isPending}>
+              Publish
+            </Button>
+          )}
+          {data.set.status === "published" && (
+            <Button size="sm" variant="outlined" onClick={() => setStatus.mutate("draft")} disabled={setStatus.isPending}>
+              Unpublish
+            </Button>
+          )}
+          {data.set.status !== "archived" && (
+            <Button size="sm" variant="outlined" onClick={() => setStatus.mutate("archived")} disabled={setStatus.isPending}>
+              Archive
+            </Button>
+          )}
+          <Button size="sm" variant="destructive" onClick={handleDelete} disabled={deleteSet.isPending}>
+            <Trash2 className="size-4" /> Delete
+          </Button>
+        </div>
+      </div>
+
+      {error && <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">{error}</Card>}
+
+      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+        <Card className="p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <p className="text-sm font-semibold">Questions ({data.questions.length}) · {data.set.total_marks} marks</p>
+            {subjectId && (
+              <AddQuestionDialog setId={setId} subjectId={subjectId} excludeIds={data.questions.map((q) => q.question_id)} />
+            )}
+          </div>
+          {data.questions.length === 0 && (
+            <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+              No questions yet. Add some from this subject's bank, or import a CSV with matching topic_path and set_number.
+            </p>
+          )}
+          <div className="space-y-2">
+            {data.questions.map((sq, i) => (
+              <div key={sq.question_id} className="flex items-center gap-3 rounded-lg border border-border p-3">
+                <span className="font-data text-xs text-muted-foreground">{i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{sq.questions.question_en || sq.questions.question_ne}</p>
+                  <p className="text-xs capitalize text-muted-foreground">
+                    {sq.questions.type.replace("_", " ")} · {sq.marks_override ?? sq.questions.marks} marks · {sq.questions.status}
+                  </p>
+                </div>
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
+                  <ArrowUp className="size-4" />
+                </button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === data.questions.length - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
+                  <ArrowDown className="size-4" />
+                </button>
+                <button type="button" onClick={() => removeQuestion.mutate(sq.question_id)} className="text-muted-foreground hover:text-wrong">
+                  <X className="size-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="h-fit space-y-4 p-5">
+          <p className="text-sm font-semibold">Set details</p>
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Path</p>
+            <div className="space-y-2">
+              <select
+                className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm"
+                value={categoryId ?? ""}
+                onChange={(e) => { setCategoryId(e.target.value || undefined); setLevelId(undefined); setSubjectId(undefined); }}
+              >
+                <option value="">Category...</option>
+                {categories?.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
+              </select>
+              <select
+                className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+                value={levelId ?? ""}
+                disabled={!categoryId}
+                onChange={(e) => { setLevelId(e.target.value || undefined); setSubjectId(undefined); }}
+              >
+                <option value="">Level...</option>
+                {levels?.map((l) => <option key={l.id} value={l.id}>{l.name_en}</option>)}
+              </select>
+              <select
+                className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+                value={subjectId ?? ""}
+                disabled={!levelId}
+                onChange={(e) => setSubjectId(e.target.value || undefined)}
+              >
+                <option value="">Subject...</option>
+                {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
+              </select>
+            </div>
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Title (English)</p>
+            <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Title (नेपाली)</p>
+            <Input className="lang-ne" value={titleNe} onChange={(e) => setTitleNe(e.target.value)} />
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Set number</p>
+            <Input value={setNumber} onChange={(e) => setSetNumber(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Duration (min)</p>
+              <Input type="number" min="0" value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} />
+            </div>
+            <div>
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Pass %</p>
+              <Input type="number" min="0" max="100" value={passPercentage} onChange={(e) => setPassPercentage(e.target.value)} />
+            </div>
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Access</p>
+            <div className="flex gap-1 rounded-lg border border-border p-1">
+              {(["free", "premium"] as const).map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() => setAccess(a)}
+                  className={`flex-1 rounded-md py-1.5 text-sm capitalize ${access === a ? "bg-ink text-paper" : "text-muted-foreground"}`}
+                >
+                  {a}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Button className="w-full" onClick={saveMeta} disabled={updateSet.isPending}>
+            {updateSet.isPending && <Loader2 className="size-4 animate-spin" />} Save details
+          </Button>
+        </Card>
+      </div>
+    </AdminShell>
+  );
+}

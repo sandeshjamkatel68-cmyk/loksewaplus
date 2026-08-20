@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
   BookOpen,
+  Layers,
   Radio,
   Users,
   Settings,
@@ -15,6 +16,7 @@ export type AdminNavItem = { href: string; label: string; labelNe: string; icon:
 export const adminNav: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", labelNe: "ड्यासबोर्ड", icon: LayoutDashboard },
   { href: "/admin/questions", label: "Questions", labelNe: "प्रश्नहरू", icon: BookOpen },
+  { href: "/admin/sets", label: "Sets", labelNe: "सेटहरू", icon: Layers },
   { href: "/admin/evaluation", label: "Evaluation", labelNe: "मूल्याङ्कन", icon: ClipboardCheck },
   { href: "/admin/taxonomy", label: "Taxonomy", labelNe: "पाठ्यक्रम संरचना", icon: FolderTree },
   { href: "/admin/rooms", label: "Live", labelNe: "प्रत्यक्ष", icon: Radio },

@@ -34,6 +34,9 @@ export const IMPORT_FIELDS = [
   "year_asked",
   "image_url",
   "status",
+  "set_number",
+  "set_title_en",
+  "set_title_ne",
 ] as const;
 
 export type ImportField = (typeof IMPORT_FIELDS)[number];
@@ -111,6 +114,9 @@ export type MappedQuestion = {
   yearAsked: number | null;
   imageUrl: string;
   status: "draft" | "in_review" | "published" | "retired";
+  setNumber: string;
+  setTitleEn: string;
+  setTitleNe: string;
 };
 
 export type ValidationError = { row: number; field: string; message: string };
@@ -254,6 +260,9 @@ export function validateRows(
         yearAsked,
         imageUrl: get("image_url"),
         status: status as MappedQuestion["status"],
+        setNumber: get("set_number"),
+        setTitleEn: get("set_title_en"),
+        setTitleNe: get("set_title_ne"),
       });
     }
   });
@@ -362,10 +371,97 @@ function makeTaxonomyResolver() {
       },
     );
 
-    return topicId;
+    return { categoryId, levelId, subjectId, topicId };
   }
 
   return { resolve, created };
+}
+
+type SetCreated = { titleEn: string; setNumber: string }[];
+
+/**
+ * Finds or creates a question_set for one (subjectId, setNumber) pair,
+ * mirroring the taxonomy resolver's cache-then-create pattern. New sets
+ * land as drafts regardless of the row's own question status — a set
+ * being playable is a separate, explicit publish action (see
+ * admin/sets), not implied by its questions being published.
+ */
+function makeSetResolver() {
+  const cache = new Map<string, { id: string; nextSortOrder: number }>();
+  const created: SetCreated = [];
+
+  async function resolve(input: {
+    categoryId: string;
+    levelId: string;
+    subjectId: string;
+    subjectName: string;
+    setNumber: string;
+    titleEn: string;
+    titleNe: string;
+  }): Promise<{ id: string; sortOrder: number }> {
+    const supabase = createClient();
+    const key = `${input.subjectId}:${input.setNumber}`;
+    const cached = cache.get(key);
+    if (cached) {
+      cached.nextSortOrder += 1;
+      return { id: cached.id, sortOrder: cached.nextSortOrder };
+    }
+
+    const { data: existing } = await supabase
+      .from("question_sets")
+      .select("id, set_questions(sort_order)")
+      .eq("subject_id", input.subjectId)
+      .eq("set_number", input.setNumber)
+      .maybeSingle();
+
+    let setId: string;
+    let maxSortOrder = 0;
+
+    if (existing) {
+      setId = existing.id;
+      const orders = (existing.set_questions as { sort_order: number }[] | null) ?? [];
+      maxSortOrder = orders.reduce((max, o) => Math.max(max, o.sort_order), 0);
+    } else {
+      const titleEn = input.titleEn || `${input.subjectName} — Set ${input.setNumber}`;
+      const titleNe = input.titleNe || `${input.subjectName} — सेट ${input.setNumber}`;
+      const slug = await uniqueSetSlug(slugify(`${input.subjectName}-set-${input.setNumber}`));
+
+      const { data, error } = await supabase
+        .from("question_sets")
+        .insert({
+          title_en: titleEn,
+          title_ne: titleNe,
+          slug,
+          category_id: input.categoryId,
+          level_id: input.levelId,
+          subject_id: input.subjectId,
+          set_number: input.setNumber,
+          status: "draft",
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      setId = data.id;
+      created.push({ titleEn, setNumber: input.setNumber });
+    }
+
+    cache.set(key, { id: setId, nextSortOrder: maxSortOrder + 1 });
+    return { id: setId, sortOrder: maxSortOrder + 1 };
+  }
+
+  return { resolve, created };
+}
+
+async function uniqueSetSlug(base: string): Promise<string> {
+  const supabase = createClient();
+  let slug = base || "set";
+  let n = 2;
+  while (true) {
+    const { data } = await supabase.from("question_sets").select("id").eq("slug", slug).maybeSingle();
+    if (!data) return slug;
+    slug = `${base}-${n}`;
+    n += 1;
+  }
 }
 
 async function findOrCreate(
@@ -403,10 +499,17 @@ export function useCommitImport() {
       if (rateLimitErr) throw rateLimitErr;
 
       const taxonomy = makeTaxonomyResolver();
+      const sets = makeSetResolver();
+      const touchedSetIds = new Set<string>();
 
       let successCount = 0;
       for (const row of input.rows) {
-        const topicId = await taxonomy.resolve(row.category, row.level, row.subject, row.topic);
+        const { categoryId, levelId, subjectId, topicId } = await taxonomy.resolve(
+          row.category,
+          row.level,
+          row.subject,
+          row.topic,
+        );
 
         const { data: question, error: qErr } = await supabase
           .from("questions")
@@ -459,8 +562,37 @@ export function useCommitImport() {
         const { error: topicErr } = await supabase.from("question_topics").insert({ question_id: question.id, topic_id: topicId });
         if (topicErr) throw topicErr;
 
+        if (row.setNumber) {
+          const { id: setId, sortOrder } = await sets.resolve({
+            categoryId,
+            levelId,
+            subjectId,
+            subjectName: row.subject,
+            setNumber: row.setNumber,
+            titleEn: row.setTitleEn,
+            titleNe: row.setTitleNe,
+          });
+          const { error: setQErr } = await supabase
+            .from("set_questions")
+            .insert({ set_id: setId, question_id: question.id, sort_order: sortOrder });
+          if (setQErr) throw setQErr;
+          touchedSetIds.add(setId);
+        }
+
         successCount += 1;
         input.onProgress?.({ done: successCount, total: input.rows.length });
+      }
+
+      for (const setId of touchedSetIds) {
+        const { data: setQuestions } = await supabase
+          .from("set_questions")
+          .select("marks_override, questions(marks)")
+          .eq("set_id", setId);
+        const total = ((setQuestions ?? []) as unknown as { marks_override: number | null; questions: { marks: number } }[]).reduce(
+          (sum, r) => sum + (r.marks_override ?? r.questions.marks),
+          0,
+        );
+        await supabase.from("question_sets").update({ total_marks: total }).eq("id", setId);
       }
 
       const { data: job, error: jobErr } = await supabase
@@ -471,7 +603,7 @@ export function useCommitImport() {
           row_count: input.totalRowCount,
           success_count: successCount,
           error_count: input.errorCount,
-          created_taxonomy: taxonomy.created,
+          created_taxonomy: { ...taxonomy.created, sets: sets.created },
           status: "complete",
         })
         .select()
@@ -486,8 +618,11 @@ export function useCommitImport() {
         after: { filename: input.filename, success_count: successCount, error_count: input.errorCount },
       });
 
-      return { job, successCount, created: taxonomy.created };
+      return { job, successCount, created: { ...taxonomy.created, sets: sets.created } };
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-questions"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-sets"] });
+    },
   });
 }

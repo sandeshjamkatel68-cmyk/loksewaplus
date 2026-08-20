@@ -51,6 +51,9 @@ const FIELD_LABELS: Record<ImportField, string> = {
   year_asked: "Year Asked",
   image_url: "Image URL",
   status: "Status *",
+  set_number: "Set Number",
+  set_title_en: "Set Title EN",
+  set_title_ne: "Set Title NE",
 };
 
 export default function ImportWizardPage() {
@@ -61,7 +64,10 @@ export default function ImportWizardPage() {
   const [parseError, setParseError] = useState<string | null>(null);
   const [validation, setValidation] = useState<{ valid: MappedQuestion[]; errors: ValidationError[] } | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [commitResult, setCommitResult] = useState<{ successCount: number; created: Record<string, string[]> } | null>(null);
+  const [commitResult, setCommitResult] = useState<{
+    successCount: number;
+    created: { categories: string[]; levels: string[]; subjects: string[]; topics: string[]; sets: { titleEn: string; setNumber: string }[] };
+  } | null>(null);
   const [commitError, setCommitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const commitImport = useCommitImport();
@@ -102,7 +108,16 @@ export default function ImportWizardPage() {
         errorCount: validation.errors.length,
         onProgress: setProgress,
       });
-      setCommitResult({ successCount: result.successCount, created: result.created as Record<string, string[]> });
+      setCommitResult({
+        successCount: result.successCount,
+        created: result.created as {
+          categories: string[];
+          levels: string[];
+          subjects: string[];
+          topics: string[];
+          sets: { titleEn: string; setNumber: string }[];
+        },
+      });
       setStep(3);
     } catch (e) {
       setCommitError((e as Error).message);
@@ -320,7 +335,8 @@ export default function ImportWizardPage() {
                 <p className="mb-2 text-sm font-semibold">Taxonomy summary</p>
                 <p className="text-sm text-muted-foreground">
                   Created {commitResult.created.categories.length} categories, {commitResult.created.levels.length} levels,{" "}
-                  {commitResult.created.subjects.length} subjects, {commitResult.created.topics.length} topics.
+                  {commitResult.created.subjects.length} subjects, {commitResult.created.topics.length} topics, and{" "}
+                  {commitResult.created.sets.length} new sets.
                 </p>
                 {(["categories", "levels", "subjects", "topics"] as const).map(
                   (k) =>
@@ -329,6 +345,13 @@ export default function ImportWizardPage() {
                         <span className="font-medium capitalize">{k}:</span> {commitResult.created[k].join(", ")}
                       </p>
                     ),
+                )}
+                {commitResult.created.sets.length > 0 && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    <span className="font-medium">Sets:</span>{" "}
+                    {commitResult.created.sets.map((s) => `${s.titleEn} (${s.setNumber})`).join(", ")} — new sets land
+                    as drafts; publish them from Sets when ready.
+                  </p>
                 )}
               </>
             )}
