@@ -23,6 +23,7 @@ import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
+import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import {
   useContinueAttempt,
   useDashboardNotices,
@@ -48,6 +49,7 @@ export default function DashboardPage() {
   const { data: mistakes } = useMistakeBankSummary();
   const startMistakePractice = useStartMistakePractice();
   const [mistakePracticeError, setMistakePracticeError] = useState<string | null>(null);
+  const { data: dailyQuiz } = useTodaysDailyQuiz();
 
   async function handlePracticeMistakes() {
     setMistakePracticeError(null);
@@ -148,7 +150,6 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             { href: "/app/exams", label: "Exams", icon: ClipboardList, tint: "bg-secondary/10 text-secondary" },
-            { href: "/app/play/daily", label: "Daily quiz", icon: HelpCircle, tint: "bg-flag/10 text-flag" },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct" },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
           ].map(({ href, label, icon: Icon, tint }) => (
@@ -161,6 +162,26 @@ export default function DashboardPage() {
               </Card>
             </Link>
           ))}
+          {dailyQuiz ? (
+            <Link href={`/app/play/${dailyQuiz.id}`}>
+              <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag">
+                  <HelpCircle className="size-5" />
+                </span>
+                <span className="text-sm font-medium">Daily quiz</span>
+              </Card>
+            </Link>
+          ) : (
+            <Card
+              className="flex flex-col items-center justify-center gap-3 p-5 text-center opacity-50"
+              title="No daily quiz has been published yet"
+            >
+              <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag">
+                <HelpCircle className="size-5" />
+              </span>
+              <span className="text-sm font-medium">Daily quiz</span>
+            </Card>
+          )}
         </div>
 
         {/* Stats row */}

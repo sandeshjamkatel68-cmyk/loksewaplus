@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { LanguageToggle } from "./language-toggle";
 import { NotificationBell } from "./notification-bell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,10 +23,12 @@ export function TopBar({ title }: { title?: string }) {
       <div className="flex items-center gap-3">
         <LanguageToggle />
         <NotificationBell />
-        <Avatar className="size-9 md:hidden">
-          {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={fullName} />}
-          <AvatarFallback>{initial}</AvatarFallback>
-        </Avatar>
+        <Link href="/app/settings" className="md:hidden" aria-label="Your profile">
+          <Avatar className="size-9">
+            {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={fullName} />}
+            <AvatarFallback>{initial}</AvatarFallback>
+          </Avatar>
+        </Link>
       </div>
     </header>
   );
