@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Loader2, Plus } from "lucide-react";
+import { AlertTriangle, FolderTree, Loader2, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -106,6 +106,7 @@ export default function TaxonomyPage() {
       loading: catLoading,
       items: categories ?? [],
       selectedId: categoryId,
+      emptyHint: "Add your first exam category to get started.",
       onSelect: (id: string) => {
         setCategoryId(id);
         setLevelId(undefined);
@@ -124,6 +125,7 @@ export default function TaxonomyPage() {
       loading: levelLoading,
       items: levels ?? [],
       selectedId: levelId,
+      emptyHint: categoryId ? "No levels yet — add one for this category." : "Select a category first.",
       onSelect: (id: string) => {
         setLevelId(id);
         setSubjectId(undefined);
@@ -141,6 +143,7 @@ export default function TaxonomyPage() {
       loading: subjectLoading,
       items: subjects ?? [],
       selectedId: subjectId,
+      emptyHint: levelId ? "No subjects yet — add one for this level." : "Select a level first.",
       onSelect: (id: string) => {
         setSubjectId(id);
         setTopicId(undefined);
@@ -157,6 +160,7 @@ export default function TaxonomyPage() {
       loading: topicLoading,
       items: topics ?? [],
       selectedId: topicId,
+      emptyHint: subjectId ? "No topics yet — add one for this subject." : "Select a subject first.",
       onSelect: (id: string) => setTopicId(id),
       add: subjectId && (
         <AddNodeDialog
@@ -187,7 +191,10 @@ export default function TaxonomyPage() {
               </div>
             )}
             {!col.loading && col.items.length === 0 && (
-              <p className="px-1 py-3 text-xs text-muted-foreground">Nothing here yet.</p>
+              <div className="flex flex-col items-center gap-1.5 rounded-lg border border-dashed border-border px-3 py-6 text-center">
+                <FolderTree className="size-4 text-muted-foreground/60" />
+                <p className="text-xs text-muted-foreground">{col.emptyHint}</p>
+              </div>
             )}
             <div className="space-y-1">
               {col.items.map((item) => (

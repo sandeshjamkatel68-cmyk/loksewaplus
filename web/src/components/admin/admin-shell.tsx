@@ -56,8 +56,10 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
                 key={href}
                 href={href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  active ? "bg-secondary text-white" : "text-paper/80 hover:bg-white/10",
+                  "flex items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-sm font-medium transition-colors",
+                  active
+                    ? "border-secondary bg-white/10 text-paper"
+                    : "border-transparent text-paper/70 hover:border-white/20 hover:bg-white/5 hover:text-paper",
                 )}
               >
                 <Icon className="size-4" /> {language === "ne" ? labelNe : label}
