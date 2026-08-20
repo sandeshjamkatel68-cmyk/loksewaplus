@@ -49,6 +49,21 @@ export function useMyGroups() {
   });
 }
 
+/**
+ * Re-checks auth right before a write instead of trusting the `user`
+ * object captured in a React-render closure — if the session expired
+ * or was never fully established, using a stale id here is what
+ * produces a raw "violates row-level security policy" error from
+ * Postgres instead of a clear "sign in again" message.
+ */
+async function requireFreshUser(supabase: ReturnType<typeof createClient>) {
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+  return data.user;
+}
+
 export function useCreateGroup() {
   const { user } = useCurrentProfile();
   const queryClient = useQueryClient();
@@ -57,19 +72,23 @@ export function useCreateGroup() {
     mutationFn: async (input: { name: string }) => {
       if (!user) throw new Error("Not signed in");
       const supabase = createClient();
+      const freshUser = await requireFreshUser(supabase);
       const slug = input.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Date.now().toString(36);
 
       const { data: group, error } = await supabase
         .from("study_groups")
-        .insert({ name: input.name, slug, owner_id: user.id, join_code: generateJoinCode() })
+        .insert({ name: input.name, slug, owner_id: freshUser.id, join_code: generateJoinCode() })
         .select()
         .single();
-      if (error) throw error;
+      if (error) {
+        if (error.code === "42501") throw new Error("Your session has expired. Please sign in again.");
+        throw new Error("Couldn't create the group. Please try again.");
+      }
 
       const { error: memberErr } = await supabase
         .from("group_members")
-        .insert({ group_id: group.id, user_id: user.id, role: "owner" });
-      if (memberErr) throw memberErr;
+        .insert({ group_id: group.id, user_id: freshUser.id, role: "owner" });
+      if (memberErr) throw new Error("Group was created, but couldn't add you as a member. Please refresh.");
 
       return group;
     },
@@ -85,21 +104,23 @@ export function useJoinGroup() {
     mutationFn: async (input: { joinCode: string }) => {
       if (!user) throw new Error("Not signed in");
       const supabase = createClient();
+      const freshUser = await requireFreshUser(supabase);
 
       const { data: group, error: findErr } = await supabase
         .from("study_groups")
         .select("id")
         .eq("join_code", input.joinCode.trim().toUpperCase())
         .maybeSingle();
-      if (findErr) throw findErr;
+      if (findErr) throw new Error("Couldn't look up that code. Please try again.");
       if (!group) throw new Error("No group found with that code.");
 
       const { error } = await supabase
         .from("group_members")
-        .insert({ group_id: group.id, user_id: user.id, role: "member" });
+        .insert({ group_id: group.id, user_id: freshUser.id, role: "member" });
       if (error) {
         if (error.code === "23505") throw new Error("You're already in this group.");
-        throw error;
+        if (error.code === "42501") throw new Error("Your session has expired. Please sign in again.");
+        throw new Error("Couldn't join the group. Please try again.");
       }
 
       return group;
