@@ -25,7 +25,7 @@ export default function BookmarksPage() {
 
       {!isLoading && data && data.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No bookmarks yet — save a question from the answer review screen after any exam.
+          No bookmarks yet. Save a question from the answer review screen after any exam.
         </Card>
       )}
 

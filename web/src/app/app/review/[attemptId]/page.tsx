@@ -62,7 +62,7 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
   if (isError || !rows) {
     return (
       <Card className="mx-auto max-w-lg p-6 text-center text-sm text-muted-foreground">
-        Couldn&apos;t load this review — the attempt may not be submitted yet.
+        Couldn&apos;t load this review. The attempt may not be submitted yet.
       </Card>
     );
   }

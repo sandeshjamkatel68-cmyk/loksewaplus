@@ -237,7 +237,7 @@ export default function SettingsPage() {
         <Row
           label="Active sessions"
           disabled
-          disabledHint="Coming soon — Supabase doesn't expose a way for a user to list their own active sessions across devices yet"
+          disabledHint="Coming soon. Supabase doesn't expose a way for a user to list their own active sessions across devices yet"
           right={<Badge variant="outline">Coming soon</Badge>}
         />
       </Card>
@@ -270,7 +270,7 @@ export default function SettingsPage() {
         <Row
           label="Daily study reminder"
           disabled
-          disabledHint="Coming soon — needs push/email delivery infrastructure that isn't built yet"
+          disabledHint="Coming soon. Needs push/email delivery infrastructure that isn't built yet"
           right={<Badge variant="outline">Coming soon</Badge>}
         />
       </Card>

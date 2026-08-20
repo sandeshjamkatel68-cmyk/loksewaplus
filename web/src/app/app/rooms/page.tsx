@@ -22,7 +22,7 @@ export default function RoomsPage() {
 
       {!isLoading && rooms && rooms.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No rooms scheduled right now — check back later.
+          No rooms scheduled right now. Check back later.
         </Card>
       )}
 

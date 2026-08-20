@@ -28,7 +28,7 @@ export default function NoticesPage() {
 
       {!isLoading && notices && notices.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No notices yet — announcements from admins will show up here.
+          No notices yet. Announcements from admins will show up here.
         </Card>
       )}
 

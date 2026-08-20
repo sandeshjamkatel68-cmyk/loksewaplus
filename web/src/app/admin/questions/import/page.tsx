@@ -284,7 +284,7 @@ export default function ImportWizardPage() {
             </div>
             <Card className="max-h-96 overflow-y-auto p-0">
               {validation.errors.length === 0 ? (
-                <p className="p-4 text-sm text-muted-foreground">No validation errors — every row is ready to import.</p>
+                <p className="p-4 text-sm text-muted-foreground">No validation errors. Every row is ready to import.</p>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
@@ -349,7 +349,7 @@ export default function ImportWizardPage() {
                 {commitResult.created.sets.length > 0 && (
                   <p className="mt-1 text-xs text-muted-foreground">
                     <span className="font-medium">Sets:</span>{" "}
-                    {commitResult.created.sets.map((s) => `${s.titleEn} (${s.setNumber})`).join(", ")} — new sets land
+                    {commitResult.created.sets.map((s) => `${s.titleEn} (${s.setNumber})`).join(", ")}. New sets land
                     as drafts; publish them from Sets when ready.
                   </p>
                 )}

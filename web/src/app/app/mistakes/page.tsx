@@ -61,7 +61,7 @@ export default function MistakesPage() {
 
           {data.rows.length === 0 ? (
             <Card className="p-6 text-center text-sm text-muted-foreground">
-              No mistakes yet — nice work, or you haven&apos;t taken an exam yet.
+              No mistakes yet. Nice work, or you haven&apos;t taken an exam yet.
             </Card>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">

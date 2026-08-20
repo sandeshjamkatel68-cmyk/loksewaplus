@@ -92,7 +92,7 @@ export default function EvaluationPage() {
     return (
       <AdminShell title="Subjective Grading Workstation">
         <Card className="p-10 text-center text-sm text-muted-foreground">
-          All caught up — nothing pending grading right now.
+          All caught up. Nothing pending grading right now.
         </Card>
       </AdminShell>
     );

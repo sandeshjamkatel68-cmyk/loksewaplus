@@ -40,7 +40,7 @@ export default function AdminSettingsPage() {
     <AdminShell title="Settings">
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Feature flags — toggle experimental features and control staged rollout percentage.
+          Feature flags: toggle experimental features and control staged rollout percentage.
         </p>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
@@ -72,7 +72,7 @@ export default function AdminSettingsPage() {
 
       {!isLoading && flags && flags.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No feature flags yet — create one to control a staged rollout.
+          No feature flags yet. Create one to control a staged rollout.
         </Card>
       )}
 

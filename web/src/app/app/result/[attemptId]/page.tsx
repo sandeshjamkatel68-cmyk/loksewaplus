@@ -92,8 +92,8 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
             {attempt.is_first_attempt
               ? attempt.xp_awarded > 0
                 ? "First attempt at this set"
-                : "Completed too quickly to count — take your time next try"
-              : "Repeat attempt — XP only counts once per set"}
+                : "Completed too quickly to count. Take your time next try"
+              : "Repeat attempt. XP only counts once per set"}
           </p>
         </div>
       </Card>

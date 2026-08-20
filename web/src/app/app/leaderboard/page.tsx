@@ -50,7 +50,7 @@ export default function LeaderboardPage() {
 
       {!supported && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          This ranking view isn&apos;t available yet — only the global, all-time leaderboard is live so
+          This ranking view isn&apos;t available yet. Only the global, all-time leaderboard is live so
           far.
         </Card>
       )}
@@ -63,7 +63,7 @@ export default function LeaderboardPage() {
 
       {supported && !isLoading && rows.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No one has earned XP yet — be the first!
+          No one has earned XP yet. Be the first!
         </Card>
       )}
 
@@ -134,7 +134,7 @@ export default function LeaderboardPage() {
               </span>
               <p className="text-sm font-semibold">Rankings are still filling up</p>
               <p className="max-w-xs text-sm text-muted-foreground">
-                Only {rows.length} {rows.length === 1 ? "aspirant has" : "aspirants have"} scored so far — play a
+                Only {rows.length} {rows.length === 1 ? "aspirant has" : "aspirants have"} scored so far. Play a
                 set and claim an early spot.
               </p>
               <Button asChild size="sm" className="mt-1">

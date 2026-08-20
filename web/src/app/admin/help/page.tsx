@@ -24,7 +24,7 @@ const FAQ = [
   },
   {
     icon: MessageCircleQuestion,
-    q: { en: "A student reported a wrong answer or typo — what do I do?", ne: "कुनै विद्यार्थीले गलत उत्तर वा त्रुटि रिपोर्ट गर्यो — के गर्ने?" },
+    q: { en: "A student reported a wrong answer or typo. What do I do?", ne: "कुनै विद्यार्थीले गलत उत्तर वा त्रुटि रिपोर्ट गर्यो। के गर्ने?" },
     a: {
       en: "Open the question from Questions, correct it, and re-submit for review if it was already published. Every edit and status change is recorded in Audit Logs so you can always see who changed what.",
       ne: "प्रश्नहरूबाट सो प्रश्न खोल्नुहोस्, सच्याउनुहोस्, र पहिले नै प्रकाशित भइसकेको भए पुनः समीक्षाको लागि पेश गर्नुहोस्। हरेक सम्पादन र स्थिति परिवर्तन लेखा परीक्षण लगमा रेकर्ड हुन्छ।",

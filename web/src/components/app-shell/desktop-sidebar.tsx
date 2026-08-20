@@ -56,7 +56,7 @@ export function DesktopSidebar() {
         </Avatar>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{displayName}</p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate font-data text-xs text-muted-foreground">
             {profile ? `${profile.xp.toLocaleString()} XP` : " "}
           </p>
         </div>

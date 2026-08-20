@@ -403,7 +403,7 @@ export default function NewQuestionPage() {
             <div>
               <p className={`text-sm font-semibold ${parity ? "text-correct" : "text-flag"}`}>Translation Parity</p>
               <p className="text-xs text-muted-foreground">
-                {parity ? "Both languages complete — ready to publish." : "Fill in both languages for every field to submit for review."}
+                {parity ? "Both languages complete. Ready to publish." : "Fill in both languages for every field to submit for review."}
               </p>
             </div>
           </Card>

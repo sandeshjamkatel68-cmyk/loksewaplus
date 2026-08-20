@@ -136,7 +136,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
               ))}
             </div>
             {answeredQuestionId === currentQuestionId && (
-              <p className="text-xs text-muted-foreground">Answer locked in — waiting for the host to reveal.</p>
+              <p className="text-xs text-muted-foreground">Answer locked in. Waiting for the host to reveal.</p>
             )}
           </Card>
         )}

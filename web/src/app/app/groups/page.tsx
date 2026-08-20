@@ -97,7 +97,7 @@ export default function GroupsPage() {
 
       {!isLoading && groups && groups.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          You&apos;re not in any groups yet — create one or join with a code.
+          You&apos;re not in any groups yet. Create one or join with a code.
         </Card>
       )}
 

@@ -217,7 +217,7 @@ export default function AdminNoticesPage() {
 
       {!isLoading && notices && notices.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No notices yet — create one to announce something to every student.
+          No notices yet. Create one to announce something to every student.
         </Card>
       )}
 

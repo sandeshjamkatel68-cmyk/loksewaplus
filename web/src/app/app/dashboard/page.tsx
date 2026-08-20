@@ -108,7 +108,7 @@ export default function DashboardPage() {
               </span>
               <div>
                 <p className={`text-sm font-semibold ${language === "ne" ? "lang-ne" : ""}`}>
-                  Live now — {language === "ne" ? liveRoom.title_ne : liveRoom.title_en}
+                  Live now: {language === "ne" ? liveRoom.title_ne : liveRoom.title_en}
                 </p>
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function DashboardPage() {
             {mistakes
               ? mistakes.unmasteredCount > 0
                 ? `${mistakes.unmasteredCount} questions you got wrong are waiting`
-                : "No unmastered mistakes right now — nice work"
+                : "No unmastered mistakes right now. Nice work"
               : "Loading..."}
           </p>
           <Button

@@ -23,7 +23,7 @@ export default function AuditLogPage() {
 
       {!isLoading && logs && logs.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No admin actions recorded yet — take an action (publish a question, change a role) and it
+          No admin actions recorded yet. Take an action (publish a question, change a role) and it
           will show up here.
         </Card>
       )}

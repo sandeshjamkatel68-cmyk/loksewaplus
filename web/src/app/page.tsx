@@ -8,7 +8,7 @@ const features = [
   {
     icon: BookOpenCheck,
     title: "Reviewed question bank",
-    desc: "Every question published only after bilingual review — Nepali and English parity, always.",
+    desc: "Every question is published only after bilingual review, with full Nepali and English parity.",
   },
   {
     icon: Trophy,
@@ -18,7 +18,7 @@ const features = [
   {
     icon: Radio,
     title: "Live quiz rooms",
-    desc: "Admin-hosted live rooms with real-time leaderboards — study with pressure, not alone.",
+    desc: "Admin-hosted live rooms with real-time leaderboards, so you study with pressure, not alone.",
   },
   {
     icon: Users2,
@@ -64,7 +64,7 @@ export default function LandingPage() {
             </h1>
             <p className="mt-4 text-lg text-slate">
               A trustworthy, reviewed question bank, practice that adapts to your mistakes, and live
-              quiz rooms — everything the guide books and Facebook groups never gave you.
+              quiz rooms: everything the guide books and Facebook groups never gave you.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg">

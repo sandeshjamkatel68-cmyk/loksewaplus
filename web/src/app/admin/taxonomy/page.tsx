@@ -125,7 +125,7 @@ export default function TaxonomyPage() {
       loading: levelLoading,
       items: levels ?? [],
       selectedId: levelId,
-      emptyHint: categoryId ? "No levels yet — add one for this category." : "Select a category first.",
+      emptyHint: categoryId ? "No levels yet. Add one for this category." : "Select a category first.",
       onSelect: (id: string) => {
         setLevelId(id);
         setSubjectId(undefined);
@@ -143,7 +143,7 @@ export default function TaxonomyPage() {
       loading: subjectLoading,
       items: subjects ?? [],
       selectedId: subjectId,
-      emptyHint: levelId ? "No subjects yet — add one for this level." : "Select a level first.",
+      emptyHint: levelId ? "No subjects yet. Add one for this level." : "Select a level first.",
       onSelect: (id: string) => {
         setSubjectId(id);
         setTopicId(undefined);
@@ -160,7 +160,7 @@ export default function TaxonomyPage() {
       loading: topicLoading,
       items: topics ?? [],
       selectedId: topicId,
-      emptyHint: subjectId ? "No topics yet — add one for this subject." : "Select a subject first.",
+      emptyHint: subjectId ? "No topics yet. Add one for this subject." : "Select a subject first.",
       onSelect: (id: string) => setTopicId(id),
       add: subjectId && (
         <AddNodeDialog

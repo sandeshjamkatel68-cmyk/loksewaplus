@@ -76,7 +76,7 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
             )}
             {!isLoading && messages && messages.length === 0 && (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No messages yet — say hello to the group.
+                No messages yet. Say hello to the group.
               </p>
             )}
             {messages?.map((m) => {

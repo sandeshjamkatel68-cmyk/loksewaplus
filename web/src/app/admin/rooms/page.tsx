@@ -116,7 +116,7 @@ export default function AdminRoomsPage() {
       )}
 
       {!isLoading && rooms && rooms.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">No rooms yet — create one.</Card>
+        <Card className="p-6 text-center text-sm text-muted-foreground">No rooms yet. Create one.</Card>
       )}
 
       <div className="space-y-3">
