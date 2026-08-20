@@ -72,7 +72,7 @@ export default function ExamsPage() {
               )}
               <div className="mt-auto flex items-center justify-end border-t border-border pt-3">
                 <Button asChild size="sm">
-                  <Link href={`/app/exams/${cat.slug}/kharidar/general-knowledge`}>
+                  <Link href={`/app/exams/${cat.slug}`}>
                     {t("common.startPrep")}
                   </Link>
                 </Button>

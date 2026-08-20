@@ -56,6 +56,82 @@ export function useSubjectBySlugs(categorySlug: string, levelSlug: string, subje
   });
 }
 
+export function useCategoryBySlug(categorySlug: string) {
+  return useQuery({
+    queryKey: ["category-by-slug", categorySlug],
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, name_en, name_ne, slug")
+        .eq("slug", categorySlug)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useLevelsForCategory(categoryId: string | undefined) {
+  return useQuery({
+    queryKey: ["levels-for-category", categoryId],
+    enabled: !!categoryId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("levels")
+        .select("id, name_en, name_ne, slug")
+        .eq("category_id", categoryId!)
+        .order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useLevelBySlugs(categorySlug: string, levelSlug: string) {
+  return useQuery({
+    queryKey: ["level-by-slugs", categorySlug, levelSlug],
+    queryFn: async () => {
+      const supabase = createClient();
+
+      const { data: category, error: catErr } = await supabase
+        .from("categories")
+        .select("id, name_en, name_ne")
+        .eq("slug", categorySlug)
+        .single();
+      if (catErr) throw catErr;
+
+      const { data: level, error: levelErr } = await supabase
+        .from("levels")
+        .select("id, name_en, name_ne")
+        .eq("category_id", category.id)
+        .eq("slug", levelSlug)
+        .single();
+      if (levelErr) throw levelErr;
+
+      return { category, level };
+    },
+  });
+}
+
+export function useSubjectsForLevel(levelId: string | undefined) {
+  return useQuery({
+    queryKey: ["subjects-for-level", levelId],
+    enabled: !!levelId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("subjects")
+        .select("id, name_en, name_ne, slug")
+        .eq("level_id", levelId!)
+        .order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useSetsForSubject(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["sets-for-subject", subjectId],
