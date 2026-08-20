@@ -11,7 +11,7 @@ export default function BookmarksPage() {
   const { data, isLoading } = useBookmarks();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="space-y-5">
       <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Bookmarks</h1>
       <p className="text-sm text-muted-foreground">
         Questions you saved from the review screen after an exam.
@@ -29,7 +29,7 @@ export default function BookmarksPage() {
         </Card>
       )}
 
-      <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {data?.map((b) => (
           <Card key={b.questionId} className="flex items-start gap-3 p-4">
             <Bookmark className="mt-1 size-4 shrink-0 fill-flag text-flag" />

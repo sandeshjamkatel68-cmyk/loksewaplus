@@ -27,7 +27,7 @@ export default function MistakesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="space-y-6">
       <div>
         <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Mistake Bank</h1>
         <p className="mt-1 text-sm text-muted-foreground">Questions you got wrong, ready to practise again</p>
@@ -40,8 +40,8 @@ export default function MistakesPage() {
       )}
 
       {!isLoading && data && (
-        <>
-          <Card className="p-5">
+        <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
+          <Card className="p-5 lg:sticky lg:top-20">
             <p className="font-data text-4xl font-bold">{data.unmasteredCount}</p>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Unmastered mistakes
@@ -64,7 +64,7 @@ export default function MistakesPage() {
               No mistakes yet — nice work, or you haven&apos;t taken an exam yet.
             </Card>
           ) : (
-            <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {data.rows.map((r) => (
                 <Card key={r.questionId} className="flex items-start gap-3 p-4">
                   <div className="min-w-0 flex-1">
@@ -81,7 +81,7 @@ export default function MistakesPage() {
               ))}
             </div>
           )}
-        </>
+        </div>
       )}
     </div>
   );
