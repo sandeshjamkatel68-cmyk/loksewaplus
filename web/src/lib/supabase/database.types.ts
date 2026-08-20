@@ -68,6 +68,7 @@ export type Database = {
           institution_id: string | null;
           xp: number;
           streak_days: number;
+          longest_streak_days: number;
           last_active_date: string | null;
           onboarding_complete: boolean;
           status: "active" | "suspended" | "deleted";
