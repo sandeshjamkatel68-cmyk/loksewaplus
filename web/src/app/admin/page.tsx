@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useAuditLog } from "@/lib/queries/admin/audit";
 import { useAdminDashboardStats, useQuestionStatusBreakdown } from "@/lib/queries/admin/dashboard";
+import { cn } from "@/lib/utils";
 
 const statusLabel: Record<string, string> = {
   draft: "Draft",
@@ -106,11 +107,11 @@ export default function AdminDashboardPage() {
               <div className="space-y-3 text-sm">
                 {breakdown.map((b) => (
                   <div key={b.status}>
-                    <div className="mb-1 flex justify-between">
-                      <span>{statusLabel[b.status]}</span>
-                      <span>{b.count}</span>
+                    <div className={cn("flex justify-between", b.count > 0 && "mb-1")}>
+                      <span className={cn(b.count === 0 && "text-muted-foreground")}>{statusLabel[b.status]}</span>
+                      <span className={cn("font-data", b.count === 0 && "text-muted-foreground")}>{b.count}</span>
                     </div>
-                    <Progress value={b.percent} indicatorClassName={statusColor[b.status]} />
+                    {b.count > 0 && <Progress value={b.percent} indicatorClassName={statusColor[b.status]} />}
                   </div>
                 ))}
               </div>
