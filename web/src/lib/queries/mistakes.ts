@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
@@ -29,6 +29,18 @@ export function useMistakeBank() {
         unmasteredCount: rows.filter((r) => !r.mastered).length,
         masteredCount: rows.filter((r) => r.mastered).length,
       };
+    },
+  });
+}
+
+/** Builds a small ad-hoc practice set from the user's current unmastered mistakes and returns its id, ready for /app/play/[setId]. */
+export function useStartMistakePractice() {
+  return useMutation({
+    mutationFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("start_mistake_practice");
+      if (error) throw error;
+      return data;
     },
   });
 }

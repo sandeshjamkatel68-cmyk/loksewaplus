@@ -1,15 +1,30 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useMistakeBank } from "@/lib/queries/mistakes";
+import { useMistakeBank, useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useT } from "@/lib/i18n/language-context";
 
 export default function MistakesPage() {
+  const router = useRouter();
   const { language } = useT();
   const { data, isLoading } = useMistakeBank();
+  const startMistakePractice = useStartMistakePractice();
+  const [error, setError] = useState<string | null>(null);
+
+  async function handlePractice() {
+    setError(null);
+    try {
+      const setId = await startMistakePractice.mutateAsync();
+      router.push(`/app/play/${setId}`);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -34,6 +49,14 @@ export default function MistakesPage() {
             {data.masteredCount > 0 && (
               <p className="mt-2 text-sm text-correct">{data.masteredCount} mastered so far</p>
             )}
+            <Button
+              className="mt-4 w-full"
+              disabled={data.unmasteredCount === 0 || startMistakePractice.isPending}
+              onClick={handlePractice}
+            >
+              {startMistakePractice.isPending && <Loader2 className="size-4 animate-spin" />} Practice these now
+            </Button>
+            {error && <p className="mt-2 text-xs text-wrong">{error}</p>}
           </Card>
 
           {data.rows.length === 0 ? (
@@ -58,10 +81,6 @@ export default function MistakesPage() {
               ))}
             </div>
           )}
-
-          <Card className="p-5 text-center text-sm text-muted-foreground">
-            Practising your mistake bank as its own quiz is coming soon.
-          </Card>
         </>
       )}
     </div>

@@ -666,6 +666,10 @@ export type Database = {
         Args: Record<string, never>;
         Returns: void;
       };
+      start_mistake_practice: {
+        Args: { p_limit?: number };
+        Returns: string;
+      };
     };
   };
 };

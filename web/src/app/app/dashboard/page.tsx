@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   ArrowRight,
   Bookmark,
@@ -20,6 +22,7 @@ import { PerformanceChart } from "@/components/dashboard/performance-chart";
 import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useRoomsList } from "@/lib/queries/rooms";
+import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import {
   useContinueAttempt,
   useDashboardNotices,
@@ -38,10 +41,23 @@ function formatStartsIn(scheduledAt: string): string {
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { t, language } = useT();
   const { profile, isLoading: profileLoading } = useCurrentProfile();
   const { data: stats } = useDashboardStats();
   const { data: mistakes } = useMistakeBankSummary();
+  const startMistakePractice = useStartMistakePractice();
+  const [mistakePracticeError, setMistakePracticeError] = useState<string | null>(null);
+
+  async function handlePracticeMistakes() {
+    setMistakePracticeError(null);
+    try {
+      const setId = await startMistakePractice.mutateAsync();
+      router.push(`/app/play/${setId}`);
+    } catch (e) {
+      setMistakePracticeError((e as Error).message);
+    }
+  }
   const { data: performance } = useRecentPerformance();
   const { data: continueAttempt } = useContinueAttempt();
   const { data: notices } = useDashboardNotices();
@@ -188,9 +204,18 @@ export default function DashboardPage() {
                 : "No unmastered mistakes right now — nice work"
               : "Loading..."}
           </p>
-          <Button asChild className="mt-4 w-full" disabled={!mistakes?.unmasteredCount}>
-            <Link href="/app/mistakes">{t("dashboard.practiceMistakes")}</Link>
+          <Button
+            className="mt-4 w-full"
+            disabled={!mistakes?.unmasteredCount || startMistakePractice.isPending}
+            onClick={handlePracticeMistakes}
+          >
+            {startMistakePractice.isPending && <Loader2 className="size-4 animate-spin" />}
+            {t("dashboard.practiceMistakes")}
           </Button>
+          {mistakePracticeError && <p className="mt-2 text-xs text-wrong">{mistakePracticeError}</p>}
+          <Link href="/app/mistakes" className="mt-2 block text-center text-xs text-muted-foreground hover:text-foreground">
+            View mistake bank
+          </Link>
         </Card>
 
         {/* Notices */}
