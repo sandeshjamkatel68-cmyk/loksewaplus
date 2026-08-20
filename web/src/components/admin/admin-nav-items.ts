@@ -10,15 +10,15 @@ import {
   ScrollText,
 } from "lucide-react";
 
-export type AdminNavItem = { href: string; label: string; icon: LucideIcon };
+export type AdminNavItem = { href: string; label: string; labelNe: string; icon: LucideIcon };
 
 export const adminNav: AdminNavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/questions", label: "Questions", icon: BookOpen },
-  { href: "/admin/evaluation", label: "Evaluation", icon: ClipboardCheck },
-  { href: "/admin/taxonomy", label: "Taxonomy", icon: FolderTree },
-  { href: "/admin/rooms", label: "Live", icon: Radio },
-  { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/audit", label: "Audit Logs", icon: ScrollText },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+  { href: "/admin", label: "Dashboard", labelNe: "ड्यासबोर्ड", icon: LayoutDashboard },
+  { href: "/admin/questions", label: "Questions", labelNe: "प्रश्नहरू", icon: BookOpen },
+  { href: "/admin/evaluation", label: "Evaluation", labelNe: "मूल्याङ्कन", icon: ClipboardCheck },
+  { href: "/admin/taxonomy", label: "Taxonomy", labelNe: "पाठ्यक्रम संरचना", icon: FolderTree },
+  { href: "/admin/rooms", label: "Live", labelNe: "प्रत्यक्ष", icon: Radio },
+  { href: "/admin/users", label: "Users", labelNe: "प्रयोगकर्ताहरू", icon: Users },
+  { href: "/admin/audit", label: "Audit Logs", labelNe: "लेखा परीक्षण लग", icon: ScrollText },
+  { href: "/admin/settings", label: "Settings", labelNe: "सेटिङहरू", icon: Settings },
 ];

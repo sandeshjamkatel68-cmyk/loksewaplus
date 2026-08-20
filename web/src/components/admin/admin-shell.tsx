@@ -8,12 +8,24 @@ import { AdminSearch } from "./admin-search";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { useT } from "@/lib/i18n/language-context";
+
+const ADMIN_SHELL_STRINGS = {
+  brandName: { en: "Loksewa Plus", ne: "लोकसेवा प्लस" },
+  brandSubtitle: { en: "Admin Panel", ne: "प्रशासकीय प्यानल" },
+  newQuestion: { en: "New Question", ne: "नयाँ प्रश्न थप्नुहोस्" },
+  help: { en: "Help", ne: "मद्दत" },
+  logOut: { en: "Log out", ne: "बाहिरिनुहोस्" },
+};
 
 export function AdminShell({ children, title }: { children: React.ReactNode; title: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { profile, user, signOut } = useCurrentProfile();
+  const { language } = useT();
+  const s = (key: keyof typeof ADMIN_SHELL_STRINGS) => ADMIN_SHELL_STRINGS[key][language];
   const initial = (profile?.first_name || user?.email || "A").charAt(0).toUpperCase();
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
 
@@ -26,18 +38,18 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
     <div className="flex min-h-screen bg-paper">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink px-4 py-6 text-paper lg:flex">
         <Link href="/admin" className="mb-6 px-2">
-          <p className="font-headline text-lg font-semibold">लोकसेवा प्लस</p>
-          <p className="text-xs text-paper/50">प्रशासकीय प्यानल</p>
+          <p className="font-headline text-lg font-semibold">{s("brandName")}</p>
+          <p className="text-xs text-paper/50">{s("brandSubtitle")}</p>
         </Link>
 
         <Button asChild variant="primary" className="mb-6 justify-start">
           <Link href="/admin/questions/new">
-            <Plus className="size-4" /> नयाँ प्रश्न थप्नुहोस्
+            <Plus className="size-4" /> {s("newQuestion")}
           </Link>
         </Button>
 
         <nav className="flex-1 space-y-1">
-          {adminNav.map(({ href, label, icon: Icon }) => {
+          {adminNav.map(({ href, label, labelNe, icon: Icon }) => {
             const active = pathname === href || (href !== "/admin" && pathname.startsWith(href));
             return (
               <Link
@@ -48,7 +60,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
                   active ? "bg-secondary text-white" : "text-paper/80 hover:bg-white/10",
                 )}
               >
-                <Icon className="size-4" /> {label}
+                <Icon className="size-4" /> {language === "ne" ? labelNe : label}
               </Link>
             );
           })}
@@ -56,14 +68,14 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
 
         <div className="space-y-1 border-t border-white/10 pt-3 text-sm text-paper/70">
           <Link href="/admin/help" className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/10">
-            <HelpCircle className="size-4" /> मद्दत
+            <HelpCircle className="size-4" /> {s("help")}
           </Link>
           <button
             type="button"
             onClick={handleLogout}
             className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-white/10"
           >
-            <LogOut className="size-4" /> बाहिरिनुहोस्
+            <LogOut className="size-4" /> {s("logOut")}
           </button>
         </div>
       </aside>
@@ -73,6 +85,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
           <AdminSearch />
           <h1 className="font-headline text-lg font-semibold lg:hidden">{title}</h1>
           <div className="ml-auto flex items-center gap-3">
+            <LanguageToggle />
             <button
               type="button"
               disabled
