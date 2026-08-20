@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Plus, Upload } from "lucide-react";
+import { Download, Loader2, Plus, Upload } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +52,11 @@ function AdminQuestionsPageInner() {
           Manage the central repository for all examination questions.
         </p>
         <div className="flex gap-2">
+          <Button asChild variant="outlined">
+            <a href="/question-import-template.csv" download>
+              <Download className="size-4" /> Download CSV template
+            </a>
+          </Button>
           <Button asChild variant="outlined">
             <Link href="/admin/questions/import">
               <Upload className="size-4" /> Import CSV
@@ -117,6 +122,7 @@ function AdminQuestionsPageInner() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-14">S.N.</TableHead>
                 <TableHead>Question</TableHead>
                 <TableHead>Difficulty</TableHead>
                 <TableHead>Status</TableHead>
@@ -125,10 +131,10 @@ function AdminQuestionsPageInner() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {questions.map((q) => (
+              {questions.map((q, i) => (
                 <TableRow key={q.id}>
+                  <TableCell className="font-data text-sm text-muted-foreground">{i + 1}</TableCell>
                   <TableCell>
-                    <p className="font-data text-xs text-muted-foreground">#{q.id.slice(0, 8)}</p>
                     <p className="max-w-sm truncate font-medium">{q.question_en || q.question_ne}</p>
                   </TableCell>
                   <TableCell className="capitalize">{q.difficulty}</TableCell>
@@ -141,7 +147,7 @@ function AdminQuestionsPageInner() {
                           Retire
                         </Button>
                       )}
-                      {q.status !== "published" && q.status !== "retired" && (
+                      {q.status !== "published" && (
                         <Button size="sm" variant="outlined" onClick={() => publish.mutate(q.id)} disabled={publish.isPending}>
                           Publish
                         </Button>
