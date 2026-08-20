@@ -671,6 +671,10 @@ export type Database = {
         Args: { p_limit?: number };
         Returns: string;
       };
+      join_group_by_code: {
+        Args: { p_join_code: string };
+        Returns: string;
+      };
     };
   };
 };

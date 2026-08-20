@@ -104,26 +104,24 @@ export function useJoinGroup() {
     mutationFn: async (input: { joinCode: string }) => {
       if (!user) throw new Error("Not signed in");
       const supabase = createClient();
-      const freshUser = await requireFreshUser(supabase);
+      await requireFreshUser(supabase);
 
-      const { data: group, error: findErr } = await supabase
-        .from("study_groups")
-        .select("id")
-        .eq("join_code", input.joinCode.trim().toUpperCase())
-        .maybeSingle();
-      if (findErr) throw new Error("Couldn't look up that code. Please try again.");
-      if (!group) throw new Error("No group found with that code.");
-
-      const { error } = await supabase
-        .from("group_members")
-        .insert({ group_id: group.id, user_id: freshUser.id, role: "member" });
+      // A plain SELECT can't find the group here — study_groups RLS
+      // only allows reading a group you're already a member of (or a
+      // public one), and every group defaults to private. This RPC
+      // looks the group up and adds you as a member in one step,
+      // bypassing that chicken-and-egg gate safely server-side.
+      const { data: groupId, error } = await supabase.rpc("join_group_by_code", {
+        p_join_code: input.joinCode.trim(),
+      });
       if (error) {
-        if (error.code === "23505") throw new Error("You're already in this group.");
-        if (error.code === "42501") throw new Error("Your session has expired. Please sign in again.");
+        if (error.message.includes("No group found")) throw new Error("No group found with that code.");
+        if (error.message.includes("already in this group")) throw new Error("You're already in this group.");
+        if (error.message.includes("group is full")) throw new Error("This group is full.");
         throw new Error("Couldn't join the group. Please try again.");
       }
 
-      return group;
+      return { id: groupId as unknown as string };
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["my-groups"] }),
   });
