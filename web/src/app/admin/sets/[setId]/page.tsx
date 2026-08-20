@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -17,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAdminCategories, useAdminLevels, useAdminSubjects } from "@/lib/queries/admin/taxonomy";
 import {
-  useAddQuestionToSet,
+  useAddQuestionsToSet,
   useAdminSet,
   useDeleteSet,
   useQuestionBankForSubject,
@@ -36,26 +37,55 @@ const statusVariant: Record<string, "success" | "warning" | "default" | "danger"
 function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; subjectId: string; excludeIds: string[] }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const { data: results, isLoading } = useQuestionBankForSubject(subjectId, search, excludeIds);
-  const addQuestion = useAddQuestionToSet(setId);
+  const addQuestions = useAddQuestionsToSet(setId);
+
+  function toggle(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    if (!results) return;
+    setSelected((prev) => (prev.size === results.length ? new Set() : new Set(results.map((q) => q.id))));
+  }
+
+  async function addSelected() {
+    await addQuestions.mutateAsync([...selected]);
+    setSelected(new Set());
+    setOpen(false);
+  }
+
+  const selectedMarks = results?.filter((q) => selected.has(q.id)).reduce((sum, q) => sum + q.marks, 0) ?? 0;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setSelected(new Set()); }}>
       <DialogTrigger asChild>
         <Button size="sm">
-          <Plus className="size-4" /> Add question
+          <Plus className="size-4" /> Add questions
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add a question to this set</DialogTitle>
+          <DialogTitle>Add questions to this set</DialogTitle>
         </DialogHeader>
         <Input
           placeholder="Search this subject's question bank (English)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <div className="mt-3 max-h-80 space-y-2 overflow-y-auto">
+        {!isLoading && results && results.length > 0 && (
+          <label className="mt-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <Checkbox checked={selected.size === results.length} onCheckedChange={toggleAll} />
+            Select all {results.length} shown
+          </label>
+        )}
+        <div className="mt-2 max-h-80 space-y-2 overflow-y-auto">
           {isLoading && (
             <div className="flex justify-center py-4">
               <Loader2 className="size-4 animate-spin text-muted-foreground" />
@@ -67,21 +97,28 @@ function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; su
             </p>
           )}
           {results?.map((q) => (
-            <div key={q.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
-              <div className="min-w-0">
+            <label
+              key={q.id}
+              className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 hover:bg-muted"
+            >
+              <Checkbox checked={selected.has(q.id)} onCheckedChange={() => toggle(q.id)} />
+              <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{q.question_en || q.question_ne}</p>
-                <p className="text-xs capitalize text-muted-foreground">{q.type.replace("_", " ")} · {q.status}</p>
+                <p className="text-xs capitalize text-muted-foreground">
+                  {q.type.replace("_", " ")} · {q.status}
+                </p>
               </div>
-              <Button
-                size="sm"
-                variant="outlined"
-                disabled={addQuestion.isPending}
-                onClick={() => addQuestion.mutate(q.id)}
-              >
-                Add
-              </Button>
-            </div>
+              <Badge variant="outline" className="shrink-0">{q.marks} mk</Badge>
+            </label>
           ))}
+        </div>
+        <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+          <p className="text-sm text-muted-foreground">
+            {selected.size} selected{selected.size > 0 ? ` · ${selectedMarks} marks` : ""}
+          </p>
+          <Button size="sm" disabled={selected.size === 0 || addQuestions.isPending} onClick={addSelected}>
+            {addQuestions.isPending && <Loader2 className="size-4 animate-spin" />} Add {selected.size || ""} question{selected.size === 1 ? "" : "s"}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

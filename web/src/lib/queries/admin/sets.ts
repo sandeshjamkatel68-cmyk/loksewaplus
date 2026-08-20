@@ -110,7 +110,7 @@ export function useQuestionBankForSubject(subjectId: string | undefined, search:
         .select("id, question_en, question_ne, type, marks, status")
         .in("id", questionIds)
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(200);
       if (search) query = query.ilike("question_en", `%${search}%`);
 
       const { data, error } = await query;
@@ -309,6 +309,35 @@ export function useAddQuestionToSet(setId: string) {
       const { error } = await supabase
         .from("set_questions")
         .insert({ set_id: setId, question_id: questionId, sort_order: nextOrder });
+      if (error) throw error;
+
+      await recomputeTotalMarks(setId);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-set", setId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-sets"] });
+    },
+  });
+}
+
+export function useAddQuestionsToSet(setId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (questionIds: string[]) => {
+      if (questionIds.length === 0) return;
+      const supabase = createClient();
+      const { data: existing } = await supabase
+        .from("set_questions")
+        .select("sort_order")
+        .eq("set_id", setId)
+        .order("sort_order", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      let nextOrder = existing?.sort_order ?? 0;
+
+      const { error } = await supabase.from("set_questions").insert(
+        questionIds.map((questionId) => ({ set_id: setId, question_id: questionId, sort_order: (nextOrder += 1) })),
+      );
       if (error) throw error;
 
       await recomputeTotalMarks(setId);
