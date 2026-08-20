@@ -172,11 +172,14 @@ export default function QuizRunnerPage({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <span className="flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 font-data text-sm">
               <Timer className="size-4" /> {formatTime(remaining ?? elapsed)}
             </span>
             <LanguageToggle />
+            <Button variant="inverted" size="sm" onClick={handleSubmit} disabled={submitting}>
+              {submitting && <Loader2 className="size-4 animate-spin" />} Submit
+            </Button>
           </div>
         </div>
         <Progress value={(current / total) * 100} indicatorClassName="bg-secondary" />
@@ -188,12 +191,9 @@ export default function QuizRunnerPage({
             <Badge variant="outline">{question.marks} MARK</Badge>
             <Badge variant="outline" className="capitalize">{question.difficulty}</Badge>
           </div>
-          <h2 className={cn("mb-1 text-lg font-semibold", language === "ne" && "lang-ne")}>
+          <h2 className={cn("mb-5 text-lg font-semibold", language === "ne" && "lang-ne")}>
             {language === "ne" ? question.questionNe : question.questionEn}
           </h2>
-          <p className="mb-5 text-sm text-muted-foreground">
-            {language === "ne" ? question.questionEn : question.questionNe}
-          </p>
 
           {question.type === "subjective" ? (
             <Textarea
@@ -226,7 +226,6 @@ export default function QuizRunnerPage({
                   key={opt.id}
                   letter={opt.label}
                   label={language === "ne" ? opt.textNe : opt.textEn}
-                  sublabel={language === "ne" ? opt.textEn : opt.textNe}
                   state={selectedOptionId === opt.id ? "selected" : "default"}
                   onClick={() => saveAnswer.mutate({ questionId: question.id, optionId: opt.id })}
                 />
@@ -277,23 +276,25 @@ export default function QuizRunnerPage({
               </Button>
             </SheetContent>
           </Sheet>
+        </div>
 
-          <div className="ml-auto flex gap-2">
-            <Button
-              variant="outlined"
-              disabled={current === 1}
-              onClick={() => setCurrent((c) => Math.max(1, c - 1))}
-            >
-              Previous
+        {/* Previous/Next/Submit — sticky above the mobile bottom nav so
+            moving between questions never requires scrolling to find it. */}
+        <div className="sticky bottom-20 z-10 -mx-4 flex justify-end gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+          <Button
+            variant="outlined"
+            disabled={current === 1}
+            onClick={() => setCurrent((c) => Math.max(1, c - 1))}
+          >
+            Previous
+          </Button>
+          {current === total ? (
+            <Button onClick={handleSubmit} disabled={submitting}>
+              {submitting && <Loader2 className="size-4 animate-spin" />} Submit
             </Button>
-            {current === total ? (
-              <Button onClick={handleSubmit} disabled={submitting}>
-                {submitting && <Loader2 className="size-4 animate-spin" />} Submit
-              </Button>
-            ) : (
-              <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
-            )}
-          </div>
+          ) : (
+            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
+          )}
         </div>
       </div>
 
