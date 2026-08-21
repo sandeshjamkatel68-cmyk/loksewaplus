@@ -11,6 +11,7 @@ import {
   ScrollText,
   Megaphone,
   Newspaper,
+  Mail,
 } from "lucide-react";
 
 export type AdminNavItem = { href: string; label: string; labelNe: string; icon: LucideIcon };
@@ -25,6 +26,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/taxonomy", label: "Taxonomy", labelNe: "पाठ्यक्रम संरचना", icon: FolderTree },
   { href: "/admin/rooms", label: "Live", labelNe: "प्रत्यक्ष", icon: Radio },
   { href: "/admin/users", label: "Users", labelNe: "प्रयोगकर्ताहरू", icon: Users },
+  { href: "/admin/contact", label: "Contact Messages", labelNe: "सम्पर्क सन्देशहरू", icon: Mail },
   { href: "/admin/audit", label: "Audit Logs", labelNe: "लेखा परीक्षण लग", icon: ScrollText },
   { href: "/admin/settings", label: "Settings", labelNe: "सेटिङहरू", icon: Settings },
 ];

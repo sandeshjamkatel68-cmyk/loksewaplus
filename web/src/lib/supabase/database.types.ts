@@ -512,6 +512,17 @@ export type Database = {
         "title_en" | "title_ne"
       >;
       notice_reads: Table<{ notice_id: string; user_id: string; read_at: string }, "notice_id" | "user_id">;
+      contact_messages: Table<
+        {
+          id: string;
+          name: string;
+          email: string;
+          message: string;
+          status: "new" | "read" | "archived";
+          created_at: string;
+        },
+        "name" | "email" | "message"
+      >;
       current_affairs: Table<
         {
           id: string;

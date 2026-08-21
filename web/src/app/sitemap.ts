@@ -6,7 +6,7 @@ const BASE_URL = "https://www.loksewaplus.com";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Only the truly public, unauthenticated pages — everything under
   // /app and /admin requires a session and isn't meant to be indexed.
-  const staticRoutes = ["", "/exams", "/signin", "/signup", "/forgot", "/terms", "/privacy"];
+  const staticRoutes = ["", "/exams", "/signin", "/signup", "/forgot", "/terms", "/privacy", "/contact"];
 
   const supabase = await createClient();
   const { data: categories } = await supabase

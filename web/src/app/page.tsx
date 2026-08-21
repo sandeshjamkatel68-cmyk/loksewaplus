@@ -204,11 +204,7 @@ export default async function LandingPage() {
               <ul className="mt-3 space-y-2 text-sm">
                 <li><Link href="/terms" className="text-slate hover:text-ink">Terms of Service</Link></li>
                 <li><Link href="/privacy" className="text-slate hover:text-ink">Privacy Policy</Link></li>
-                <li>
-                  <a href="mailto:sandeshjamkatel68@gmail.com" className="text-slate hover:text-ink">
-                    Contact
-                  </a>
-                </li>
+                <li><Link href="/contact" className="text-slate hover:text-ink">Contact</Link></li>
               </ul>
             </div>
           </div>
