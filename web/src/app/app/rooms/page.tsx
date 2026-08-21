@@ -20,12 +20,6 @@ export default function RoomsPage() {
         </div>
       )}
 
-      {!isLoading && rooms && rooms.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">
-          No rooms scheduled right now. Check back later.
-        </Card>
-      )}
-
       <div className="space-y-3">
         {rooms?.map((r) => (
           <Card key={r.id} className="flex items-center gap-4 p-4">
