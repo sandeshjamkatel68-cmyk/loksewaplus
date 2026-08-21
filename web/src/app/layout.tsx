@@ -57,9 +57,46 @@ const ibmPlexMono = IBM_Plex_Mono({
   weight: ["400", "500", "600"],
 });
 
+const SITE_URL = "https://www.loksewaplus.com";
+const SITE_DESCRIPTION =
+  "Prepare for Nepal's Loksewa exams in Nepali and English with a reviewed question bank, adaptive mistake-based practice, live quiz rooms, and study groups.";
+
 export const metadata: Metadata = {
-  title: "Loksewa Plus",
-  description: "Bilingual Loksewa exam preparation platform",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Loksewa Plus — Bilingual Loksewa Exam Preparation",
+    template: "%s | Loksewa Plus",
+  },
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "loksewa",
+    "loksewa aayog",
+    "loksewa preparation",
+    "lok sewa exam",
+    "nepal public service commission",
+    "loksewa question bank",
+    "loksewa mock test",
+    "psc nepal exam preparation",
+  ],
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Loksewa Plus",
+    title: "Loksewa Plus — Bilingual Loksewa Exam Preparation",
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Loksewa Plus" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Loksewa Plus — Bilingual Loksewa Exam Preparation",
+    description: SITE_DESCRIPTION,
+    images: ["/og-image.png"],
+  },
 };
 
 // Without this, mobile browsers (and the Android WebView) lay the
@@ -72,6 +109,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  themeColor: "#101b2d",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

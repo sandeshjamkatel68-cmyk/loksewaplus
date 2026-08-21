@@ -27,9 +27,20 @@ const features = [
   },
 ];
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  name: "Loksewa Plus",
+  url: "https://www.loksewaplus.com",
+  description:
+    "Bilingual Loksewa exam preparation platform with a reviewed question bank, adaptive mistake-based practice, live quiz rooms, and study groups.",
+  sameAs: [],
+};
+
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <header className="sticky top-0 z-30 border-b border-border bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2">
