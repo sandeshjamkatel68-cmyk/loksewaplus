@@ -146,22 +146,46 @@ export function useOrCreateAttempt(setId: string) {
           .insert({ user_id: user!.id, set_id: setId, status: "in_progress" })
           .select("*")
           .single();
-        if (createErr) throw createErr;
-        attempt = created;
 
-        // Pre-seed one attempt_answers row per question so unanswered
-        // questions still get graded as "skipped" instead of vanishing
-        // from submit_attempt's loop entirely.
-        const { data: setQuestions, error: sqErr } = await supabase
-          .from("set_questions")
-          .select("question_id")
-          .eq("set_id", setId);
-        if (sqErr) throw sqErr;
+        if (createErr) {
+          // A DB-level unique constraint (attempts_one_in_progress_per_user_set,
+          // see migration 0031) guarantees only one in_progress attempt per
+          // (user, set) can exist. If we lose a race against another
+          // in-flight create for this same set — e.g. a stale query
+          // refetch triggered by an answer-save's invalidation landing
+          // right as a submit completes — this insert fails with 23505
+          // instead of silently producing a duplicate. Re-select the
+          // winner instead of erroring out.
+          if (createErr.code === "23505") {
+            const { data: winner, error: refetchErr } = await supabase
+              .from("attempts")
+              .select("*")
+              .eq("user_id", user!.id)
+              .eq("set_id", setId)
+              .eq("status", "in_progress")
+              .single();
+            if (refetchErr) throw refetchErr;
+            attempt = winner;
+          } else {
+            throw createErr;
+          }
+        } else {
+          attempt = created;
 
-        const { error: seedErr } = await supabase.from("attempt_answers").insert(
-          setQuestions.map((sq) => ({ attempt_id: attempt!.id, question_id: sq.question_id })),
-        );
-        if (seedErr) throw seedErr;
+          // Pre-seed one attempt_answers row per question so unanswered
+          // questions still get graded as "skipped" instead of vanishing
+          // from submit_attempt's loop entirely.
+          const { data: setQuestions, error: sqErr } = await supabase
+            .from("set_questions")
+            .select("question_id")
+            .eq("set_id", setId);
+          if (sqErr) throw sqErr;
+
+          const { error: seedErr } = await supabase.from("attempt_answers").insert(
+            setQuestions.map((sq) => ({ attempt_id: attempt!.id, question_id: sq.question_id })),
+          );
+          if (seedErr) throw seedErr;
+        }
       }
 
       const { data: answers, error: answersErr } = await supabase
