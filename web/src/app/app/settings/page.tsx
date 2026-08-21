@@ -194,7 +194,7 @@ export default function SettingsPage() {
             <p className="text-sm text-muted-foreground">{user?.email}</p>
             <div className="flex items-center gap-2">
               <Badge className="uppercase">{profile?.role ?? "student"}</Badge>
-              <span className="font-data text-sm font-semibold">
+              <span className="text-sm font-semibold">
                 {(profile?.xp ?? 0).toLocaleString()} XP
               </span>
             </div>

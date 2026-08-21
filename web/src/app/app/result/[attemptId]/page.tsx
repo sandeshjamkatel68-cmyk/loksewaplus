@@ -43,21 +43,21 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
         <p className="mt-3 text-xs uppercase tracking-widest text-paper/50">
           {set ? (language === "ne" ? set.title_ne : set.title_en) : "Result"}
         </p>
-        <p className="mt-4 font-data text-5xl font-bold tabular-nums sm:text-6xl">
+        <p className="mt-4 text-5xl font-bold tabular-nums sm:text-6xl">
           {attempt.score}
           <span className="text-2xl text-paper/50">/{attempt.max_score}</span>
         </p>
-        <p className="mt-1 font-data text-lg text-secondary">{percentage}%</p>
+        <p className="mt-1 text-lg text-secondary">{percentage}%</p>
         {attempt.status === "evaluated" ? (
           <span
-            className={`mt-3 inline-block rounded border px-3 py-1 font-data text-xs font-semibold ${
+            className={`mt-3 inline-block rounded border px-3 py-1 text-xs font-semibold ${
               qualified ? "border-correct/60 text-correct" : "border-wrong/60 text-wrong"
             }`}
           >
             STATUS: {qualified ? "QUALIFIED" : "NOT QUALIFIED"}
           </span>
         ) : (
-          <span className="mt-3 inline-block rounded border border-flag/60 px-3 py-1 font-data text-xs font-semibold text-flag">
+          <span className="mt-3 inline-block rounded border border-flag/60 px-3 py-1 text-xs font-semibold text-flag">
             AWAITING MANUAL GRADING
           </span>
         )}
@@ -73,7 +73,7 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
         ].map(({ label, value, icon: Icon, color }) => (
           <Card key={label} className="flex flex-col items-center gap-1 p-3 text-center sm:p-4">
             <Icon className={`size-5 ${color}`} />
-            <p className={`font-data text-xl font-bold ${color}`}>{value}</p>
+            <p className={`text-xl font-bold ${color}`}>{value}</p>
             <p className="text-[11px] text-muted-foreground sm:text-xs">{label}</p>
           </Card>
         ))}

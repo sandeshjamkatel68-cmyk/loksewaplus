@@ -248,57 +248,58 @@ export default function DashboardPage() {
           </Link>
         </Card>
 
-        {/* Notices */}
-        <Card>
-          <CardHeader className="flex-row items-center justify-between space-y-0">
-            <CardTitle>{t("dashboard.notices")}</CardTitle>
-            <Link href="/app/notices" className="text-sm font-medium text-secondary">
-              {t("common.viewAll")}
-            </Link>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {notices && notices.length === 0 && (
-              <p className="text-sm text-muted-foreground">No notices yet.</p>
-            )}
-            {notices?.map((n) => (
-              <div key={n.id} className="flex gap-2 border-b border-border pb-3 last:border-0 last:pb-0">
-                <span
-                  className={`mt-1.5 size-1.5 shrink-0 rounded-full ${n.priority === "high" ? "bg-secondary" : "bg-slate"}`}
-                />
-                <div>
-                  <p className="text-sm font-medium leading-snug">
-                    {language === "ne" ? n.title_ne : n.title_en}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(n.publish_at).toLocaleDateString()}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Upcoming rooms */}
-        <Card>
-          <CardHeader className="flex-row items-center gap-2.5 space-y-0">
-            <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary">
-              <Radio className="size-4.5" />
-            </span>
-            <CardTitle>Upcoming rooms</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className={`text-sm text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
-              {nextScheduledRoom
-                ? `${language === "ne" ? nextScheduledRoom.title_ne : nextScheduledRoom.title_en} · ${formatStartsIn(nextScheduledRoom.scheduled_at!)}`
-                : "No rooms scheduled right now."}
-            </p>
-            <Button asChild variant="outlined" size="sm" className="mt-3">
-              <Link href="/app/rooms">
-                View rooms <ArrowRight className="size-3.5" />
+        {/* Notices — hidden entirely when there's nothing to show,
+            rather than a card with just "No notices yet" in it. */}
+        {notices && notices.length > 0 && (
+          <Card>
+            <CardHeader className="flex-row items-center justify-between space-y-0">
+              <CardTitle>{t("dashboard.notices")}</CardTitle>
+              <Link href="/app/notices" className="text-sm font-medium text-secondary">
+                {t("common.viewAll")}
               </Link>
-            </Button>
-          </CardContent>
-        </Card>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {notices.map((n) => (
+                <div key={n.id} className="flex gap-2 border-b border-border pb-3 last:border-0 last:pb-0">
+                  <span
+                    className={`mt-1.5 size-1.5 shrink-0 rounded-full ${n.priority === "high" ? "bg-secondary" : "bg-slate"}`}
+                  />
+                  <div>
+                    <p className="text-sm font-medium leading-snug">
+                      {language === "ne" ? n.title_ne : n.title_en}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(n.publish_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Upcoming rooms — same treatment: nothing to show, nothing rendered. */}
+        {(liveRoom || nextScheduledRoom) && (
+          <Card>
+            <CardHeader className="flex-row items-center gap-2.5 space-y-0">
+              <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+                <Radio className="size-4.5" />
+              </span>
+              <CardTitle>Upcoming rooms</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className={`text-sm text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
+                {nextScheduledRoom &&
+                  `${language === "ne" ? nextScheduledRoom.title_ne : nextScheduledRoom.title_en} · ${formatStartsIn(nextScheduledRoom.scheduled_at!)}`}
+              </p>
+              <Button asChild variant="outlined" size="sm" className="mt-3">
+                <Link href="/app/rooms">
+                  View rooms <ArrowRight className="size-3.5" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

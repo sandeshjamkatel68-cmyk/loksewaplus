@@ -87,7 +87,7 @@ export default function LeaderboardPage() {
                     #{entry.rank}
                   </Badge>
                   <p className="text-center text-sm font-semibold">{entry.name}</p>
-                  <p className="font-data text-xs text-flag">{entry.xp.toLocaleString()} XP</p>
+                  <p className="text-xs text-flag">{entry.xp.toLocaleString()} XP</p>
                 </div>
               );
             })}
@@ -99,20 +99,20 @@ export default function LeaderboardPage() {
                 key={entry.id}
                 className={cn("flex items-center gap-3 p-3", me?.id === entry.id && "border-2 border-secondary")}
               >
-                <span className="w-6 text-center font-data text-sm text-muted-foreground">{entry.rank}</span>
+                <span className="w-6 text-center text-sm text-muted-foreground">{entry.rank}</span>
                 <Avatar className="size-9">
                   <AvatarFallback>{entry.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{entry.name}</p>
                 </div>
-                <p className="font-data text-sm font-semibold">{entry.xp.toLocaleString()} XP</p>
+                <p className="text-sm font-semibold">{entry.xp.toLocaleString()} XP</p>
               </Card>
             ))}
 
             {me && !meInTop && (
               <Card className="flex items-center gap-3 border-2 border-secondary p-3">
-                <span className="w-6 text-center font-data text-sm font-semibold text-secondary">{me.rank}</span>
+                <span className="w-6 text-center text-sm font-semibold text-secondary">{me.rank}</span>
                 <Avatar className="size-9">
                   <AvatarFallback>{me.name.charAt(0)}</AvatarFallback>
                 </Avatar>
@@ -120,7 +120,7 @@ export default function LeaderboardPage() {
                   <p className="truncate text-sm font-semibold">{me.name}</p>
                   <Badge variant="sindoor" className="mt-0.5">You</Badge>
                 </div>
-                <p className="font-data text-sm font-semibold">{me.xp.toLocaleString()} XP</p>
+                <p className="text-sm font-semibold">{me.xp.toLocaleString()} XP</p>
               </Card>
             )}
           </div>

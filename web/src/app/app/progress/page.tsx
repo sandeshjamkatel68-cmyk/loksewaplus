@@ -40,17 +40,17 @@ export default function ProgressPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <p className="font-data text-3xl font-bold">{profile?.streak_days ?? 0}</p>
+          <p className="text-3xl font-bold">{profile?.streak_days ?? 0}</p>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Current streak (days)</p>
         </Card>
         <Card className="p-5">
-          <p className="flex items-center gap-1.5 font-data text-3xl font-bold">
+          <p className="flex items-center gap-1.5 text-3xl font-bold">
             <Flame className="size-6 text-flag" /> {profile?.longest_streak_days ?? 0}
           </p>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Longest streak (days)</p>
         </Card>
         <Card className="p-5">
-          <p className="font-data text-3xl font-bold">{data?.activeDays ?? 0}</p>
+          <p className="text-3xl font-bold">{data?.activeDays ?? 0}</p>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Active days in this period
           </p>
