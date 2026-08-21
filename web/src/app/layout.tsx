@@ -71,6 +71,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   verification: {
     google: "m8LLdBll9eHXHx0OfPDkW1AZG3gr_U8SdbDZTODX5N4",
+    other: {
+      "msvalidate.01": "C31424DB5EBBDAEF265B81C2319DF9A3",
+    },
   },
   keywords: [
     "loksewa",
