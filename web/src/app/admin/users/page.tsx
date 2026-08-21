@@ -20,6 +20,13 @@ const roleVariant: Record<string, "danger" | "default" | "outline"> = {
   student: "default",
 };
 
+function resolveUserName(u: { first_name: string | null; last_name: string | null; email: string | null }) {
+  const name = [u.first_name, u.last_name].filter(Boolean).join(" ");
+  if (name) return name;
+  if (u.email) return u.email.split("@")[0];
+  return "Unnamed";
+}
+
 export default function AdminUsersPage() {
   return (
     <Suspense>
@@ -86,7 +93,7 @@ function AdminUsersPageInner() {
                   <td className="flex items-center gap-3 p-3">
                     <Avatar className="size-8"><AvatarFallback className="text-xs">{(u.first_name || u.email || "?").charAt(0).toUpperCase()}</AvatarFallback></Avatar>
                     <div>
-                      <p className="font-medium">{[u.first_name, u.last_name].filter(Boolean).join(" ") || "Unnamed"}</p>
+                      <p className="font-medium">{resolveUserName(u)}</p>
                       <p className="text-xs text-muted-foreground">{u.email}</p>
                     </div>
                   </td>
@@ -109,7 +116,7 @@ function AdminUsersPageInner() {
               <div className="flex items-center gap-3">
                 <Avatar className="size-14"><AvatarFallback className="text-lg">{(user.first_name || user.email || "?").charAt(0).toUpperCase()}</AvatarFallback></Avatar>
                 <div>
-                  <p className="font-semibold">{[user.first_name, user.last_name].filter(Boolean).join(" ") || "Unnamed"}</p>
+                  <p className="font-semibold">{resolveUserName(user)}</p>
                   <p className="text-sm text-muted-foreground">{user.email}</p>
                 </div>
                 <Badge variant={roleVariant[user.role]} className="ml-auto uppercase">{user.role}</Badge>
