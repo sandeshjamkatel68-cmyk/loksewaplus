@@ -12,6 +12,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/app/", "/admin/", "/api/", "/auth/", "/mfa", "/reset"],
       },
     ],
-    sitemap: "https://loksewaplus.com/sitemap.xml",
+    sitemap: "https://www.loksewaplus.com/sitemap.xml",
   };
 }

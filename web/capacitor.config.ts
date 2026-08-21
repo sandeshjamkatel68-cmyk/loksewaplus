@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
     // unauthenticated user sees the right screen from the first paint,
     // no flash; an already-authenticated user gets bounced to the
     // dashboard by a check on that same page (see (auth)/signin/page.tsx).
-    url: "https://loksewaplus.com/signin",
+    url: "https://www.loksewaplus.com/signin",
     androidScheme: "https",
   },
 };
