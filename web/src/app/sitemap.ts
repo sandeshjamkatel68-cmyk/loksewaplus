@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://loksewaplus-sepia.vercel.app";
+const BASE_URL = "https://loksewaplus.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Only the truly public, unauthenticated pages — everything under
