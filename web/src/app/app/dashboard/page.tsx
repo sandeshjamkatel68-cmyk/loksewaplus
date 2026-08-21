@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Bookmark,
@@ -24,9 +24,9 @@ import { useCurrentProfile } from "@/lib/queries/profile";
 import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
+import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
 import {
   useContinueAttempt,
-  useDashboardNotices,
   useDashboardStats,
   useMistakeBankSummary,
   useRecentPerformance,
@@ -50,6 +50,13 @@ export default function DashboardPage() {
   const startMistakePractice = useStartMistakePractice();
   const [mistakePracticeError, setMistakePracticeError] = useState<string | null>(null);
   const { data: dailyQuiz } = useTodaysDailyQuiz();
+  const { data: notices } = useUnreadNotices();
+  const markNoticeRead = useMarkNoticeRead();
+
+  useEffect(() => {
+    notices?.forEach((n) => markNoticeRead.mutate(n.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notices]);
 
   async function handlePracticeMistakes() {
     setMistakePracticeError(null);
@@ -62,7 +69,6 @@ export default function DashboardPage() {
   }
   const { data: performance } = useRecentPerformance();
   const { data: continueAttempt } = useContinueAttempt();
-  const { data: notices } = useDashboardNotices();
   const { data: rooms } = useRoomsList();
 
   const liveRoom = rooms?.find((r) => r.status === "live");

@@ -50,18 +50,27 @@ export function useMyGroups() {
 }
 
 /**
- * Re-checks auth right before a write instead of trusting the `user`
- * object captured in a React-render closure — if the session expired
- * or was never fully established, using a stale id here is what
- * produces a raw "violates row-level security policy" error from
- * Postgres instead of a clear "sign in again" message.
+ * Reads whatever session is actually going to be attached to the next
+ * REST call (getSession() reflects the client's local/cookie state
+ * directly, no network round-trip — unlike getUser(), it can't fail
+ * from a transient network blip, and it's exactly what the following
+ * insert's Authorization header will carry). If that's missing, tries
+ * one explicit refresh before giving up, in case the local session
+ * cache just hasn't finished syncing yet (e.g. right after signup).
+ * Logs the real failure to the console either way — the user-facing
+ * message stays generic, but this makes a repeat report diagnosable
+ * instead of another guess.
  */
 async function requireFreshUser(supabase: ReturnType<typeof createClient>) {
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) {
+  const { data, error } = await supabase.auth.getSession();
+  if (!error && data.session?.user) return data.session.user;
+
+  const refreshed = await supabase.auth.refreshSession();
+  if (refreshed.error || !refreshed.data.user) {
+    console.error("requireFreshUser: no valid session", { getSessionError: error, refreshError: refreshed.error });
     throw new Error("Your session has expired. Please sign in again.");
   }
-  return data.user;
+  return refreshed.data.user;
 }
 
 export function useCreateGroup() {
@@ -81,14 +90,18 @@ export function useCreateGroup() {
         .select()
         .single();
       if (error) {
+        console.error("create study_group failed", error);
         if (error.code === "42501") throw new Error("Your session has expired. Please sign in again.");
-        throw new Error("Couldn't create the group. Please try again.");
+        throw new Error(`Couldn't create the group: ${error.message}`);
       }
 
       const { error: memberErr } = await supabase
         .from("group_members")
         .insert({ group_id: group.id, user_id: freshUser.id, role: "owner" });
-      if (memberErr) throw new Error("Group was created, but couldn't add you as a member. Please refresh.");
+      if (memberErr) {
+        console.error("create group_members failed", memberErr);
+        throw new Error("Group was created, but couldn't add you as a member. Please refresh.");
+      }
 
       return group;
     },
