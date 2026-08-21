@@ -11,15 +11,16 @@ const supabaseHost = supabaseUrl.replace(/^https?:\/\//, "");
 // only 'unsafe-inline' (static rendering, kept) or per-request nonces
 // (would force every page dynamic — rejected, see next.config.ts
 // commit notes). React's own output-escaping remains the primary XSS
-// defense either way; this app also loads no third-party scripts, the
-// main thing 'unsafe-inline' would otherwise expose.
+// defense either way.
+// Google Analytics (gtag.js) is the one third-party script this app
+// loads (see layout.tsx) — needs its own script-src/connect-src entries.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: https://${supabaseHost}`,
   "font-src 'self'",
-  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost}`,
+  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://www.googletagmanager.com https://*.google-analytics.com`,
   "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",

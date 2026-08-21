@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Mukta, IBM_Plex_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 import { QueryClientProvider } from "@/lib/query-client-provider";
@@ -130,6 +131,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-V76HVJN7YV" strategy="afterInteractive" />
+        <Script id="ga-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-V76HVJN7YV');
+          `}
+        </Script>
         <ThemeProvider>
           <QueryClientProvider>
             <LanguageProvider>
