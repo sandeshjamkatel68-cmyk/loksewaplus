@@ -26,7 +26,7 @@ export default function ProgressPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-headline text-2xl font-semibold sm:text-3xl">प्रगति विवरण</h1>
+        <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Progress</h1>
         <p className="mt-1 text-sm text-muted-foreground">Your real study activity, day by day</p>
       </div>
 
