@@ -3,7 +3,7 @@
 import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, File as FileIcon, Loader2, Paperclip, Send, X } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -16,6 +16,13 @@ import {
   useGroupSharedQuestions,
   useSendMessage,
 } from "@/lib/queries/groups";
+
+function resolveAuthorName(author?: { first_name: string | null; last_name: string | null; email: string | null } | null) {
+  const name = [author?.first_name, author?.last_name].filter(Boolean).join(" ");
+  if (name) return name;
+  if (author?.email) return author.email.split("@")[0];
+  return "Group member";
+}
 
 export default function GroupChatPage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = use(params);
@@ -90,7 +97,7 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
 
       {tab === "chat" && (
         <>
-          <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto rounded-xl border border-border bg-muted/30 p-4">
+          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto rounded-xl border border-border bg-paper p-4">
             {isLoading && (
               <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
                 <Loader2 className="size-4 animate-spin" /> Loading messages...
@@ -101,40 +108,55 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
                 No messages yet. Say hello to the group.
               </p>
             )}
-            {messages?.map((m) => {
+            {messages?.map((m, i) => {
               const self = m.user_id === user?.id;
-              const authorName = [m.author?.first_name, m.author?.last_name].filter(Boolean).join(" ") || "Member";
+              const authorName = resolveAuthorName(m.author);
+              const prev = messages[i - 1];
+              const showAuthor = !self && (!prev || prev.user_id !== m.user_id);
               const isImage = m.attachment_url && /\.(png|jpe?g|gif|webp)$/i.test(m.attachment_url);
               return (
-                <div key={m.id} className={`flex flex-col gap-1 ${self ? "items-end" : "items-start"}`}>
-                  {!self && <p className="text-xs font-semibold text-muted-foreground">{authorName}</p>}
-                  <div
-                    className={`max-w-xs overflow-hidden rounded-xl text-sm sm:max-w-sm ${
-                      m.body ? (self ? "bg-ink text-paper" : "border border-border bg-card") : ""
-                    } ${m.attachment_url && !m.body ? (self ? "" : "border border-border") : ""}`}
-                  >
-                    {m.attachment_url && (
-                      isImage ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- user-uploaded content from Supabase Storage, not a local/static asset
-                        <img
-                          src={m.attachment_url}
-                          alt="Attachment"
-                          className="block max-h-64 w-full cursor-pointer object-cover"
-                          onClick={() => window.open(m.attachment_url!, "_blank")}
-                        />
-                      ) : (
-                        <a
-                          href={m.attachment_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`flex items-center gap-2 p-3 ${self ? "bg-ink text-paper" : "border border-border bg-card"}`}
-                        >
-                          <FileIcon className="size-4 shrink-0" />
-                          <span className="truncate underline">Download attachment</span>
-                        </a>
-                      )
-                    )}
-                    {m.body && <div className={`px-3.5 py-2.5 ${self ? "bg-ink text-paper" : "bg-card"}`}>{m.body}</div>}
+                <div key={m.id} className={`flex items-end gap-2 ${self ? "flex-row-reverse" : ""}`}>
+                  {!self && (
+                    <Avatar className="mb-0.5 size-7 shrink-0">
+                      {m.author?.avatar_url && <AvatarImage src={m.author.avatar_url} alt={authorName} />}
+                      <AvatarFallback className="bg-accent/20 text-xs text-ink">
+                        {authorName.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
+                  {self && <div className="w-7 shrink-0" />}
+                  <div className={`flex max-w-[75%] flex-col gap-1 ${self ? "items-end" : "items-start"}`}>
+                    {showAuthor && <p className="px-1 text-xs font-semibold text-slate">{authorName}</p>}
+                    <div
+                      className={`overflow-hidden rounded-2xl text-sm shadow-sm ${
+                        m.body ? (self ? "bg-secondary text-secondary-foreground" : "border border-border bg-card") : ""
+                      } ${m.attachment_url && !m.body ? (self ? "bg-secondary" : "border border-border bg-card") : ""}`}
+                    >
+                      {m.attachment_url && (
+                        isImage ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- user-uploaded content from Supabase Storage, not a local/static asset
+                          <img
+                            src={m.attachment_url}
+                            alt="Attachment"
+                            className="block max-h-64 w-full cursor-pointer object-cover"
+                            onClick={() => window.open(m.attachment_url!, "_blank")}
+                          />
+                        ) : (
+                          <a
+                            href={m.attachment_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex items-center gap-2.5 p-3 ${self ? "text-secondary-foreground" : ""}`}
+                          >
+                            <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${self ? "bg-black/10" : "bg-muted"}`}>
+                              <FileIcon className="size-4" />
+                            </span>
+                            <span className="truncate underline underline-offset-2">Download attachment</span>
+                          </a>
+                        )
+                      )}
+                      {m.body && <div className="px-3.5 py-2.5">{m.body}</div>}
+                    </div>
                   </div>
                 </div>
               );

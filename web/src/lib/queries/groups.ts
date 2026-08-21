@@ -166,7 +166,7 @@ type GroupMessage = {
   body: string | null;
   attachment_url: string | null;
   created_at: string;
-  author?: { first_name: string | null; last_name: string | null } | null;
+  author?: { first_name: string | null; last_name: string | null; email: string | null; avatar_url: string | null } | null;
 };
 
 export function useGroupMessages(groupId: string) {
@@ -188,8 +188,8 @@ export function useGroupMessages(groupId: string) {
 
       const userIds = [...new Set(messages.map((m) => m.user_id))];
       const { data: authors } = userIds.length
-        ? await supabase.from("profiles").select("id, first_name, last_name").in("id", userIds)
-        : { data: [] as { id: string; first_name: string | null; last_name: string | null }[] };
+        ? await supabase.from("profiles").select("id, first_name, last_name, email, avatar_url").in("id", userIds)
+        : { data: [] as { id: string; first_name: string | null; last_name: string | null; email: string | null; avatar_url: string | null }[] };
       const authorMap = new Map((authors ?? []).map((a) => [a.id, a]));
 
       return messages.map((m) => ({ ...m, author: authorMap.get(m.user_id) ?? null }));
@@ -222,7 +222,7 @@ export function useGroupMessages(groupId: string) {
             const newMessage = payload.new as GroupMessage;
             const { data: author } = await supabase
               .from("profiles")
-              .select("first_name, last_name")
+              .select("first_name, last_name, email, avatar_url")
               .eq("id", newMessage.user_id)
               .single();
 
