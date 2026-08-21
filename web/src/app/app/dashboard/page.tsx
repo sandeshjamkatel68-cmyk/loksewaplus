@@ -25,6 +25,7 @@ import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
+import { CurrentAffairsCard } from "@/components/dashboard/current-affairs-card";
 import {
   useContinueAttempt,
   useDashboardStats,
@@ -216,6 +217,8 @@ export default function DashboardPage() {
       </div>
 
       <div className="space-y-6">
+        <CurrentAffairsCard />
+
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">
           <div className="flex items-center gap-2.5">

@@ -523,10 +523,21 @@ export type Database = {
           tags: string[];
           source_url: string | null;
           status: "draft" | "published" | "archived";
+          content_type: "news" | "notice" | "link" | "mcq";
+          question_id: string | null;
           created_at: string;
           updated_at: string;
         },
-        "title_en" | "title_ne" | "event_date"
+        "title_en" | "title_ne" | "event_date",
+        [
+          {
+            foreignKeyName: "current_affairs_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ]
       >;
       live_classes: Table<
         {
@@ -674,6 +685,10 @@ export type Database = {
       join_group_by_code: {
         Args: { p_join_code: string };
         Returns: string;
+      };
+      get_current_affair_options: {
+        Args: { p_current_affair_id: string };
+        Returns: { id: string; label: string; text_en: string; text_ne: string; is_correct: boolean }[];
       };
     };
   };
