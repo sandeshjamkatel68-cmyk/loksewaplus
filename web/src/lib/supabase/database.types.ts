@@ -533,6 +533,7 @@ export type Database = {
           event_date: string;
           tags: string[];
           source_url: string | null;
+          image_url: string | null;
           status: "draft" | "published" | "archived";
           content_type: "news" | "notice" | "link" | "mcq";
           question_id: string | null;

@@ -33,6 +33,7 @@ const EMPTY: CurrentAffairInput = {
   bodyNe: "",
   eventDate: new Date().toISOString().slice(0, 10),
   sourceUrl: "",
+  imageUrl: "",
   contentType: "news",
   questionId: null,
   status: "published",
@@ -91,6 +92,7 @@ function CurrentAffairFormDialog({ item, trigger }: { item?: CurrentAffair; trig
           bodyNe: item.body_ne ?? "",
           eventDate: item.event_date,
           sourceUrl: item.source_url ?? "",
+          imageUrl: item.image_url ?? "",
           contentType: item.content_type,
           questionId: item.question_id,
           status: item.status,
@@ -177,6 +179,19 @@ function CurrentAffairFormDialog({ item, trigger }: { item?: CurrentAffair; trig
           {form.contentType !== "link" && (
             <Input placeholder="Source URL (optional)" value={form.sourceUrl} onChange={(e) => setForm((f) => ({ ...f, sourceUrl: e.target.value }))} />
           )}
+          {form.contentType !== "mcq" && (
+            <div>
+              <Input
+                placeholder="Image URL (optional — e.g. a Gorkhapatra clipping/photo)"
+                value={form.imageUrl}
+                onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
+              />
+              {form.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element -- admin-pasted external URL, not a local/static asset
+                <img src={form.imageUrl} alt="" className="mt-2 max-h-40 rounded-lg border border-border object-cover" />
+              )}
+            </div>
+          )}
 
           <div>
             <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Status</p>
@@ -234,6 +249,10 @@ export default function AdminCurrentAffairsPage() {
       <div className="space-y-3">
         {items?.map((item) => (
           <Card key={item.id} className="flex items-start justify-between gap-3 p-4">
+            {item.image_url && (
+              // eslint-disable-next-line @next/next/no-img-element -- admin-pasted external URL, not a local/static asset
+              <img src={item.image_url} alt="" className="size-14 shrink-0 rounded-lg border border-border object-cover" />
+            )}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium">{item.title_en}</p>

@@ -44,6 +44,7 @@ export type CurrentAffairInput = {
   bodyNe: string;
   eventDate: string;
   sourceUrl: string;
+  imageUrl: string;
   contentType: "news" | "notice" | "link" | "mcq";
   questionId: string | null;
   status: "draft" | "published" | "archived";
@@ -65,6 +66,7 @@ export function useCreateCurrentAffair() {
           body_ne: input.bodyNe || null,
           event_date: input.eventDate,
           source_url: input.sourceUrl || null,
+          image_url: input.imageUrl || null,
           content_type: input.contentType,
           question_id: input.contentType === "mcq" ? input.questionId : null,
           status: input.status,
@@ -95,6 +97,7 @@ export function useUpdateCurrentAffair(id: string) {
           body_ne: input.bodyNe || null,
           event_date: input.eventDate,
           source_url: input.sourceUrl || null,
+          image_url: input.imageUrl || null,
           content_type: input.contentType,
           question_id: input.contentType === "mcq" ? input.questionId : null,
           status: input.status,

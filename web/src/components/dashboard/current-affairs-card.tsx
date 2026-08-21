@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Loader2, Newspaper } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, ListChecks, Loader2, Newspaper } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCurrentAffairOptions, useRecentCurrentAffairs } from "@/lib/queries/current-affairs";
@@ -72,30 +73,46 @@ export function CurrentAffairsCard() {
               {item.content_type === "mcq" && q ? (
                 <McqTeaser id={item.id} questionEn={q.question_en} questionNe={q.question_ne} />
               ) : (
-                <>
-                  <p className={cn("text-sm font-medium leading-snug", language === "ne" && "lang-ne")}>
-                    {language === "ne" ? item.title_ne : item.title_en}
-                  </p>
-                  {(item.body_en || item.body_ne) && (
-                    <p className={cn("mt-1 text-xs text-muted-foreground", language === "ne" && "lang-ne")}>
-                      {language === "ne" ? item.body_ne : item.body_en}
+                <div className={item.image_url ? "flex gap-3" : ""}>
+                  {item.image_url && (
+                    // eslint-disable-next-line @next/next/no-img-element -- admin-pasted external URL, not a local/static asset
+                    <img
+                      src={item.image_url}
+                      alt=""
+                      className="size-16 shrink-0 rounded-lg border border-border object-cover"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className={cn("text-sm font-medium leading-snug", language === "ne" && "lang-ne")}>
+                      {language === "ne" ? item.title_ne : item.title_en}
                     </p>
-                  )}
-                  {item.content_type === "link" && item.source_url && (
-                    <a
-                      href={item.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-secondary"
-                    >
-                      Open link <ExternalLink className="size-3" />
-                    </a>
-                  )}
-                </>
+                    {(item.body_en || item.body_ne) && (
+                      <p className={cn("mt-1 text-xs text-muted-foreground", language === "ne" && "lang-ne")}>
+                        {language === "ne" ? item.body_ne : item.body_en}
+                      </p>
+                    )}
+                    {item.source_url && (
+                      <a
+                        href={item.source_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-secondary"
+                      >
+                        {item.content_type === "link" ? "Open link" : "Read source"} <ExternalLink className="size-3" />
+                      </a>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
           );
         })}
+        <Link
+          href="/app/exams/current-affairs/daily/gorkhapatra"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-border py-2.5 text-sm font-semibold text-secondary hover:bg-secondary/5"
+        >
+          <ListChecks className="size-4" /> Practice all Current Affairs MCQs
+        </Link>
       </CardContent>
     </Card>
   );

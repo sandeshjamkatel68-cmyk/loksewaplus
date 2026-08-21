@@ -42,6 +42,9 @@ next-env.d.ts
 
 .vercel
 
+# Supabase CLI — local project-link cache, not secrets but machine-local
+supabase/.temp/
+
 # Android (Capacitor) — build outputs and machine-local SDK path
 android/build/
 android/app/build/
