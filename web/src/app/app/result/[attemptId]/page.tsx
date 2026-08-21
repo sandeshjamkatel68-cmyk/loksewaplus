@@ -43,11 +43,11 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
         <p className="mt-3 text-xs uppercase tracking-widest text-paper/50">
           {set ? (language === "ne" ? set.title_ne : set.title_en) : "Result"}
         </p>
-        <p className="mt-4 text-5xl font-bold tabular-nums sm:text-6xl">
+        <p className="font-stat mt-4 text-5xl font-bold tabular-nums sm:text-6xl">
           {attempt.score}
           <span className="text-2xl text-paper/50">/{attempt.max_score}</span>
         </p>
-        <p className="mt-1 text-lg text-secondary">{percentage}%</p>
+        <p className="font-stat mt-1 text-lg text-secondary">{percentage}%</p>
         {attempt.status === "evaluated" ? (
           <span
             className={`mt-3 inline-block rounded border px-3 py-1 text-xs font-semibold ${

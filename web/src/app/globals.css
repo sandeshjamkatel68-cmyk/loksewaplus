@@ -188,6 +188,19 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
+/* Poppins' digits (used for all body text via --font-body) have a
+   small intentional cut in the "0" to tell it apart from the letter O
+   — a normal type-design choice, but at large bold sizes on a stat
+   tile it reads as a broken/stylized glyph rather than a plain
+   number. Big standalone numbers (dashboard tiles, score, streak
+   counters) use the plain OS number glyphs instead — no font file to
+   load, just what the device already renders for every other number
+   on the screen, so it reads as ordinary text instead of a "designed"
+   digit. */
+.font-stat {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
 .lang-ne {
   line-height: 1.75;
 }
