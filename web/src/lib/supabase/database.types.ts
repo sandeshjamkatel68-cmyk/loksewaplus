@@ -690,6 +690,10 @@ export type Database = {
         Args: { p_current_affair_id: string };
         Returns: { id: string; label: string; text_en: string; text_ne: string; is_correct: boolean }[];
       };
+      get_public_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: { total_questions: number; total_users: number; total_categories: number }[];
+      };
     };
   };
 };

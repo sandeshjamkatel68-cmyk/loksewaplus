@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpenCheck, Radio, Trophy, Users2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { categories } from "@/lib/mock/data";
+import { createClient } from "@/lib/supabase/server";
 
 const features = [
   {
@@ -37,7 +37,19 @@ const structuredData = {
   sameAs: [],
 };
 
-export default function LandingPage() {
+export const revalidate = 3600;
+
+export default async function LandingPage() {
+  const supabase = await createClient();
+  const [{ data: stats }, { data: categories }] = await Promise.all([
+    supabase.rpc("get_public_stats").maybeSingle(),
+    supabase
+      .from("categories")
+      .select("id, name_en, name_ne, slug, description_en")
+      .eq("is_active", true)
+      .order("sort_order"),
+  ]);
+
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
@@ -84,13 +96,13 @@ export default function LandingPage() {
                 </Link>
               </Button>
               <Button asChild variant="outlined" size="lg">
-                <Link href="/app/exams">Browse exam categories</Link>
+                <Link href="/exams">Browse exam categories</Link>
               </Button>
             </div>
-            <div className="mt-8 flex gap-8 font-data text-sm text-slate">
-              <div><span className="text-xl font-bold text-ink">12,480+</span><br />Questions</div>
-              <div><span className="text-xl font-bold text-ink">24,592</span><br />Aspirants</div>
-              <div><span className="text-xl font-bold text-ink">4</span><br />Exam bodies</div>
+            <div className="font-stat mt-8 flex gap-8 text-sm text-slate">
+              <div><span className="text-xl font-bold text-ink">{stats?.total_questions ?? 0}+</span><br />Questions</div>
+              <div><span className="text-xl font-bold text-ink">{stats?.total_users ?? 0}</span><br />Aspirants</div>
+              <div><span className="text-xl font-bold text-ink">{stats?.total_categories ?? 0}</span><br />Exam categories</div>
             </div>
           </div>
           <Card className="border-2 border-ink/10 bg-ink p-8 text-paper">
@@ -134,14 +146,20 @@ export default function LandingPage() {
       <section id="categories" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <h2 className="text-center font-headline text-3xl font-semibold">Choose your exam</h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((cat) => (
-            <Card key={cat.id} className="p-5">
-              <span className="rounded-md bg-muted px-2 py-0.5 font-data text-xs">{cat.code}</span>
-              <h3 className="mt-3 font-headline text-lg font-semibold">{cat.nameEn}</h3>
-              <p className="text-sm text-slate">{cat.nameNe}</p>
-              <p className="mt-2 text-sm text-slate">{cat.descriptionEn}</p>
-            </Card>
+          {categories?.map((cat) => (
+            <Link key={cat.id} href={`/exams/${cat.slug}`}>
+              <Card className="h-full p-5 transition-colors hover:border-ink/30">
+                <h3 className="font-headline text-lg font-semibold">{cat.name_en}</h3>
+                {cat.name_ne && <p className="text-sm text-slate">{cat.name_ne}</p>}
+                {cat.description_en && <p className="mt-2 text-sm text-slate">{cat.description_en}</p>}
+              </Card>
+            </Link>
           ))}
+          {(!categories || categories.length === 0) && (
+            <p className="col-span-full text-center text-sm text-muted-foreground">
+              Exam categories are being added — check back soon.
+            </p>
+          )}
         </div>
       </section>
 
