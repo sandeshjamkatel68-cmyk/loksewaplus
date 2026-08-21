@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { LanguageToggle } from "./language-toggle";
 import { NotificationBell } from "./notification-bell";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCurrentProfile } from "@/lib/queries/profile";
@@ -21,7 +20,6 @@ export function TopBar({ title }: { title?: string }) {
         )}
       </div>
       <div className="flex items-center gap-3">
-        <LanguageToggle />
         <NotificationBell />
         <Link href="/app/settings" className="md:hidden" aria-label="Your profile">
           <Avatar className="size-9">

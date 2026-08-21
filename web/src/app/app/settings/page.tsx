@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useChangePassword, useCurrentProfile, useUpdateProfile, useUploadAvatar } from "@/lib/queries/profile";
 import { useMfaFactors, useUnenrollMfa } from "@/lib/queries/mfa";
 import { useTheme, type ThemeChoice } from "@/lib/theme-context";
@@ -247,10 +246,6 @@ export default function SettingsPage() {
           Preferences
         </p>
         <div className="flex items-center justify-between px-4 py-3.5">
-          <span className="text-sm font-medium">Language</span>
-          <LanguageToggle />
-        </div>
-        <div className="flex items-center justify-between border-t border-border px-4 py-3.5">
           <span className="text-sm font-medium">Theme</span>
           <div className="flex gap-1 rounded-full border border-border p-0.5 text-xs">
             {(["light", "dark", "system"] as ThemeChoice[]).map((t) => (

@@ -8,7 +8,6 @@ import { AdminSearch } from "./admin-search";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useT } from "@/lib/i18n/language-context";
 
@@ -87,7 +86,6 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
           <AdminSearch />
           <h1 className="font-headline text-lg font-semibold lg:hidden">{title}</h1>
           <div className="ml-auto flex items-center gap-3">
-            <LanguageToggle />
             <button
               type="button"
               disabled

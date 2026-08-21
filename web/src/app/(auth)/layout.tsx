@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LanguageToggle } from "@/components/app-shell/language-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +10,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </span>
           <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
         </Link>
-        <LanguageToggle />
       </header>
       <main className="mx-auto flex max-w-md flex-col px-4 pb-16 pt-6 sm:px-0">{children}</main>
     </div>
