@@ -11,6 +11,17 @@ import { NativeOAuthListener } from "@/components/native-oauth-listener";
 // doesn't flash light first. Light stays the default with no script at
 // all — see globals.css for why prefers-color-scheme is deliberately
 // not auto-applied.
+//
+// Also forces the very first paint's background to the same navy as
+// the animated splash (AppSplash, bg-ink #101b2d) whenever that splash
+// is about to show — otherwise there's a brief but visible flash of
+// the default light background between the native Android launch
+// screen (already navy) and AppSplash actually mounting client-side,
+// which reads as the loading screen stuttering/restarting rather than
+// one continuous screen. Only forced on this cold-start path (guarded
+// by the same sessionStorage flag AppSplash itself checks) so normal
+// page loads/navigations after the splash has already shown aren't
+// affected.
 const themeInitScript = `
 (function () {
   try {
@@ -20,6 +31,9 @@ const themeInitScript = `
       theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
     document.documentElement.dataset.theme = theme;
+    if (!window.sessionStorage.getItem("loksewaplus:splash-shown")) {
+      document.documentElement.style.background = "#101b2d";
+    }
   } catch (e) {}
 })();
 `;

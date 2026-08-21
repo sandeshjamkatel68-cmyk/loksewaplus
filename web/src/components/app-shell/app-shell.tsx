@@ -12,7 +12,7 @@ export function AppShell({
   return (
     <div className="flex min-h-screen bg-background">
       <DesktopSidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col md:ml-64">
         <TopBar title={title} />
         <main className="flex-1 pb-20 md:pb-0">
           <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">{children}</div>

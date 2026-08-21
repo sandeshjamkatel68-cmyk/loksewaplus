@@ -53,7 +53,14 @@ export function AppSplash() {
       return () => clearTimeout(t);
     }
     if (phase === "exiting") {
-      const t = setTimeout(() => setPhase("hidden"), 450);
+      const t = setTimeout(() => {
+        // Clears the inline navy background layout.tsx's init script
+        // forces for this same cold-start path — otherwise it outlives
+        // the splash and permanently overrides the real (light-theme)
+        // page background underneath for the rest of the session.
+        document.documentElement.style.background = "";
+        setPhase("hidden");
+      }, 450);
       return () => clearTimeout(t);
     }
   }, [phase]);

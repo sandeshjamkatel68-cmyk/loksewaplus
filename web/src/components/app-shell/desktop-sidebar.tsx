@@ -19,7 +19,7 @@ export function DesktopSidebar() {
   const items = [...primaryNav.slice(0, 4), ...secondaryNav];
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-card px-4 py-6 md:flex">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-4 py-6 md:flex">
       <Link href="/app/dashboard" className="mb-8 flex items-center gap-2 px-2">
         <span className="flex size-9 items-center justify-center rounded-lg bg-ink font-headline text-sm font-bold text-paper">
           L+

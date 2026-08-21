@@ -137,16 +137,24 @@
    scroll horizontally (felt as "the page moving left and right" on
    mobile, especially with rubber-band bounce). Any element that's
    legitimately wider than its container — a tab bar, a wide table —
-   must scope its own overflow-x: auto instead of leaking to the page. */
+   must scope its own overflow-x: auto instead of leaking to the page.
+   `clip`, not `hidden`: setting overflow-x to any value other than
+   `visible` forces the browser to compute overflow-y as `auto` too
+   (that's the CSS spec, not a bug), which turns html/body into a
+   scroll container — and a `position: sticky` element's nearest
+   scrolling ancestor becoming body instead of the real viewport is
+   exactly what made every sticky sidebar (admin, the student app
+   shell) stop sticking and scroll away with the page instead. `clip`
+   suppresses the overflow without establishing that scroll container. */
 html {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Tailwind's preflight resets <button> to cursor: default (matching
