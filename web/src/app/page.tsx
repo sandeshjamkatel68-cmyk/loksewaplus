@@ -145,12 +145,12 @@ export default async function LandingPage() {
 
       <section id="categories" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <h2 className="text-center font-headline text-3xl font-semibold">Choose your exam</h2>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
           {categories?.map((cat) => (
             <Link key={cat.id} href={`/exams/${cat.slug}`}>
               <Card className="h-full p-5 transition-colors hover:border-ink/30">
                 <h3 className="font-headline text-lg font-semibold">{cat.name_en}</h3>
-                {cat.name_ne && <p className="text-sm text-slate">{cat.name_ne}</p>}
+                {cat.name_ne && cat.name_ne !== cat.name_en && <p className="text-sm text-slate">{cat.name_ne}</p>}
                 {cat.description_en && <p className="mt-2 text-sm text-slate">{cat.description_en}</p>}
               </Card>
             </Link>
@@ -160,13 +160,19 @@ export default async function LandingPage() {
               Exam categories are being added — check back soon.
             </p>
           )}
+          {categories && categories.length > 0 && (
+            <Card className="flex h-full flex-col items-start justify-center border-dashed p-5 text-slate">
+              <p className="font-headline text-lg font-semibold text-ink">More exam categories</p>
+              <p className="mt-1 text-sm">Nayab Subba, Ra.pa. Anamik, Shikshak Sewa, and more — launching soon.</p>
+            </Card>
+          )}
         </div>
       </section>
 
       <section className="bg-ink py-16 text-paper sm:py-20">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
           <h2 className="font-headline text-3xl font-semibold">Ready to start your preparation?</h2>
-          <p className="mt-3 text-paper/70">Join thousands of aspirants preparing for excellence.</p>
+          <p className="mt-3 text-paper/70">Join the early aspirants preparing for excellence.</p>
           <Button asChild variant="inverted" size="lg" className="mt-6">
             <Link href="/signup">Create your free account</Link>
           </Button>

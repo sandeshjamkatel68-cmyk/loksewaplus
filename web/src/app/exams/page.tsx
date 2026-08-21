@@ -47,7 +47,7 @@ export default async function ExamsIndexPage() {
           {categories?.map((cat) => (
             <Card key={cat.id} className="p-6">
               <h2 className="font-headline text-xl font-semibold">{cat.name_en}</h2>
-              {cat.name_ne && <p className="text-sm text-slate">{cat.name_ne}</p>}
+              {cat.name_ne && cat.name_ne !== cat.name_en && <p className="text-sm text-slate">{cat.name_ne}</p>}
               {cat.description_en && <p className="mt-2 text-sm text-slate">{cat.description_en}</p>}
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">

@@ -68,7 +68,9 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
           <Link href="/exams" className="hover:text-ink">Exams</Link> / <span className="text-ink">{category.name_en}</span>
         </nav>
         <h1 className="mt-3 font-headline text-3xl font-semibold sm:text-4xl">{category.name_en} Practice Questions</h1>
-        {category.name_ne && <p className="mt-1 text-lg text-slate">{category.name_ne}</p>}
+        {category.name_ne && category.name_ne !== category.name_en && (
+          <p className="mt-1 text-lg text-slate">{category.name_ne}</p>
+        )}
         {category.description_en && <p className="mt-3 max-w-2xl text-slate">{category.description_en}</p>}
 
         <div className="mt-8 space-y-4">
