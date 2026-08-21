@@ -164,6 +164,7 @@ type GroupMessage = {
   group_id: string;
   user_id: string;
   body: string | null;
+  attachment_url: string | null;
   created_at: string;
   author?: { first_name: string | null; last_name: string | null } | null;
 };
@@ -245,14 +246,33 @@ export function useGroupMessages(groupId: string) {
   return query;
 }
 
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+
 export function useSendMessage(groupId: string) {
   const { user } = useCurrentProfile();
 
   return useMutation({
-    mutationFn: async (body: string) => {
+    mutationFn: async (input: { body: string; file?: File | null }) => {
       if (!user) throw new Error("Not signed in");
+      if (input.file && input.file.size > MAX_ATTACHMENT_BYTES) {
+        throw new Error("File must be under 10MB.");
+      }
       const supabase = createClient();
-      const { error } = await supabase.from("group_messages").insert({ group_id: groupId, user_id: user.id, body });
+
+      let attachmentUrl: string | null = null;
+      if (input.file) {
+        const cleanName = input.file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `${groupId}/${crypto.randomUUID()}-${cleanName}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("group-attachments")
+          .upload(path, input.file);
+        if (uploadErr) throw new Error(`Couldn't upload the file: ${uploadErr.message}`);
+        attachmentUrl = supabase.storage.from("group-attachments").getPublicUrl(path).data.publicUrl;
+      }
+
+      const { error } = await supabase
+        .from("group_messages")
+        .insert({ group_id: groupId, user_id: user.id, body: input.body || null, attachment_url: attachmentUrl });
       if (error) throw error;
     },
   });

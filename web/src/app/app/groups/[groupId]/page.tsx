@@ -2,7 +2,7 @@
 
 import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Loader2, Send } from "lucide-react";
+import { ChevronLeft, File as FileIcon, Loader2, Paperclip, Send, X } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,10 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
   const { groupId } = use(params);
   const [tab, setTab] = useState("chat");
   const [draft, setDraft] = useState("");
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
   const { user } = useCurrentProfile();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: group } = useGroup(groupId);
   const { data: messages, isLoading } = useGroupMessages(groupId);
@@ -34,11 +37,30 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [messages]);
 
+  function handleFilePick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setSendError("File must be under 10MB.");
+      return;
+    }
+    setSendError(null);
+    setAttachedFile(file);
+  }
+
   async function handleSend() {
-    if (!draft.trim()) return;
+    if (!draft.trim() && !attachedFile) return;
+    setSendError(null);
     const body = draft.trim();
+    const file = attachedFile;
     setDraft("");
-    await sendMessage.mutateAsync(body);
+    setAttachedFile(null);
+    try {
+      await sendMessage.mutateAsync({ body, file });
+    } catch (e) {
+      setSendError((e as Error).message);
+    }
   }
 
   return (
@@ -82,22 +104,59 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
             {messages?.map((m) => {
               const self = m.user_id === user?.id;
               const authorName = [m.author?.first_name, m.author?.last_name].filter(Boolean).join(" ") || "Member";
+              const isImage = m.attachment_url && /\.(png|jpe?g|gif|webp)$/i.test(m.attachment_url);
               return (
                 <div key={m.id} className={`flex flex-col gap-1 ${self ? "items-end" : "items-start"}`}>
                   {!self && <p className="text-xs font-semibold text-muted-foreground">{authorName}</p>}
                   <div
-                    className={`max-w-xs rounded-xl px-3.5 py-2.5 text-sm sm:max-w-sm ${
-                      self ? "bg-ink text-paper" : "border border-border bg-card"
-                    }`}
+                    className={`max-w-xs overflow-hidden rounded-xl text-sm sm:max-w-sm ${
+                      m.body ? (self ? "bg-ink text-paper" : "border border-border bg-card") : ""
+                    } ${m.attachment_url && !m.body ? (self ? "" : "border border-border") : ""}`}
                   >
-                    {m.body}
+                    {m.attachment_url && (
+                      isImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- user-uploaded content from Supabase Storage, not a local/static asset
+                        <img
+                          src={m.attachment_url}
+                          alt="Attachment"
+                          className="block max-h-64 w-full cursor-pointer object-cover"
+                          onClick={() => window.open(m.attachment_url!, "_blank")}
+                        />
+                      ) : (
+                        <a
+                          href={m.attachment_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`flex items-center gap-2 p-3 ${self ? "bg-ink text-paper" : "border border-border bg-card"}`}
+                        >
+                          <FileIcon className="size-4 shrink-0" />
+                          <span className="truncate underline">Download attachment</span>
+                        </a>
+                      )
+                    )}
+                    {m.body && <div className={`px-3.5 py-2.5 ${self ? "bg-ink text-paper" : "bg-card"}`}>{m.body}</div>}
                   </div>
                 </div>
               );
             })}
           </div>
 
+          {attachedFile && (
+            <div className="mt-2 flex items-center gap-2 rounded-lg border border-border bg-muted p-2 text-xs">
+              <FileIcon className="size-3.5 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">{attachedFile.name}</span>
+              <button type="button" onClick={() => setAttachedFile(null)} className="shrink-0 text-muted-foreground hover:text-wrong">
+                <X className="size-3.5" />
+              </button>
+            </div>
+          )}
+          {sendError && <p className="mt-1 text-xs text-wrong">{sendError}</p>}
+
           <div className="mt-3 flex items-center gap-2">
+            <input ref={fileInputRef} type="file" className="hidden" onChange={handleFilePick} />
+            <Button variant="outlined" size="icon" onClick={() => fileInputRef.current?.click()} type="button">
+              <Paperclip className="size-4" />
+            </Button>
             <Input
               placeholder="Message the group..."
               className="flex-1"
@@ -105,8 +164,8 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSend()}
             />
-            <Button size="icon" onClick={handleSend} disabled={sendMessage.isPending || !draft.trim()}>
-              <Send className="size-4" />
+            <Button size="icon" onClick={handleSend} disabled={sendMessage.isPending || (!draft.trim() && !attachedFile)}>
+              {sendMessage.isPending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
             </Button>
           </div>
         </>

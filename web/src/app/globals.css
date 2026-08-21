@@ -172,9 +172,20 @@ h3,
   font-family: var(--font-headline);
 }
 
-.font-data,
-.tabular-nums {
+.font-data {
   font-family: var(--font-data);
+}
+
+/* Fixed-width digits so a changing number doesn't jitter — this is an
+   OpenType feature any font can render, not a reason to switch fonts.
+   It was previously bundled into the same rule as .font-data, which
+   silently forced the monospace data font onto every element with
+   Tailwind's tabular-nums utility even after .font-data itself was
+   removed — exactly what made "0%"-style dashboard numbers keep
+   rendering in the stylized monospace digit shapes that read as
+   synthetic, despite the font-data class no longer being present. */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .lang-ne {
