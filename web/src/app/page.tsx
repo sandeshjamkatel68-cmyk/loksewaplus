@@ -77,7 +77,7 @@ export default async function LandingPage() {
       </header>
 
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="grid items-center gap-10 lg:grid-cols-2">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
           <div>
             <span className="inline-block rounded-full border border-flag/40 bg-flag/10 px-3 py-1 text-xs font-semibold text-flag">
               Bureaucratic Excellence
@@ -179,9 +179,42 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-border py-8">
-        <div className="mx-auto max-w-6xl px-4 text-center text-sm text-slate sm:px-6">
-          © 2082 लोकसेवा Plus. सर्वाधिकार सुरक्षित।
+      <footer className="border-t border-border py-12">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid gap-8 sm:grid-cols-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-ink font-headline text-xs font-bold text-paper">L+</span>
+                <span className="font-headline text-base font-semibold">लोकसेवा Plus</span>
+              </div>
+              <p className="mt-3 max-w-xs text-sm text-slate">
+                Bilingual Loksewa exam preparation, built for real exam pressure.
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Explore</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li><Link href="/exams" className="text-slate hover:text-ink">Exam categories</Link></li>
+                <li><Link href="/signup" className="text-slate hover:text-ink">Create account</Link></li>
+                <li><Link href="/signin" className="text-slate hover:text-ink">Sign in</Link></li>
+              </ul>
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Legal</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li><Link href="/terms" className="text-slate hover:text-ink">Terms of Service</Link></li>
+                <li><Link href="/privacy" className="text-slate hover:text-ink">Privacy Policy</Link></li>
+                <li>
+                  <a href="mailto:sandeshjamkatel68@gmail.com" className="text-slate hover:text-ink">
+                    Contact
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="mt-10 border-t border-border pt-6 text-center text-sm text-slate">
+            © 2082 लोकसेवा Plus. सर्वाधिकार सुरक्षित।
+          </div>
         </div>
       </footer>
     </div>
