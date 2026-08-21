@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export const metadata = { title: "Privacy Policy — Loksewa Plus" };
+export const metadata = {
+  title: "Privacy Policy",
+  description: "How Loksewa Plus collects, uses, and protects your data — Supabase, Vercel, and what we never do with it.",
+  alternates: { canonical: "/privacy" },
+};
 
 export default function PrivacyPage() {
   return (

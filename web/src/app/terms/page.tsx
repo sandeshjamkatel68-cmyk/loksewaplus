@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export const metadata = { title: "Terms of Service — Loksewa Plus" };
+export const metadata = {
+  title: "Terms of Service",
+  description: "The terms that govern using Loksewa Plus — accounts, content, acceptable use, and liability.",
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsPage() {
   return (

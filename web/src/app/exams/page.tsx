@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Loksewa Exam Categories — Free Practice Questions",
   description:
     "Browse every Loksewa exam category, level, and subject with real practice questions — Kharidar, Nayab Subba, and more, in Nepali and English.",
+  alternates: { canonical: "/exams" },
 };
 
 export const revalidate = 3600;

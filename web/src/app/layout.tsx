@@ -68,6 +68,7 @@ export const metadata: Metadata = {
     template: "%s | Loksewa Plus",
   },
   description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
   verification: {
     google: "m8LLdBll9eHXHx0OfPDkW1AZG3gr_U8SdbDZTODX5N4",
   },
