@@ -77,7 +77,7 @@ export default function LeaderboardPage() {
               if (!entry) return null;
               const isFirst = entry.rank === 1;
               return (
-                <div key={entry.id} className="flex flex-col items-center gap-2.5">
+                <div key={entry.id} className="flex min-w-0 max-w-24 flex-1 flex-col items-center gap-2.5 sm:max-w-32">
                   <Avatar className={cn("border-2", isFirst ? "size-20 border-flag sm:size-24" : "size-14 border-paper/30 sm:size-16")}>
                     <AvatarFallback className="bg-white/10 text-lg text-paper">{entry.name.charAt(0)}</AvatarFallback>
                   </Avatar>
@@ -86,7 +86,7 @@ export default function LeaderboardPage() {
                   >
                     #{entry.rank}
                   </Badge>
-                  <p className="text-center text-base font-semibold">{entry.name}</p>
+                  <p className="w-full truncate text-center text-base font-semibold">{entry.name}</p>
                   <p className="text-sm text-flag">{entry.xp.toLocaleString()} XP</p>
                 </div>
               );

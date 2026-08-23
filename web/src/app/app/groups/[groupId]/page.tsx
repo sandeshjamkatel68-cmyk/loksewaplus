@@ -119,7 +119,7 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
                   {!self && (
                     <Avatar className="mb-0.5 size-7 shrink-0">
                       {m.author?.avatar_url && <AvatarImage src={m.author.avatar_url} alt={authorName} />}
-                      <AvatarFallback className="bg-accent/20 text-xs text-ink">
+                      <AvatarFallback className="bg-accent/20 text-xs text-foreground">
                         {authorName.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>

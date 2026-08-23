@@ -11,7 +11,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-4 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-4 text-center" data-theme="light">
       <span className="flex size-16 items-center justify-center rounded-2xl bg-secondary font-headline text-2xl font-bold text-white">
         L+
       </span>
