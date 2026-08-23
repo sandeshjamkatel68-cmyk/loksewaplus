@@ -18,13 +18,31 @@ async function getCategory(slug: string) {
     .single();
   if (!category) return null;
 
-  const { data: levels } = await supabase
-    .from("levels")
-    .select("id, name_en, name_ne, slug, subjects(id, name_en, name_ne, slug)")
+  // levels_with_content/subjects_with_content — an empty branch would
+  // otherwise list a level with nothing published under it. Views
+  // can't be embedded in one nested select, so this is two flat
+  // queries assembled together.
+  const { data: rawLevels } = await supabase
+    .from("levels_with_content")
+    .select("id, name_en, name_ne, slug")
     .eq("category_id", category.id)
     .order("sort_order");
 
-  return { category, levels: levels ?? [] };
+  const levelIds = (rawLevels ?? []).map((l) => l.id);
+  const { data: rawSubjects } = levelIds.length
+    ? await supabase
+        .from("subjects_with_content")
+        .select("id, name_en, name_ne, slug, level_id")
+        .in("level_id", levelIds)
+        .order("sort_order")
+    : { data: [] as { id: string; name_en: string; name_ne: string; slug: string; level_id: string }[] };
+
+  const levels = (rawLevels ?? []).map((level) => ({
+    ...level,
+    subjects: (rawSubjects ?? []).filter((s) => s.level_id === level.id),
+  }));
+
+  return { category, levels };
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {

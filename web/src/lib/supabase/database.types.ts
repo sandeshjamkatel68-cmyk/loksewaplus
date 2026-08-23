@@ -633,6 +633,49 @@ export type Database = {
         };
         Relationships: [];
       };
+      categories_with_content: {
+        Row: {
+          id: string;
+          name_en: string;
+          name_ne: string;
+          slug: string;
+          icon: string | null;
+          sort_order: number;
+          is_active: boolean;
+          code: string | null;
+          description_en: string | null;
+          description_ne: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Relationships: [];
+      };
+      levels_with_content: {
+        Row: {
+          id: string;
+          category_id: string;
+          name_en: string;
+          name_ne: string;
+          slug: string;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Relationships: [];
+      };
+      subjects_with_content: {
+        Row: {
+          id: string;
+          level_id: string;
+          name_en: string;
+          name_ne: string;
+          slug: string;
+          sort_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       submit_attempt: {

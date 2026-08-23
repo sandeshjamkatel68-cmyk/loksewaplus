@@ -17,11 +17,44 @@ export const revalidate = 3600;
 export default async function ExamsIndexPage() {
   const supabase = await createClient();
 
-  const { data: categories } = await supabase
-    .from("categories")
-    .select("id, name_en, name_ne, slug, description_en, levels(id, name_en, name_ne, slug, subjects(id, name_en, name_ne, slug))")
-    .eq("is_active", true)
+  // categories_with_content/levels_with_content/subjects_with_content,
+  // not the raw tables — a branch with no published questions
+  // underneath would otherwise show up with nothing to actually
+  // practice. Views can't be embedded via a single PostgREST nested
+  // select the way real FK-linked tables can, so this assembles the
+  // tree with three flat queries instead.
+  const { data: rawCategories } = await supabase
+    .from("categories_with_content")
+    .select("id, name_en, name_ne, slug, description_en")
     .order("sort_order");
+
+  const categoryIds = (rawCategories ?? []).map((c) => c.id);
+  const { data: rawLevels } = categoryIds.length
+    ? await supabase
+        .from("levels_with_content")
+        .select("id, name_en, name_ne, slug, category_id")
+        .in("category_id", categoryIds)
+        .order("sort_order")
+    : { data: [] as { id: string; name_en: string; name_ne: string; slug: string; category_id: string }[] };
+
+  const levelIds = (rawLevels ?? []).map((l) => l.id);
+  const { data: rawSubjects } = levelIds.length
+    ? await supabase
+        .from("subjects_with_content")
+        .select("id, name_en, name_ne, slug, level_id")
+        .in("level_id", levelIds)
+        .order("sort_order")
+    : { data: [] as { id: string; name_en: string; name_ne: string; slug: string; level_id: string }[] };
+
+  const categories = (rawCategories ?? []).map((cat) => ({
+    ...cat,
+    levels: (rawLevels ?? [])
+      .filter((l) => l.category_id === cat.id)
+      .map((level) => ({
+        ...level,
+        subjects: (rawSubjects ?? []).filter((s) => s.level_id === level.id),
+      })),
+  }));
 
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">

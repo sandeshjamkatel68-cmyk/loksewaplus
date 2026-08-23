@@ -6,8 +6,11 @@ export function useCategories() {
     queryKey: ["categories"],
     queryFn: async () => {
       const supabase = createClient();
+      // categories_with_content, not the raw table — a category with
+      // no published questions underneath would otherwise invite a
+      // tap into "Start Prep" that leads to nothing.
       const { data, error } = await supabase
-        .from("categories")
+        .from("categories_with_content")
         .select("*")
         .order("sort_order");
       if (error) throw error;
@@ -79,7 +82,7 @@ export function useLevelsForCategory(categoryId: string | undefined) {
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase
-        .from("levels")
+        .from("levels_with_content")
         .select("id, name_en, name_ne, slug")
         .eq("category_id", categoryId!)
         .order("sort_order");
@@ -122,7 +125,7 @@ export function useSubjectsForLevel(levelId: string | undefined) {
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase
-        .from("subjects")
+        .from("subjects_with_content")
         .select("id, name_en, name_ne, slug")
         .eq("level_id", levelId!)
         .order("sort_order");
