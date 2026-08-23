@@ -65,7 +65,7 @@ const SITE_DESCRIPTION =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Loksewa Plus — Bilingual Loksewa Exam Preparation",
+    default: "Loksewa Plus - Bilingual Loksewa Exam Preparation",
     template: "%s | Loksewa Plus",
   },
   description: SITE_DESCRIPTION,
@@ -95,13 +95,13 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "Loksewa Plus",
-    title: "Loksewa Plus — Bilingual Loksewa Exam Preparation",
+    title: "Loksewa Plus - Bilingual Loksewa Exam Preparation",
     description: SITE_DESCRIPTION,
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Loksewa Plus" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Loksewa Plus — Bilingual Loksewa Exam Preparation",
+    title: "Loksewa Plus - Bilingual Loksewa Exam Preparation",
     description: SITE_DESCRIPTION,
     images: ["/og-image.png"],
   },

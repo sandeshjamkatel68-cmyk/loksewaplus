@@ -85,7 +85,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const data = await getSubject(await params);
   if (!data) return {};
   const { category, level, subject } = data;
-  const title = `${subject.name_en} ${level.name_en} Practice Questions — ${category.name_en}`;
+  const title = `${subject.name_en} ${level.name_en} Practice Questions - ${category.name_en}`;
   const description = `Free ${subject.name_en} practice questions for the ${level.name_en} (${category.name_en}) Loksewa exam, in Nepali and English. Take the full timed mock test free.`;
   return {
     title,
