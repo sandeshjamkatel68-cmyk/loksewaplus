@@ -8,7 +8,11 @@
   --sindoor: #c8102e;
   --tertiary: #e0a800;
   --correct: #0f8a5f;
-  --wrong: #c8102e;
+  /* Deliberately not the same hex as --sindoor: that's the brand/CTA
+     red used on every primary button ("Start preparing free", "Sign
+     up"), so a wrong-answer state sharing it meant "you got this
+     wrong" and "start your prep" were visually the same color. */
+  --wrong: #dc2626;
   --skipped: #94a3b8;
   --flag: #e0a800;
   --slate: #5a6b84;
