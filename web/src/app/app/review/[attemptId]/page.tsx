@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
+import { ReportQuestionButton } from "@/components/report-question-button";
 import { useAttemptReview, useToggleUserBookmark } from "@/lib/queries/quiz";
 import { useBookmarkedQuestionIds } from "@/lib/queries/bookmarks";
 import { useT } from "@/lib/i18n/language-context";
@@ -232,6 +233,10 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
               )}
             </div>
           )}
+
+          <div className="mt-4 border-t border-border pt-3">
+            <ReportQuestionButton questionId={question.question_id} />
+          </div>
         </Card>
       )}
 

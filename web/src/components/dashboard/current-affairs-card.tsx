@@ -6,10 +6,21 @@ import { ExternalLink, ListChecks, Loader2, Newspaper } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useCurrentAffairOptions, useRecentCurrentAffairs } from "@/lib/queries/current-affairs";
+import { ReportQuestionButton } from "@/components/report-question-button";
 import { useT } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 
-function McqTeaser({ id, questionEn, questionNe }: { id: string; questionEn: string; questionNe: string }) {
+function McqTeaser({
+  id,
+  questionId,
+  questionEn,
+  questionNe,
+}: {
+  id: string;
+  questionId: string;
+  questionEn: string;
+  questionNe: string;
+}) {
   const { language } = useT();
   const [revealed, setRevealed] = useState(false);
   const { data: options, isLoading } = useCurrentAffairOptions(id, revealed);
@@ -37,6 +48,7 @@ function McqTeaser({ id, questionEn, questionNe }: { id: string; questionEn: str
               {o.label}. {language === "ne" ? o.text_ne : o.text_en}
             </p>
           ))}
+          <ReportQuestionButton questionId={questionId} className="mt-1" />
         </div>
       )}
     </div>
@@ -71,7 +83,7 @@ export function CurrentAffairsCard() {
               </div>
 
               {item.content_type === "mcq" && q ? (
-                <McqTeaser id={item.id} questionEn={q.question_en} questionNe={q.question_ne} />
+                <McqTeaser id={item.id} questionId={item.question_id!} questionEn={q.question_en} questionNe={q.question_ne} />
               ) : (
                 <div className={item.image_url ? "flex gap-3" : ""}>
                   {item.image_url && (

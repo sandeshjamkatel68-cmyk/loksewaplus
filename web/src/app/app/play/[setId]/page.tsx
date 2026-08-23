@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { QuestionPalette } from "@/components/quiz/question-palette";
+import { ReportQuestionButton } from "@/components/report-question-button";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useT } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
@@ -250,6 +251,7 @@ export default function QuizRunnerPage({
           <Button variant="outlined" size="sm" onClick={() => clearAnswer.mutate({ questionId: question.id })}>
             Clear selection
           </Button>
+          <ReportQuestionButton questionId={question.id} className="ml-1" />
 
           <Sheet>
             <SheetTrigger asChild>

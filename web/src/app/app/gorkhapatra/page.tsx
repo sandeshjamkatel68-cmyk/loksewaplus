@@ -5,17 +5,31 @@ import { ExternalLink, Loader2, Newspaper } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGorkhapatraEntries, useGorkhapatraMcqOptions } from "@/lib/queries/gorkhapatra";
+import { ReportQuestionButton } from "@/components/report-question-button";
 import type { GorkhapatraSection } from "@/lib/queries/admin/gorkhapatra";
 import { useT } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 
-const TABS: { value: GorkhapatraSection; labelEn: string; labelNe: string }[] = [
-  { value: "mcq", labelEn: "MCQ", labelNe: "बहुविकल्पीय" },
-  { value: "bastugat", labelEn: "Bastugat Prashna Uttar", labelNe: "वस्तुगत प्रश्नोत्तर" },
-  { value: "bisayagat", labelEn: "Bisayagat Samagri", labelNe: "विषयगत सामग्री" },
+// These are the section's actual Gorkhapatra column names, not a UI
+// label to translate — always shown in Nepali regardless of the
+// site's EN/NE toggle, the same way a proper noun wouldn't change.
+const TABS: { value: GorkhapatraSection; label: string }[] = [
+  { value: "mcq", label: "बहुवैकल्पिक (MCQ)" },
+  { value: "bastugat", label: "वस्तुगत प्रश्नोत्तर" },
+  { value: "bisayagat", label: "विषयगत सामग्री" },
 ];
 
-function McqEntry({ id, questionEn, questionNe }: { id: string; questionEn: string; questionNe: string }) {
+function McqEntry({
+  id,
+  questionId,
+  questionEn,
+  questionNe,
+}: {
+  id: string;
+  questionId: string;
+  questionEn: string;
+  questionNe: string;
+}) {
   const { language } = useT();
   const [revealed, setRevealed] = useState(false);
   const { data: options, isLoading } = useGorkhapatraMcqOptions(id, revealed);
@@ -43,6 +57,7 @@ function McqEntry({ id, questionEn, questionNe }: { id: string; questionEn: stri
               {o.label}. {language === "ne" ? o.text_ne : o.text_en}
             </p>
           ))}
+          <ReportQuestionButton questionId={questionId} className="mt-1" />
         </div>
       )}
     </div>
@@ -103,7 +118,6 @@ function QaEntry({
 
 export default function GorkhapatraPage() {
   const [section, setSection] = useState<GorkhapatraSection>("mcq");
-  const { language } = useT();
   const { data: entries, isLoading } = useGorkhapatraEntries(section);
 
   return (
@@ -121,7 +135,7 @@ export default function GorkhapatraPage() {
         <TabsList>
           {TABS.map((t) => (
             <TabsTrigger key={t.value} value={t.value}>
-              {language === "ne" ? t.labelNe : t.labelEn}
+              {t.label}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -147,7 +161,7 @@ export default function GorkhapatraPage() {
             <Card key={entry.id} className="p-4">
               <p className="mb-2 text-xs text-muted-foreground">{new Date(entry.published_date).toLocaleDateString()}</p>
               {entry.section === "mcq" && q ? (
-                <McqEntry id={entry.id} questionEn={q.question_en} questionNe={q.question_ne} />
+                <McqEntry id={entry.id} questionId={entry.question_id!} questionEn={q.question_en} questionNe={q.question_ne} />
               ) : (
                 <QaEntry
                   questionEn={entry.question_en}

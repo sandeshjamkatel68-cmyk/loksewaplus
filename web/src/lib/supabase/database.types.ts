@@ -541,6 +541,36 @@ export type Database = {
           },
         ]
       >;
+      question_reports: Table<
+        {
+          id: string;
+          question_id: string;
+          reported_by: string;
+          reason: "wrong_answer" | "unclear" | "typo" | "duplicate" | "other";
+          message: string | null;
+          status: "open" | "reviewed" | "resolved" | "dismissed";
+          created_at: string;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+        },
+        "question_id" | "reported_by" | "reason",
+        [
+          {
+            foreignKeyName: "question_reports_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_reports_reported_by_fkey";
+            columns: ["reported_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
       contact_messages: Table<
         {
           id: string;
