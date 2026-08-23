@@ -10,6 +10,7 @@ import {
   LineChart,
   Settings,
   Bookmark,
+  Newspaper,
 } from "lucide-react";
 
 export type NavItem = {
@@ -28,6 +29,7 @@ export const primaryNav: NavItem[] = [
 ];
 
 export const secondaryNav: NavItem[] = [
+  { href: "/app/gorkhapatra", labelKey: "nav.gorkhapatra", labelEn: "Gorkhapatra", icon: Newspaper },
   { href: "/app/mistakes", labelKey: "nav.mistakes", labelEn: "Mistakes", icon: AlertTriangle },
   { href: "/app/bookmarks", labelKey: "nav.bookmarks", labelEn: "Bookmarks", icon: Bookmark },
   { href: "/app/groups", labelKey: "nav.groups", labelEn: "Groups", icon: Users },

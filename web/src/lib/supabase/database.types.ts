@@ -512,6 +512,35 @@ export type Database = {
         "title_en" | "title_ne"
       >;
       notice_reads: Table<{ notice_id: string; user_id: string; read_at: string }, "notice_id" | "user_id">;
+      gorkhapatra_entries: Table<
+        {
+          id: string;
+          section: "mcq" | "bastugat" | "bisayagat";
+          published_date: string;
+          question_id: string | null;
+          question_en: string;
+          question_ne: string;
+          answer_en: string;
+          answer_ne: string;
+          image_url: string | null;
+          source_url: string | null;
+          status: "draft" | "published" | "archived";
+          sort_order: number;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        "section",
+        [
+          {
+            foreignKeyName: "gorkhapatra_entries_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "questions";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
       contact_messages: Table<
         {
           id: string;
@@ -743,6 +772,10 @@ export type Database = {
       };
       get_current_affair_options: {
         Args: { p_current_affair_id: string };
+        Returns: { id: string; label: string; text_en: string; text_ne: string; is_correct: boolean }[];
+      };
+      get_gorkhapatra_mcq_options: {
+        Args: { p_entry_id: string };
         Returns: { id: string; label: string; text_en: string; text_ne: string; is_correct: boolean }[];
       };
       get_public_stats: {

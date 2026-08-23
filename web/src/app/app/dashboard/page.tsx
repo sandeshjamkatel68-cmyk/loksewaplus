@@ -26,6 +26,7 @@ import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
 import { CurrentAffairsCard } from "@/components/dashboard/current-affairs-card";
+import { GorkhapatraCard } from "@/components/dashboard/gorkhapatra-card";
 import {
   useContinueAttempt,
   useDashboardStats,
@@ -217,6 +218,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="space-y-6">
+        <GorkhapatraCard />
         <CurrentAffairsCard />
 
         {/* Mistake bank */}
