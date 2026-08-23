@@ -217,7 +217,7 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-8">
         <GorkhapatraCard />
         <CurrentAffairsCard />
 

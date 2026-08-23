@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 // rather than disappearing when there's nothing new yet.
 export function GorkhapatraCard() {
   return (
-    <Link href="/app/gorkhapatra">
+    <Link href="/app/gorkhapatra" className="block">
       <Card className="flex items-center gap-3 p-4 transition-colors hover:border-ink/30">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary/10 text-secondary">
           <Newspaper className="size-5" />
