@@ -48,13 +48,13 @@ export default function ResetPasswordPage() {
 
       <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
-          <label className="mb-1.5 block text-sm font-medium">New Password</label>
-          <Input type="password" placeholder="••••••••••••" {...register("password")} />
+          <label htmlFor="password" className="mb-1.5 block text-sm font-medium">New Password</label>
+          <Input id="password" type="password" placeholder="••••••••••••" {...register("password")} />
           {errors.password && <p className="mt-1 text-xs text-wrong">{errors.password.message}</p>}
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Confirm Password</label>
-          <Input type="password" placeholder="••••••••••••" {...register("confirmPassword")} />
+          <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium">Confirm Password</label>
+          <Input id="confirmPassword" type="password" placeholder="••••••••••••" {...register("confirmPassword")} />
           {errors.confirmPassword && (
             <p className="mt-1 text-xs text-wrong">{errors.confirmPassword.message}</p>
           )}

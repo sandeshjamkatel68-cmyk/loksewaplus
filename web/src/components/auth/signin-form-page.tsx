@@ -82,16 +82,16 @@ function SignInForm() {
 
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Email Address</label>
-          <Input type="email" placeholder="ram.sharma@example.com" {...register("email")} />
+          <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email Address</label>
+          <Input id="email" type="email" placeholder="ram.sharma@example.com" {...register("email")} />
           {errors.email && <p className="mt-1 text-xs text-wrong">{errors.email.message}</p>}
         </div>
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-sm font-medium">Password</label>
+            <label htmlFor="password" className="text-sm font-medium">Password</label>
             <Link href="/forgot" className="text-xs font-medium text-secondary">Forgot password?</Link>
           </div>
-          <Input type="password" placeholder="••••••••••••" {...register("password")} />
+          <Input id="password" type="password" placeholder="••••••••••••" {...register("password")} />
           {errors.password && <p className="mt-1 text-xs text-wrong">{errors.password.message}</p>}
         </div>
         <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>

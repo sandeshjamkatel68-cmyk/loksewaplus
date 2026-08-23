@@ -102,30 +102,30 @@ export function SignUpFormPage() {
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-sm font-medium">First Name</label>
-            <Input placeholder="Ram" {...register("firstName")} />
+            <label htmlFor="firstName" className="mb-1.5 block text-sm font-medium">First Name</label>
+            <Input id="firstName" placeholder="Ram" {...register("firstName")} />
             {errors.firstName && <p className="mt-1 text-xs text-wrong">{errors.firstName.message}</p>}
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium">Last Name</label>
-            <Input placeholder="Sharma" {...register("lastName")} />
+            <label htmlFor="lastName" className="mb-1.5 block text-sm font-medium">Last Name</label>
+            <Input id="lastName" placeholder="Sharma" {...register("lastName")} />
             {errors.lastName && <p className="mt-1 text-xs text-wrong">{errors.lastName.message}</p>}
           </div>
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Date of Birth</label>
-          <Input type="date" {...register("dob")} />
+          <label htmlFor="dob" className="mb-1.5 block text-sm font-medium">Date of Birth</label>
+          <Input id="dob" type="date" {...register("dob")} />
           {errors.dob && <p className="mt-1 text-xs text-wrong">{errors.dob.message}</p>}
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Email Address</label>
-          <Input type="email" placeholder="ram.sharma@example.com" {...register("email")} />
+          <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email Address</label>
+          <Input id="email" type="email" placeholder="ram.sharma@example.com" {...register("email")} />
           {errors.email && <p className="mt-1 text-xs text-wrong">{errors.email.message}</p>}
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Password</label>
+          <label htmlFor="password" className="mb-1.5 block text-sm font-medium">Password</label>
           <div className="relative">
-            <Input type={showPassword ? "text" : "password"} placeholder="••••••••••••" {...register("password")} />
+            <Input id="password" type={showPassword ? "text" : "password"} placeholder="••••••••••••" {...register("password")} />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
@@ -137,8 +137,8 @@ export function SignUpFormPage() {
           {errors.password && <p className="mt-1 text-xs text-wrong">{errors.password.message}</p>}
         </div>
         <div>
-          <label className="mb-1.5 block text-sm font-medium">Confirm Password</label>
-          <Input type="password" placeholder="••••••••••••" {...register("confirmPassword")} />
+          <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium">Confirm Password</label>
+          <Input id="confirmPassword" type="password" placeholder="••••••••••••" {...register("confirmPassword")} />
           {errors.confirmPassword && (
             <p className="mt-1 text-xs text-wrong">{errors.confirmPassword.message}</p>
           )}
