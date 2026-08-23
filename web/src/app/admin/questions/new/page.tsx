@@ -51,6 +51,7 @@ export default function NewQuestionPage() {
   const [subjectId, setSubjectId] = useState<string | undefined>();
   const [topicId, setTopicId] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
+  const [savedFlash, setSavedFlash] = useState(false);
 
   const { data: categories } = useAdminCategories();
   const { data: levels } = useAdminLevels(categoryId);
@@ -95,7 +96,31 @@ export default function NewQuestionPage() {
               modelAnswerEn.trim().length > 0 &&
               modelAnswerNe.trim().length > 0;
 
-  async function submit(status: "draft" | "in_review") {
+  // Doesn't navigate away — authoring many questions in a row for the
+  // same category/level/subject/topic was requiring a full reselect
+  // of that whole path every single time, since the only path forward
+  // used to be redirecting to the Questions list. This clears just
+  // the question-specific fields and keeps the taxonomy + difficulty/
+  // marks/source, which are usually the same across a batch anyway.
+  function resetQuestionFields() {
+    setQuestionEn("");
+    setQuestionNe("");
+    setExplanationEn("");
+    setExplanationNe("");
+    setOptionsEn({ A: "", B: "", C: "", D: "" });
+    setOptionsNe({ A: "", B: "", C: "", D: "" });
+    setCorrectLabels(["A"]);
+    setModelAnswerEn("");
+    setModelAnswerNe("");
+    setRubric([{ criterionEn: "", criterionNe: "", points: 1 }]);
+    setCorrectText("");
+    setCorrectNumeric("");
+    setNumericTolerance("0");
+    setSavedFlash(true);
+    setTimeout(() => setSavedFlash(false), 3000);
+  }
+
+  async function submit(status: "draft" | "in_review", keepGoing = false) {
     setError(null);
     if (status === "in_review" && !parity) {
       setError("Every field in both languages is required before submitting for review.");
@@ -142,7 +167,11 @@ export default function NewQuestionPage() {
               ? { ...base, type, correctText, negativeMarks: Number(negativeMarks) || 0 }
               : { ...base, type, correctNumeric: Number(correctNumeric) || 0, numericTolerance: Number(numericTolerance) || 0, negativeMarks: Number(negativeMarks) || 0 },
       );
-      router.push(`/admin/questions?highlight=${question.id}`);
+      if (keepGoing) {
+        resetQuestionFields();
+      } else {
+        router.push(`/admin/questions?highlight=${question.id}`);
+      }
     } catch (e) {
       setError((e as Error).message);
     }
@@ -159,11 +188,25 @@ export default function NewQuestionPage() {
           <Button variant="outlined" onClick={() => submit("draft")} disabled={createQuestion.isPending}>
             {createQuestion.isPending && <Loader2 className="size-4 animate-spin" />} Save draft
           </Button>
+          <Button
+            variant="outlined"
+            onClick={() => submit("in_review", true)}
+            disabled={createQuestion.isPending || !categoryId}
+            title={!categoryId ? "Pick a category/level/subject first" : "Saves this one and clears the form for the next, keeping the same category/level/subject/topic"}
+          >
+            {createQuestion.isPending && <Loader2 className="size-4 animate-spin" />} Save &amp; add another
+          </Button>
           <Button onClick={() => submit("in_review")} disabled={createQuestion.isPending}>
             {createQuestion.isPending && <Loader2 className="size-4 animate-spin" />} Save and submit for review
           </Button>
         </div>
       </div>
+
+      {savedFlash && (
+        <Card className="mb-4 flex items-center gap-2 border-correct/30 bg-correct/5 p-3 text-sm text-correct">
+          <Check className="size-4" /> Saved. Same category/level/subject kept — write the next one.
+        </Card>
+      )}
 
       {error && (
         <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">{error}</Card>

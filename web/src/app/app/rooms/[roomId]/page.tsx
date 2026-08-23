@@ -2,11 +2,12 @@
 
 import { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { LogOut, Loader2, Trophy } from "lucide-react";
+import { LogOut, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { WinnerCelebration } from "@/components/rooms/winner-celebration";
 import { createClient } from "@/lib/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -188,18 +189,14 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
         )}
 
         {phase === "ended" && (
-          <Card className="flex flex-col items-center gap-3 p-10 text-center">
-            <Trophy className="size-8 text-flag" />
-            <p className="font-headline text-lg font-semibold">Room ended</p>
-            {myRank && (
-              <p className="text-sm text-muted-foreground">
-                You finished #{myRank.rank} with {myRank.score} points.
-              </p>
-            )}
-            <Link href="/app/rooms" className="text-sm font-medium text-secondary">
-              Back to rooms
-            </Link>
-          </Card>
+          <div className="space-y-4">
+            <WinnerCelebration participants={participants ?? []} myRank={myRank} />
+            <div className="text-center">
+              <Link href="/app/rooms" className="text-sm font-medium text-secondary">
+                Back to rooms
+              </Link>
+            </div>
+          </div>
         )}
 
         <Link

@@ -134,7 +134,7 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
               )}
             </div>
           </div>
-          <h2 className={language === "ne" ? "lang-ne mb-1 text-lg font-semibold" : "mb-1 text-lg font-semibold"}>
+          <h2 className={language === "ne" ? "lang-ne mb-1 whitespace-pre-line text-lg font-semibold" : "mb-1 whitespace-pre-line text-lg font-semibold"}>
             {language === "ne" ? question.question_ne : question.question_en}
           </h2>
           <p className="mb-5 text-sm text-muted-foreground">

@@ -192,7 +192,7 @@ export default function QuizRunnerPage({
             <Badge variant="outline">{question.marks} MARK</Badge>
             <Badge variant="outline" className="capitalize">{question.difficulty}</Badge>
           </div>
-          <h2 className={cn("mb-5 text-lg font-semibold", language === "ne" && "lang-ne")}>
+          <h2 className={cn("mb-5 whitespace-pre-line text-lg font-semibold", language === "ne" && "lang-ne")}>
             {language === "ne" ? question.questionNe : question.questionEn}
           </h2>
 

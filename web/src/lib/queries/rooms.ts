@@ -185,9 +185,14 @@ export function useRoomParticipants(roomId: string) {
 
       const userIds = data.map((p) => p.user_id);
       const { data: profiles } = userIds.length
-        ? await supabase.from("profiles").select("id, first_name, last_name").in("id", userIds)
-        : { data: [] as { id: string; first_name: string | null; last_name: string | null }[] };
-      const nameMap = new Map((profiles ?? []).map((p) => [p.id, [p.first_name, p.last_name].filter(Boolean).join(" ") || "Aspirant"]));
+        ? await supabase.from("profiles").select("id, first_name, last_name, email").in("id", userIds)
+        : { data: [] as { id: string; first_name: string | null; last_name: string | null; email: string | null }[] };
+      const nameMap = new Map(
+        (profiles ?? []).map((p) => {
+          const name = [p.first_name, p.last_name].filter(Boolean).join(" ");
+          return [p.id, name || p.email?.split("@")[0] || "Aspirant"];
+        }),
+      );
 
       return data
         .map((p) => ({ ...p, name: nameMap.get(p.user_id) ?? "Aspirant" }))

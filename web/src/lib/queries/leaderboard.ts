@@ -9,6 +9,13 @@ export type LeaderboardRow = {
   rank: number;
 };
 
+function resolveName(p: { first_name: string | null; last_name: string | null; email?: string | null }) {
+  const name = [p.first_name, p.last_name].filter(Boolean).join(" ");
+  if (name) return name;
+  if (p.email) return p.email.split("@")[0];
+  return "Aspirant";
+}
+
 /**
  * Only "global" scope + "all" period is backed by real data right now
  * — it's a direct ranking of profiles.xp. Category/level/institution
@@ -31,7 +38,7 @@ export function useLeaderboard(scope: string, period: string) {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, first_name, last_name, xp")
+        .select("id, first_name, last_name, email, xp")
         .gt("xp", 0)
         .order("xp", { ascending: false })
         .limit(50);
@@ -39,7 +46,7 @@ export function useLeaderboard(scope: string, period: string) {
 
       const rows: LeaderboardRow[] = data.map((p, i) => ({
         id: p.id,
-        name: [p.first_name, p.last_name].filter(Boolean).join(" ") || "Aspirant",
+        name: resolveName(p),
         xp: p.xp,
         rank: i + 1,
       }));
@@ -49,7 +56,7 @@ export function useLeaderboard(scope: string, period: string) {
       if (!me && user) {
         const { data: myProfile } = await supabase
           .from("profiles")
-          .select("first_name, last_name, xp")
+          .select("first_name, last_name, email, xp")
           .eq("id", user.id)
           .single();
         if (myProfile && myProfile.xp > 0) {
@@ -59,7 +66,7 @@ export function useLeaderboard(scope: string, period: string) {
             .gt("xp", myProfile.xp);
           me = {
             id: user.id,
-            name: [myProfile.first_name, myProfile.last_name].filter(Boolean).join(" ") || "Aspirant",
+            name: resolveName(myProfile),
             xp: myProfile.xp,
             rank: (count ?? 0) + 1,
           };

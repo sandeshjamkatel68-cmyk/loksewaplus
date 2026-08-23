@@ -72,55 +72,55 @@ export default function LeaderboardPage() {
           {/* Podium — adapts to however many real entries exist (1-3),
               rather than always reserving 3 grid slots and leaving
               phantom empty columns when fewer users have any XP yet. */}
-          <Card className="flex items-end justify-center gap-6 bg-gradient-to-b from-ink to-ink/90 p-6 text-paper sm:gap-10">
+          <Card className="flex items-end justify-center gap-5 bg-gradient-to-b from-ink to-ink/90 p-6 text-paper sm:gap-10 sm:p-8">
             {(top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3).map((entry) => {
               if (!entry) return null;
               const isFirst = entry.rank === 1;
               return (
-                <div key={entry.id} className="flex flex-col items-center gap-2">
-                  <Avatar className={cn("border-2", isFirst ? "size-16 border-flag" : "size-12 border-paper/30")}>
-                    <AvatarFallback className="bg-white/10 text-paper">{entry.name.charAt(0)}</AvatarFallback>
+                <div key={entry.id} className="flex flex-col items-center gap-2.5">
+                  <Avatar className={cn("border-2", isFirst ? "size-20 border-flag sm:size-24" : "size-14 border-paper/30 sm:size-16")}>
+                    <AvatarFallback className="bg-white/10 text-lg text-paper">{entry.name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <Badge
                     className={cn("border-white/20 bg-transparent", isFirst ? "text-flag" : "text-paper")}
                   >
                     #{entry.rank}
                   </Badge>
-                  <p className="text-center text-sm font-semibold">{entry.name}</p>
-                  <p className="text-xs text-flag">{entry.xp.toLocaleString()} XP</p>
+                  <p className="text-center text-base font-semibold">{entry.name}</p>
+                  <p className="text-sm text-flag">{entry.xp.toLocaleString()} XP</p>
                 </div>
               );
             })}
           </Card>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {rest.map((entry) => (
               <Card
                 key={entry.id}
-                className={cn("flex items-center gap-3 p-3", me?.id === entry.id && "border-2 border-secondary")}
+                className={cn("flex items-center gap-3.5 p-4", me?.id === entry.id && "border-2 border-secondary")}
               >
-                <span className="w-6 text-center text-sm text-muted-foreground">{entry.rank}</span>
-                <Avatar className="size-9">
+                <span className="w-7 text-center text-base text-muted-foreground">{entry.rank}</span>
+                <Avatar className="size-11">
                   <AvatarFallback>{entry.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{entry.name}</p>
+                  <p className="truncate text-base font-semibold">{entry.name}</p>
                 </div>
-                <p className="text-sm font-semibold">{entry.xp.toLocaleString()} XP</p>
+                <p className="text-base font-semibold">{entry.xp.toLocaleString()} XP</p>
               </Card>
             ))}
 
             {me && !meInTop && (
-              <Card className="flex items-center gap-3 border-2 border-secondary p-3">
-                <span className="w-6 text-center text-sm font-semibold text-secondary">{me.rank}</span>
-                <Avatar className="size-9">
+              <Card className="flex items-center gap-3.5 border-2 border-secondary p-4">
+                <span className="w-7 text-center text-base font-semibold text-secondary">{me.rank}</span>
+                <Avatar className="size-11">
                   <AvatarFallback>{me.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{me.name}</p>
+                  <p className="truncate text-base font-semibold">{me.name}</p>
                   <Badge variant="sindoor" className="mt-0.5">You</Badge>
                 </div>
-                <p className="text-sm font-semibold">{me.xp.toLocaleString()} XP</p>
+                <p className="text-base font-semibold">{me.xp.toLocaleString()} XP</p>
               </Card>
             )}
           </div>
