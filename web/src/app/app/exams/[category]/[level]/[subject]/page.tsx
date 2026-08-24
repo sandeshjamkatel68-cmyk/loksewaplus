@@ -6,7 +6,7 @@ import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useT, type Language } from "@/lib/i18n/language-context";
+import { useT } from "@/lib/i18n/language-context";
 import { useSetsForSubject, useSubjectBySlugs } from "@/lib/queries/taxonomy";
 import { findSyllabusChapterByName } from "@/lib/pretest-syllabus";
 
@@ -68,7 +68,7 @@ export default function SetSelectionPage({
         </Card>
       )}
 
-      {sets && <SetGroups sets={sets} language={language} />}
+      {sets && <SetGroups sets={sets} />}
     </div>
   );
 }
@@ -112,7 +112,7 @@ function ChapterSyllabus({ nameEn }: { nameEn: string }) {
  * into one heading-less group so today's flat look is unchanged when
  * nothing in a subject has adopted topics yet.
  */
-function SetGroups({ sets, language }: { sets: SetRow[]; language: Language }) {
+function SetGroups({ sets }: { sets: SetRow[] }) {
   const groups = new Map<string, { name: string | null; nameNe: string | null; sortOrder: number; sets: SetRow[] }>();
   for (const set of sets) {
     const key = set.topic_id ?? "__ungrouped";
@@ -134,14 +134,18 @@ function SetGroups({ sets, language }: { sets: SetRow[]; language: Language }) {
     <div className="space-y-6">
       {ordered.map((group) => (
         <div key={group.name ?? "ungrouped"}>
+          {/* Real syllabus topic text, not a UI label — Nepali stays
+              primary/large here regardless of the site's EN/NE toggle,
+              same treatment as the chapter cards above. */}
           {!onlyUngrouped && group.name && (
-            <h2 className="mb-3 font-headline text-lg font-semibold">
-              {language === "ne" ? group.nameNe : group.name}
-            </h2>
+            <Card className="mb-3 p-4">
+              <h2 className="lang-ne font-headline text-lg font-semibold">{group.nameNe}</h2>
+              <p className="text-sm text-muted-foreground">{group.name}</p>
+            </Card>
           )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {group.sets.map((set) => (
-              <SetCard key={set.id} set={set} language={language} />
+              <SetCard key={set.id} set={set} />
             ))}
           </div>
         </div>
@@ -150,7 +154,7 @@ function SetGroups({ sets, language }: { sets: SetRow[]; language: Language }) {
   );
 }
 
-function SetCard({ set, language }: { set: SetRow; language: Language }) {
+function SetCard({ set }: { set: SetRow }) {
   const questionCount = set.set_questions?.[0]?.count ?? 0;
   return (
     <Card className="flex flex-col gap-3 p-5">
@@ -163,12 +167,8 @@ function SetCard({ set, language }: { set: SetRow; language: Language }) {
         </Badge>
       </div>
       <div>
-        <h3 className="font-headline text-base font-semibold">
-          {language === "ne" ? set.title_ne : set.title_en}
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          {language === "ne" ? set.title_en : set.title_ne}
-        </p>
+        <h3 className="lang-ne font-headline text-base font-semibold">{set.title_ne}</h3>
+        <p className="text-sm text-muted-foreground">{set.title_en}</p>
       </div>
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <span>{questionCount} questions</span>
