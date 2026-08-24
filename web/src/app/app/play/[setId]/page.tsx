@@ -15,7 +15,7 @@ import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { QuestionPalette } from "@/components/quiz/question-palette";
 import { ReportQuestionButton } from "@/components/report-question-button";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
-import { useT } from "@/lib/i18n/language-context";
+import { useT, type Language } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 import {
   useClearAnswer,
@@ -35,7 +35,12 @@ export default function QuizRunnerPage({
 }) {
   const { setId } = use(params);
   const router = useRouter();
-  const { language } = useT();
+  // Local to this quiz only — the NE/EN toggle here switches the
+  // question/answer text, not the app's UI language (nav labels etc).
+  // Seeded from the app-wide language as a sensible starting point,
+  // but changing it must never write back to the global preference.
+  const { language: appLanguage } = useT();
+  const [language, setLanguage] = useState<Language>(appLanguage);
   const [current, setCurrent] = useState(1);
   const [submitting, setSubmitting] = useState(false);
 
@@ -175,7 +180,7 @@ export default function QuizRunnerPage({
             <span className="flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 font-data text-sm">
               <Timer className="size-4" /> {formatTime(remaining ?? elapsed)}
             </span>
-            <LanguageToggle />
+            <LanguageToggle value={language} onChange={setLanguage} />
             <Button variant="inverted" size="sm" onClick={handleSubmit} disabled={submitting}>
               {submitting && <Loader2 className="size-4 animate-spin" />} Submit
             </Button>
