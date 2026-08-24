@@ -186,9 +186,9 @@ export default function ImportWizardPage() {
               </a>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
                 <span className="font-semibold">topic_path</span> controls what students see: it must be exactly{" "}
-                <span className="font-data">Category &gt; Level &gt; Subject &gt; Topic</span> — whatever you put in
-                the first segment becomes the category name in the app, so use your real category name, not the
-                template&apos;s example text.
+                <span className="font-data">Category &gt; Subject &gt; Topic</span> — whatever you put in the first
+                segment becomes the category name in the app, so use your real category name, not the template&apos;s
+                example text.
               </p>
               {parseError && <p className="mt-2 text-xs text-wrong">{parseError}</p>}
               {file && parsed && (

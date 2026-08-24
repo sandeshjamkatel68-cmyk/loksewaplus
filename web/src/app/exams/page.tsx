@@ -79,15 +79,18 @@ export default async function ExamsIndexPage() {
         .order("sort_order")
     : { data: [] as { id: string; name_en: string; name_ne: string; slug: string; level_id: string }[] };
 
-  const categories = (rawCategories ?? []).map((cat) => ({
-    ...cat,
-    levels: (rawLevels ?? [])
-      .filter((l) => l.category_id === cat.id)
-      .map((level) => ({
-        ...level,
-        subjects: (rawSubjects ?? []).filter((s) => s.level_id === level.id),
-      })),
-  }));
+  // Flattened on purpose — see the comment on the category page for
+  // why "Level" never shows as a step or heading anywhere in the app.
+  const categories = (rawCategories ?? []).map((cat) => {
+    const catLevelIds = new Set((rawLevels ?? []).filter((l) => l.category_id === cat.id).map((l) => l.id));
+    const levelSlugById = new Map((rawLevels ?? []).map((l) => [l.id, l.slug]));
+    return {
+      ...cat,
+      subjects: (rawSubjects ?? [])
+        .filter((s) => catLevelIds.has(s.level_id))
+        .map((s) => ({ ...s, levelSlug: levelSlugById.get(s.level_id) ?? "" })),
+    };
+  });
 
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
@@ -119,27 +122,19 @@ export default async function ExamsIndexPage() {
               {cat.description_en && <p className="mt-2 text-sm text-slate">{cat.description_en}</p>}
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {cat.levels?.map((level) => (
-                  <div key={level.id} className="rounded-lg border border-border p-4">
-                    <p className="font-semibold">{level.name_en}</p>
-                    <ul className="mt-2 space-y-1.5">
-                      {level.subjects?.map((subject) => (
-                        <li key={subject.id}>
-                          <Link
-                            href={`/exams/${cat.slug}/${level.slug}/${subject.slug}`}
-                            className="flex items-center justify-between text-sm text-secondary hover:underline"
-                          >
-                            {subject.name_en} practice questions
-                            <ArrowRight className="size-3.5 shrink-0" />
-                          </Link>
-                        </li>
-                      ))}
-                      {level.subjects?.length === 0 && (
-                        <li className="text-sm text-muted-foreground">More subjects coming soon.</li>
-                      )}
-                    </ul>
-                  </div>
+                {cat.subjects.map((subject) => (
+                  <Link
+                    key={subject.id}
+                    href={`/exams/${cat.slug}/${subject.levelSlug}/${subject.slug}`}
+                    className="flex items-center justify-between rounded-lg border border-border p-4 text-sm font-medium text-secondary hover:underline"
+                  >
+                    {subject.name_en} practice questions
+                    <ArrowRight className="size-3.5 shrink-0" />
+                  </Link>
                 ))}
+                {cat.subjects.length === 0 && (
+                  <p className="text-sm text-muted-foreground">More subjects coming soon.</p>
+                )}
               </div>
             </Card>
           ))}

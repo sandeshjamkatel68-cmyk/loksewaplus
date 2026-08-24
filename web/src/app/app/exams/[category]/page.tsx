@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, Loader2 } from "lucide-react";
-import { use } from "react";
+import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/language-context";
 import { useCategoryBySlug, useLevelsForCategory } from "@/lib/queries/taxonomy";
@@ -10,9 +11,29 @@ import { useCategoryBySlug, useLevelsForCategory } from "@/lib/queries/taxonomy"
 export default function LevelSelectionPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = use(params);
   const { language } = useT();
+  const router = useRouter();
 
   const { data: cat, isLoading: catLoading, isError: catError } = useCategoryBySlug(category);
   const { data: levels, isLoading: levelsLoading } = useLevelsForCategory(cat?.id);
+
+  // A category only ever has one hidden "General" level in practice
+  // (see the CSV importer / New Question form) — skip straight past
+  // this screen instead of making it a real pick-a-level step. Only
+  // falls through to the picker below for legacy categories that
+  // genuinely still have more than one.
+  useEffect(() => {
+    if (levels && levels.length === 1) {
+      router.replace(`/app/exams/${category}/${levels[0].slug}`);
+    }
+  }, [levels, category, router]);
+
+  if (levels && levels.length === 1) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Loading...
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

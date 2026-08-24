@@ -107,7 +107,6 @@ export type MappedQuestion = {
   marks: number;
   negativeMarks: number;
   category: string;
-  level: string;
   subject: string;
   topic: string;
   source: string;
@@ -175,10 +174,15 @@ export function validateRows(
       fail("primary_language", `"${get("primary_language")}" must be en or ne`);
     }
 
+    // Category > Subject > Topic — no separate Level segment. Every
+    // category gets one hidden "General" level under the hood so the
+    // rest of the schema (which still models Category > Level >
+    // Subject) doesn't need touching, but nobody authoring a CSV or
+    // browsing the app ever sees or picks a level.
     const topicPathRaw = get("topic_path");
     const topicParts = topicPathRaw.split(">").map((p) => p.trim()).filter(Boolean);
-    if (topicPathRaw && topicParts.length !== 4) {
-      fail("topic_path", `Expected "Category > Level > Subject > Topic", got ${topicParts.length} segment(s)`);
+    if (topicPathRaw && topicParts.length !== 3) {
+      fail("topic_path", `Expected "Category > Subject > Topic", got ${topicParts.length} segment(s)`);
     }
 
     let options: { label: "A" | "B" | "C" | "D" | "E"; textEn: string; textNe: string }[] = [];
@@ -253,9 +257,8 @@ export function validateRows(
         marks,
         negativeMarks,
         category: topicParts[0],
-        level: topicParts[1],
-        subject: topicParts[2],
-        topic: topicParts[3],
+        subject: topicParts[1],
+        topic: topicParts[2],
         source: get("source"),
         yearAsked,
         imageUrl: get("image_url"),
@@ -292,7 +295,7 @@ function makeTaxonomyResolver() {
   const cache = new Map<string, string>();
   const created: TaxonomyCreated = { categories: [], levels: [], subjects: [], topics: [] };
 
-  async function resolve(categoryName: string, levelName: string, subjectName: string, topicName: string) {
+  async function resolve(categoryName: string, subjectName: string, topicName: string) {
     const supabase = createClient();
 
     const categoryId = await findOrCreate(
@@ -314,21 +317,25 @@ function makeTaxonomyResolver() {
       },
     );
 
+    // One hidden level per category — the schema still models Category
+    // > Level > Subject, but CSV authors and browsing students only
+    // ever deal with Category > Subject > Set. "General" here is never
+    // shown as a pickable step anywhere in the app.
     const levelId = await findOrCreate(
       cache,
-      `level:${categoryId}:${levelName}`,
+      `level:${categoryId}`,
       async () => {
-        const { data } = await supabase.from("levels").select("id").eq("category_id", categoryId).ilike("name_en", levelName).maybeSingle();
+        const { data } = await supabase.from("levels").select("id").eq("category_id", categoryId).order("sort_order").limit(1).maybeSingle();
         return data?.id ?? null;
       },
       async () => {
         const { data, error } = await supabase
           .from("levels")
-          .insert({ category_id: categoryId, name_en: levelName, name_ne: levelName, slug: slugify(levelName) })
+          .insert({ category_id: categoryId, name_en: "General", name_ne: "General", slug: "general" })
           .select("id")
           .single();
         if (error) throw error;
-        created.levels.push(levelName);
+        created.levels.push("General");
         return data.id;
       },
     );
@@ -506,7 +513,6 @@ export function useCommitImport() {
       for (const row of input.rows) {
         const { categoryId, levelId, subjectId, topicId } = await taxonomy.resolve(
           row.category,
-          row.level,
           row.subject,
           row.topic,
         );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
@@ -14,6 +14,7 @@ import {
   useAdminLevels,
   useAdminSubjects,
   useAdminTopics,
+  useCreateLevel,
 } from "@/lib/queries/admin/taxonomy";
 import { useCreateQuestion } from "@/lib/queries/admin/questions";
 
@@ -59,6 +60,26 @@ export default function NewQuestionPage() {
   const { data: topics } = useAdminTopics(subjectId);
 
   const createQuestion = useCreateQuestion();
+  const createLevel = useCreateLevel();
+
+  // No separate "Level" step in this form — the schema still models
+  // Category > Level > Subject underneath, but a category only ever
+  // gets one hidden "General" level, auto-picked (or auto-created the
+  // first time a category is used) the moment a category is chosen.
+  // Same convention the CSV importer uses.
+  useEffect(() => {
+    if (!categoryId || levelId) return;
+    if (levels === undefined) return; // still loading
+    if (levels.length > 0) {
+      setLevelId(levels[0].id);
+    } else if (!createLevel.isPending) {
+      createLevel.mutate(
+        { categoryId, nameEn: "General", nameNe: "General", slug: "general" },
+        { onSuccess: (level) => setLevelId(level.id) },
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categoryId, levels, levelId]);
 
   const isMcqLike = type === "mcq_single" || type === "mcq_multi" || type === "true_false";
 
@@ -516,15 +537,6 @@ export default function NewQuestionPage() {
                 >
                   <option value="">Category...</option>
                   {categories?.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
-                </select>
-                <select
-                  className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
-                  value={levelId ?? ""}
-                  disabled={!categoryId}
-                  onChange={(e) => { setLevelId(e.target.value || undefined); setSubjectId(undefined); setTopicId(undefined); }}
-                >
-                  <option value="">Level...</option>
-                  {levels?.map((l) => <option key={l.id} value={l.id}>{l.name_en}</option>)}
                 </select>
                 <select
                   className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"

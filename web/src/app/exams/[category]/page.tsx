@@ -37,12 +37,16 @@ async function getCategory(slug: string) {
         .order("sort_order")
     : { data: [] as { id: string; name_en: string; name_ne: string; slug: string; level_id: string }[] };
 
-  const levels = (rawLevels ?? []).map((level) => ({
-    ...level,
-    subjects: (rawSubjects ?? []).filter((s) => s.level_id === level.id),
+  // Flattened on purpose — Category > Level > Subject is still the
+  // real schema underneath, but a category only ever has one hidden
+  // "General" level, so students should just see Category > Subject,
+  // never a "Level" step or heading at all.
+  const subjects = (rawSubjects ?? []).map((s) => ({
+    ...s,
+    levelSlug: (rawLevels ?? []).find((l) => l.id === s.level_id)?.slug ?? "",
   }));
 
-  return { category, levels };
+  return { category, subjects };
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -65,7 +69,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   const { category: slug } = await params;
   const data = await getCategory(slug);
   if (!data) notFound();
-  const { category, levels } = data;
+  const { category, subjects } = data;
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -101,26 +105,16 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         )}
         {category.description_en && <p className="mt-3 max-w-2xl text-slate">{category.description_en}</p>}
 
-        <div className="mt-8 space-y-4">
-          {levels.map((level) => (
-            <Card key={level.id} className="p-5">
-              <h2 className="font-headline text-lg font-semibold">{level.name_en}</h2>
-              <ul className="mt-2 space-y-1.5">
-                {level.subjects?.map((subject) => (
-                  <li key={subject.id}>
-                    <Link
-                      href={`/exams/${category.slug}/${level.slug}/${subject.slug}`}
-                      className="flex items-center justify-between text-sm text-secondary hover:underline"
-                    >
-                      {subject.name_en} — {level.name_en} practice questions
-                      <ArrowRight className="size-3.5 shrink-0" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          {subjects.map((subject) => (
+            <Link key={subject.id} href={`/exams/${category.slug}/${subject.levelSlug}/${subject.slug}`}>
+              <Card className="flex items-center justify-between p-5 text-sm font-medium text-secondary transition-colors hover:border-ink/30">
+                {subject.name_en} practice questions
+                <ArrowRight className="size-3.5 shrink-0" />
+              </Card>
+            </Link>
           ))}
-          {levels.length === 0 && <p className="text-sm text-muted-foreground">Levels are being added — check back soon.</p>}
+          {subjects.length === 0 && <p className="text-sm text-muted-foreground">Subjects are being added — check back soon.</p>}
         </div>
 
         <Card className="mt-10 bg-ink p-7 text-center text-paper">
