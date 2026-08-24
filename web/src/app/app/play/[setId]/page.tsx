@@ -162,18 +162,16 @@ export default function QuizRunnerPage({
     <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
       <div className="space-y-4">
         {/* Header */}
-        <div className="flex items-center justify-between rounded-xl bg-ink px-4 py-3 text-paper">
-          <div className="flex items-center gap-2">
-            <Link href="/app/exams" className="opacity-80 hover:opacity-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-4 py-3 text-paper">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href="/app/exams" className="shrink-0 opacity-80 hover:opacity-100">
               <X className="size-5" />
             </Link>
-            <div>
-              <p className="text-sm font-semibold">
-                {language === "ne" ? setData.set.title_ne : setData.set.title_en}
-              </p>
-            </div>
+            <p className="truncate text-sm font-semibold">
+              {language === "ne" ? setData.set.title_ne : setData.set.title_en}
+            </p>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:gap-3">
             <span className="flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 font-data text-sm">
               <Timer className="size-4" /> {formatTime(remaining ?? elapsed)}
             </span>
