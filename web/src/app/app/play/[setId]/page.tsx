@@ -233,11 +233,36 @@ export default function QuizRunnerPage({
           )}
         </Card>
 
-        {/* Footer controls */}
-        <div className="flex flex-wrap items-center gap-3">
+        {/* Previous/Next/Submit — sticky above the mobile bottom nav so
+            moving between questions never requires scrolling to find it.
+            Placed right after the question card, not after the
+            secondary controls below — on a short page, position:sticky
+            engages immediately and would otherwise sit on top of
+            whatever content shares its own scroll position instead of
+            genuinely being "below" it. */}
+        <div className="sticky bottom-20 z-10 -mx-4 mb-20 flex justify-between gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:mb-0 sm:rounded-xl sm:border md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+          <Button
+            variant="outlined"
+            disabled={current === 1}
+            onClick={() => setCurrent((c) => Math.max(1, c - 1))}
+          >
+            Previous
+          </Button>
+          {current === total ? (
+            <Button onClick={handleSubmit} disabled={submitting}>
+              {submitting && <Loader2 className="size-4 animate-spin" />} Submit
+            </Button>
+          ) : (
+            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
+          )}
+        </div>
+
+        {/* Secondary controls */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Button
             variant={isBookmarked ? "primary" : "outlined"}
             size="sm"
+            className="px-2.5 sm:px-3"
             onClick={() => {
               const bookmarked = !isBookmarked;
               toggleBookmark.mutate({ questionId: question.id, bookmarked });
@@ -246,14 +271,14 @@ export default function QuizRunnerPage({
           >
             <Bookmark className="size-4" /> Bookmark
           </Button>
-          <Button variant="outlined" size="sm" onClick={() => clearAnswer.mutate({ questionId: question.id })}>
-            Clear selection
+          <Button variant="outlined" size="sm" className="px-2.5 sm:px-3" onClick={() => clearAnswer.mutate({ questionId: question.id })}>
+            <span className="sm:hidden">Clear</span>
+            <span className="hidden sm:inline">Clear selection</span>
           </Button>
-          <ReportQuestionButton questionId={question.id} className="ml-1" />
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outlined" size="sm" className="lg:hidden">
+              <Button variant="outlined" size="sm" className="px-2.5 lg:hidden sm:px-3">
                 <Grid3x3 className="size-4" /> {current}/{total}
               </Button>
             </SheetTrigger>
@@ -278,24 +303,10 @@ export default function QuizRunnerPage({
           </Sheet>
         </div>
 
-        {/* Previous/Next/Submit — sticky above the mobile bottom nav so
-            moving between questions never requires scrolling to find it. */}
-        <div className="sticky bottom-20 z-10 -mx-4 flex justify-end gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-          <Button
-            variant="outlined"
-            disabled={current === 1}
-            onClick={() => setCurrent((c) => Math.max(1, c - 1))}
-          >
-            Previous
-          </Button>
-          {current === total ? (
-            <Button onClick={handleSubmit} disabled={submitting}>
-              {submitting && <Loader2 className="size-4 animate-spin" />} Submit
-            </Button>
-          ) : (
-            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
-          )}
-        </div>
+        <ReportQuestionButton
+          questionId={question.id}
+          className="w-full justify-center rounded-lg border border-border py-2.5 text-sm hover:border-wrong/40 hover:bg-wrong/5"
+        />
       </div>
 
       {/* Desktop palette sidebar */}
