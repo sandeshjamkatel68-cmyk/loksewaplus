@@ -65,14 +65,14 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
         <Card className="p-5 text-sm text-muted-foreground">No levels published yet for this category.</Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {levels?.map((level) => (
           <Link key={level.id} href={`/app/exams/${category}/${level.slug}`}>
-            <Card className="flex flex-col gap-1 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <h3 className="font-headline text-lg font-semibold">
+            <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <h3 className="font-headline line-clamp-3 text-lg font-semibold">
                 {language === "ne" ? level.name_ne : level.name_en}
               </h3>
-              <p className={`text-sm text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
+              <p className={`line-clamp-2 text-sm text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
                 {language === "ne" ? level.name_en : level.name_ne}
               </p>
             </Card>
