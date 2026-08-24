@@ -84,7 +84,7 @@ export default function LeaderboardPage() {
                   <Badge
                     className={cn("border-white/20 bg-transparent", isFirst ? "text-flag" : "text-paper")}
                   >
-                    #{entry.rank}
+                    {entry.rank}
                   </Badge>
                   <p className="w-full truncate text-center text-base font-semibold">{entry.name}</p>
                   <p className="text-sm text-flag">{entry.xp.toLocaleString()} XP</p>

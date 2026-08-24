@@ -233,14 +233,8 @@ export default function QuizRunnerPage({
           )}
         </Card>
 
-        {/* Previous/Next/Submit — sticky above the mobile bottom nav so
-            moving between questions never requires scrolling to find it.
-            Placed right after the question card, not after the
-            secondary controls below — on a short page, position:sticky
-            engages immediately and would otherwise sit on top of
-            whatever content shares its own scroll position instead of
-            genuinely being "below" it. */}
-        <div className="sticky bottom-20 z-10 -mx-4 mb-20 flex justify-between gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:mb-0 sm:rounded-xl sm:border md:static md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+        {/* Previous/Next/Submit */}
+        <div className="-mx-4 mb-3 flex justify-between gap-2 border-t border-border bg-background/95 px-4 py-3 sm:mx-0 sm:mb-0 sm:rounded-xl sm:border md:static md:border-0 md:bg-transparent md:p-0">
           <Button
             variant="outlined"
             disabled={current === 1}
