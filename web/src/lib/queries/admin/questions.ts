@@ -27,7 +27,7 @@ export function useAdminQuestions(filters: AdminQuestionFilters) {
   });
 }
 
-type NewQuestionInput = {
+export type NewQuestionInput = {
   questionEn: string;
   questionNe: string;
   explanationEn: string;
@@ -37,7 +37,10 @@ type NewQuestionInput = {
   negativeMarks: number;
   source: string;
   topicIds: string[];
-  status: "draft" | "in_review";
+  // "published"/"retired" are only ever passed by the edit form —
+  // useCreateQuestion's callers only pass draft/in_review, but the type
+  // is shared with useUpdateQuestion, which also handles publish/retire.
+  status: "draft" | "in_review" | "published" | "retired";
 } & (
   | {
       type: "mcq_single" | "mcq_multi" | "true_false";
@@ -154,6 +157,165 @@ export function useCreateQuestion() {
       return question;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-questions"] }),
+  });
+}
+
+/** Full question + its type-specific answer data, for pre-filling the edit form. */
+export function useQuestionForEdit(questionId: string | undefined) {
+  return useQuery({
+    queryKey: ["admin-question-edit", questionId],
+    enabled: !!questionId,
+    queryFn: async () => {
+      const supabase = createClient();
+
+      const { data: question, error: qErr } = await supabase.from("questions").select("*").eq("id", questionId!).single();
+      if (qErr) throw qErr;
+
+      const [{ data: options }, { data: modelAnswer }, { data: rubric }, { data: answerKey }, { data: topicRows }] = await Promise.all([
+        supabase.from("question_options").select("*").eq("question_id", questionId!).order("sort_order"),
+        supabase.from("question_model_answers").select("*").eq("question_id", questionId!).maybeSingle(),
+        supabase.from("question_rubrics").select("*").eq("question_id", questionId!).order("sort_order"),
+        supabase.from("question_answer_key").select("*").eq("question_id", questionId!).maybeSingle(),
+        supabase.from("question_topics").select("topic_id").eq("question_id", questionId!),
+      ]);
+
+      const firstTopicId = topicRows?.[0]?.topic_id ?? null;
+      let taxonomy: { categoryId: string; levelId: string; subjectId: string; topicId: string } | null = null;
+      if (firstTopicId) {
+        const { data: topic } = await supabase.from("topics").select("subject_id").eq("id", firstTopicId).single();
+        if (topic) {
+          const { data: subject } = await supabase.from("subjects").select("level_id").eq("id", topic.subject_id).single();
+          if (subject) {
+            const { data: level } = await supabase.from("levels").select("category_id").eq("id", subject.level_id).single();
+            if (level) {
+              taxonomy = { categoryId: level.category_id, levelId: subject.level_id, subjectId: topic.subject_id, topicId: firstTopicId };
+            }
+          }
+        }
+      }
+
+      return {
+        question,
+        options: options ?? [],
+        modelAnswer,
+        rubric: rubric ?? [],
+        answerKey,
+        topicIds: (topicRows ?? []).map((t) => t.topic_id),
+        taxonomy,
+      };
+    },
+  });
+}
+
+export function useUpdateQuestion(questionId: string) {
+  const { user } = useCurrentProfile();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: NewQuestionInput) => {
+      const supabase = createClient();
+
+      const { data: question, error: qErr } = await supabase
+        .from("questions")
+        .update({
+          type: input.type,
+          question_en: input.questionEn,
+          question_ne: input.questionNe,
+          explanation_en: input.explanationEn,
+          explanation_ne: input.explanationNe,
+          difficulty: input.difficulty,
+          marks: input.marks,
+          negative_marks: input.negativeMarks,
+          source: input.source || null,
+          status: input.status,
+        })
+        .eq("id", questionId)
+        .select()
+        .single();
+      if (qErr) throw qErr;
+
+      // Simplest correct way to handle "options/rubric might change
+      // count or labels between edits" without diffing row-by-row:
+      // clear the type-specific answer data and re-insert it fresh.
+      // These tables are wholly owned by this one question (cascade
+      // delete already ties them to it), so this is safe.
+      await Promise.all([
+        supabase.from("question_options").delete().eq("question_id", questionId),
+        supabase.from("question_model_answers").delete().eq("question_id", questionId),
+        supabase.from("question_rubrics").delete().eq("question_id", questionId),
+        supabase.from("question_answer_key").delete().eq("question_id", questionId),
+        supabase.from("question_topics").delete().eq("question_id", questionId),
+      ]);
+
+      if (input.type === "mcq_single" || input.type === "mcq_multi" || input.type === "true_false") {
+        const { error: optErr } = await supabase.from("question_options").insert(
+          input.options.map((o, i) => ({
+            question_id: questionId,
+            label: o.label,
+            text_en: o.textEn,
+            text_ne: o.textNe,
+            is_correct: input.correctLabels.includes(o.label),
+            sort_order: i + 1,
+          })),
+        );
+        if (optErr) throw optErr;
+      } else if (input.type === "subjective") {
+        const { error: modelErr } = await supabase.from("question_model_answers").insert({
+          question_id: questionId,
+          answer_en: input.modelAnswerEn,
+          answer_ne: input.modelAnswerNe,
+        });
+        if (modelErr) throw modelErr;
+
+        if (input.rubric.length > 0) {
+          const { error: rubricErr } = await supabase.from("question_rubrics").insert(
+            input.rubric.map((r, i) => ({
+              question_id: questionId,
+              criterion_en: r.criterionEn,
+              criterion_ne: r.criterionNe,
+              points: r.points,
+              sort_order: i + 1,
+            })),
+          );
+          if (rubricErr) throw rubricErr;
+        }
+      } else if (input.type === "fill_blank") {
+        const { error: keyErr } = await supabase
+          .from("question_answer_key")
+          .insert({ question_id: questionId, correct_text: input.correctText });
+        if (keyErr) throw keyErr;
+      } else if (input.type === "numeric") {
+        const { error: keyErr } = await supabase.from("question_answer_key").insert({
+          question_id: questionId,
+          correct_numeric: input.correctNumeric,
+          numeric_tolerance: input.numericTolerance,
+        });
+        if (keyErr) throw keyErr;
+      }
+
+      if (input.topicIds.length > 0) {
+        const { error: topicErr } = await supabase
+          .from("question_topics")
+          .insert(input.topicIds.map((topicId) => ({ question_id: questionId, topic_id: topicId })));
+        if (topicErr) throw topicErr;
+      }
+
+      if (user) {
+        await writeAuditLog({
+          actorId: user.id,
+          action: "update_question",
+          entityType: "question",
+          entityId: questionId,
+          after: question,
+        });
+      }
+
+      return question;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-question-edit", questionId] });
+    },
   });
 }
 

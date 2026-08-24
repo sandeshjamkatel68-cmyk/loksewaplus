@@ -142,6 +142,9 @@ function AdminQuestionsPageInner() {
                   <TableCell>{q.marks}</TableCell>
                   <TableCell>
                     <div className="flex gap-2">
+                      <Button asChild size="sm" variant="outlined">
+                        <Link href={`/admin/questions/${q.id}/edit`}>Edit</Link>
+                      </Button>
                       {q.status === "published" && (
                         <Button size="sm" variant="outlined" onClick={() => retire.mutate(q.id)} disabled={retire.isPending}>
                           Retire

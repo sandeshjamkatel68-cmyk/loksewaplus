@@ -75,11 +75,9 @@ export default function AdminQuestionReportsPage() {
               {r.message && <p className="mt-2 rounded-lg bg-muted p-3 text-sm">{r.message}</p>}
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {q?.question_en && (
+                {r.question_id && (
                   <Button asChild size="sm" variant="outlined">
-                    <Link href={`/admin/questions?search=${encodeURIComponent(q.question_en.slice(0, 60))}`}>
-                      Find in Questions
-                    </Link>
+                    <Link href={`/admin/questions/${r.question_id}/edit`}>Edit question</Link>
                   </Button>
                 )}
                 {r.status !== "reviewed" && r.status === "open" && (

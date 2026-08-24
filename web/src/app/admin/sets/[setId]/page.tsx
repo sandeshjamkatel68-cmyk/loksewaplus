@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
@@ -275,6 +276,9 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
                     {sq.questions.type.replace("_", " ")} · {sq.marks_override ?? sq.questions.marks} marks · {sq.questions.status}
                   </p>
                 </div>
+                <Link href={`/admin/questions/${sq.question_id}/edit`} className="shrink-0 text-xs font-medium text-secondary hover:underline">
+                  Edit
+                </Link>
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
                   <ArrowUp className="size-4" />
                 </button>
