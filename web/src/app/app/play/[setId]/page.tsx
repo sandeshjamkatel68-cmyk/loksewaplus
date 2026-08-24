@@ -160,7 +160,7 @@ export default function QuizRunnerPage({
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-      <div className="space-y-4">
+      <div className="space-y-4 pb-20 md:pb-0">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-4 py-3 text-paper">
           <div className="flex min-w-0 items-center gap-2">
@@ -233,8 +233,11 @@ export default function QuizRunnerPage({
           )}
         </Card>
 
-        {/* Previous/Next/Submit */}
-        <div className="-mx-4 mb-3 flex justify-between gap-2 border-t border-border bg-background/95 px-4 py-3 sm:mx-0 sm:mb-0 sm:rounded-xl sm:border md:static md:border-0 md:bg-transparent md:p-0">
+        {/* Previous/Next/Submit — truly fixed above the mobile bottom nav
+            (not sticky) so it stays put while scrolling instead of
+            jumping in and out of place; the page reserves matching
+            bottom padding (see pb-20 above) so it never covers content. */}
+        <div className="fixed inset-x-0 bottom-20 z-30 flex justify-between gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:static md:bottom-auto md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
           <Button
             variant="outlined"
             disabled={current === 1}
