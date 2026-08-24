@@ -11,6 +11,7 @@ import {
   Settings,
   Bookmark,
   Newspaper,
+  Library,
 } from "lucide-react";
 
 export type NavItem = {
@@ -23,12 +24,13 @@ export type NavItem = {
 export const primaryNav: NavItem[] = [
   { href: "/app/dashboard", labelKey: "nav.home", labelEn: "Home", icon: Home },
   { href: "/app/exams", labelKey: "nav.exams", labelEn: "Exams", icon: ClipboardList },
-  { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Rooms", icon: Radio },
+  { href: "/app/study-materials", labelKey: "nav.studyMaterials", labelEn: "Study", icon: Library },
   { href: "/app/leaderboard", labelKey: "nav.rank", labelEn: "Rank", icon: BarChart3 },
   { href: "/app/settings", labelKey: "nav.profile", labelEn: "Profile", icon: User },
 ];
 
 export const secondaryNav: NavItem[] = [
+  { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Rooms", icon: Radio },
   { href: "/app/gorkhapatra", labelKey: "nav.gorkhapatra", labelEn: "Gorkhapatra", icon: Newspaper },
   { href: "/app/mistakes", labelKey: "nav.mistakes", labelEn: "Mistakes", icon: AlertTriangle },
   { href: "/app/bookmarks", labelKey: "nav.bookmarks", labelEn: "Bookmarks", icon: Bookmark },

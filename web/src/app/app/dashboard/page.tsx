@@ -158,6 +158,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
             { href: "/app/exams", label: "Exams", icon: ClipboardList, tint: "bg-secondary/10 text-secondary" },
+            { href: "/app/rooms", label: "Rooms", icon: Radio, tint: "bg-secondary/10 text-secondary" },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct" },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
           ].map(({ href, label, icon: Icon, tint }) => (

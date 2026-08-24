@@ -14,6 +14,7 @@ import {
   Mail,
   FileText,
   Flag,
+  Library,
 } from "lucide-react";
 
 export type AdminNavItem = { href: string; label: string; labelNe: string; icon: LucideIcon };
@@ -25,6 +26,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/notices", label: "Notices", labelNe: "सूचनाहरू", icon: Megaphone },
   { href: "/admin/current-affairs", label: "Current Affairs", labelNe: "समसामयिक", icon: Newspaper },
   { href: "/admin/gorkhapatra", label: "Gorkhapatra", labelNe: "गोरखापत्र", icon: FileText },
+  { href: "/admin/study-materials", label: "Study Materials", labelNe: "अध्ययन सामग्री", icon: Library },
   { href: "/admin/evaluation", label: "Evaluation", labelNe: "मूल्याङ्कन", icon: ClipboardCheck },
   { href: "/admin/taxonomy", label: "Taxonomy", labelNe: "पाठ्यक्रम संरचना", icon: FolderTree },
   { href: "/admin/rooms", label: "Live", labelNe: "प्रत्यक्ष", icon: Radio },

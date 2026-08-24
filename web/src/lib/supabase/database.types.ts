@@ -549,6 +549,24 @@ export type Database = {
           },
         ]
       >;
+      study_materials: Table<
+        {
+          id: string;
+          title_en: string;
+          title_ne: string;
+          category: string;
+          content_en: string;
+          content_ne: string;
+          source_url: string | null;
+          access: "free" | "premium";
+          status: "draft" | "published" | "archived";
+          sort_order: number;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        "title_en" | "title_ne" | "category"
+      >;
       question_reports: Table<
         {
           id: string;
