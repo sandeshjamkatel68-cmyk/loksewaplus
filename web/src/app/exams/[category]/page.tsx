@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const data = await getCategory(slug);
   if (!data) return {};
   const title = `${data.category.name_en} Loksewa Practice Questions & Mock Test`;
-  const description = `Free ${data.category.name_en} Loksewa exam practice questions, organized by level and subject, in Nepali and English.`;
+  const description = `Free ${data.category.name_en} Loksewa exam practice questions, organized by subject, in Nepali and English.`;
   return {
     title,
     description,
