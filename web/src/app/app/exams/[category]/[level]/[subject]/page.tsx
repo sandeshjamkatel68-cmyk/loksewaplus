@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT, type Language } from "@/lib/i18n/language-context";
 import { useSetsForSubject, useSubjectBySlugs } from "@/lib/queries/taxonomy";
+import { findSyllabusChapterByName } from "@/lib/pretest-syllabus";
 
 type SetRow = NonNullable<ReturnType<typeof useSetsForSubject>["data"]>[number];
 
@@ -59,6 +60,8 @@ export default function SetSelectionPage({
         </Card>
       )}
 
+      {chain && <ChapterSyllabus nameEn={chain.subject.name_en} />}
+
       {chain && sets && sets.length === 0 && (
         <Card className="p-5 text-sm text-muted-foreground">
           No published sets in {language === "ne" ? chain.subject.name_ne : chain.subject.name_en} yet.
@@ -67,6 +70,37 @@ export default function SetSelectionPage({
 
       {sets && <SetGroups sets={sets} language={language} />}
     </div>
+  );
+}
+
+/**
+ * Static, hardcoded chapter sub-topic list (1.1, 1.2, ...) shown before
+ * the actual practice sets — the real document's full breakdown for
+ * this chapter, shown regardless of whether each sub-topic has content
+ * yet, so a student sees the whole scope of the chapter up front. Only
+ * renders for chapters that exist in the syllabus reference data.
+ */
+function ChapterSyllabus({ nameEn }: { nameEn: string }) {
+  const chapter = findSyllabusChapterByName(nameEn);
+  if (!chapter) return null;
+
+  return (
+    <Card className="p-5">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Syllabus for this chapter</p>
+      <ol className="mt-3 space-y-3">
+        {chapter.topics.map((topic, i) => (
+          <li key={i} className="flex gap-2 text-sm">
+            <span className="shrink-0 text-muted-foreground">
+              {chapter.numberNe}.{["१", "२", "३", "४", "५", "६", "७"][i]}
+            </span>
+            <span>
+              <span className="lang-ne block font-medium">{topic.ne}</span>
+              <span className="block text-muted-foreground">{topic.en}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Card>
   );
 }
 
