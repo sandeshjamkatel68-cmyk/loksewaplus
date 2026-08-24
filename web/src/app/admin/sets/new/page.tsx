@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAdminCategories, useAdminLevels, useAdminSubjects } from "@/lib/queries/admin/taxonomy";
+import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useCreateLevel } from "@/lib/queries/admin/taxonomy";
 import { useCreateSet } from "@/lib/queries/admin/sets";
 
 export default function NewSetPage() {
@@ -26,8 +26,27 @@ export default function NewSetPage() {
 
   const { data: categories } = useAdminCategories();
   const { data: levels } = useAdminLevels(categoryId);
-  const { data: subjects } = useAdminSubjects(levelId);
+  const { data: subjects } = useAdminSubjectsByCategory(categoryId);
   const createSet = useCreateSet();
+  const createLevel = useCreateLevel();
+
+  // No separate "Level" step in this form — a category only ever gets
+  // one hidden "General" level, auto-picked (or auto-created the first
+  // time a category is used). Same convention as the question forms
+  // and the CSV importer.
+  useEffect(() => {
+    if (!categoryId || levelId) return;
+    if (levels === undefined) return; // still loading
+    if (levels.length > 0) {
+      setLevelId(levels[0].id);
+    } else if (!createLevel.isPending) {
+      createLevel.mutate(
+        { categoryId, nameEn: "General", nameNe: "General", slug: "general" },
+        { onSuccess: (level) => setLevelId(level.id) },
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categoryId, levels, levelId]);
 
   async function submit() {
     setError(null);
@@ -65,7 +84,7 @@ export default function NewSetPage() {
       <Card className="max-w-xl space-y-4 p-5">
         <div>
           <p className="mb-1.5 text-sm font-semibold">Path</p>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <select
               className="rounded-lg border border-input bg-surface px-3 py-2 text-sm"
               value={categoryId ?? ""}
@@ -76,17 +95,8 @@ export default function NewSetPage() {
             </select>
             <select
               className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
-              value={levelId ?? ""}
-              disabled={!categoryId}
-              onChange={(e) => { setLevelId(e.target.value || undefined); setSubjectId(undefined); }}
-            >
-              <option value="">Level...</option>
-              {levels?.map((l) => <option key={l.id} value={l.id}>{l.name_en}</option>)}
-            </select>
-            <select
-              className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
               value={subjectId ?? ""}
-              disabled={!levelId}
+              disabled={!categoryId}
               onChange={(e) => setSubjectId(e.target.value || undefined)}
             >
               <option value="">Subject...</option>

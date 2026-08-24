@@ -14,6 +14,7 @@ import {
   useAdminLevels,
   useAdminSubjects,
   useAdminTopics,
+  useCreateLevel,
 } from "@/lib/queries/admin/taxonomy";
 import { useQuestionForEdit, useUpdateQuestion } from "@/lib/queries/admin/questions";
 
@@ -64,6 +65,25 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
   const { data: levels } = useAdminLevels(categoryId);
   const { data: subjects } = useAdminSubjects(levelId);
   const { data: topics } = useAdminTopics(subjectId);
+  const createLevel = useCreateLevel();
+
+  // No separate "Level" step in this form — same hidden-"General"-level
+  // convention as the create form (admin/questions/new/page.tsx). Only
+  // kicks in once `loaded`, so it never races the pre-fill effect below
+  // setting the question's real (existing) levelId first.
+  useEffect(() => {
+    if (!loaded || !categoryId || levelId) return;
+    if (levels === undefined) return; // still loading
+    if (levels.length > 0) {
+      setLevelId(levels[0].id);
+    } else if (!createLevel.isPending) {
+      createLevel.mutate(
+        { categoryId, nameEn: "General", nameNe: "General", slug: "general" },
+        { onSuccess: (level) => setLevelId(level.id) },
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, categoryId, levels, levelId]);
 
   // One-shot pre-fill once the existing question loads — guarded by
   // `loaded` so re-fetches after a save don't stomp on further edits.
@@ -557,15 +577,6 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                 >
                   <option value="">Category...</option>
                   {categories?.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
-                </select>
-                <select
-                  className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
-                  value={levelId ?? ""}
-                  disabled={!categoryId}
-                  onChange={(e) => { setLevelId(e.target.value || undefined); setSubjectId(undefined); setTopicId(undefined); }}
-                >
-                  <option value="">Level...</option>
-                  {levels?.map((l) => <option key={l.id} value={l.id}>{l.name_en}</option>)}
                 </select>
                 <select
                   className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"

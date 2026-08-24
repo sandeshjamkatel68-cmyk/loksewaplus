@@ -49,6 +49,33 @@ export function useAdminSubjects(levelId: string | undefined) {
   });
 }
 
+/** All subjects under a category, regardless of level — used anywhere
+ *  the Level tier is hidden from the admin UI (categories only ever
+ *  have one auto-created "General" level under that convention). */
+export function useAdminSubjectsByCategory(categoryId: string | undefined) {
+  return useQuery({
+    queryKey: ["admin-subjects-by-category", categoryId],
+    enabled: !!categoryId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data: levelRows, error: levelErr } = await supabase
+        .from("levels")
+        .select("id")
+        .eq("category_id", categoryId!);
+      if (levelErr) throw levelErr;
+      const levelIds = (levelRows ?? []).map((l) => l.id);
+      if (levelIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from("subjects")
+        .select("*")
+        .in("level_id", levelIds)
+        .order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
 export function useAdminTopics(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["admin-topics", subjectId],

@@ -82,7 +82,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
       <div className="flex min-w-0 flex-1 flex-col lg:ml-64">
         <header className="sticky top-0 z-30 flex items-center gap-4 border-b border-border bg-card px-4 py-3 sm:px-6">
           <AdminSearch />
-          <h1 className="font-headline text-lg font-semibold lg:hidden">{title}</h1>
+          <h1 className="font-headline text-lg font-semibold text-foreground lg:hidden">{title}</h1>
           <div className="ml-auto flex items-center gap-3">
             <button
               type="button"
@@ -99,7 +99,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
           </div>
         </header>
         <main className="flex-1 px-4 py-6 sm:px-6">
-          <h1 className="mb-5 hidden font-headline text-2xl font-semibold lg:block">{title}</h1>
+          <h1 className="mb-5 hidden font-headline text-2xl font-semibold text-foreground lg:block">{title}</h1>
           {children}
         </main>
       </div>

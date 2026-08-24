@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useAdminCategories, useAdminLevels, useAdminSubjects } from "@/lib/queries/admin/taxonomy";
+import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useCreateLevel } from "@/lib/queries/admin/taxonomy";
 import {
   useAddQuestionsToSet,
   useAdminSet,
@@ -137,7 +137,8 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const [levelId, setLevelId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();
   const { data: levels } = useAdminLevels(categoryId);
-  const { data: subjects } = useAdminSubjects(levelId);
+  const { data: subjects } = useAdminSubjectsByCategory(categoryId);
+  const createLevel = useCreateLevel();
 
   const [titleEn, setTitleEn] = useState("");
   const [titleNe, setTitleNe] = useState("");
@@ -161,6 +162,24 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
     setAccess(data.set.access as "free" | "premium");
     setHydrated(true);
   }, [data, hydrated]);
+
+  // No separate "Level" step in this editor — same hidden-"General"-
+  // level convention as the question forms and the CSV importer. Only
+  // kicks in once `hydrated`, so it never races the pre-fill above
+  // setting the set's real (existing) levelId first.
+  useEffect(() => {
+    if (!hydrated || !categoryId || levelId) return;
+    if (levels === undefined) return; // still loading
+    if (levels.length > 0) {
+      setLevelId(levels[0].id);
+    } else if (!createLevel.isPending) {
+      createLevel.mutate(
+        { categoryId, nameEn: "General", nameNe: "General", slug: "general" },
+        { onSuccess: (level) => setLevelId(level.id) },
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, categoryId, levels, levelId]);
 
   const updateSet = useUpdateSet(setId);
   const setStatus = useSetStatus(setId);
@@ -308,17 +327,8 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
               </select>
               <select
                 className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
-                value={levelId ?? ""}
-                disabled={!categoryId}
-                onChange={(e) => { setLevelId(e.target.value || undefined); setSubjectId(undefined); }}
-              >
-                <option value="">Level...</option>
-                {levels?.map((l) => <option key={l.id} value={l.id}>{l.name_en}</option>)}
-              </select>
-              <select
-                className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
                 value={subjectId ?? ""}
-                disabled={!levelId}
+                disabled={!categoryId}
                 onChange={(e) => setSubjectId(e.target.value || undefined)}
               >
                 <option value="">Subject...</option>
