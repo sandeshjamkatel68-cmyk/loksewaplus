@@ -5,7 +5,7 @@ import { Crown, Medal, Trophy } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
-const CONFETTI_COLORS = ["#c8102e", "#e0a800", "#0f8a5f", "#5a6b84", "#101b2d"];
+const CONFETTI_COLORS = ["#2563eb", "#e0a800", "#0f8a5f", "#5a6b84", "#101b2d"];
 
 function Confetti() {
   // Lightweight CSS-only confetti — no extra dependency for one

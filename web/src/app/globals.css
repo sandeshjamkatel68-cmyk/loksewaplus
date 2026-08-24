@@ -5,13 +5,17 @@
   --ink: #101b2d;
   --paper: #f4f6f8;
   --surface: #ffffff;
-  --sindoor: #c8102e;
+  /* Brand/CTA color — was a red ("sindoor"/vermillion) that clashed
+     with the wrong-answer red used throughout quiz results; moved to
+     blue so red reads unambiguously as "wrong" everywhere in the app.
+     Token name kept as --sindoor since it's referenced by that name
+     across many components (bg-sindoor, text-sindoor, etc.) — renaming
+     the token would mean renaming every call site for no visual gain. */
+  --sindoor: #2563eb;
   --tertiary: #e0a800;
   --correct: #0f8a5f;
-  /* Deliberately not the same hex as --sindoor: that's the brand/CTA
-     red used on every primary button ("Start preparing free", "Sign
-     up"), so a wrong-answer state sharing it meant "you got this
-     wrong" and "start your prep" were visually the same color. */
+  /* Independent from --sindoor so the wrong-answer state never
+     accidentally matches the brand/CTA color again if either changes. */
   --wrong: #dc2626;
   --skipped: #94a3b8;
   --flag: #e0a800;
@@ -39,8 +43,8 @@
 /* Neutral charcoal, not navy — the earlier dark palette leaned into
    blue (#0b1220/#1a2740/#33445f are all blue-tinted grays), which read
    as "bluish" rather than a genuine dark theme. This keeps the same
-   brand accents (sindoor red, flag gold) but grounds every neutral in
-   true near-black gray instead. */
+   brand accents (now sindoor blue, flag gold) but grounds every
+   neutral in true near-black gray instead. */
 [data-theme="dark"] {
   --background: #121316;
   --foreground: #eef0f2;
@@ -49,7 +53,9 @@
   --card-foreground: #eef0f2;
   --primary: #eef0f2;
   --primary-foreground: #121316;
-  --secondary: #e8455f;
+  /* Lighter than the light-theme blue (--sindoor) for contrast against
+     the dark background, same way the old red was lightened here. */
+  --secondary: #4d8dfa;
   --secondary-foreground: #ffffff;
   --muted: #26272c;
   --muted-foreground: #a3a6ad;
