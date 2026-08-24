@@ -23,6 +23,7 @@ import {
   useSearchQuestionsForCurrentAffairs,
   useUpdateCurrentAffair,
 } from "@/lib/queries/admin/current-affairs";
+import { useCreateQuestion } from "@/lib/queries/admin/questions";
 
 type CurrentAffair = NonNullable<ReturnType<typeof useAdminCurrentAffairs>["data"]>[number];
 
@@ -81,6 +82,57 @@ function QuestionPicker({ value, onSelect }: { value: string | null; onSelect: (
   );
 }
 
+const EMPTY_NEW_MCQ = {
+  questionEn: "",
+  questionNe: "",
+  optionsEn: { A: "", B: "", C: "", D: "" } as Record<"A" | "B" | "C" | "D", string>,
+  optionsNe: { A: "", B: "", C: "", D: "" } as Record<"A" | "B" | "C" | "D", string>,
+  correctLabel: "A" as "A" | "B" | "C" | "D",
+};
+
+function NewMcqAuthor({
+  value,
+  onChange,
+}: {
+  value: typeof EMPTY_NEW_MCQ;
+  onChange: (v: typeof EMPTY_NEW_MCQ) => void;
+}) {
+  return (
+    <div className="space-y-2 rounded-lg border border-border p-3">
+      <div className="grid grid-cols-2 gap-2">
+        <Textarea placeholder="Question (English)" value={value.questionEn} onChange={(e) => onChange({ ...value, questionEn: e.target.value })} />
+        <Textarea placeholder="प्रश्न (नेपाली)" className="lang-ne" value={value.questionNe} onChange={(e) => onChange({ ...value, questionNe: e.target.value })} />
+      </div>
+      {(["A", "B", "C", "D"] as const).map((label) => (
+        <div key={label} className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onChange({ ...value, correctLabel: label })}
+            className={`flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
+              value.correctLabel === label ? "border-correct bg-correct/10 text-correct" : "border-border text-muted-foreground"
+            }`}
+            title="Mark as correct answer"
+          >
+            {label}
+          </button>
+          <Input
+            placeholder={`Option ${label} (English)`}
+            value={value.optionsEn[label]}
+            onChange={(e) => onChange({ ...value, optionsEn: { ...value.optionsEn, [label]: e.target.value } })}
+          />
+          <Input
+            placeholder={`विकल्प ${label} (नेपाली)`}
+            className="lang-ne"
+            value={value.optionsNe[label]}
+            onChange={(e) => onChange({ ...value, optionsNe: { ...value.optionsNe, [label]: e.target.value } })}
+          />
+        </div>
+      ))}
+      <p className="text-xs text-muted-foreground">Click a letter to mark it as the correct answer — currently {value.correctLabel}.</p>
+    </div>
+  );
+}
+
 function CurrentAffairFormDialog({ item, trigger }: { item?: CurrentAffair; trigger: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<CurrentAffairInput>(
@@ -102,11 +154,18 @@ function CurrentAffairFormDialog({ item, trigger }: { item?: CurrentAffair; trig
   const [questionLabel, setQuestionLabel] = useState(
     item?.questions ? (item.questions as { question_en: string }).question_en : "",
   );
+  // Editing an entry that already links a question keeps the picker so
+  // you can see/swap what's linked; a fresh entry defaults to writing a
+  // brand-new MCQ on the spot instead of requiring one to already exist
+  // in the question bank first.
+  const [mcqMode, setMcqMode] = useState<"existing" | "new">(item?.question_id ? "existing" : "new");
+  const [newMcq, setNewMcq] = useState(EMPTY_NEW_MCQ);
   const [error, setError] = useState<string | null>(null);
 
   const createOne = useCreateCurrentAffair();
   const updateOne = useUpdateCurrentAffair(item?.id ?? "");
-  const isPending = createOne.isPending || updateOne.isPending;
+  const createQuestion = useCreateQuestion();
+  const isPending = createOne.isPending || updateOne.isPending || createQuestion.isPending;
 
   async function submit() {
     setError(null);
@@ -114,13 +173,50 @@ function CurrentAffairFormDialog({ item, trigger }: { item?: CurrentAffair; trig
       setError("Enter a title in both languages.");
       return;
     }
-    if (form.contentType === "mcq" && !form.questionId) {
-      setError("Select a question for an MCQ entry.");
-      return;
+
+    let finalForm = form;
+    if (form.contentType === "mcq") {
+      if (mcqMode === "existing" && !form.questionId) {
+        setError("Select a question for an MCQ entry.");
+        return;
+      }
+      if (mcqMode === "new") {
+        const options = (["A", "B", "C", "D"] as const).map((label) => ({
+          label,
+          textEn: newMcq.optionsEn[label],
+          textNe: newMcq.optionsNe[label],
+        }));
+        if (!newMcq.questionEn.trim() || !newMcq.questionNe.trim() || options.some((o) => !o.textEn.trim() || !o.textNe.trim())) {
+          setError("Fill in the question and all 4 options in both languages.");
+          return;
+        }
+        try {
+          const question = await createQuestion.mutateAsync({
+            type: "mcq_single",
+            questionEn: newMcq.questionEn,
+            questionNe: newMcq.questionNe,
+            explanationEn: "",
+            explanationNe: "",
+            difficulty: "medium",
+            marks: 1,
+            negativeMarks: 0,
+            source: form.sourceUrl,
+            topicIds: [],
+            status: "published",
+            options,
+            correctLabels: [newMcq.correctLabel],
+          });
+          finalForm = { ...form, questionId: question.id };
+        } catch (e) {
+          setError((e as Error).message);
+          return;
+        }
+      }
     }
+
     try {
-      if (item) await updateOne.mutateAsync(form);
-      else await createOne.mutateAsync(form);
+      if (item) await updateOne.mutateAsync(finalForm);
+      else await createOne.mutateAsync(finalForm);
       setOpen(false);
     } catch (e) {
       setError((e as Error).message);
@@ -128,7 +224,7 @@ function CurrentAffairFormDialog({ item, trigger }: { item?: CurrentAffair; trig
   }
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (v && !item) { setForm(EMPTY); setQuestionLabel(""); } }}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (v && !item) { setForm(EMPTY); setQuestionLabel(""); setMcqMode("new"); setNewMcq(EMPTY_NEW_MCQ); } }}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
@@ -159,17 +255,35 @@ function CurrentAffairFormDialog({ item, trigger }: { item?: CurrentAffair; trig
           <Input type="date" value={form.eventDate} onChange={(e) => setForm((f) => ({ ...f, eventDate: e.target.value }))} />
 
           {form.contentType === "mcq" ? (
-            <QuestionPicker
-              value={form.questionId}
-              onSelect={(id, label) => { setForm((f) => ({ ...f, questionId: id })); setQuestionLabel(label); }}
-            />
+            <div className="space-y-2">
+              <div className="flex gap-1 rounded-lg border border-border p-1">
+                {(["new", "existing"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setMcqMode(m)}
+                    className={`flex-1 rounded-md py-1.5 text-sm ${mcqMode === m ? "bg-ink text-paper" : "text-muted-foreground"}`}
+                  >
+                    {m === "new" ? "Write new question" : "Pick from question bank"}
+                  </button>
+                ))}
+              </div>
+              {mcqMode === "new" ? (
+                <NewMcqAuthor value={newMcq} onChange={setNewMcq} />
+              ) : (
+                <QuestionPicker
+                  value={form.questionId}
+                  onSelect={(id, label) => { setForm((f) => ({ ...f, questionId: id })); setQuestionLabel(label); }}
+                />
+              )}
+            </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <Textarea placeholder="Body (English, optional)" value={form.bodyEn} onChange={(e) => setForm((f) => ({ ...f, bodyEn: e.target.value }))} />
               <Textarea placeholder="विवरण (नेपाली, वैकल्पिक)" className="lang-ne" value={form.bodyNe} onChange={(e) => setForm((f) => ({ ...f, bodyNe: e.target.value }))} />
             </div>
           )}
-          {questionLabel && form.contentType === "mcq" && (
+          {questionLabel && form.contentType === "mcq" && mcqMode === "existing" && (
             <p className="rounded-lg border border-border bg-muted p-2 text-xs text-muted-foreground">{questionLabel}</p>
           )}
 

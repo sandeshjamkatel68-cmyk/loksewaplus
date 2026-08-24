@@ -27,7 +27,7 @@ export function DesktopSidebar() {
         <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
       </Link>
 
-      <nav className="flex-1 space-y-1">
+      <nav className="flex-1 space-y-2.5">
         {items.map(({ href, labelKey, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
@@ -35,11 +35,11 @@ export function DesktopSidebar() {
               key={href + labelKey}
               href={href}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium transition-colors",
                 active ? "bg-ink text-paper" : "text-foreground hover:bg-muted",
               )}
             >
-              <Icon className="size-4.5 size-[18px]" />
+              <Icon className="size-5" />
               {t(labelKey)}
             </Link>
           );
