@@ -196,7 +196,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <StatCard label={t("dashboard.examsTaken")} value={stats?.examsTaken ?? "—"} icon={<ClipboardList className="size-5" />} />
           <StatCard label={t("dashboard.averageScore")} value={stats ? `${stats.averageScore}%` : "—"} icon={<Target className="size-5" />} />
-          <StatCard label="Global rank" value={stats ? `#${stats.globalRank}` : "—"} icon={<Trophy className="size-5" />} />
+          <StatCard label="Global rank" value={stats ? `${stats.globalRank}` : "—"} icon={<Trophy className="size-5" />} />
           <StatCard label="Total XP" value={stats?.totalXp ?? "—"} icon={<Zap className="size-5" />} />
         </div>
 

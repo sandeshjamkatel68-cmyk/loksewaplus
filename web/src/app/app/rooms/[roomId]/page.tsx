@@ -181,7 +181,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
             )}
             {myRank && (
               <div className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm">
-                <span className="rounded-md bg-muted px-2 py-1 font-data text-xs">YOUR RANK #{myRank.rank}</span>
+                <span className="rounded-md bg-muted px-2 py-1 font-data text-xs">YOUR RANK {myRank.rank}</span>
                 <span className="flex-1 font-semibold">{myRank.score} pts</span>
               </div>
             )}

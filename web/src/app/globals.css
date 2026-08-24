@@ -7,16 +7,18 @@
   --surface: #ffffff;
   /* Brand/CTA color — was a red ("sindoor"/vermillion) that clashed
      with the wrong-answer red used throughout quiz results; moved to
-     blue so red reads unambiguously as "wrong" everywhere in the app.
-     Token name kept as --sindoor since it's referenced by that name
-     across many components (bg-sindoor, text-sindoor, etc.) — renaming
-     the token would mean renaming every call site for no visual gain. */
-  --sindoor: #2563eb;
+     navy blue (from the user's chosen Stitch palette) so red reads
+     unambiguously as "wrong" everywhere in the app. Token name kept as
+     --sindoor since it's referenced by that name across many
+     components (bg-sindoor, text-sindoor, etc.) — renaming the token
+     would mean renaming every call site for no visual gain. */
+  --sindoor: #1a365d;
   --tertiary: #e0a800;
   --correct: #0f8a5f;
   /* Independent from --sindoor so the wrong-answer state never
-     accidentally matches the brand/CTA color again if either changes. */
-  --wrong: #dc2626;
+     accidentally matches the brand/CTA color again if either changes.
+     Hex matches the "Secondary" red from the user's chosen palette. */
+  --wrong: #c8102e;
   --skipped: #94a3b8;
   --flag: #e0a800;
   --slate: #5a6b84;
@@ -53,9 +55,9 @@
   --card-foreground: #eef0f2;
   --primary: #eef0f2;
   --primary-foreground: #121316;
-  /* Lighter than the light-theme blue (--sindoor) for contrast against
+  /* Lighter than the light-theme navy (--sindoor) for contrast against
      the dark background, same way the old red was lightened here. */
-  --secondary: #4d8dfa;
+  --secondary: #4a6fa5;
   --secondary-foreground: #ffffff;
   --muted: #26272c;
   --muted-foreground: #a3a6ad;

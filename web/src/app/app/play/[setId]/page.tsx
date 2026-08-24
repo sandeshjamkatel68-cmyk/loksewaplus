@@ -160,7 +160,7 @@ export default function QuizRunnerPage({
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-      <div className="space-y-4 pb-20 md:pb-0">
+      <div className="space-y-4">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-4 py-3 text-paper">
           <div className="flex min-w-0 items-center gap-2">
@@ -233,29 +233,8 @@ export default function QuizRunnerPage({
           )}
         </Card>
 
-        {/* Previous/Next/Submit — truly fixed above the mobile bottom nav
-            (not sticky) so it stays put while scrolling instead of
-            jumping in and out of place; the page reserves matching
-            bottom padding (see pb-20 above) so it never covers content. */}
-        <div className="fixed inset-x-0 bottom-20 z-30 flex justify-between gap-2 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:static md:bottom-auto md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-          <Button
-            variant="outlined"
-            disabled={current === 1}
-            onClick={() => setCurrent((c) => Math.max(1, c - 1))}
-          >
-            Previous
-          </Button>
-          {current === total ? (
-            <Button onClick={handleSubmit} disabled={submitting}>
-              {submitting && <Loader2 className="size-4 animate-spin" />} Submit
-            </Button>
-          ) : (
-            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
-          )}
-        </div>
-
         {/* Secondary controls */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <Button
             variant={isBookmarked ? "primary" : "outlined"}
             size="sm"
@@ -304,6 +283,28 @@ export default function QuizRunnerPage({
           questionId={question.id}
           className="w-full justify-center rounded-lg border border-border py-2.5 text-sm hover:border-wrong/40 hover:bg-wrong/5"
         />
+
+        {/* Previous/Next/Submit — last in normal document flow, at the
+            true bottom of the page content, not fixed/sticky. A fixed
+            bar looked like it was floating on top of the controls
+            above it on a short page; plain static flow avoids that
+            entirely and is the simplest thing that reads correctly. */}
+        <div className="flex justify-between gap-2">
+          <Button
+            variant="outlined"
+            disabled={current === 1}
+            onClick={() => setCurrent((c) => Math.max(1, c - 1))}
+          >
+            Previous
+          </Button>
+          {current === total ? (
+            <Button onClick={handleSubmit} disabled={submitting}>
+              {submitting && <Loader2 className="size-4 animate-spin" />} Submit
+            </Button>
+          ) : (
+            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
+          )}
+        </div>
       </div>
 
       {/* Desktop palette sidebar */}
