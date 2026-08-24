@@ -67,8 +67,18 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   if (!data) notFound();
   const { category, levels } = data;
 
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Exams", item: "https://www.loksewaplus.com/exams" },
+      { "@type": "ListItem", position: 2, name: category.name_en },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <header className="border-b border-border bg-paper/90 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2">

@@ -14,6 +14,39 @@ export const metadata: Metadata = {
 
 export const revalidate = 3600;
 
+const FAQS = [
+  {
+    q: "What is the Loksewa exam?",
+    a: "Loksewa is the Public Service Commission (Lok Sewa Aayog) exam for civil service positions in Nepal, covering roles like Kharidar, Nayab Subba, and others across different levels and services.",
+  },
+  {
+    q: "Is Loksewa Plus free to use?",
+    a: "Yes. Creating an account, practicing questions, tracking your mistakes, and using the leaderboard are all free.",
+  },
+  {
+    q: "Can I practice in both Nepali and English?",
+    a: "Yes. Every question is written in both languages, and you can switch between them at any point while answering.",
+  },
+  {
+    q: "How is Loksewa Plus different from Facebook groups or PDF guides?",
+    a: "Every question is reviewed before it's published, with full Nepali/English parity checked. Your wrong answers automatically build a personal mistake bank you can re-practice, instead of scattered screenshots and unreliable answer keys.",
+  },
+  {
+    q: "What subjects and categories are covered?",
+    a: "Coverage is organized by category, level, and subject the same way the Public Service Commission structures its exams — new subjects are added regularly, see the categories above for what's live right now.",
+  },
+];
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQS.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
 export default async function ExamsIndexPage() {
   const supabase = await createClient();
 
@@ -58,6 +91,7 @@ export default async function ExamsIndexPage() {
 
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <header className="border-b border-border bg-paper/90 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
@@ -112,6 +146,18 @@ export default async function ExamsIndexPage() {
           {(!categories || categories.length === 0) && (
             <p className="text-sm text-muted-foreground">Exam categories are being added — check back soon.</p>
           )}
+        </div>
+
+        <div className="mt-14">
+          <h2 className="font-headline text-2xl font-semibold">Frequently asked questions</h2>
+          <div className="mt-6 space-y-5">
+            {FAQS.map((f) => (
+              <div key={f.q}>
+                <h3 className="font-semibold">{f.q}</h3>
+                <p className="mt-1 text-sm text-slate">{f.a}</p>
+              </div>
+            ))}
+          </div>
         </div>
 
         <Card className="mt-12 bg-ink p-8 text-center text-paper">
