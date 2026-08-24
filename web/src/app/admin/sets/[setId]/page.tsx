@@ -226,7 +226,6 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
     <AdminShell title={data.set.title_en}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="font-headline text-xl font-semibold">{data.set.title_en}</h2>
           <Badge variant={statusVariant[data.set.status]}>{data.set.status}</Badge>
         </div>
         <div className="flex gap-2">
