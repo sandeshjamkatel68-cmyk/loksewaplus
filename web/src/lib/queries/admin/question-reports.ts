@@ -9,7 +9,12 @@ export function useAdminQuestionReports() {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("question_reports")
-        .select("*, questions(question_en, question_ne), profiles(first_name, last_name, email)")
+        // question_reports has two FK relationships to profiles
+        // (reported_by, reviewed_by), so the embed must name which one
+        // — the bare "profiles(...)" form is ambiguous and PostgREST
+        // rejects the whole query with a PGRST201 error, silently
+        // showing nothing in the admin UI.
+        .select("*, questions(question_en, question_ne), profiles!question_reports_reported_by_fkey(first_name, last_name, email)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;

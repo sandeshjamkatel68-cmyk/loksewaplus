@@ -111,11 +111,17 @@ export function useContinueAttempt() {
 
       const { data: answers } = await supabase
         .from("attempt_answers")
-        .select("selected_option_ids")
+        .select("selected_option_ids, subjective_answer")
         .eq("attempt_id", attempt.id);
 
       const total = answers?.length ?? 0;
-      const answered = answers?.filter((a) => a.selected_option_ids.length > 0).length ?? 0;
+      // MCQ/true-false answers land in selected_option_ids; fill_blank,
+      // numeric, and subjective answers land in subjective_answer
+      // instead — counting only selected_option_ids undercounted any
+      // set containing those types (see the same check in the quiz
+      // player itself, app/play/[setId]/page.tsx).
+      const answered =
+        answers?.filter((a) => a.selected_option_ids.length > 0 || (a.subjective_answer?.trim().length ?? 0) > 0).length ?? 0;
 
       return { attempt, total, answered };
     },
