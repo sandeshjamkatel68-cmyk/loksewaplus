@@ -7,7 +7,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useCreateLevel } from "@/lib/queries/admin/taxonomy";
+import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useAdminTopics, useCreateLevel } from "@/lib/queries/admin/taxonomy";
 import { useCreateSet } from "@/lib/queries/admin/sets";
 
 export default function NewSetPage() {
@@ -15,6 +15,7 @@ export default function NewSetPage() {
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();
+  const [topicId, setTopicId] = useState<string | undefined>();
   const [setNumber, setSetNumber] = useState("1");
   const [titleEn, setTitleEn] = useState("");
   const [titleNe, setTitleNe] = useState("");
@@ -27,6 +28,7 @@ export default function NewSetPage() {
   const { data: categories } = useAdminCategories();
   const { data: levels } = useAdminLevels(categoryId);
   const { data: subjects } = useAdminSubjectsByCategory(categoryId);
+  const { data: topics } = useAdminTopics(subjectId);
   const createSet = useCreateSet();
   const createLevel = useCreateLevel();
 
@@ -65,6 +67,7 @@ export default function NewSetPage() {
         categoryId,
         levelId,
         subjectId,
+        topicId: topicId ?? null,
         setNumber,
         descriptionEn: "",
         descriptionNe: "",
@@ -84,11 +87,11 @@ export default function NewSetPage() {
       <Card className="max-w-xl space-y-4 p-5">
         <div>
           <p className="mb-1.5 text-sm font-semibold">Path</p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <select
               className="rounded-lg border border-input bg-surface px-3 py-2 text-sm"
               value={categoryId ?? ""}
-              onChange={(e) => { setCategoryId(e.target.value || undefined); setLevelId(undefined); setSubjectId(undefined); }}
+              onChange={(e) => { setCategoryId(e.target.value || undefined); setLevelId(undefined); setSubjectId(undefined); setTopicId(undefined); }}
             >
               <option value="">Category...</option>
               {categories?.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
@@ -97,12 +100,24 @@ export default function NewSetPage() {
               className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
               value={subjectId ?? ""}
               disabled={!categoryId}
-              onChange={(e) => setSubjectId(e.target.value || undefined)}
+              onChange={(e) => { setSubjectId(e.target.value || undefined); setTopicId(undefined); }}
             >
               <option value="">Subject...</option>
               {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
             </select>
+            <select
+              className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+              value={topicId ?? ""}
+              disabled={!subjectId}
+              onChange={(e) => setTopicId(e.target.value || undefined)}
+            >
+              <option value="">Topic (optional)...</option>
+              {topics?.map((t) => <option key={t.id} value={t.id}>{t.name_en}</option>)}
+            </select>
           </div>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Topic is optional — set it to group this set with other sets under the same topic (e.g. "Set 1", "Set 2" per topic instead of per subject).
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">

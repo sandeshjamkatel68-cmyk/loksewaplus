@@ -387,10 +387,13 @@ function makeTaxonomyResolver() {
 type SetCreated = { titleEn: string; setNumber: string }[];
 
 /**
- * Finds or creates a question_set for one (subjectId, setNumber) pair,
- * mirroring the taxonomy resolver's cache-then-create pattern. New sets
- * land as drafts regardless of the row's own question status — a set
- * being playable is a separate, explicit publish action (see
+ * Finds or creates a question_set for one (topicId, setNumber) pair,
+ * mirroring the taxonomy resolver's cache-then-create pattern. Keyed
+ * by topic, not subject — two different topics under the same subject
+ * can each have their own "Set 1" without colliding, matching how a
+ * real syllabus numbers practice sets per topic within a chapter. New
+ * sets land as drafts regardless of the row's own question status — a
+ * set being playable is a separate, explicit publish action (see
  * admin/sets), not implied by its questions being published.
  */
 function makeSetResolver() {
@@ -402,12 +405,14 @@ function makeSetResolver() {
     levelId: string;
     subjectId: string;
     subjectName: string;
+    topicId: string;
+    topicName: string;
     setNumber: string;
     titleEn: string;
     titleNe: string;
   }): Promise<{ id: string; sortOrder: number }> {
     const supabase = createClient();
-    const key = `${input.subjectId}:${input.setNumber}`;
+    const key = `${input.topicId}:${input.setNumber}`;
     const cached = cache.get(key);
     if (cached) {
       cached.nextSortOrder += 1;
@@ -417,7 +422,7 @@ function makeSetResolver() {
     const { data: existing } = await supabase
       .from("question_sets")
       .select("id, set_questions(sort_order)")
-      .eq("subject_id", input.subjectId)
+      .eq("topic_id", input.topicId)
       .eq("set_number", input.setNumber)
       .maybeSingle();
 
@@ -429,9 +434,9 @@ function makeSetResolver() {
       const orders = (existing.set_questions as { sort_order: number }[] | null) ?? [];
       maxSortOrder = orders.reduce((max, o) => Math.max(max, o.sort_order), 0);
     } else {
-      const titleEn = input.titleEn || `${input.subjectName} — Set ${input.setNumber}`;
-      const titleNe = input.titleNe || `${input.subjectName} — सेट ${input.setNumber}`;
-      const slug = await uniqueSetSlug(slugify(`${input.subjectName}-set-${input.setNumber}`));
+      const titleEn = input.titleEn || `${input.topicName} — Set ${input.setNumber}`;
+      const titleNe = input.titleNe || `${input.topicName} — सेट ${input.setNumber}`;
+      const slug = await uniqueSetSlug(slugify(`${input.subjectName}-${input.topicName}-set-${input.setNumber}`));
 
       const { data, error } = await supabase
         .from("question_sets")
@@ -442,6 +447,7 @@ function makeSetResolver() {
           category_id: input.categoryId,
           level_id: input.levelId,
           subject_id: input.subjectId,
+          topic_id: input.topicId,
           set_number: input.setNumber,
           status: "draft",
         })
@@ -574,6 +580,8 @@ export function useCommitImport() {
             levelId,
             subjectId,
             subjectName: row.subject,
+            topicId,
+            topicName: row.topic,
             setNumber: row.setNumber,
             titleEn: row.setTitleEn,
             titleNe: row.setTitleNe,

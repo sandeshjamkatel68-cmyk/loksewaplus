@@ -17,7 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useCreateLevel } from "@/lib/queries/admin/taxonomy";
+import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useAdminTopics, useCreateLevel } from "@/lib/queries/admin/taxonomy";
 import {
   useAddQuestionsToSet,
   useAdminSet,
@@ -136,8 +136,10 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();
+  const [topicId, setTopicId] = useState<string | undefined>();
   const { data: levels } = useAdminLevels(categoryId);
   const { data: subjects } = useAdminSubjectsByCategory(categoryId);
+  const { data: topics } = useAdminTopics(subjectId);
   const createLevel = useCreateLevel();
 
   const [titleEn, setTitleEn] = useState("");
@@ -154,6 +156,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
     setCategoryId(data.set.category_id ?? undefined);
     setLevelId(data.set.level_id ?? undefined);
     setSubjectId(data.set.subject_id ?? undefined);
+    setTopicId(data.set.topic_id ?? undefined);
     setTitleEn(data.set.title_en);
     setTitleNe(data.set.title_ne);
     setSetNumber(data.set.set_number ?? "");
@@ -200,6 +203,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
         categoryId,
         levelId,
         subjectId,
+        topicId: topicId ?? null,
         setNumber,
         descriptionEn: data?.set.description_en ?? "",
         descriptionNe: data?.set.description_ne ?? "",
@@ -320,7 +324,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
               <select
                 className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm"
                 value={categoryId ?? ""}
-                onChange={(e) => { setCategoryId(e.target.value || undefined); setLevelId(undefined); setSubjectId(undefined); }}
+                onChange={(e) => { setCategoryId(e.target.value || undefined); setLevelId(undefined); setSubjectId(undefined); setTopicId(undefined); }}
               >
                 <option value="">Category...</option>
                 {categories?.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
@@ -329,10 +333,19 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
                 className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
                 value={subjectId ?? ""}
                 disabled={!categoryId}
-                onChange={(e) => setSubjectId(e.target.value || undefined)}
+                onChange={(e) => { setSubjectId(e.target.value || undefined); setTopicId(undefined); }}
               >
                 <option value="">Subject...</option>
                 {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
+              </select>
+              <select
+                className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+                value={topicId ?? ""}
+                disabled={!subjectId}
+                onChange={(e) => setTopicId(e.target.value || undefined)}
+              >
+                <option value="">Topic (optional)...</option>
+                {topics?.map((t) => <option key={t.id} value={t.id}>{t.name_en}</option>)}
               </select>
             </div>
           </div>

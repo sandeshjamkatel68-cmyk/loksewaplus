@@ -144,7 +144,7 @@ export function useSetsForSubject(subjectId: string | undefined) {
       const { data, error } = await supabase
         .from("question_sets")
         .select(
-          "id, title_en, title_ne, slug, set_number, duration_seconds, total_marks, mode, access, status, set_questions(count)",
+          "id, title_en, title_ne, slug, set_number, duration_seconds, total_marks, mode, access, status, topic_id, topics(name_en, name_ne, sort_order), set_questions(count)",
         )
         .eq("subject_id", subjectId!)
         .eq("status", "published")
@@ -161,6 +161,8 @@ export function useSetsForSubject(subjectId: string | undefined) {
         mode: string;
         access: string;
         status: string;
+        topic_id: string | null;
+        topics: { name_en: string; name_ne: string; sort_order: number } | null;
         set_questions: { count: number }[];
       }>;
     },

@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAdminCategories, useAdminSubjectsByCategory } from "@/lib/queries/admin/taxonomy";
+import { useAdminCategories, useAdminSubjectsByCategory, useAdminTopics } from "@/lib/queries/admin/taxonomy";
 import { useAdminSets } from "@/lib/queries/admin/sets";
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
@@ -27,18 +27,20 @@ const statusVariant: Record<string, "success" | "warning" | "default" | "danger"
 export default function AdminSetsPage() {
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();
+  const [topicId, setTopicId] = useState<string | undefined>();
   const [status, setStatus] = useState("");
 
   const { data: categories } = useAdminCategories();
   const { data: subjects } = useAdminSubjectsByCategory(categoryId);
-  const { data: sets, isLoading } = useAdminSets({ categoryId, subjectId, status: status || undefined });
+  const { data: topics } = useAdminTopics(subjectId);
+  const { data: sets, isLoading } = useAdminSets({ categoryId, subjectId, topicId, status: status || undefined });
 
   return (
     <AdminShell title="Question Sets">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           <Badge variant="outline" className="mr-2">{sets?.length ?? 0} shown</Badge>
-          Group published questions into playable sets under a category → subject.
+          Group published questions into playable sets under a category → subject, optionally scoped to a topic.
         </p>
         <Button asChild>
           <Link href="/admin/sets/new">
@@ -51,7 +53,7 @@ export default function AdminSetsPage() {
         <select
           className="rounded-lg border border-input bg-surface px-3 py-2 text-sm"
           value={categoryId ?? ""}
-          onChange={(e) => { setCategoryId(e.target.value || undefined); setSubjectId(undefined); }}
+          onChange={(e) => { setCategoryId(e.target.value || undefined); setSubjectId(undefined); setTopicId(undefined); }}
         >
           <option value="">All categories</option>
           {categories?.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
@@ -60,10 +62,19 @@ export default function AdminSetsPage() {
           className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
           value={subjectId ?? ""}
           disabled={!categoryId}
-          onChange={(e) => setSubjectId(e.target.value || undefined)}
+          onChange={(e) => { setSubjectId(e.target.value || undefined); setTopicId(undefined); }}
         >
           <option value="">All subjects</option>
           {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
+        </select>
+        <select
+          className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+          value={topicId ?? ""}
+          disabled={!subjectId}
+          onChange={(e) => setTopicId(e.target.value || undefined)}
+        >
+          <option value="">All topics</option>
+          {topics?.map((t) => <option key={t.id} value={t.id}>{t.name_en}</option>)}
         </select>
         {["", "draft", "published", "archived"].map((s) => (
           <Button key={s || "all"} variant={status === s ? "primary" : "outlined"} size="sm" onClick={() => setStatus(s)}>
@@ -105,7 +116,7 @@ export default function AdminSetsPage() {
                     {s.set_number && <p className="font-data text-xs text-muted-foreground">Set {s.set_number}</p>}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {[s.categories?.name_en, s.subjects?.name_en].filter(Boolean).join(" → ")}
+                    {[s.categories?.name_en, s.subjects?.name_en, s.topics?.name_en].filter(Boolean).join(" → ")}
                   </TableCell>
                   <TableCell>{s.set_questions[0]?.count ?? 0}</TableCell>
                   <TableCell>{s.total_marks}</TableCell>

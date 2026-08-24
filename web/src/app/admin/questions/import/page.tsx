@@ -190,6 +190,12 @@ export default function ImportWizardPage() {
                 segment becomes the category name in the app, so use your real category name, not the template&apos;s
                 example text.
               </p>
+              <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
+                <span className="font-semibold">set_number</span> only needs to be unique within one Topic, not the
+                whole Subject — two different topics under the same subject can each have their own &quot;Set 1&quot;.
+                Rows land in the same set only when both <span className="font-data">topic_path</span> and{" "}
+                <span className="font-data">set_number</span> match exactly.
+              </p>
               {parseError && <p className="mt-2 text-xs text-wrong">{parseError}</p>}
               {file && parsed && (
                 <Card className="mt-3 w-full p-3 text-left text-xs">

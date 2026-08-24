@@ -207,6 +207,7 @@ export type Database = {
           category_id: string | null;
           level_id: string | null;
           subject_id: string | null;
+          topic_id: string | null;
           set_number: string | null;
           description_en: string | null;
           description_ne: string | null;
@@ -245,6 +246,13 @@ export type Database = {
             columns: ["subject_id"];
             isOneToOne: false;
             referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "question_sets_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "topics";
             referencedColumns: ["id"];
           },
         ]

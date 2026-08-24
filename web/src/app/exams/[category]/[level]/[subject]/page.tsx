@@ -37,7 +37,7 @@ async function getSubject(params: Params) {
 
   const { data: sets } = await supabase
     .from("question_sets")
-    .select("id, title_en, title_ne, slug, set_questions(count)")
+    .select("id, title_en, title_ne, slug, topic_id, topics(name_en, sort_order), set_questions(count)")
     .eq("subject_id", subject.id)
     .eq("status", "published");
 
@@ -191,7 +191,12 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
             <div className="mt-3 space-y-2">
               {sets.map((s) => (
                 <Card key={s.id} className="flex items-center justify-between p-4">
-                  <span className="font-medium">{s.title_en}</span>
+                  <div>
+                    <span className="font-medium">{s.title_en}</span>
+                    {s.topics?.name_en && (
+                      <span className="ml-2 text-xs text-muted-foreground">{s.topics.name_en}</span>
+                    )}
+                  </div>
                   <Badge variant="outline">{s.set_questions?.[0]?.count ?? 0} questions</Badge>
                 </Card>
               ))}
