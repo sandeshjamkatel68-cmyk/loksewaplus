@@ -69,11 +69,11 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
         {levels?.map((level) => (
           <Link key={level.id} href={`/app/exams/${category}/${level.slug}`}>
             <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <h3 className="font-headline line-clamp-3 text-lg font-semibold">
-                {language === "ne" ? level.name_ne : level.name_en}
+              <h3 className="lang-ne font-headline line-clamp-3 text-xl font-semibold">
+                {level.name_ne}
               </h3>
-              <p className={`line-clamp-2 text-sm text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
-                {language === "ne" ? level.name_en : level.name_ne}
+              <p className="line-clamp-2 text-sm text-muted-foreground">
+                {level.name_en}
               </p>
             </Card>
           </Link>
