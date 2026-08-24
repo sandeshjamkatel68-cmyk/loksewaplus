@@ -284,12 +284,23 @@ export function useToggleBookmark(attemptId: string | undefined) {
 }
 
 export function useSubmitAttempt() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (attemptId: string) => {
       const supabase = createClient();
       const { data, error } = await supabase.rpc("submit_attempt", { p_attempt_id: attemptId });
       if (error) throw error;
       return data;
+    },
+    // The dashboard's "continue where you left off" card, exam stats,
+    // and recent-performance chart all cache their queries for 30s
+    // (see query-client-provider.tsx) — without invalidating here,
+    // submitting and immediately navigating back to the dashboard kept
+    // showing the just-finished attempt as still "in progress".
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["continue-attempt"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["recent-performance"] });
     },
   });
 }

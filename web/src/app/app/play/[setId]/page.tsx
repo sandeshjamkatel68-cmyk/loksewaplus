@@ -85,6 +85,27 @@ export default function QuizRunnerPage({
     return set;
   }, [questions, answersByQuestion]);
 
+  // On resuming an in-progress attempt, jump straight to the first
+  // unanswered question instead of always starting back at question 1
+  // — otherwise resuming a half-finished set means scrolling/paging
+  // through everything already answered. Only runs once per attempt
+  // (guarded by attemptId), so it never fights the user's own
+  // navigation once they're in.
+  const [resumedFor, setResumedFor] = useState<string | undefined>();
+  useEffect(() => {
+    const attemptId = attemptData?.attempt.id;
+    if (!attemptId || total === 0 || resumedFor === attemptId) return;
+    setResumedFor(attemptId);
+    let firstUnanswered = total + 1;
+    for (let i = 1; i <= total; i++) {
+      if (!answered.has(i)) {
+        firstUnanswered = i;
+        break;
+      }
+    }
+    if (firstUnanswered <= total) setCurrent(firstUnanswered);
+  }, [attemptData?.attempt.id, total, answered, resumedFor]);
+
   useEffect(() => {
     if (question) setSubjectiveDraft(answersByQuestion.get(question.id)?.subjectiveAnswer ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
