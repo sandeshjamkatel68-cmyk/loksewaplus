@@ -5,13 +5,14 @@
 // question actually gets tagged to, and CSV imports/admin edits can
 // rename or merge them over time, but the *browsing structure* (all 10
 // chapters, every numbered sub-topic, always present and in order)
-// should never depend on that being in a clean state. Each sub-topic's
-// `slug` points at whichever real `topics` row currently holds content
-// for it — several sub-topics intentionally share one slug where real
-// content was authored as one combined topic rather than split exactly
-// along the document's numbering (e.g. 1.1+1.2 share one Geography
-// topic); once a future CSV import tags a sub-topic individually, only
-// this file needs updating to point it at the new topic.
+// should never depend on that being in a clean state. Each sub-topic
+// has its own dedicated `topics` row (one-to-one — every DB topic slug
+// below is unique), so a CSV row's topic_path determines exactly which
+// sub-topic a question lands in: e.g. `topic_path` ending in "World
+// Geography: Physical, Social & Economic Geography" always lands under
+// 1.1, never 1.2, because those are two distinct topic rows with two
+// distinct slugs. If a sub-topic's slug ever needs to point at a
+// different/renamed topics row, only this file needs updating.
 export type SyllabusTopic = { ne: string; en: string; slug: string };
 
 export type SyllabusChapter = {
@@ -34,10 +35,10 @@ export const PRETEST_SYLLABUS: SyllabusChapter[] = [
     marksNe: "१० अङ्क",
     slug: "geography-population-environment",
     topics: [
-      { ne: "विश्वको भूगोल : भौतिक, सामाजिक र आर्थिक भूगोल", en: "World Geography: Physical, Social & Economic Geography", slug: "geography-world-nepal-s-physical-social-economic-geography" },
-      { ne: "नेपालको भूगोल: धरातलीय स्वरूप, हावापानी र प्राकृतिक स्रोत", en: "Nepal's Geography: Terrain, Climate & Natural Resources", slug: "geography-world-nepal-s-physical-social-economic-geography" },
-      { ne: "जनसंख्या र बसोबास: जनसंख्या, बसाइसराइ, शहरीकरण र जनसांख्यिक लाभांश", en: "Population & Settlement: Population, Migration, Urbanization & Demographic Dividend", slug: "environment-biodiversity-sustainable-development-climate-change-population" },
-      { ne: "जैविक विविधता, दिगो विकास, जलवायु परिवर्तन र वातावरणीय व्यवस्थापन", en: "Biodiversity, Sustainable Development, Climate Change & Environmental Management", slug: "environment-biodiversity-sustainable-development-climate-change-population" },
+      { ne: "विश्वको भूगोल : भौतिक, सामाजिक र आर्थिक भूगोल", en: "World Geography: Physical, Social & Economic Geography", slug: "world-geography-physical-social-economic-geography" },
+      { ne: "नेपालको भूगोल: धरातलीय स्वरूप, हावापानी र प्राकृतिक स्रोत", en: "Nepal's Geography: Terrain, Climate & Natural Resources", slug: "nepal-s-geography-terrain-climate-natural-resources" },
+      { ne: "जनसंख्या र बसोबास: जनसंख्या, बसाइसराइ, शहरीकरण र जनसांख्यिक लाभांश", en: "Population & Settlement: Population, Migration, Urbanization & Demographic Dividend", slug: "population-settlement-population-migration-urbanization-demographic-dividend" },
+      { ne: "जैविक विविधता, दिगो विकास, जलवायु परिवर्तन र वातावरणीय व्यवस्थापन", en: "Biodiversity, Sustainable Development, Climate Change & Environmental Management", slug: "biodiversity-sustainable-development-climate-change-environmental-management" },
     ],
   },
   {
@@ -76,11 +77,11 @@ export const PRETEST_SYLLABUS: SyllabusChapter[] = [
     marksNe: "१० अङ्क",
     slug: "constitution-governance-system",
     topics: [
-      { ne: "कानूनको अर्थ, स्रोत र महत्त्व", en: "Meaning, Sources & Importance of Law", slug: "nepal-s-constitution-governance-system-state-structure" },
-      { ne: "नेपालको संवैधानिक विकासक्रम", en: "Constitutional Development of Nepal", slug: "nepal-s-constitution-governance-system-state-structure" },
-      { ne: "नेपालको संविधानः मौलिक विशेषता, भाग १ देखि ५ सम्म, संवैधानिक निकाय र अनुसूची", en: "Constitution of Nepal: Fundamental Features, Parts 1–5, Constitutional Bodies & Schedules", slug: "nepal-s-constitution-governance-system-state-structure" },
-      { ne: "सङ्घीय शासन प्रणाली: सङ्घ, प्रदेश र स्थानीय सरकारको भूमिका", en: "Federal Governance System: Role of Federal, Provincial & Local Government", slug: "nepal-s-constitution-governance-system-state-structure" },
-      { ne: "लोकतन्त्र, कानूनको शासन, मानव अधिकार, निर्वाचन प्रणाली, वालिग मताधिकार र सार्वजनिक जवाफदेहिता", en: "Democracy, Rule of Law, Human Rights, Electoral System, Universal Suffrage & Public Accountability", slug: "nepal-s-constitution-governance-system-state-structure" },
+      { ne: "कानूनको अर्थ, स्रोत र महत्त्व", en: "Meaning, Sources & Importance of Law", slug: "meaning-sources-importance-of-law" },
+      { ne: "नेपालको संवैधानिक विकासक्रम", en: "Constitutional Development of Nepal", slug: "constitutional-development-of-nepal" },
+      { ne: "नेपालको संविधानः मौलिक विशेषता, भाग १ देखि ५ सम्म, संवैधानिक निकाय र अनुसूची", en: "Constitution of Nepal: Fundamental Features, Parts 1–5, Constitutional Bodies & Schedules", slug: "constitution-of-nepal-fundamental-features-parts-1-5-constitutional-bodies-schedules" },
+      { ne: "सङ्घीय शासन प्रणाली: सङ्घ, प्रदेश र स्थानीय सरकारको भूमिका", en: "Federal Governance System: Role of Federal, Provincial & Local Government", slug: "federal-governance-system-role-of-federal-provincial-local-government" },
+      { ne: "लोकतन्त्र, कानूनको शासन, मानव अधिकार, निर्वाचन प्रणाली, वालिग मताधिकार र सार्वजनिक जवाफदेहिता", en: "Democracy, Rule of Law, Human Rights, Electoral System, Universal Suffrage & Public Accountability", slug: "democracy-rule-of-law-human-rights-electoral-system-universal-suffrage-public-accountability" },
     ],
   },
   {

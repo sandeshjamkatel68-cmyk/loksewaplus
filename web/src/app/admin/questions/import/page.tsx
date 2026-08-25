@@ -196,6 +196,13 @@ export default function ImportWizardPage() {
                 Rows land in the same set only when both <span className="font-data">topic_path</span> and{" "}
                 <span className="font-data">set_number</span> match exactly.
               </p>
+              <p className="mt-2 max-w-sm text-center text-xs text-wrong">
+                Each segment of <span className="font-data">topic_path</span> must match an existing
+                Category/Subject/Topic name <span className="font-semibold">exactly</span> (case-insensitive, but
+                otherwise character-for-character) — a typo or missing word silently creates a brand-new duplicate
+                instead of landing in the one you meant. If you&apos;re targeting an existing exam (e.g. Pretest
+                Sangathit Sanstha), copy the exact names from the admin Taxonomy page rather than retyping them.
+              </p>
               {parseError && <p className="mt-2 text-xs text-wrong">{parseError}</p>}
               {file && parsed && (
                 <Card className="mt-3 w-full p-3 text-left text-xs">

@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n/language-context";
 import { useSetCountsByTopicSlug, useSubjectBySlugs } from "@/lib/queries/taxonomy";
-import { findSyllabusChapterByName } from "@/lib/pretest-syllabus";
+import { findSyllabusChapterBySlug } from "@/lib/pretest-syllabus";
 
 export default function TopicSelectionPage({
   params,
@@ -23,7 +23,10 @@ export default function TopicSelectionPage({
     subject,
   );
   const { data: setCounts, isLoading: countsLoading } = useSetCountsByTopicSlug(chain?.subject.id);
-  const chapter = chain ? findSyllabusChapterByName(chain.subject.name_en) : undefined;
+  // Matched by the URL's own subject slug, not by parsing the DB
+  // subject's name — decouples the static browsing structure entirely
+  // from whatever an admin/CSV import names the subject row as.
+  const chapter = findSyllabusChapterBySlug(subject);
 
   return (
     <div className="space-y-5">
