@@ -7,12 +7,16 @@ export function useCategories() {
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
-      // categories_with_content, not the raw table — a category with
-      // no published questions underneath would otherwise invite a
-      // tap into "Start Prep" that leads to nothing.
+      // The raw table (filtered by is_active), not categories_with_content:
+      // Pretest's whole design is to be browsable as a static structure
+      // with "Coming soon" badges before any question exists underneath
+      // it, so hiding the category entirely while it's empty would defeat
+      // that. The content-filtered view is still used for the sitemap,
+      // where hiding thin/empty pages from search engines is the goal.
       const { data, error } = await supabase
-        .from("categories_with_content")
+        .from("categories")
         .select("*")
+        .eq("is_active", true)
         .order("sort_order");
       if (error) throw error;
       return data;
@@ -85,8 +89,11 @@ export function useLevelsForCategory(categoryId: string | undefined) {
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
+      // Raw table, not levels_with_content — same reasoning as
+      // useCategories: a level (e.g. Pretest) must stay reachable while
+      // its static structure is still empty of real questions.
       const { data, error } = await supabase
-        .from("levels_with_content")
+        .from("levels")
         .select("id, name_en, name_ne, slug")
         .eq("category_id", categoryId!)
         .order("sort_order");
