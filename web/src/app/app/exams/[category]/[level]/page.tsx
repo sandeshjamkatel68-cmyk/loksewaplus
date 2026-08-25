@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/language-context";
 import { useLevelBySlugs, useSubjectsForLevel } from "@/lib/queries/taxonomy";
 import { PRETEST_SYLLABUS } from "@/lib/pretest-syllabus";
+import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
 
 const IS_PRETEST = (category: string, level: string) => category === "sangathit-sanstha-pretest" && level === "pretest";
 
@@ -59,19 +60,23 @@ export default function SubjectSelectionPage({
         // All 10 chapters, always, in order — not dependent on the
         // subjects table being complete/correctly named/sorted. See
         // lib/pretest-syllabus.ts for why.
-        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {PRETEST_SYLLABUS.map((chapter) => (
-            <Link key={chapter.slug} href={`/app/exams/${category}/${level}/${chapter.slug}`}>
-              <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
-                <h3 className="lang-ne font-headline text-xl font-semibold">
-                  {chapter.numberNe}. {chapter.titleNe} ({chapter.marksNe})
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {chapter.numberEn}. {chapter.titleEn} (10 Marks)
-                </p>
-              </Card>
-            </Link>
-          ))}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {PRETEST_SYLLABUS.map((chapter) => {
+            const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
+            return (
+              <Link key={chapter.slug} href={`/app/exams/${category}/${level}/${chapter.slug}`}>
+                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                  <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${tint}`}>
+                    <Icon className="size-7" />
+                  </span>
+                  <h3 className="lang-ne font-headline line-clamp-3 text-sm font-semibold sm:text-base">
+                    {chapter.numberNe}. {chapter.titleNe}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">{chapter.marksNe}</p>
+                </Card>
+              </Link>
+            );
+          })}
         </div>
       ) : (
         <>
@@ -85,18 +90,18 @@ export default function SubjectSelectionPage({
             <Card className="p-5 text-sm text-muted-foreground">No subjects published yet for this level.</Card>
           )}
 
-          <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {subjects?.map((subject) => (
               <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
                 {/* This is real Loksewa syllabus text (chapter names straight
                     from the official document), not a UI label to translate —
                     Nepali stays primary/large here regardless of the site's
                     EN/NE toggle, the same way Gorkhapatra's column names do. */}
-                <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
-                  <h3 className="lang-ne font-headline line-clamp-3 text-xl font-semibold">
+                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                  <h3 className="lang-ne font-headline line-clamp-4 text-sm font-semibold sm:text-base">
                     {subject.name_ne}
                   </h3>
-                  <p className="line-clamp-2 text-sm text-muted-foreground">
+                  <p className="line-clamp-2 text-xs text-muted-foreground">
                     {subject.name_en}
                   </p>
                 </Card>

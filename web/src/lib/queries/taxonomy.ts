@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 export function useCategories() {
   return useQuery({
     queryKey: ["categories"],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
       // categories_with_content, not the raw table — a category with
@@ -28,6 +29,7 @@ export function useCategories() {
 export function useSubjectBySlugs(categorySlug: string, levelSlug: string, subjectSlug: string) {
   return useQuery({
     queryKey: ["subject-by-slugs", categorySlug, levelSlug, subjectSlug],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
 
@@ -62,6 +64,7 @@ export function useSubjectBySlugs(categorySlug: string, levelSlug: string, subje
 export function useCategoryBySlug(categorySlug: string) {
   return useQuery({
     queryKey: ["category-by-slug", categorySlug],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -79,6 +82,7 @@ export function useLevelsForCategory(categoryId: string | undefined) {
   return useQuery({
     queryKey: ["levels-for-category", categoryId],
     enabled: !!categoryId,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -95,6 +99,7 @@ export function useLevelsForCategory(categoryId: string | undefined) {
 export function useLevelBySlugs(categorySlug: string, levelSlug: string) {
   return useQuery({
     queryKey: ["level-by-slugs", categorySlug, levelSlug],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
 
@@ -122,6 +127,7 @@ export function useSubjectsForLevel(levelId: string | undefined) {
   return useQuery({
     queryKey: ["subjects-for-level", levelId],
     enabled: !!levelId,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -140,6 +146,7 @@ export function useTopicsForSubject(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["topics-for-subject", subjectId],
     enabled: !!subjectId,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
       const { data: topics, error } = await supabase
@@ -171,6 +178,7 @@ export function useSetCountsByTopicSlug(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["set-counts-by-topic-slug", subjectId],
     enabled: !!subjectId,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
       const { data: topics, error: topicsErr } = await supabase
@@ -201,6 +209,7 @@ export function useSetCountsByTopicSlug(subjectId: string | undefined) {
 export function useTopicBySlugs(categorySlug: string, levelSlug: string, subjectSlug: string, topicSlug: string) {
   return useQuery({
     queryKey: ["topic-by-slugs", categorySlug, levelSlug, subjectSlug, topicSlug],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
 
@@ -244,6 +253,7 @@ export function useSetsForTopic(topicId: string | undefined) {
   return useQuery({
     queryKey: ["sets-for-topic", topicId],
     enabled: !!topicId,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase
@@ -274,6 +284,7 @@ export function useSetsForSubject(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["sets-for-subject", subjectId],
     enabled: !!subjectId,
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n/language-context";
 import { useSetCountsByTopicSlug, useSubjectBySlugs } from "@/lib/queries/taxonomy";
 import { findSyllabusChapterBySlug } from "@/lib/pretest-syllabus";
+import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
 
 export default function TopicSelectionPage({
   params,
@@ -66,32 +67,43 @@ export default function TopicSelectionPage({
       )}
 
       {chapter && (
-        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
-          {chapter.topics.map((t, i) => {
-            const count = setCounts?.get(t.slug) ?? 0;
-            return (
-              <Link key={i} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
-                {/* Real syllabus text, not a UI label — Nepali stays
-                    primary/large regardless of the site's EN/NE toggle.
-                    Shown in full (no truncation) since this is the exact
-                    document wording, justified for a document-like read. */}
-                <Card className="flex h-full flex-col gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="shrink-0 font-data text-xs text-muted-foreground">
-                      {chapter.numberNe}.{["१", "२", "३", "४", "५", "६", "७"][i]}
-                    </span>
-                    {count === 0 && <Badge variant="outline" className="shrink-0">Coming soon</Badge>}
-                  </div>
-                  <h3 className="lang-ne text-justify font-headline text-lg font-semibold">{t.ne}</h3>
-                  <p className="text-justify text-sm text-muted-foreground">{t.en}</p>
-                  {count > 0 && (
-                    <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>
-                  )}
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
+        <>
+          {/* Full untruncated document wording for every sub-topic in this
+              chapter lives on the static syllabus page — the cards below
+              stay short/square and link there for the exact full text. */}
+          <Link
+            href="/app/exams/sangathit-sanstha-pretest/pretest/syllabus"
+            className="lang-ne inline-block text-sm font-medium text-secondary hover:underline"
+          >
+            यस अध्यायको पूर्ण पाठ्यक्रम हेर्नुहोस् →
+          </Link>
+
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {chapter.topics.map((t, i) => {
+              const count = setCounts?.get(t.slug) ?? 0;
+              const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
+              return (
+                <Link key={i} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
+                  {/* Real syllabus text, not a UI label — Nepali stays
+                      primary/large regardless of the site's EN/NE toggle. */}
+                  <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 overflow-hidden p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    <div className="flex w-full items-start justify-between gap-2">
+                      <span className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${tint}`}>
+                        <Icon className="size-4" />
+                      </span>
+                      {count === 0 && <Badge variant="outline" className="shrink-0 text-[10px]">Coming soon</Badge>}
+                    </div>
+                    <h3 className="lang-ne line-clamp-2 font-headline text-sm font-semibold sm:text-base">{t.ne}</h3>
+                    <p className="line-clamp-1 text-xs text-muted-foreground">{t.en}</p>
+                    {count > 0 && (
+                      <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>
+                    )}
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );
