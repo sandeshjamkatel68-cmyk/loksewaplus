@@ -213,6 +213,45 @@ export function useSetCountsByTopicSlug(subjectId: string | undefined) {
   });
 }
 
+/** subjects.image_url keyed by slug, for a level — used to show an
+ *  admin-uploaded background photo on the statically-rendered Pretest
+ *  chapter cards instead of the default icon tile. */
+export function useSubjectImagesForLevel(levelId: string | undefined) {
+  return useQuery({
+    queryKey: ["subject-images-for-level", levelId],
+    enabled: !!levelId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("subjects")
+        .select("slug, image_url")
+        .eq("level_id", levelId!);
+      if (error) throw error;
+      return new Map(data.map((s) => [s.slug, s.image_url]));
+    },
+  });
+}
+
+/** topics.image_url keyed by slug, for a subject — same idea as
+ *  useSubjectImagesForLevel but for the sub-topic cards. */
+export function useTopicImagesForSubject(subjectId: string | undefined) {
+  return useQuery({
+    queryKey: ["topic-images-for-subject", subjectId],
+    enabled: !!subjectId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("topics")
+        .select("slug, image_url")
+        .eq("subject_id", subjectId!);
+      if (error) throw error;
+      return new Map(data.map((t) => [t.slug, t.image_url]));
+    },
+  });
+}
+
 export function useTopicBySlugs(categorySlug: string, levelSlug: string, subjectSlug: string, topicSlug: string) {
   return useQuery({
     queryKey: ["topic-by-slugs", categorySlug, levelSlug, subjectSlug, topicSlug],

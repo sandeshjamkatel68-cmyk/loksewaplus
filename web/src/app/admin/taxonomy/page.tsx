@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { AlertTriangle, FolderTree, Loader2, Plus } from "lucide-react";
+import { useRef, useState } from "react";
+import { AlertTriangle, Camera, FolderTree, Loader2, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +25,7 @@ import {
   useCreateSubject,
   useCreateTopic,
   useMergeTopic,
+  useUploadTaxonomyImage,
 } from "@/lib/queries/admin/taxonomy";
 
 function slugify(s: string) {
@@ -76,6 +77,55 @@ function AddNodeDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ImageUploadButton({
+  table,
+  id,
+  parentId,
+  imageUrl,
+}: {
+  table: "subjects" | "topics";
+  id: string;
+  parentId: string;
+  imageUrl: string | null | undefined;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const upload = useUploadTaxonomyImage();
+
+  return (
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) upload.mutate({ table, id, parentId, file });
+          e.target.value = "";
+        }}
+      />
+      <button
+        type="button"
+        title="Set background image"
+        onClick={(e) => {
+          e.stopPropagation();
+          inputRef.current?.click();
+        }}
+        className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground overflow-hidden"
+      >
+        {upload.isPending ? (
+          <Loader2 className="size-3.5 animate-spin" />
+        ) : imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} alt="" className="size-full object-cover" />
+        ) : (
+          <Camera className="size-3.5" />
+        )}
+      </button>
+    </>
   );
 }
 
@@ -148,6 +198,8 @@ export default function TaxonomyPage() {
         setSubjectId(id);
         setTopicId(undefined);
       },
+      imageTable: "subjects" as const,
+      imageParentId: levelId,
       add: levelId && (
         <AddNodeDialog
           label="subject"
@@ -162,6 +214,8 @@ export default function TaxonomyPage() {
       selectedId: topicId,
       emptyHint: subjectId ? "No topics yet. Add one for this subject." : "Select a subject first.",
       onSelect: (id: string) => setTopicId(id),
+      imageTable: "topics" as const,
+      imageParentId: subjectId,
       add: subjectId && (
         <AddNodeDialog
           label="topic"
@@ -198,19 +252,28 @@ export default function TaxonomyPage() {
             )}
             <div className="space-y-1">
               {col.items.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => col.onSelect(item.id)}
-                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-left text-sm ${
-                    col.selectedId === item.id ? "border-secondary bg-secondary/5" : "border-border"
-                  }`}
-                >
-                  <div>
-                    <p className="font-medium">{item.name_en}</p>
-                    <p className="lang-ne text-xs text-muted-foreground">{item.name_ne}</p>
-                  </div>
-                  {"questionCount" in item && <Badge variant="outline">{item.questionCount}</Badge>}
-                </button>
+                <div key={item.id} className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => col.onSelect(item.id)}
+                    className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-left text-sm ${
+                      col.selectedId === item.id ? "border-secondary bg-secondary/5" : "border-border"
+                    }`}
+                  >
+                    <div>
+                      <p className="font-medium">{item.name_en}</p>
+                      <p className="lang-ne text-xs text-muted-foreground">{item.name_ne}</p>
+                    </div>
+                    {"questionCount" in item && <Badge variant="outline">{item.questionCount}</Badge>}
+                  </button>
+                  {"imageTable" in col && col.imageTable && col.imageParentId && (
+                    <ImageUploadButton
+                      table={col.imageTable}
+                      id={item.id}
+                      parentId={col.imageParentId}
+                      imageUrl={"image_url" in item ? (item.image_url as string | null) : null}
+                    />
+                  )}
+                </div>
               ))}
             </div>
           </Card>

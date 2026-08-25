@@ -180,6 +180,50 @@ export function useCreateTopic() {
   });
 }
 
+/** Uploads a background image to the public taxonomy-images bucket and
+ *  points subjects.image_url / topics.image_url at the resulting URL —
+ *  used for the Pretest chapter/sub-topic card backgrounds. */
+export function useUploadTaxonomyImage() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { table: "subjects" | "topics"; id: string; parentId: string; file: File }) => {
+      const supabase = createClient();
+      const ext = input.file.name.split(".").pop() ?? "jpg";
+      const path = `${input.table}/${input.id}-${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("taxonomy-images")
+        .upload(path, input.file, { upsert: true, cacheControl: "3600" });
+      if (uploadError) throw uploadError;
+
+      const { data: publicUrlData } = supabase.storage.from("taxonomy-images").getPublicUrl(path);
+      const imageUrl = publicUrlData.publicUrl;
+
+      const { data, error } = await supabase
+        .from(input.table)
+        .update({ image_url: imageUrl })
+        .eq("id", input.id)
+        .select()
+        .single();
+      if (error) throw error;
+
+      if (user) {
+        await writeAuditLog({
+          actorId: user.id,
+          action: `update_${input.table.slice(0, -1)}_image`,
+          entityType: input.table.slice(0, -1),
+          entityId: input.id,
+          after: { image_url: imageUrl },
+        });
+      }
+      return data;
+    },
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: [vars.table === "subjects" ? "admin-subjects" : "admin-topics", vars.parentId] });
+    },
+  });
+}
+
 export function useMergeTopic() {
   const { user, queryClient } = useTaxonomyMutations();
   return useMutation({

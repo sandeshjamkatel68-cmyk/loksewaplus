@@ -5,7 +5,7 @@ import { ChevronLeft, ListTree, Loader2 } from "lucide-react";
 import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/language-context";
-import { useLevelBySlugs, useSubjectsForLevel } from "@/lib/queries/taxonomy";
+import { useLevelBySlugs, useSubjectImagesForLevel, useSubjectsForLevel } from "@/lib/queries/taxonomy";
 import { PRETEST_SYLLABUS } from "@/lib/pretest-syllabus";
 import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
 
@@ -21,6 +21,7 @@ export default function SubjectSelectionPage({
 
   const { data: chain, isLoading: chainLoading, isError: chainError } = useLevelBySlugs(category, level);
   const { data: subjects, isLoading: subjectsLoading } = useSubjectsForLevel(chain?.level.id);
+  const { data: subjectImages } = useSubjectImagesForLevel(chain?.level.id);
 
   return (
     <div className="space-y-5">
@@ -63,16 +64,25 @@ export default function SubjectSelectionPage({
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {PRETEST_SYLLABUS.map((chapter) => {
             const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
+            const imageUrl = subjectImages?.get(chapter.slug);
             return (
               <Link key={chapter.slug} href={`/app/exams/${category}/${level}/${chapter.slug}`}>
-                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                  <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${tint}`}>
+                <Card
+                  className="relative flex aspect-square h-full flex-col items-center justify-center gap-3 overflow-hidden p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  style={
+                    imageUrl
+                      ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
+                      : undefined
+                  }
+                >
+                  {imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />}
+                  <span className={`relative flex size-14 shrink-0 items-center justify-center rounded-2xl ${imageUrl ? "bg-white/15 text-white backdrop-blur-sm" : tint}`}>
                     <Icon className="size-7" />
                   </span>
-                  <h3 className="lang-ne font-headline line-clamp-3 text-sm font-semibold sm:text-base">
+                  <h3 className={`lang-ne relative font-headline line-clamp-3 text-sm font-semibold sm:text-base ${imageUrl ? "text-white" : ""}`}>
                     {chapter.numberNe}. {chapter.titleNe}
                   </h3>
-                  <p className="text-xs text-muted-foreground">{chapter.marksNe}</p>
+                  <p className={`relative text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{chapter.marksNe}</p>
                 </Card>
               </Link>
             );
