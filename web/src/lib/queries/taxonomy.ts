@@ -166,6 +166,38 @@ export function useTopicsForSubject(subjectId: string | undefined) {
   });
 }
 
+/** How many published sets exist per topic slug, for a subject — used to show real "N sets"/"Coming soon" on statically-rendered topic cards without depending on the topics table's own naming being clean. */
+export function useSetCountsByTopicSlug(subjectId: string | undefined) {
+  return useQuery({
+    queryKey: ["set-counts-by-topic-slug", subjectId],
+    enabled: !!subjectId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data: topics, error: topicsErr } = await supabase
+        .from("topics")
+        .select("id, slug")
+        .eq("subject_id", subjectId!);
+      if (topicsErr) throw topicsErr;
+      const slugById = new Map(topics.map((t) => [t.id, t.slug]));
+
+      const { data: sets, error: setsErr } = await supabase
+        .from("question_sets")
+        .select("topic_id")
+        .eq("subject_id", subjectId!)
+        .eq("status", "published");
+      if (setsErr) throw setsErr;
+
+      const counts = new Map<string, number>();
+      for (const s of sets) {
+        const slug = s.topic_id ? slugById.get(s.topic_id) : undefined;
+        if (!slug) continue;
+        counts.set(slug, (counts.get(slug) ?? 0) + 1);
+      }
+      return counts;
+    },
+  });
+}
+
 export function useTopicBySlugs(categorySlug: string, levelSlug: string, subjectSlug: string, topicSlug: string) {
   return useQuery({
     queryKey: ["topic-by-slugs", categorySlug, levelSlug, subjectSlug, topicSlug],

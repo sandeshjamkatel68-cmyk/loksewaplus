@@ -6,6 +6,9 @@ import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/language-context";
 import { useLevelBySlugs, useSubjectsForLevel } from "@/lib/queries/taxonomy";
+import { PRETEST_SYLLABUS } from "@/lib/pretest-syllabus";
+
+const IS_PRETEST = (category: string, level: string) => category === "sangathit-sanstha-pretest" && level === "pretest";
 
 export default function SubjectSelectionPage({
   params,
@@ -39,7 +42,7 @@ export default function SubjectSelectionPage({
         )}
       </div>
 
-      {category === "sangathit-sanstha-pretest" && level === "pretest" && (
+      {IS_PRETEST(category, level) && (
         <Link
           href={`/app/exams/${category}/${level}/syllabus`}
           className="lang-ne flex items-center gap-2 rounded-lg border border-secondary/30 bg-secondary/5 px-4 py-3 text-sm font-medium text-secondary hover:bg-secondary/10"
@@ -48,38 +51,60 @@ export default function SubjectSelectionPage({
         </Link>
       )}
 
-      {(chainLoading || subjectsLoading) && (
-        <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading subjects...
-        </div>
-      )}
-
       {chainError && (
         <Card className="p-5 text-sm text-muted-foreground">This level doesn&apos;t exist.</Card>
       )}
 
-      {chain && subjects && subjects.length === 0 && (
-        <Card className="p-5 text-sm text-muted-foreground">No subjects published yet for this level.</Card>
-      )}
+      {IS_PRETEST(category, level) ? (
+        // All 10 chapters, always, in order — not dependent on the
+        // subjects table being complete/correctly named/sorted. See
+        // lib/pretest-syllabus.ts for why.
+        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {PRETEST_SYLLABUS.map((chapter) => (
+            <Link key={chapter.slug} href={`/app/exams/${category}/${level}/${chapter.slug}`}>
+              <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                <h3 className="lang-ne font-headline text-xl font-semibold">
+                  {chapter.numberNe}. {chapter.titleNe} ({chapter.marksNe})
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {chapter.numberEn}. {chapter.titleEn} (10 Marks)
+                </p>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <>
+          {(chainLoading || subjectsLoading) && (
+            <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" /> Loading subjects...
+            </div>
+          )}
 
-      <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {subjects?.map((subject) => (
-          <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
-            {/* This is real Loksewa syllabus text (chapter names straight
-                from the official document), not a UI label to translate —
-                Nepali stays primary/large here regardless of the site's
-                EN/NE toggle, the same way Gorkhapatra's column names do. */}
-            <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <h3 className="lang-ne font-headline line-clamp-3 text-xl font-semibold">
-                {subject.name_ne}
-              </h3>
-              <p className="line-clamp-2 text-sm text-muted-foreground">
-                {subject.name_en}
-              </p>
-            </Card>
-          </Link>
-        ))}
-      </div>
+          {chain && subjects && subjects.length === 0 && (
+            <Card className="p-5 text-sm text-muted-foreground">No subjects published yet for this level.</Card>
+          )}
+
+          <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {subjects?.map((subject) => (
+              <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
+                {/* This is real Loksewa syllabus text (chapter names straight
+                    from the official document), not a UI label to translate —
+                    Nepali stays primary/large here regardless of the site's
+                    EN/NE toggle, the same way Gorkhapatra's column names do. */}
+                <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
+                  <h3 className="lang-ne font-headline line-clamp-3 text-xl font-semibold">
+                    {subject.name_ne}
+                  </h3>
+                  <p className="line-clamp-2 text-sm text-muted-foreground">
+                    {subject.name_en}
+                  </p>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
