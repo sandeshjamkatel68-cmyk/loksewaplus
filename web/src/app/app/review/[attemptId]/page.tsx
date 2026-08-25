@@ -8,14 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { ReportQuestionButton } from "@/components/report-question-button";
+import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useAttemptReview, useToggleUserBookmark } from "@/lib/queries/quiz";
 import { useBookmarkedQuestionIds } from "@/lib/queries/bookmarks";
-import { useT } from "@/lib/i18n/language-context";
+import { useT, type Language } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 
 export default function ReviewPage({ params }: { params: Promise<{ attemptId: string }> }) {
   const { attemptId } = use(params);
-  const { language } = useT();
+  // Local to this review only, same as the quiz player's own toggle —
+  // switching it must never touch the app-wide language preference.
+  const { language: appLanguage } = useT();
+  const [language, setLanguage] = useState<Language>(appLanguage);
   const [filter, setFilter] = useState("all");
   const [index, setIndex] = useState(0);
 
@@ -70,11 +74,14 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div>
-        <Link href={`/app/result/${attemptId}`} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeft className="size-4" /> Back to result
-        </Link>
-        <h1 className="font-headline text-2xl font-semibold">Review answers</h1>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <Link href={`/app/result/${attemptId}`} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+            <ChevronLeft className="size-4" /> Back to result
+          </Link>
+          <h1 className="font-headline text-2xl font-semibold">Review answers</h1>
+        </div>
+        <LanguageToggle value={language} onChange={setLanguage} className="mt-1 shrink-0" />
       </div>
 
       <Tabs
@@ -134,12 +141,9 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
               )}
             </div>
           </div>
-          <h2 className={language === "ne" ? "lang-ne mb-1 whitespace-pre-line text-lg font-semibold" : "mb-1 whitespace-pre-line text-lg font-semibold"}>
+          <h2 className={cn("mb-5 whitespace-pre-line text-lg font-semibold", language === "ne" && "lang-ne")}>
             {language === "ne" ? question.question_ne : question.question_en}
           </h2>
-          <p className="mb-5 text-sm text-muted-foreground">
-            {language === "ne" ? question.question_en : question.question_ne}
-          </p>
 
           {question.type === "subjective" ? (
             <div className="space-y-4">
