@@ -135,6 +135,109 @@ export function useSubjectsForLevel(levelId: string | undefined) {
   });
 }
 
+/** Every topic under a subject, with how many published sets it has — including topics with 0 sets, so the full syllabus structure is browsable even before content exists. */
+export function useTopicsForSubject(subjectId: string | undefined) {
+  return useQuery({
+    queryKey: ["topics-for-subject", subjectId],
+    enabled: !!subjectId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data: topics, error } = await supabase
+        .from("topics")
+        .select("id, name_en, name_ne, slug, sort_order")
+        .eq("subject_id", subjectId!)
+        .order("sort_order");
+      if (error) throw error;
+
+      const { data: sets } = await supabase
+        .from("question_sets")
+        .select("topic_id, set_questions(count)")
+        .eq("subject_id", subjectId!)
+        .eq("status", "published");
+
+      const setCountByTopic = new Map<string, number>();
+      for (const s of sets ?? []) {
+        if (!s.topic_id) continue;
+        setCountByTopic.set(s.topic_id, (setCountByTopic.get(s.topic_id) ?? 0) + 1);
+      }
+
+      return topics.map((t) => ({ ...t, setCount: setCountByTopic.get(t.id) ?? 0 }));
+    },
+  });
+}
+
+export function useTopicBySlugs(categorySlug: string, levelSlug: string, subjectSlug: string, topicSlug: string) {
+  return useQuery({
+    queryKey: ["topic-by-slugs", categorySlug, levelSlug, subjectSlug, topicSlug],
+    queryFn: async () => {
+      const supabase = createClient();
+
+      const { data: category, error: catErr } = await supabase
+        .from("categories")
+        .select("id, name_en, name_ne")
+        .eq("slug", categorySlug)
+        .single();
+      if (catErr) throw catErr;
+
+      const { data: level, error: levelErr } = await supabase
+        .from("levels")
+        .select("id, name_en, name_ne")
+        .eq("category_id", category.id)
+        .eq("slug", levelSlug)
+        .single();
+      if (levelErr) throw levelErr;
+
+      const { data: subject, error: subjErr } = await supabase
+        .from("subjects")
+        .select("id, name_en, name_ne")
+        .eq("level_id", level.id)
+        .eq("slug", subjectSlug)
+        .single();
+      if (subjErr) throw subjErr;
+
+      const { data: topic, error: topicErr } = await supabase
+        .from("topics")
+        .select("id, name_en, name_ne")
+        .eq("subject_id", subject.id)
+        .eq("slug", topicSlug)
+        .single();
+      if (topicErr) throw topicErr;
+
+      return { category, level, subject, topic };
+    },
+  });
+}
+
+export function useSetsForTopic(topicId: string | undefined) {
+  return useQuery({
+    queryKey: ["sets-for-topic", topicId],
+    enabled: !!topicId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("question_sets")
+        .select("id, title_en, title_ne, slug, set_number, duration_seconds, total_marks, mode, access, status, set_questions(count)")
+        .eq("topic_id", topicId!)
+        .eq("status", "published")
+        .order("set_number");
+      if (error) throw error;
+      return data as unknown as Array<{
+        id: string;
+        title_en: string;
+        title_ne: string;
+        slug: string;
+        set_number: string | null;
+        duration_seconds: number;
+        total_marks: number;
+        mode: string;
+        access: string;
+        status: string;
+        set_questions: { count: number }[];
+      }>;
+    },
+  });
+}
+
 export function useSetsForSubject(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["sets-for-subject", subjectId],
