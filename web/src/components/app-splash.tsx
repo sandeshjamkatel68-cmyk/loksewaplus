@@ -1,8 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 const SESSION_KEY = "loksewaplus:splash-shown";
+
+// Long enough that the brand animation reads as intentional rather
+// than a flicker; short enough not to feel like a delay on its own.
+const MIN_VISIBLE_MS = 700;
+// Safety net so a slow/broken auth check can't hold the splash up
+// forever — it force-exits here regardless of readiness.
+const MAX_VISIBLE_MS = 4000;
+const EXIT_DURATION_MS = 450;
 
 /**
  * Animated branding screen shown once per session on cold load, on
@@ -15,6 +24,13 @@ const SESSION_KEY = "loksewaplus:splash-shown";
  * that needs to match — previously it was skipped entirely on native,
  * leaving Android with only that static image and no real animated
  * loading screen at all.
+ *
+ * Exit is gated on auth/profile readiness (not just a fixed timer):
+ * previously the splash always hid after exactly 2200ms regardless of
+ * whether the session/profile check underneath had finished, so on a
+ * slower load the real page would flash its still-loading shell
+ * through the fade-out and then show its own spinner anyway — reading
+ * as two stacked loading screens instead of one clean handoff.
  */
 export function AppSplash() {
   // Always starts "hidden" so server and client render identically on
@@ -24,7 +40,9 @@ export function AppSplash() {
   // caught via Next's dev-mode overlay, not just theoretical). The
   // decision to show happens in an effect below, after hydration.
   const [phase, setPhase] = useState<"hidden" | "visible" | "exiting">("hidden");
+  const [minElapsed, setMinElapsed] = useState(false);
   const startedRef = useRef(false);
+  const { isLoading: authLoading } = useCurrentProfile();
 
   useEffect(() => {
     // Strict Mode (dev) mounts every component twice; the ref (unlike
@@ -37,32 +55,40 @@ export function AppSplash() {
     setPhase("visible");
   }, []);
 
-  // One timer per phase, not both scheduled together off "visible": a
-  // single effect keyed on `phase` that fires setTimeout(1000) *and*
-  // setTimeout(1450) both re-runs when phase flips to "exiting" (its
-  // own dependency), and that re-run's cleanup cancels the still-
-  // pending 1450ms timer before the guard blocks rescheduling it —
-  // phase gets permanently stuck at "exiting", opacity 0 but still
-  // `fixed inset-0` in the DOM, silently eating every click on the
-  // page forever. Caught by a Playwright click that timed out in
-  // production. Splitting the transition into one timer per phase
-  // fixes it: each phase schedules only its own next step.
+  // One timer per phase, not several scheduled together off "visible":
+  // a single effect keyed on `phase` that fires more than one setTimeout
+  // re-runs when phase flips to "exiting" (its own dependency), and
+  // that re-run's cleanup can cancel a still-pending later timer before
+  // the guard blocks rescheduling it — phase gets permanently stuck,
+  // opacity 0 but still `fixed inset-0` in the DOM, silently eating
+  // every click on the page forever. Caught by a Playwright click that
+  // timed out in production. Splitting into one timer per phase/job
+  // fixes it: each effect schedules only its own next step.
   useEffect(() => {
-    if (phase === "visible") {
-      const t = setTimeout(() => setPhase("exiting"), 2200);
-      return () => clearTimeout(t);
-    }
-    if (phase === "exiting") {
-      const t = setTimeout(() => {
-        // Clears the inline navy background layout.tsx's init script
-        // forces for this same cold-start path — otherwise it outlives
-        // the splash and permanently overrides the real (light-theme)
-        // page background underneath for the rest of the session.
-        document.documentElement.style.background = "";
-        setPhase("hidden");
-      }, 450);
-      return () => clearTimeout(t);
-    }
+    if (phase !== "visible") return;
+    const minTimer = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
+    const maxTimer = setTimeout(() => setPhase("exiting"), MAX_VISIBLE_MS);
+    return () => {
+      clearTimeout(minTimer);
+      clearTimeout(maxTimer);
+    };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase === "visible" && minElapsed && !authLoading) setPhase("exiting");
+  }, [phase, minElapsed, authLoading]);
+
+  useEffect(() => {
+    if (phase !== "exiting") return;
+    const t = setTimeout(() => {
+      // Clears the inline navy background layout.tsx's init script
+      // forces for this same cold-start path — otherwise it outlives
+      // the splash and permanently overrides the real (light-theme)
+      // page background underneath for the rest of the session.
+      document.documentElement.style.background = "";
+      setPhase("hidden");
+    }, EXIT_DURATION_MS);
+    return () => clearTimeout(t);
   }, [phase]);
 
   if (phase === "hidden") return null;
