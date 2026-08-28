@@ -185,10 +185,10 @@ export default function QuizRunnerPage({
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-      <div className="space-y-4">
+    <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="space-y-2.5 sm:space-y-4">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-4 py-3 text-paper">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-paper sm:px-4 sm:py-3">
           <div className="flex min-w-0 items-center gap-2">
             <Link href="/app/exams" className="shrink-0 opacity-80 hover:opacity-100">
               <X className="size-5" />
@@ -210,13 +210,13 @@ export default function QuizRunnerPage({
         <Progress value={(current / total) * 100} indicatorClassName="bg-secondary" />
 
         {/* Question card */}
-        <Card className="p-5">
-          <div className="mb-3 flex flex-wrap items-center gap-2 font-data text-xs text-muted-foreground">
+        <Card className="p-3.5 sm:p-5">
+          <div className="mb-2 flex flex-wrap items-center gap-2 font-data text-xs text-muted-foreground sm:mb-3">
             <span>QUESTION {current} | {total}</span>
             <Badge variant="outline">{question.marks} MARK</Badge>
             <Badge variant="outline" className="capitalize">{question.difficulty}</Badge>
           </div>
-          <h2 className={cn("mb-5 whitespace-pre-line text-lg font-semibold", language === "ne" && "lang-ne")}>
+          <h2 className={cn("mb-3 whitespace-pre-line text-lg font-semibold sm:mb-5", language === "ne" && "lang-ne")}>
             {language === "ne" ? question.questionNe : question.questionEn}
           </h2>
 
@@ -245,7 +245,7 @@ export default function QuizRunnerPage({
               onBlur={handleSubjectiveBlur}
             />
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2 sm:space-y-2.5">
               {question.options.map((opt) => (
                 <OMRBubble
                   key={opt.id}
@@ -260,7 +260,7 @@ export default function QuizRunnerPage({
         </Card>
 
         {/* Secondary controls */}
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           <Button
             variant={isBookmarked ? "primary" : "outlined"}
             size="sm"
@@ -307,7 +307,7 @@ export default function QuizRunnerPage({
 
         <ReportQuestionButton
           questionId={question.id}
-          className="w-full justify-center rounded-lg border border-border py-2.5 text-sm hover:border-wrong/40 hover:bg-wrong/5"
+          className="w-full justify-center rounded-lg border border-border py-2 text-sm hover:border-wrong/40 hover:bg-wrong/5 sm:py-2.5"
         />
 
         {/* Previous/Next/Submit — last in normal document flow, at the

@@ -40,7 +40,7 @@ export function OMRBubble({
       type={onClick ? "button" : undefined}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-colors sm:p-4",
+        "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors sm:p-4",
         rowClasses[state],
         className,
       )}
