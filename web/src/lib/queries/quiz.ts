@@ -65,21 +65,20 @@ function rollbackAttemptAnswer(
 export function useSetWithQuestions(setId: string) {
   return useQuery({
     queryKey: ["set-with-questions", setId],
+    // Question/option text for an already-published set essentially
+    // never changes mid-session — cache it so re-entering the same set
+    // (e.g. via Previous/Next across a resumed attempt) doesn't refetch.
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
 
-      const { data: set, error: setErr } = await supabase
-        .from("question_sets")
-        .select("*")
-        .eq("id", setId)
-        .single();
+      // set and set_questions don't depend on each other — fire both
+      // at once instead of waiting on one before starting the other.
+      const [{ data: set, error: setErr }, { data: setQuestions, error: sqErr }] = await Promise.all([
+        supabase.from("question_sets").select("*").eq("id", setId).single(),
+        supabase.from("set_questions").select("sort_order, marks_override, questions(*)").eq("set_id", setId).order("sort_order"),
+      ]);
       if (setErr) throw setErr;
-
-      const { data: setQuestions, error: sqErr } = await supabase
-        .from("set_questions")
-        .select("sort_order, marks_override, questions(*)")
-        .eq("set_id", setId)
-        .order("sort_order");
       if (sqErr) throw sqErr;
 
       const questionIds = setQuestions.map((sq) => (sq.questions as { id: string }).id);
