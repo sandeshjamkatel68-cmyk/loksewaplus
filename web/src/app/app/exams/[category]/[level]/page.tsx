@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ListTree, Loader2 } from "lucide-react";
-import { use } from "react";
+import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/language-context";
 import { useLevelBySlugs, useSubjectImagesForLevel, useSubjectsForLevel } from "@/lib/queries/taxonomy";
@@ -18,10 +19,28 @@ export default function SubjectSelectionPage({
 }) {
   const { category, level } = use(params);
   const { language } = useT();
+  const router = useRouter();
 
   const { data: chain, isLoading: chainLoading, isError: chainError } = useLevelBySlugs(category, level);
   const { data: subjects, isLoading: subjectsLoading } = useSubjectsForLevel(chain?.level.id);
   const { data: subjectImages } = useSubjectImagesForLevel(chain?.level.id);
+
+  // Flat categories (e.g. Pretest Full Set) have exactly one subject —
+  // skip straight past this picker, same as the level picker already
+  // does for categories with only one level.
+  useEffect(() => {
+    if (!IS_PRETEST(category, level) && subjects && subjects.length === 1) {
+      router.replace(`/app/exams/${category}/${level}/${subjects[0].slug}`);
+    }
+  }, [subjects, category, level, router]);
+
+  if (!IS_PRETEST(category, level) && subjects && subjects.length === 1) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Loading...
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

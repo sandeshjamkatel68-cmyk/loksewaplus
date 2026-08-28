@@ -6,9 +6,16 @@ import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n/language-context";
-import { useSetCountsByTopicSlug, useSubjectBySlugs, useTopicImagesForSubject } from "@/lib/queries/taxonomy";
+import {
+  useSetCountsByTopicSlug,
+  useSetsForSubject,
+  useSubjectBySlugs,
+  useTopicImagesForSubject,
+  useTopicsForSubject,
+} from "@/lib/queries/taxonomy";
 import { findSyllabusChapterBySlug } from "@/lib/pretest-syllabus";
 import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
+import { SetCard } from "@/components/exams/set-card";
 
 export default function TopicSelectionPage({
   params,
@@ -29,6 +36,14 @@ export default function TopicSelectionPage({
   // subject's name — decouples the static browsing structure entirely
   // from whatever an admin/CSV import names the subject row as.
   const chapter = findSyllabusChapterBySlug(subject);
+
+  // Non-Pretest subjects (e.g. Pretest Full Set) don't have a static
+  // syllabus entry — fall back to the subject's real topics/sets from
+  // the DB instead of hardcoded structure.
+  const { data: topics, isLoading: topicsLoading } = useTopicsForSubject(!chapter ? chain?.subject.id : undefined);
+  const { data: flatSets, isLoading: flatSetsLoading } = useSetsForSubject(
+    !chapter && topics?.length === 0 ? chain?.subject.id : undefined,
+  );
 
   return (
     <div className="space-y-5">
@@ -51,9 +66,9 @@ export default function TopicSelectionPage({
         )}
       </div>
 
-      {(chainLoading || countsLoading) && (
+      {(chainLoading || countsLoading || (!chapter && (topicsLoading || flatSetsLoading))) && (
         <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading topics...
+          <Loader2 className="size-4 animate-spin" /> Loading...
         </div>
       )}
 
@@ -63,8 +78,30 @@ export default function TopicSelectionPage({
         </Card>
       )}
 
-      {chain && !chapter && (
-        <Card className="p-5 text-sm text-muted-foreground">No topics published yet for this chapter.</Card>
+      {chain && !chapter && topics && topics.length === 0 && (
+        <>
+          {flatSets && flatSets.length === 0 && (
+            <Card className="p-5 text-sm text-muted-foreground">No sets published yet.</Card>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {flatSets?.map((set) => <SetCard key={set.id} set={set} />)}
+          </div>
+        </>
+      )}
+
+      {chain && !chapter && topics && topics.length > 0 && (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {topics.map((t) => (
+            <Link key={t.id} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
+              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                {t.setCount === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
+                <h3 className="lang-ne line-clamp-2 font-headline text-sm font-semibold sm:text-base">{t.name_ne}</h3>
+                <p className="line-clamp-1 text-xs text-muted-foreground">{t.name_en}</p>
+                {t.setCount > 0 && <p className="text-xs text-muted-foreground">{t.setCount} set{t.setCount === 1 ? "" : "s"}</p>}
+              </Card>
+            </Link>
+          ))}
+        </div>
       )}
 
       {chapter && (
