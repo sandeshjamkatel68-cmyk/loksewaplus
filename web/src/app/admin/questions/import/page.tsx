@@ -196,6 +196,17 @@ export default function ImportWizardPage() {
                 Rows land in the same set only when both <span className="font-data">topic_path</span> and{" "}
                 <span className="font-data">set_number</span> match exactly.
               </p>
+              <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
+                Leave <span className="font-semibold">set_number</span> blank to skip assigning it by hand —
+                questions auto-fill into sets of 20 per topic, in the order rows appear in the file, with the last
+                set getting whatever remains. This picks up correctly on a later import too (it tops up an
+                under-20 set before starting a new one), so you can upload the same topic in batches over time.
+              </p>
+              <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
+                For <span className="font-semibold">Pretest Full Set</span> mock tests, use{" "}
+                <span className="font-data">Pretest Full Set &gt; General &gt; Full Set</span> as the{" "}
+                <span className="font-data">topic_path</span> — character-for-character, same rule as above.
+              </p>
               <p className="mt-2 max-w-sm text-center text-xs text-wrong">
                 Each segment of <span className="font-data">topic_path</span> must match an existing
                 Category/Subject/Topic name <span className="font-semibold">exactly</span> (case-insensitive, but

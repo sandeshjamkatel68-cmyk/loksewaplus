@@ -465,6 +465,60 @@ function makeSetResolver() {
   return { resolve, created };
 }
 
+const AUTO_SET_CHUNK_SIZE = 20;
+
+/**
+ * Assigns a set_number automatically for rows that leave the column
+ * blank, filling sets in chunks of AUTO_SET_CHUNK_SIZE questions per
+ * topic (in CSV row order) — the last set for a topic naturally gets
+ * whatever remainder doesn't fill a full chunk. Resumes correctly
+ * across separate import runs: the first row for a given topic looks
+ * up that topic's existing sets and continues from wherever the
+ * highest-numbered one left off, topping it up before starting a new
+ * one, instead of restarting at Set 1 every time.
+ */
+function makeAutoSetChunker(chunkSize = AUTO_SET_CHUNK_SIZE) {
+  const cache = new Map<string, { setNumber: number; countInSet: number }>();
+
+  async function nextSetNumber(topicId: string): Promise<string> {
+    let state = cache.get(topicId);
+    if (!state) {
+      const supabase = createClient();
+      const { data: existingSets } = await supabase
+        .from("question_sets")
+        .select("set_number, set_questions(count)")
+        .eq("topic_id", topicId);
+
+      let maxNum = 0;
+      let countInMax = 0;
+      for (const s of (existingSets ?? []) as { set_number: string | null; set_questions: { count: number }[] }[]) {
+        const n = Number(s.set_number);
+        if (!Number.isNaN(n) && n > maxNum) {
+          maxNum = n;
+          countInMax = s.set_questions?.[0]?.count ?? 0;
+        }
+      }
+
+      state =
+        maxNum === 0
+          ? { setNumber: 1, countInSet: 0 }
+          : countInMax < chunkSize
+            ? { setNumber: maxNum, countInSet: countInMax }
+            : { setNumber: maxNum + 1, countInSet: 0 };
+      cache.set(topicId, state);
+    }
+
+    if (state.countInSet >= chunkSize) {
+      state.setNumber += 1;
+      state.countInSet = 0;
+    }
+    state.countInSet += 1;
+    return String(state.setNumber);
+  }
+
+  return { nextSetNumber };
+}
+
 async function uniqueSetSlug(base: string): Promise<string> {
   const supabase = createClient();
   let slug = base || "set";
@@ -513,6 +567,7 @@ export function useCommitImport() {
 
       const taxonomy = makeTaxonomyResolver();
       const sets = makeSetResolver();
+      const autoChunker = makeAutoSetChunker();
       const touchedSetIds = new Set<string>();
 
       let successCount = 0;
@@ -574,7 +629,11 @@ export function useCommitImport() {
         const { error: topicErr } = await supabase.from("question_topics").insert({ question_id: question.id, topic_id: topicId });
         if (topicErr) throw topicErr;
 
-        if (row.setNumber) {
+        // A blank set_number auto-fills into chunks of 20 questions per
+        // topic instead of leaving the question set-less — an explicit
+        // set_number in the row always wins.
+        const setNumber = row.setNumber || (await autoChunker.nextSetNumber(topicId));
+        {
           const { id: setId, sortOrder } = await sets.resolve({
             categoryId,
             levelId,
@@ -582,7 +641,7 @@ export function useCommitImport() {
             subjectName: row.subject,
             topicId,
             topicName: row.topic,
-            setNumber: row.setNumber,
+            setNumber,
             titleEn: row.setTitleEn,
             titleNe: row.setTitleNe,
           });
