@@ -10,6 +10,12 @@ export function MobileBottomNav() {
   const pathname = usePathname();
   const { t } = useT();
 
+  // Hidden during an active quiz — its own Previous/Next sit right
+  // above this bar on mobile, and a stray tap on Profile (rightmost,
+  // roughly under Next) used to bail a student out of their attempt.
+  // A focused quiz screen shouldn't have this nav anyway.
+  if (pathname.startsWith("/app/play/")) return null;
+
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur md:hidden">
       <ul className="flex items-stretch justify-between px-1">
