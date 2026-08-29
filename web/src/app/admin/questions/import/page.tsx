@@ -14,6 +14,7 @@ import {
   parseImportFile,
   useCommitImport,
   validateRows,
+  validateTaxonomyAgainstDb,
   type ImportField,
   type MappedQuestion,
   type ParsedFile,
@@ -63,6 +64,7 @@ export default function ImportWizardPage() {
   const [mapping, setMapping] = useState<Partial<Record<ImportField, string>>>({});
   const [parseError, setParseError] = useState<string | null>(null);
   const [validation, setValidation] = useState<{ valid: MappedQuestion[]; errors: ValidationError[] } | null>(null);
+  const [validating, setValidating] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [commitResult, setCommitResult] = useState<{
     successCount: number;
@@ -90,10 +92,27 @@ export default function ImportWizardPage() {
     }
   }
 
-  function goToValidate() {
+  async function goToValidate() {
     if (!parsed) return;
-    setValidation(validateRows(parsed.rows, mapping));
     setStep(2);
+    setValidating(true);
+    setValidation(null);
+    try {
+      const shapeResult = validateRows(parsed.rows, mapping);
+      // Category/Subject in topic_path must already exist in the DB —
+      // checked here, against the live taxonomy, not just the row's
+      // own shape, since a near-miss name would otherwise silently
+      // spawn a duplicate category/subject during commit instead of
+      // failing validation.
+      const taxonomyErrors = await validateTaxonomyAgainstDb(shapeResult.valid);
+      const failedRowNumbers = new Set(taxonomyErrors.map((e) => e.row));
+      setValidation({
+        valid: shapeResult.valid.filter((r) => !failedRowNumbers.has(r.rowNumber)),
+        errors: [...shapeResult.errors, ...taxonomyErrors],
+      });
+    } finally {
+      setValidating(false);
+    }
   }
 
   async function handleCommit() {
@@ -208,11 +227,12 @@ export default function ImportWizardPage() {
                 <span className="font-data">topic_path</span> — character-for-character, same rule as above.
               </p>
               <p className="mt-2 max-w-sm text-center text-xs text-wrong">
-                Each segment of <span className="font-data">topic_path</span> must match an existing
-                Category/Subject/Topic name <span className="font-semibold">exactly</span> (case-insensitive, but
-                otherwise character-for-character) — a typo or missing word silently creates a brand-new duplicate
-                instead of landing in the one you meant. If you&apos;re targeting an existing exam (e.g. Pretest
-                Sangathit Sanstha), copy the exact names from the admin Taxonomy page rather than retyping them.
+                The <span className="font-semibold">Category</span> and <span className="font-semibold">Subject</span>{" "}
+                segments of <span className="font-data">topic_path</span> must match an existing one{" "}
+                <span className="font-semibold">exactly</span> (case-insensitive, but otherwise character-for-character)
+                — the Validate step now blocks rows that don&apos;t, instead of silently creating a duplicate. Copy the
+                exact names from the admin Taxonomy page rather than retyping them. <span className="font-semibold">Topic</span>{" "}
+                is still auto-created if it&apos;s new, since sub-topics are legitimately added over time.
               </p>
               {parseError && <p className="mt-2 text-xs text-wrong">{parseError}</p>}
               {file && parsed && (
@@ -301,7 +321,14 @@ export default function ImportWizardPage() {
           </div>
         )}
 
-        {step === 2 && validation && (
+        {step === 2 && validating && (
+          <Card className="flex flex-col items-center gap-3 p-10 text-center">
+            <Loader2 className="size-6 animate-spin text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Checking rows against the existing taxonomy...</p>
+          </Card>
+        )}
+
+        {step === 2 && !validating && validation && (
           <div>
             <div className="mb-4 flex gap-3">
               <Badge variant="success">{validation.valid.length} valid</Badge>
@@ -398,7 +425,7 @@ export default function ImportWizardPage() {
             </Button>
           )}
           {step === 2 && (
-            <Button disabled={validation?.valid.length === 0 || commitImport.isPending} onClick={handleCommit}>
+            <Button disabled={validating || !validation || validation.valid.length === 0 || commitImport.isPending} onClick={handleCommit}>
               {commitImport.isPending && <Loader2 className="size-4 animate-spin" />} Commit import
             </Button>
           )}

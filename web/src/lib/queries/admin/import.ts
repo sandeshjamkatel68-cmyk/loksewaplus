@@ -273,6 +273,68 @@ export function validateRows(
   return { valid, errors };
 }
 
+/**
+ * Checks every valid row's topic_path Category and Subject segments
+ * against what actually exists in the DB, and fails the row instead of
+ * silently letting the importer auto-create a near-miss duplicate.
+ * Category and Subject are a small, curated set (every real Pretest
+ * chapter is already there) — a CSV that doesn't hit one exactly
+ * almost always means stale/mistyped text (e.g. the category's old
+ * name before a rename), not a genuinely new chapter. Topic is left
+ * alone: sub-topics are numerous enough, and legitimately added to,
+ * that auto-creating one is still the right default.
+ */
+export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise<ValidationError[]> {
+  const supabase = createClient();
+  const errors: ValidationError[] = [];
+  if (rows.length === 0) return errors;
+
+  const [{ data: categories }, { data: levels }, { data: subjects }] = await Promise.all([
+    supabase.from("categories").select("id, name_en"),
+    supabase.from("levels").select("id, category_id"),
+    supabase.from("subjects").select("id, name_en, level_id"),
+  ]);
+  if (!categories || !levels || !subjects) return errors;
+
+  const categoryNames = categories.map((c) => c.name_en).sort();
+  const catByLowerName = new Map(categories.map((c) => [c.name_en.toLowerCase(), c]));
+  const categoryIdByLevelId = new Map(levels.map((l) => [l.id, l.category_id]));
+
+  // subject name -> its category id (a subject only ever belongs to one
+  // category in practice — the hidden "General" level convention).
+  const subjectsByCategoryId = new Map<string, string[]>();
+  const validSubjectKeys = new Set<string>();
+  for (const s of subjects) {
+    const categoryId = categoryIdByLevelId.get(s.level_id);
+    if (!categoryId) continue;
+    validSubjectKeys.add(`${categoryId}:${s.name_en.toLowerCase()}`);
+    (subjectsByCategoryId.get(categoryId) ?? subjectsByCategoryId.set(categoryId, []).get(categoryId)!).push(s.name_en);
+  }
+
+  for (const row of rows) {
+    const category = catByLowerName.get(row.category.toLowerCase());
+    if (!category) {
+      errors.push({
+        row: row.rowNumber,
+        field: "topic_path",
+        message: `Category "${row.category}" doesn't exist — this would silently create a new duplicate category instead of landing in the right one. Existing categories: ${categoryNames.join(", ")}.`,
+      });
+      continue;
+    }
+    const subjectKey = `${category.id}:${row.subject.toLowerCase()}`;
+    if (!validSubjectKeys.has(subjectKey)) {
+      const existing = (subjectsByCategoryId.get(category.id) ?? []).sort().join(", ") || "(none yet)";
+      errors.push({
+        row: row.rowNumber,
+        field: "topic_path",
+        message: `Subject "${row.subject}" doesn't exist under "${category.name_en}" — this would silently create a new duplicate subject instead of landing in the right one. Existing subjects there: ${existing}.`,
+      });
+    }
+  }
+
+  return errors;
+}
+
 export function errorsToCsv(errors: ValidationError[]): string {
   return Papa.unparse({
     fields: ["row", "field", "message"],
@@ -298,6 +360,12 @@ function makeTaxonomyResolver() {
   async function resolve(categoryName: string, subjectName: string, topicName: string) {
     const supabase = createClient();
 
+    // Category is never auto-created here — validateTaxonomyAgainstDb
+    // already blocks the commit step for any row whose category isn't
+    // an exact match, so reaching this with an unknown name means that
+    // gate was bypassed. Fail loudly instead of silently spawning a
+    // duplicate category (see this file's git history for how many
+    // times that exact mistake has happened).
     const categoryId = await findOrCreate(
       cache,
       `category:${categoryName}`,
@@ -306,14 +374,7 @@ function makeTaxonomyResolver() {
         return data?.id ?? null;
       },
       async () => {
-        const { data, error } = await supabase
-          .from("categories")
-          .insert({ name_en: categoryName, name_ne: categoryName, slug: slugify(categoryName) })
-          .select("id")
-          .single();
-        if (error) throw error;
-        created.categories.push(categoryName);
-        return data.id;
+        throw new Error(`Category "${categoryName}" doesn't exist. Re-run validation before committing.`);
       },
     );
 
@@ -340,6 +401,8 @@ function makeTaxonomyResolver() {
       },
     );
 
+    // Subject is likewise never auto-created — same reasoning as
+    // category above.
     const subjectId = await findOrCreate(
       cache,
       `subject:${levelId}:${subjectName}`,
@@ -348,14 +411,7 @@ function makeTaxonomyResolver() {
         return data?.id ?? null;
       },
       async () => {
-        const { data, error } = await supabase
-          .from("subjects")
-          .insert({ level_id: levelId, name_en: subjectName, name_ne: subjectName, slug: slugify(subjectName) })
-          .select("id")
-          .single();
-        if (error) throw error;
-        created.subjects.push(subjectName);
-        return data.id;
+        throw new Error(`Subject "${subjectName}" doesn't exist under this category. Re-run validation before committing.`);
       },
     );
 
