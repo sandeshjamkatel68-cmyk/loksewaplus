@@ -41,8 +41,14 @@ export default function TopicSelectionPage({
   // syllabus entry — fall back to the subject's real topics/sets from
   // the DB instead of hardcoded structure.
   const { data: topics, isLoading: topicsLoading } = useTopicsForSubject(!chapter ? chain?.subject.id : undefined);
+  // A subject with no real topics, or only a placeholder "General" one
+  // (CSVs still need *some* topic segment even for a flat category like
+  // Pretest Full Set, and "General" is what people end up typing), is
+  // shown flat — one topic-picker card for a fake topic just adds a
+  // pointless extra click.
+  const isFlatSubject = !!topics && (topics.length === 0 || (topics.length === 1 && topics[0].name_en.trim().toLowerCase() === "general"));
   const { data: flatSets, isLoading: flatSetsLoading } = useSetsForSubject(
-    !chapter && topics?.length === 0 ? chain?.subject.id : undefined,
+    !chapter && isFlatSubject ? chain?.subject.id : undefined,
   );
 
   return (
@@ -66,7 +72,7 @@ export default function TopicSelectionPage({
         )}
       </div>
 
-      {(chainLoading || countsLoading || (!chapter && (topicsLoading || flatSetsLoading))) && (
+      {(chainLoading || countsLoading || (!chapter && (topicsLoading || (isFlatSubject && flatSetsLoading)))) && (
         <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" /> Loading...
         </div>
@@ -78,7 +84,7 @@ export default function TopicSelectionPage({
         </Card>
       )}
 
-      {chain && !chapter && topics && topics.length === 0 && (
+      {chain && !chapter && isFlatSubject && (
         <>
           {flatSets && flatSets.length === 0 && (
             <Card className="p-5 text-sm text-muted-foreground">No sets published yet.</Card>
@@ -89,7 +95,7 @@ export default function TopicSelectionPage({
         </>
       )}
 
-      {chain && !chapter && topics && topics.length > 0 && (
+      {chain && !chapter && topics && topics.length > 0 && !isFlatSubject && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {topics.map((t) => (
             <Link key={t.id} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
