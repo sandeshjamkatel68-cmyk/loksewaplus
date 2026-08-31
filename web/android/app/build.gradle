@@ -41,8 +41,13 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 shrinking/obfuscation — was off. Gets ahead of Google
+            // Play's Feb 2027 DEX-optimization requirement (>=25%
+            // coverage via R8 or similar) and shrinks the AAB. Capacitor's
+            // own AAR ships its consumer proguard rules automatically, so
+            // no custom keep-rules were needed for the plugin bridge.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (hasSigningConfig) {
                 signingConfig signingConfigs.release
             }

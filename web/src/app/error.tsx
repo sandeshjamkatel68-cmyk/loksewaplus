@@ -2,12 +2,14 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import * as Sentry from "@sentry/nextjs";
 import { Button } from "@/components/ui/button";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     // eslint-disable-next-line no-console -- this is the one deliberate console.error in the app, the last line of defense before a user sees a blank/broken screen
     console.error(error);
+    Sentry.captureException(error);
   }, [error]);
 
   return (
