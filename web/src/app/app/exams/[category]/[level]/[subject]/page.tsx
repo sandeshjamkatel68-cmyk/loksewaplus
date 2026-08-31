@@ -41,12 +41,22 @@ export default function TopicSelectionPage({
   // syllabus entry — fall back to the subject's real topics/sets from
   // the DB instead of hardcoded structure.
   const { data: topics, isLoading: topicsLoading } = useTopicsForSubject(!chapter ? chain?.subject.id : undefined);
-  // A subject with no real topics, or only a placeholder "General" one
-  // (CSVs still need *some* topic segment even for a flat category like
-  // Pretest Full Set, and "General" is what people end up typing), is
-  // shown flat — one topic-picker card for a fake topic just adds a
-  // pointless extra click.
-  const isFlatSubject = !!topics && (topics.length === 0 || (topics.length === 1 && topics[0].name_en.trim().toLowerCase() === "general"));
+  // A flat category like Pretest Full Set still needs *some* Topic
+  // value in a CSV, and people keep typing different placeholders for
+  // it ("General", the subject's own name, ...) — each one creates a
+  // real topic row that would otherwise force an extra click through a
+  // single-card picker. Rather than chase each new placeholder name as
+  // it shows up, treat any topic whose name is "General" or matches
+  // this subject's own name as a placeholder; if every topic under the
+  // subject is one of those, there's no real sub-topic structure here
+  // and the whole thing is shown flat (all of the subject's sets
+  // together, regardless of which placeholder each landed under).
+  const subjectNameLower = chain?.subject.name_en.trim().toLowerCase();
+  const isPlaceholderTopic = (name: string) => {
+    const n = name.trim().toLowerCase();
+    return n === "general" || (!!subjectNameLower && n === subjectNameLower);
+  };
+  const isFlatSubject = !!topics && topics.every((t) => isPlaceholderTopic(t.name_en));
   const { data: flatSets, isLoading: flatSetsLoading } = useSetsForSubject(
     !chapter && isFlatSubject ? chain?.subject.id : undefined,
   );
