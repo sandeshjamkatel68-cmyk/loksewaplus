@@ -185,15 +185,15 @@ export default function QuizRunnerPage({
   }
 
   return (
-    <div className="grid gap-3 sm:gap-5 lg:grid-cols-[1fr_280px]">
-      <div className="space-y-2.5 sm:space-y-4">
+    <div className="grid min-w-0 gap-3 sm:gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="min-w-0 space-y-2.5 sm:space-y-4">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-paper sm:px-4 sm:py-3">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-paper sm:px-4 sm:py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <Link href="/app/exams" className="shrink-0 opacity-80 hover:opacity-100">
               <X className="size-5" />
             </Link>
-            <p className="truncate text-sm font-semibold">
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold">
               {language === "ne" ? setData.set.title_ne : setData.set.title_en}
             </p>
           </div>
