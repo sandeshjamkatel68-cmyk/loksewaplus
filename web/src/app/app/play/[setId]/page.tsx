@@ -17,6 +17,7 @@ import { ReportQuestionButton } from "@/components/report-question-button";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useT, type Language } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
+import { seededShuffle } from "@/lib/seeded-shuffle";
 import {
   useClearAnswer,
   useOrCreateAttempt,
@@ -54,7 +55,25 @@ export default function QuizRunnerPage({
   const submitAttempt = useSubmitAttempt();
   const [subjectiveDraft, setSubjectiveDraft] = useState<string>("");
 
-  const questions = setData?.questions ?? [];
+  // Randomized per attempt, not per page load — seeded off the attempt
+  // id so the order stays stable across Previous/Next and reloads
+  // within this one attempt, but two different attempts (or two
+  // different students) at the same set see different orders. Sets
+  // uploaded from one CSV otherwise always play back in the exact
+  // sequence they were typed in, which both looks scripted and makes
+  // memorized answer-position patterns possible.
+  const attemptId = attemptData?.attempt.id;
+  const questions = useMemo(() => {
+    const raw = setData?.questions ?? [];
+    if (!attemptId) return raw;
+    const withShuffledOptions = setData?.set.shuffle_options
+      ? raw.map((q) => ({ ...q, options: seededShuffle(q.options, `${attemptId}:${q.id}:options`) }))
+      : raw;
+    return setData?.set.shuffle_questions
+      ? seededShuffle(withShuffledOptions, `${attemptId}:questions`)
+      : withShuffledOptions;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setData?.questions, attemptId, setData?.set.shuffle_questions, setData?.set.shuffle_options]);
   const total = questions.length;
   const question = questions[current - 1];
 
