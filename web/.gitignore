@@ -57,3 +57,8 @@ android/*.iml
 android/app/*.iml
 test-results/
 playwright-report/
+
+# Raw source GeoJSON for the Nepal map prep pipeline (scripts/prep-nepal-map.mjs) —
+# large one-time download, not needed at runtime; the generated output
+# (src/lib/nepal-map/districts.generated.ts) is what's actually committed and used.
+scripts/data/*.geojson

@@ -569,6 +569,30 @@ export type Database = {
         },
         "title_en" | "title_ne" | "category"
       >;
+      nepal_facts: Table<
+        {
+          id: string;
+          kind: "district" | "peak";
+          slug: string;
+          name_en: string;
+          name_ne: string;
+          province: number | null;
+          headquarters_en: string | null;
+          headquarters_ne: string | null;
+          area_sq_km: number | null;
+          population: number | null;
+          elevation_m: number | null;
+          famous_places_en: string | null;
+          famous_places_ne: string | null;
+          facts_en: string;
+          facts_ne: string;
+          status: "draft" | "published";
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        "kind" | "slug" | "name_en" | "name_ne"
+      >;
       question_reports: Table<
         {
           id: string;

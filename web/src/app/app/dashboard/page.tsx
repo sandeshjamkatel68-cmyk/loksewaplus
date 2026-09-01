@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Bookmark,
@@ -10,6 +10,7 @@ import {
   Flame,
   HelpCircle,
   Loader2,
+  Map,
   Radio,
   Target,
   Trophy,
@@ -27,6 +28,8 @@ import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
 import { CurrentAffairsCard } from "@/components/dashboard/current-affairs-card";
 import { GorkhapatraCard } from "@/components/dashboard/gorkhapatra-card";
+import { DateConverterCard } from "@/components/dashboard/date-converter-card";
+import { convertGregorianToBs, formatBs } from "@/lib/calendar/convert";
 import {
   useContinueAttempt,
   useDashboardStats,
@@ -82,6 +85,11 @@ export default function DashboardPage() {
     ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Student"
     : "";
 
+  const todayBs = useMemo(() => {
+    const now = new Date();
+    return convertGregorianToBs(now.getFullYear(), now.getMonth() + 1, now.getDate()).bs;
+  }, []);
+
   return (
     <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
       <div className="space-y-6 lg:col-span-2">
@@ -96,13 +104,16 @@ export default function DashboardPage() {
               </>
             )}
           </p>
-          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {t("dashboard.subtitle")}
             {(profile?.streak_days ?? 0) > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-flag/10 px-2 py-0.5 text-xs font-semibold text-flag">
                 <Flame className="size-3.5" /> {profile!.streak_days} day streak
               </span>
             )}
+            <span className="inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary">
+              {formatBs(todayBs, language)}
+            </span>
           </p>
         </div>
 
@@ -161,6 +172,7 @@ export default function DashboardPage() {
             { href: "/app/rooms", label: "Rooms", icon: Radio, tint: "bg-secondary/10 text-secondary" },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct" },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
+            { href: "/app/nepal-map", label: "Nepal Map", icon: Map, tint: "bg-flag/10 text-flag" },
           ].map(({ href, label, icon: Icon, tint }) => (
             <Link key={href} href={href}>
               <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
@@ -219,6 +231,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="space-y-8">
+        <DateConverterCard />
         <GorkhapatraCard />
         <CurrentAffairsCard />
 
