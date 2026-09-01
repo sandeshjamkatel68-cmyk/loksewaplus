@@ -273,8 +273,8 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
         <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">{error}</Card>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-        <Card className="p-5">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_320px]">
+        <Card className="min-w-0 p-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <p className="mb-2 text-sm font-semibold">नेपाली</p>

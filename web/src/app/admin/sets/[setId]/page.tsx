@@ -276,8 +276,8 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
 
       {error && <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">{error}</Card>}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
-        <Card className="p-5">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_360px]">
+        <Card className="min-w-0 p-5">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold">Questions ({data.questions.length}) · {data.set.total_marks} marks</p>
             {subjectId && (

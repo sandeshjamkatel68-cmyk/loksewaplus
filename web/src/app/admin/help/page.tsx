@@ -37,8 +37,8 @@ export default function AdminHelpPage() {
 
   return (
     <AdminShell title="Help Center">
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-        <div className="space-y-3">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_280px]">
+        <div className="min-w-0 space-y-3">
           {FAQ.map(({ icon: Icon, q, a }) => (
             <Card key={q.en} className="p-5">
               <div className="mb-2 flex items-start gap-3">

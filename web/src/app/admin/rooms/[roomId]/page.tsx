@@ -89,8 +89,8 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-4">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_320px]">
+        <div className="min-w-0 space-y-4">
           <p className="text-xs font-semibold uppercase text-muted-foreground">
             Question {questionIndex + 1} of {total}
           </p>
