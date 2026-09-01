@@ -5,8 +5,14 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ListTree, Loader2 } from "lucide-react";
 import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n/language-context";
-import { useLevelBySlugs, useSubjectImagesForLevel, useSubjectsForLevel } from "@/lib/queries/taxonomy";
+import {
+  useLevelBySlugs,
+  useSetCountsBySubjectForLevel,
+  useSubjectImagesForLevel,
+  useSubjectsForLevel,
+} from "@/lib/queries/taxonomy";
 import { PRETEST_SYLLABUS } from "@/lib/pretest-syllabus";
 import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
 
@@ -24,6 +30,7 @@ export default function SubjectSelectionPage({
   const { data: chain, isLoading: chainLoading, isError: chainError } = useLevelBySlugs(category, level);
   const { data: subjects, isLoading: subjectsLoading } = useSubjectsForLevel(chain?.level.id);
   const { data: subjectImages } = useSubjectImagesForLevel(chain?.level.id);
+  const { data: subjectSetCounts } = useSetCountsBySubjectForLevel(chain?.level.id);
 
   // Flat categories (e.g. Pretest Full Set) have exactly one subject —
   // skip straight past this picker, same as the level picker already
@@ -120,22 +127,27 @@ export default function SubjectSelectionPage({
           )}
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {subjects?.map((subject) => (
-              <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
-                {/* This is real Loksewa syllabus text (chapter names straight
-                    from the official document), not a UI label to translate —
-                    Nepali stays primary/large here regardless of the site's
-                    EN/NE toggle, the same way Gorkhapatra's column names do. */}
-                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                  <h3 className="lang-ne font-headline line-clamp-4 text-sm font-semibold sm:text-base">
-                    {subject.name_ne}
-                  </h3>
-                  <p className="line-clamp-2 text-xs text-muted-foreground">
-                    {subject.name_en}
-                  </p>
-                </Card>
-              </Link>
-            ))}
+            {subjects?.map((subject) => {
+              const count = subjectSetCounts?.get(subject.id) ?? 0;
+              return (
+                <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
+                  {/* This is real Loksewa syllabus text (chapter names straight
+                      from the official document), not a UI label to translate —
+                      Nepali stays primary/large here regardless of the site's
+                      EN/NE toggle, the same way Gorkhapatra's column names do. */}
+                  <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    {count === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
+                    <h3 className="lang-ne font-headline line-clamp-4 text-sm font-semibold sm:text-base">
+                      {subject.name_ne}
+                    </h3>
+                    <p className="line-clamp-2 text-xs text-muted-foreground">
+                      {subject.name_en}
+                    </p>
+                    {count > 0 && <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>}
+                  </Card>
+                </Link>
+              );
+            })}
           </div>
         </>
       )}

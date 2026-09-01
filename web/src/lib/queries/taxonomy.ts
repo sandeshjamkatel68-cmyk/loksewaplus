@@ -137,13 +137,50 @@ export function useSubjectsForLevel(levelId: string | undefined) {
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
+      // Raw table, not subjects_with_content — same reasoning as
+      // useCategories/useLevelsForCategory: a subject (chapter) must
+      // stay browsable, showing "Coming soon", while it's still empty
+      // of real content, not disappear entirely.
       const { data, error } = await supabase
-        .from("subjects_with_content")
-        .select("id, name_en, name_ne, slug")
+        .from("subjects")
+        .select("id, name_en, name_ne, slug, image_url")
         .eq("level_id", levelId!)
         .order("sort_order");
       if (error) throw error;
       return data;
+    },
+  });
+}
+
+/** How many published sets exist per subject, for a level — used to show "Coming soon" on subject cards without hiding empty ones entirely. */
+export function useSetCountsBySubjectForLevel(levelId: string | undefined) {
+  return useQuery({
+    queryKey: ["set-counts-by-subject-for-level", levelId],
+    enabled: !!levelId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data: subjects, error: subjErr } = await supabase
+        .from("subjects")
+        .select("id")
+        .eq("level_id", levelId!);
+      if (subjErr) throw subjErr;
+      const subjectIds = subjects.map((s) => s.id);
+      if (subjectIds.length === 0) return new Map<string, number>();
+
+      const { data: sets, error: setsErr } = await supabase
+        .from("question_sets")
+        .select("subject_id")
+        .in("subject_id", subjectIds)
+        .eq("status", "published");
+      if (setsErr) throw setsErr;
+
+      const counts = new Map<string, number>();
+      for (const s of sets) {
+        if (!s.subject_id) continue;
+        counts.set(s.subject_id, (counts.get(s.subject_id) ?? 0) + 1);
+      }
+      return counts;
     },
   });
 }
