@@ -20,6 +20,14 @@ function slugify(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
+// The official 2020 boundary dataset uses each split district's newer standalone
+// name (Nawalpur / Parasi) instead of the "Nawalparasi East/West" naming this app's
+// facts data already uses — normalize so slugs stay stable.
+const DISTRICT_NAME_OVERRIDES = {
+  Nawalpur: "Nawalparasi East",
+  Parasi: "Nawalparasi West",
+};
+
 // Preserve shared borders between adjacent districts while simplifying, via topojson.
 const topo = topology({ districts: raw });
 const presimplified = presimplify(topo);
@@ -32,7 +40,7 @@ const projection = geoMercator().fitSize([WIDTH, HEIGHT], simplifiedGeo);
 const pathGen = geoPath(projection);
 
 const DISTRICT_PATHS = simplifiedGeo.features.map((f) => {
-  const nameEn = f.properties.DIST_EN;
+  const nameEn = DISTRICT_NAME_OVERRIDES[f.properties.DIST_EN] ?? f.properties.DIST_EN;
   const province = Number(f.properties.ADM1_EN);
   const d = pathGen(f);
   const centroid = pathGen.centroid(f);
