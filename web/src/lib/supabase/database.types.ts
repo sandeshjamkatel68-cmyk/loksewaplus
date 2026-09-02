@@ -158,6 +158,7 @@ export type Database = {
           version: number;
           year_asked: number | null;
           primary_language: "en" | "ne" | null;
+          ai_generated: boolean;
           created_at: string;
           updated_at: string;
         },

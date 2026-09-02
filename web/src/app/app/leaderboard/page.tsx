@@ -8,13 +8,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLeaderboard } from "@/lib/queries/leaderboard";
+import { useLeaderboard, useLeaderboardPresence } from "@/lib/queries/leaderboard";
 import { cn } from "@/lib/utils";
 
 export default function LeaderboardPage() {
   const [scope, setScope] = useState("global");
   const [period, setPeriod] = useState("all");
   const { data, isLoading } = useLeaderboard(scope, period);
+  const onlineIds = useLeaderboardPresence();
 
   const supported = scope === "global" && period === "all";
   const rows = data?.rows ?? [];
@@ -29,6 +30,16 @@ export default function LeaderboardPage() {
         <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Rankings</h1>
         <Trophy className="size-6 text-flag" />
       </div>
+
+      {onlineIds.size > 0 && (
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-correct opacity-75" />
+            <span className="relative inline-flex size-2 rounded-full bg-correct" />
+          </span>
+          {onlineIds.size} aspirant{onlineIds.size === 1 ? "" : "s"} online now
+        </p>
+      )}
 
       <Tabs value={scope} onValueChange={setScope}>
         <TabsList>
@@ -76,11 +87,18 @@ export default function LeaderboardPage() {
             {(top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3).map((entry) => {
               if (!entry) return null;
               const isFirst = entry.rank === 1;
+              const medalRing =
+                entry.rank === 1 ? "border-flag" : entry.rank === 2 ? "border-slate-300" : "border-amber-700";
               return (
                 <div key={entry.id} className="flex min-w-0 max-w-24 flex-1 flex-col items-center gap-2.5 sm:max-w-32">
-                  <Avatar className={cn("border-2", isFirst ? "size-20 border-flag sm:size-24" : "size-14 border-paper/30 sm:size-16")}>
-                    <AvatarFallback className="bg-white/10 text-lg text-paper">{entry.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
+                  <div className="relative">
+                    <Avatar className={cn("border-2", medalRing, isFirst ? "size-20 sm:size-24" : "size-14 sm:size-16")}>
+                      <AvatarFallback className="bg-white/10 text-lg text-paper">{entry.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    {onlineIds.has(entry.id) && (
+                      <span className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-ink bg-correct" />
+                    )}
+                  </div>
                   <Badge
                     className={cn("border-white/20 bg-transparent", isFirst ? "text-flag" : "text-paper")}
                   >
@@ -97,12 +115,20 @@ export default function LeaderboardPage() {
             {rest.map((entry) => (
               <Card
                 key={entry.id}
-                className={cn("flex items-center gap-3.5 p-4", me?.id === entry.id && "border-2 border-secondary")}
+                className={cn(
+                  "flex items-center gap-3.5 p-4 transition-all hover:-translate-y-0.5 hover:shadow-md",
+                  me?.id === entry.id && "border-2 border-secondary",
+                )}
               >
                 <span className="w-7 text-center text-base text-muted-foreground">{entry.rank}</span>
-                <Avatar className="size-11">
-                  <AvatarFallback>{entry.name.charAt(0)}</AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <Avatar className="size-11">
+                    <AvatarFallback>{entry.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  {onlineIds.has(entry.id) && (
+                    <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-card bg-correct" />
+                  )}
+                </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-semibold">{entry.name}</p>
                 </div>
@@ -113,9 +139,14 @@ export default function LeaderboardPage() {
             {me && !meInTop && (
               <Card className="flex items-center gap-3.5 border-2 border-secondary p-4">
                 <span className="w-7 text-center text-base font-semibold text-secondary">{me.rank}</span>
-                <Avatar className="size-11">
-                  <AvatarFallback>{me.name.charAt(0)}</AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <Avatar className="size-11">
+                    <AvatarFallback>{me.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  {onlineIds.has(me.id) && (
+                    <span className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-card bg-correct" />
+                  )}
+                </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-semibold">{me.name}</p>
                   <Badge variant="sindoor" className="mt-0.5">You</Badge>

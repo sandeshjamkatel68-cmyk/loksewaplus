@@ -1,0 +1,218 @@
+import "server-only";
+import { XMLParser } from "fast-xml-parser";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+const RSS_URL = "https://gorkhapatraonline.com/rss";
+const MAX_ITEMS = 8;
+const MAX_MCQS = 5;
+
+type RssItem = {
+  title: string;
+  link: string;
+  description: string;
+  pubDate: string;
+  thumbnailUrl: string | null;
+};
+
+type AiArticleSummary = { title_en: string; body_en: string };
+type AiMcq = {
+  question_en: string;
+  question_ne: string;
+  options: { text_en: string; text_ne: string; correct: boolean }[];
+};
+
+export type GorkhapatraPullResult = {
+  ok: boolean;
+  newsInserted: number;
+  mcqsDrafted: number;
+  skippedDuplicate: number;
+  error?: string;
+};
+
+async function fetchRssItems(): Promise<RssItem[]> {
+  const res = await fetch(RSS_URL, {
+    headers: { "User-Agent": "LoksewaPlusBot/1.0 (+https://www.loksewaplus.com)" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`RSS fetch failed: ${res.status}`);
+  const xml = await res.text();
+  const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: "@_" });
+  const parsed = parser.parse(xml);
+  const rawItems = parsed?.rss?.channel?.item;
+  const items: unknown[] = Array.isArray(rawItems) ? rawItems : rawItems ? [rawItems] : [];
+
+  return items.slice(0, MAX_ITEMS).map((raw) => {
+    const item = raw as Record<string, unknown>;
+    const thumb = item["media:thumbnail"] as Record<string, unknown> | undefined;
+    return {
+      title: String(item.title ?? "").trim(),
+      link: String(item.link ?? "").trim(),
+      description: String(item.description ?? "").trim(),
+      pubDate: String(item.pubDate ?? ""),
+      thumbnailUrl: thumb?.["@_url"] ? String(thumb["@_url"]) : null,
+    };
+  }).filter((i) => i.title && i.link);
+}
+
+async function callGroq(prompt: string, apiKey: string): Promise<string> {
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: "openai/gpt-oss-120b",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.3,
+      max_tokens: 2500,
+    }),
+  });
+  if (!res.ok) throw new Error(`Groq error: ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
+  const data = await res.json();
+  const content: string | undefined = data.choices?.[0]?.message?.content;
+  if (!content) throw new Error("Groq returned an empty response");
+  return content;
+}
+
+function parseJsonLoose<T>(text: string): T | null {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    const match = text.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+    if (!match) return null;
+    try {
+      return JSON.parse(match[0]) as T;
+    } catch {
+      return null;
+    }
+  }
+}
+
+/**
+ * Pulls the newest Gorkhapatra RSS items, skips ones already stored
+ * (dedup by source_url), summarizes+drafts MCQs for the new ones via
+ * one Groq call, and writes:
+ *  - news as published current_affairs rows (short excerpt + real
+ *    link back to gorkhapatraonline.com — not full-text reproduction)
+ *  - MCQs as draft questions (ai_generated=true) + draft current_affairs
+ *    rows, invisible to students until an admin reviews and publishes.
+ */
+export async function runGorkhapatraPull(): Promise<GorkhapatraPullResult> {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    return { ok: false, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate: 0, error: "GROQ_API_KEY not configured" };
+  }
+
+  const admin = createAdminClient();
+
+  let items: RssItem[];
+  try {
+    items = await fetchRssItems();
+  } catch (e) {
+    return { ok: false, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate: 0, error: (e as Error).message };
+  }
+  if (items.length === 0) {
+    return { ok: true, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate: 0, error: "No RSS items found" };
+  }
+
+  const { data: existing } = await admin
+    .from("current_affairs")
+    .select("source_url")
+    .in("source_url", items.map((i) => i.link));
+  const existingUrls = new Set((existing ?? []).map((r) => r.source_url));
+
+  const newItems = items.filter((i) => !existingUrls.has(i.link));
+  const skippedDuplicate = items.length - newItems.length;
+  if (newItems.length === 0) {
+    return { ok: true, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate };
+  }
+
+  const prompt = `You are helping a Nepal Loksewa (civil service) exam-prep app process today's Gorkhapatra news headlines.
+
+Here are ${newItems.length} Nepali news items (title + short excerpt):
+${newItems.map((it, i) => `${i + 1}. ${it.title}\n${it.description}`).join("\n\n")}
+
+Respond with ONLY a JSON object, no other text, in this exact shape:
+{
+  "articles": [ { "title_en": "<short factual English summary title, NOT a literal translation>", "body_en": "<1-2 sentence factual English summary>" }, ... one per item, same order ],
+  "mcqs": [ { "question_en": "...", "question_ne": "...", "options": [ {"text_en":"...","text_ne":"...","correct":true}, {"text_en":"...","text_ne":"...","correct":false}, {"text_en":"...","text_ne":"...","correct":false}, {"text_en":"...","text_ne":"...","correct":false} ] }, ... up to ${MAX_MCQS} questions testing factual recall of these events, each with exactly 4 options and exactly one correct:true ]
+}`;
+
+  let aiText: string;
+  try {
+    aiText = await callGroq(prompt, apiKey);
+  } catch (e) {
+    return { ok: false, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate, error: (e as Error).message };
+  }
+
+  const parsed = parseJsonLoose<{ articles: AiArticleSummary[]; mcqs: AiMcq[] }>(aiText);
+  if (!parsed || !Array.isArray(parsed.articles)) {
+    return { ok: false, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate, error: "Couldn't parse AI response" };
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  let newsInserted = 0;
+  for (let i = 0; i < newItems.length; i++) {
+    const item = newItems[i];
+    const summary = parsed.articles[i];
+    const { error } = await admin.from("current_affairs").insert({
+      title_en: summary?.title_en?.trim() || item.title,
+      title_ne: item.title,
+      body_en: summary?.body_en?.trim() || null,
+      body_ne: item.description || null,
+      event_date: today,
+      source_url: item.link,
+      image_url: item.thumbnailUrl,
+      status: "published",
+      content_type: "news",
+    });
+    if (!error) newsInserted++;
+  }
+
+  let mcqsDrafted = 0;
+  const mcqs = Array.isArray(parsed.mcqs) ? parsed.mcqs.slice(0, MAX_MCQS) : [];
+  for (const mcq of mcqs) {
+    if (!mcq.question_en || !Array.isArray(mcq.options) || mcq.options.length !== 4) continue;
+    if (mcq.options.filter((o) => o.correct).length !== 1) continue;
+
+    const { data: question, error: qErr } = await admin
+      .from("questions")
+      .insert({
+        type: "mcq_single",
+        question_en: mcq.question_en,
+        question_ne: mcq.question_ne || mcq.question_en,
+        explanation_en: "",
+        explanation_ne: "",
+        difficulty: "medium",
+        marks: 2,
+        negative_marks: 0,
+        status: "in_review",
+        ai_generated: true,
+      })
+      .select("id")
+      .single();
+    if (qErr || !question) continue;
+
+    const labels = ["A", "B", "C", "D"] as const;
+    const optionRows = mcq.options.map((o, idx) => ({
+      question_id: question.id,
+      label: labels[idx],
+      text_en: o.text_en,
+      text_ne: o.text_ne || o.text_en,
+      is_correct: o.correct,
+      sort_order: idx,
+    }));
+    const { error: optErr } = await admin.from("question_options").insert(optionRows);
+    if (optErr) continue;
+
+    const { error: caErr } = await admin.from("current_affairs").insert({
+      title_en: mcq.question_en,
+      title_ne: mcq.question_ne || mcq.question_en,
+      event_date: today,
+      status: "draft",
+      content_type: "mcq",
+      question_id: question.id,
+    });
+    if (!caErr) mcqsDrafted++;
+  }
+
+  return { ok: true, newsInserted, mcqsDrafted, skippedDuplicate };
+}

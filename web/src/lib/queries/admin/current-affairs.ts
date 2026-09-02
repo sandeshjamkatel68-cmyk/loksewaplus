@@ -10,7 +10,7 @@ export function useAdminCurrentAffairs() {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("current_affairs")
-        .select("*, questions(question_en, question_ne)")
+        .select("*, questions(question_en, question_ne, ai_generated)")
         .order("event_date", { ascending: false });
       if (error) throw error;
       return data;

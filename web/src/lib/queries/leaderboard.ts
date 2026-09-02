@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
@@ -76,4 +77,48 @@ export function useLeaderboard(scope: string, period: string) {
       return { rows, me };
     },
   });
+}
+
+/**
+ * Who else is looking at the leaderboard right now — a Supabase Realtime
+ * Presence channel (distinct from the postgres_changes channels used for
+ * rooms/groups: presence tracks "who's connected", not row changes).
+ * Every tab with this page open tracks itself on a shared channel and
+ * gets back the live set of everyone else's profile id.
+ */
+export function useLeaderboardPresence() {
+  const { user, profile } = useCurrentProfile();
+  const [onlineIds, setOnlineIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!user) return;
+    const supabase = createClient();
+    let cancelled = false;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (cancelled || !session) return;
+      supabase.realtime.setAuth(session.access_token);
+
+      channel = supabase.channel("leaderboard-presence", { config: { presence: { key: user.id } } });
+      channel
+        .on("presence", { event: "sync" }, () => {
+          const state = channel!.presenceState();
+          setOnlineIds(new Set(Object.keys(state)));
+        })
+        .subscribe(async (status) => {
+          if (status === "SUBSCRIBED") {
+            await channel!.track({ name: profile?.first_name ?? "Aspirant", online_at: new Date().toISOString() });
+          }
+        });
+    });
+
+    return () => {
+      cancelled = true;
+      if (channel) supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  return onlineIds;
 }

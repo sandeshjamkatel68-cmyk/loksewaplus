@@ -257,17 +257,25 @@ export function NepalMap() {
             })}
         </svg>
 
-        {hoveredFact && hoveredDistrict && (
-          <div
-            className="pointer-events-none absolute z-10 hidden w-64 -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover p-3 shadow-lg sm:block"
-            style={{
-              left: `${((hoveredDistrict.centroid[0] - viewBox.x) / viewBox.w) * 100}%`,
-              top: `${((hoveredDistrict.centroid[1] - viewBox.y) / viewBox.h) * 100}%`,
-            }}
-          >
-            <NepalFactPanel fact={hoveredFact} language={language} />
-          </div>
-        )}
+        {hoveredFact && hoveredDistrict && (() => {
+          const leftPct = ((hoveredDistrict.centroid[0] - viewBox.x) / viewBox.w) * 100;
+          const topPct = ((hoveredDistrict.centroid[1] - viewBox.y) / viewBox.h) * 100;
+          // Centering the card on the point overflows the container near
+          // the edges (a district like Kanchanpur sits close to the west
+          // edge) — clamp the anchor point itself instead of the card, so
+          // the card's edge stops at the container edge with a small
+          // margin rather than spilling out and getting clipped.
+          const clampedLeftPct = Math.min(88, Math.max(12, leftPct));
+          const clampedTopPct = Math.max(8, topPct);
+          return (
+            <div
+              className="pointer-events-none absolute z-10 hidden w-64 -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-popover p-3 shadow-lg sm:block"
+              style={{ left: `${clampedLeftPct}%`, top: `${clampedTopPct}%` }}
+            >
+              <NepalFactPanel fact={hoveredFact} language={language} />
+            </div>
+          );
+        })()}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
