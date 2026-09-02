@@ -23,6 +23,8 @@ export default function NewSetPage() {
   const [passPercentage, setPassPercentage] = useState("40");
   const [mode, setMode] = useState<"practice" | "mock" | "daily">("practice");
   const [access, setAccess] = useState<"free" | "premium">("free");
+  const [examYear, setExamYear] = useState("");
+  const [examBody, setExamBody] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const { data: categories } = useAdminCategories();
@@ -75,6 +77,8 @@ export default function NewSetPage() {
         passPercentage: Number(passPercentage) || 40,
         mode,
         access,
+        examYear: examYear.trim() ? Number(examYear) : null,
+        examBody: examBody.trim(),
       });
       router.push(`/admin/sets/${set.id}`);
     } catch (e) {
@@ -176,6 +180,26 @@ export default function NewSetPage() {
               </button>
             ))}
           </div>
+        </div>
+
+        <div>
+          <p className="mb-1.5 text-sm font-semibold">Past exam paper (optional)</p>
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              placeholder="Exam body, e.g. Kharidar"
+              value={examBody}
+              onChange={(e) => setExamBody(e.target.value)}
+            />
+            <Input
+              type="number"
+              placeholder="Exam year, e.g. 2079"
+              value={examYear}
+              onChange={(e) => setExamYear(e.target.value)}
+            />
+          </div>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Fill both to list this set on /app/past-papers as a real past exam paper. Leave blank for a regular practice set.
+          </p>
         </div>
 
         {error && <p className="text-sm text-wrong">{error}</p>}

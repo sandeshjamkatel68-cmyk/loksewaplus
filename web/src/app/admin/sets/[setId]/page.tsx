@@ -148,6 +148,8 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const [durationMinutes, setDurationMinutes] = useState("20");
   const [passPercentage, setPassPercentage] = useState("40");
   const [access, setAccess] = useState<"free" | "premium">("free");
+  const [examYear, setExamYear] = useState("");
+  const [examBody, setExamBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
@@ -163,6 +165,8 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
     setDurationMinutes(String(Math.round(data.set.duration_seconds / 60)));
     setPassPercentage(String(data.set.pass_percentage));
     setAccess(data.set.access as "free" | "premium");
+    setExamYear(data.set.exam_year ? String(data.set.exam_year) : "");
+    setExamBody(data.set.exam_body ?? "");
     setHydrated(true);
   }, [data, hydrated]);
 
@@ -211,6 +215,8 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
         passPercentage: Number(passPercentage) || 40,
         mode: (data?.set.mode as "practice" | "mock" | "daily" | "room") ?? "practice",
         access,
+        examYear: examYear.trim() ? Number(examYear) : null,
+        examBody: examBody.trim(),
       });
     } catch (e) {
       setError((e as Error).message);
@@ -385,6 +391,25 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
                 </button>
               ))}
             </div>
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Past exam paper (optional)</p>
+            <div className="grid grid-cols-2 gap-3">
+              <Input
+                placeholder="Exam body, e.g. Kharidar"
+                value={examBody}
+                onChange={(e) => setExamBody(e.target.value)}
+              />
+              <Input
+                type="number"
+                placeholder="Exam year, e.g. 2079"
+                value={examYear}
+                onChange={(e) => setExamYear(e.target.value)}
+              />
+            </div>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Fill both to list this set on /app/past-papers as a real past exam paper.
+            </p>
           </div>
           <Button className="w-full" onClick={saveMeta} disabled={updateSet.isPending}>
             {updateSet.isPending && <Loader2 className="size-4 animate-spin" />} Save details

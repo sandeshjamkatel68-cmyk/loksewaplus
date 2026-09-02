@@ -223,6 +223,8 @@ export type Database = {
           show_answer_mode: "immediate" | "after_submit";
           status: SetStatus;
           published_at: string | null;
+          exam_year: number | null;
+          exam_body: string | null;
           created_by: string | null;
           created_at: string;
           updated_at: string;

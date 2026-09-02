@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Bookmark,
   ClipboardList,
+  FileStack,
   Flame,
   HelpCircle,
   Loader2,
@@ -173,6 +174,7 @@ export default function DashboardPage() {
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct" },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map, tint: "bg-flag/10 text-flag" },
+            { href: "/app/past-papers", label: "Past Papers", icon: FileStack, tint: "bg-secondary/10 text-secondary" },
           ].map(({ href, label, icon: Icon, tint }) => (
             <Link key={href} href={href}>
               <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">

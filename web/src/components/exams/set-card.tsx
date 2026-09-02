@@ -12,6 +12,8 @@ export type ExamSet = {
   total_marks: number;
   mode: string;
   access: string;
+  exam_year?: number | null;
+  exam_body?: string | null;
   set_questions: { count: number }[];
 };
 
@@ -23,9 +25,15 @@ export function SetCard({ set }: { set: ExamSet }) {
         <span className="flex size-8 items-center justify-center rounded-md bg-muted font-data text-xs font-semibold">
           {set.set_number ?? "—"}
         </span>
-        <Badge variant="outline" className="capitalize">
-          {set.mode}
-        </Badge>
+        {set.exam_body && set.exam_year ? (
+          <Badge variant="sindoor">
+            {set.exam_body} {set.exam_year}
+          </Badge>
+        ) : (
+          <Badge variant="outline" className="capitalize">
+            {set.mode}
+          </Badge>
+        )}
       </div>
       <div>
         <h3 className="lang-ne font-headline text-base font-semibold">{set.title_ne}</h3>

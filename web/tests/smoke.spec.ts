@@ -72,7 +72,48 @@ test.describe("authenticated smoke path", () => {
     expect(response?.status()).toBe(200);
     // Not asserting real question content here — there may genuinely be
     // none published right now. This just confirms the page itself
-    // doesn't error, which a real quiz-taking test can build on once
-    // there's actual content to click through.
+    // doesn't error, which the full quiz-attempt test below builds on.
+  });
+
+  // A real end-to-end attempt against a real set. Looks the set up
+  // directly via Supabase (same anon client the app itself uses) rather
+  // than crawling the browsing UI to find one — the taxonomy tree is
+  // deep and uneven (many chapters have zero-question placeholder sets
+  // sitting next to real content), which made a UI-crawl version of this
+  // test slow and flaky. This keeps the assertion focused on what this
+  // test is actually for: does play -> submit -> result work right now.
+  const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  test("a full quiz attempt: pick a real set, answer it, submit, see a scored result", async ({ page }) => {
+    test.skip(!SUPABASE_URL || !SUPABASE_KEY, "NEXT_PUBLIC_SUPABASE_URL/PUBLISHABLE_KEY not set");
+
+    const { createClient } = await import("@supabase/supabase-js");
+    const supabase = createClient(SUPABASE_URL!, SUPABASE_KEY!);
+    const { data: sets } = await supabase
+      .from("question_sets")
+      .select("id, set_questions(count)")
+      .eq("status", "published")
+      .limit(20);
+    const withQuestions = sets?.find((s) => (s.set_questions?.[0]?.count ?? 0) > 0);
+    test.skip(!withQuestions, "no published set with real questions exists right now");
+
+    await page.goto("/signin");
+    await page.getByLabel(/email/i).fill(EMAIL!);
+    await page.getByLabel(/password/i).fill(PASSWORD!);
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await page.waitForURL(/\/(app\/dashboard|mfa)/, { timeout: 15000 });
+    test.skip(page.url().includes("/mfa"), "account has MFA enrolled");
+
+    await page.goto(`/app/play/${withQuestions!.id}`);
+    const submitButton = page.locator("button", { hasText: /^\s*Submit\s*$/ }).first();
+    await expect(submitButton).toBeVisible({ timeout: 15000 });
+
+    const omrOption = page.locator("button:has(span.rounded-full)").first();
+    if (await omrOption.count()) await omrOption.click();
+
+    await submitButton.click();
+    await page.waitForURL(/\/app\/result\//, { timeout: 15000 });
+    await expect(page.getByText(/%/)).toBeVisible();
   });
 });

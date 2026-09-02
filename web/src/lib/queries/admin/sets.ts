@@ -172,6 +172,8 @@ type SetMetaInput = {
   passPercentage: number;
   mode: "practice" | "mock" | "daily" | "room";
   access: "free" | "premium";
+  examYear: number | null;
+  examBody: string | null;
 };
 
 export function useCreateSet() {
@@ -200,6 +202,8 @@ export function useCreateSet() {
           pass_percentage: input.passPercentage,
           mode: input.mode,
           access: input.access,
+          exam_year: input.examYear,
+          exam_body: input.examBody || null,
           status: "draft",
           created_by: user?.id ?? null,
         })
@@ -237,6 +241,8 @@ export function useUpdateSet(setId: string) {
           pass_percentage: input.passPercentage,
           mode: input.mode,
           access: input.access,
+          exam_year: input.examYear,
+          exam_body: input.examBody || null,
         })
         .eq("id", setId)
         .select()

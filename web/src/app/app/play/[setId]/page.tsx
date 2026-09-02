@@ -44,6 +44,7 @@ export default function QuizRunnerPage({
   const [language, setLanguage] = useState<Language>(appLanguage);
   const [current, setCurrent] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const { data: setData, isLoading: setLoading, isError: setError } = useSetWithQuestions(setId);
   const { data: attemptData, isLoading: attemptLoading } = useOrCreateAttempt(setId);
@@ -158,6 +159,7 @@ export default function QuizRunnerPage({
   async function handleSubmit() {
     if (!attemptData || submitting) return;
     setSubmitting(true);
+    setSubmitError(null);
     try {
       if (question?.type === "subjective" || question?.type === "fill_blank" || question?.type === "numeric") {
         await saveSubjectiveAnswer.mutateAsync({ questionId: question.id, answer: subjectiveDraft });
@@ -166,6 +168,11 @@ export default function QuizRunnerPage({
       router.push(`/app/result/${attemptData.attempt.id}`);
     } catch {
       setSubmitting(false);
+      setSubmitError(
+        navigator.onLine
+          ? "Couldn't submit your attempt. Please try again."
+          : "You're offline — your answers are saved, submit again once you're back online."
+      );
     }
   }
 
@@ -187,7 +194,9 @@ export default function QuizRunnerPage({
   if (setError || !setData || total === 0 || !question) {
     return (
       <Card className="mx-auto max-w-lg p-6 text-center text-sm text-muted-foreground">
-        This set couldn&apos;t be loaded.
+        {!setError && setData && total === 0
+          ? "This set doesn't have any questions yet. Check back later."
+          : "This set couldn't be loaded."}
         <div className="mt-4">
           <Button asChild variant="outlined">
             <Link href="/app/exams">Back to exams</Link>
@@ -227,6 +236,9 @@ export default function QuizRunnerPage({
           </div>
         </div>
         <Progress value={(current / total) * 100} indicatorClassName="bg-secondary" />
+        {submitError && (
+          <p className="rounded-lg bg-wrong/10 px-3 py-2 text-sm text-wrong">{submitError}</p>
+        )}
 
         {/* Question card */}
         <Card className="p-3.5 sm:p-5">

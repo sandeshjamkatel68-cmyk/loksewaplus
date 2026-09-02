@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { NotificationBell } from "./notification-bell";
+import { GlobalSearch } from "./global-search";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
@@ -20,6 +21,7 @@ export function TopBar({ title }: { title?: string }) {
         )}
       </div>
       <div className="flex items-center gap-3">
+        <GlobalSearch />
         <NotificationBell />
         <Link href="/app/settings" className="md:hidden" aria-label="Your profile">
           <Avatar className="size-9">
