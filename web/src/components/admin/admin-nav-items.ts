@@ -16,6 +16,7 @@ import {
   Flag,
   Library,
   Map,
+  Stethoscope,
 } from "lucide-react";
 
 export type AdminNavItem = { href: string; label: string; labelNe: string; icon: LucideIcon };
@@ -31,6 +32,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/nepal-facts", label: "Nepal Facts", labelNe: "नेपाल तथ्यहरू", icon: Map },
   { href: "/admin/evaluation", label: "Evaluation", labelNe: "मूल्याङ्कन", icon: ClipboardCheck },
   { href: "/admin/taxonomy", label: "Taxonomy", labelNe: "पाठ्यक्रम संरचना", icon: FolderTree },
+  { href: "/admin/content-health", label: "Content Health", labelNe: "सामग्री स्वास्थ्य", icon: Stethoscope },
   { href: "/admin/rooms", label: "Live", labelNe: "प्रत्यक्ष", icon: Radio },
   { href: "/admin/users", label: "Users", labelNe: "प्रयोगकर्ताहरू", icon: Users },
   { href: "/admin/question-reports", label: "Question Reports", labelNe: "प्रश्न रिपोर्टहरू", icon: Flag },

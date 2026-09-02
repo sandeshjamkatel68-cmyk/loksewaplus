@@ -19,7 +19,10 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: https://${supabaseHost}`,
+  // gorkhapatraonline.com serves the thumbnail images on the daily
+  // Gorkhapatra news pull (web/src/lib/gorkhapatra-pull.ts) — without
+  // this the browser silently drops those <img> requests.
+  `img-src 'self' data: https://${supabaseHost} https://gorkhapatraonline.com`,
   "font-src 'self'",
   `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://www.googletagmanager.com https://*.google-analytics.com https://*.sentry.io`,
   "frame-src 'none'",

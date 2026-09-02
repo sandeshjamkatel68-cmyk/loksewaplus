@@ -3,8 +3,8 @@ import { XMLParser } from "fast-xml-parser";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const RSS_URL = "https://gorkhapatraonline.com/rss";
-const MAX_ITEMS = 8;
-const MAX_MCQS = 5;
+const MAX_ITEMS = 12;
+const MAX_MCQS = 10;
 
 type RssItem = {
   title: string;
@@ -62,7 +62,7 @@ async function callGroq(prompt: string, apiKey: string): Promise<string> {
       model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: prompt }],
       temperature: 0.3,
-      max_tokens: 2500,
+      max_tokens: 4000,
     }),
   });
   if (!res.ok) throw new Error(`Groq error: ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
@@ -211,7 +211,23 @@ Respond with ONLY a JSON object, no other text, in this exact shape:
       content_type: "mcq",
       question_id: question.id,
     });
-    if (!caErr) mcqsDrafted++;
+
+    // Also queues in the Gorkhapatra MCQ tab (web/src/app/app/gorkhapatra)
+    // — same question, same draft-until-reviewed gate, just a second
+    // place it surfaces once approved.
+    const { error: gpErr } = await admin.from("gorkhapatra_entries").insert({
+      section: "mcq",
+      published_date: today,
+      question_id: question.id,
+      question_en: "",
+      question_ne: "",
+      answer_en: "",
+      answer_ne: "",
+      status: "draft",
+      sort_order: mcqsDrafted,
+    });
+
+    if (!caErr && !gpErr) mcqsDrafted++;
   }
 
   return { ok: true, newsInserted, mcqsDrafted, skippedDuplicate };
