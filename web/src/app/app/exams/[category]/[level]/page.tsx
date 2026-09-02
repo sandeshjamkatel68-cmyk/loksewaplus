@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ListTree, Loader2 } from "lucide-react";
+import { ListTree, Loader2 } from "lucide-react";
 import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { BackLink } from "@/components/exams/back-link";
 import { useT } from "@/lib/i18n/language-context";
 import {
   useLevelBySlugs,
@@ -52,12 +53,7 @@ export default function SubjectSelectionPage({
   return (
     <div className="space-y-5">
       <div>
-        <Link
-          href={`/app/exams/${category}`}
-          className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" /> Back
-        </Link>
+        <BackLink fallbackHref={`/app/exams/${category}`} />
         {chain && (
           <>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">

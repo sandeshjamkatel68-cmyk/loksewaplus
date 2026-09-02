@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { SetCard } from "@/components/exams/set-card";
+import { BackLink } from "@/components/exams/back-link";
 import { useSetsForTopic, useTopicBySlugs } from "@/lib/queries/taxonomy";
 
 export default function TopicSetSelectionPage({
@@ -25,12 +25,7 @@ export default function TopicSetSelectionPage({
   return (
     <div className="space-y-5">
       <div>
-        <Link
-          href={`/app/exams/${category}/${level}/${subject}`}
-          className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" /> Back
-        </Link>
+        <BackLink fallbackHref={`/app/exams/${category}/${level}/${subject}`} />
         {chain && (
           <>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">

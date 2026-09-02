@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
+import { BackLink } from "@/components/exams/back-link";
 import { useT } from "@/lib/i18n/language-context";
 import { useCategoryBySlug, useLevelsForCategory } from "@/lib/queries/taxonomy";
 
@@ -38,12 +39,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
   return (
     <div className="space-y-5">
       <div>
-        <Link
-          href="/app/exams"
-          className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="size-4" /> Back
-        </Link>
+        <BackLink fallbackHref="/app/exams" />
         {cat && (
           <h1 className="font-headline text-2xl font-semibold sm:text-3xl">
             {language === "ne" ? cat.name_ne : cat.name_en}
