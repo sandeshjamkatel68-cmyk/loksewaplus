@@ -107,16 +107,27 @@ export default function TopicSelectionPage({
 
       {chain && !chapter && topics && topics.length > 0 && !isFlatSubject && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {topics.map((t) => (
-            <Link key={t.id} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
-              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                {t.setCount === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
-                <h3 className="lang-ne line-clamp-2 font-headline text-sm font-semibold sm:text-base">{t.name_ne}</h3>
-                <p className="line-clamp-1 text-xs text-muted-foreground">{t.name_en}</p>
-                {t.setCount > 0 && <p className="text-xs text-muted-foreground">{t.setCount} set{t.setCount === 1 ? "" : "s"}</p>}
-              </Card>
-            </Link>
-          ))}
+          {topics.map((t) => {
+            const imageUrl = topicImages?.get(t.slug);
+            return (
+              <Link key={t.id} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
+                <Card
+                  className="relative flex aspect-square h-full flex-col items-center justify-center gap-1.5 overflow-hidden p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  style={
+                    imageUrl
+                      ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
+                      : undefined
+                  }
+                >
+                  {imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />}
+                  {t.setCount === 0 && <Badge variant="outline" className="relative text-[10px]">Coming soon</Badge>}
+                  <h3 className={`lang-ne relative line-clamp-2 font-headline text-sm font-semibold sm:text-base ${imageUrl ? "text-white" : ""}`}>{t.name_ne}</h3>
+                  <p className={`relative line-clamp-1 text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{t.name_en}</p>
+                  {t.setCount > 0 && <p className={`relative text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{t.setCount} set{t.setCount === 1 ? "" : "s"}</p>}
+                </Card>
+              </Link>
+            );
+          })}
         </div>
       )}
 

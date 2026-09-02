@@ -51,26 +51,36 @@ export default function ExamsPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {categories?.map((cat) => {
           const Icon = icons[cat.icon ?? ""] ?? Shield;
+          const imageUrl = cat.image_url;
           return (
-            <Card key={cat.id} className="flex flex-col gap-3 p-5">
-              <div className="flex items-start justify-between">
-                {cat.code && <Badge>{cat.code}</Badge>}
-                <Icon className="size-5 text-muted-foreground" />
+            <Card
+              key={cat.id}
+              className="relative flex flex-col gap-3 overflow-hidden p-5"
+              style={
+                imageUrl
+                  ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
+                  : undefined
+              }
+            >
+              {imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/10" />}
+              <div className="relative flex items-start justify-between">
+                {cat.code && <Badge className={imageUrl ? "border-white/30 bg-white/15 text-white" : undefined}>{cat.code}</Badge>}
+                <Icon className={`size-5 ${imageUrl ? "text-white/90" : "text-muted-foreground"}`} />
               </div>
-              <div>
-                <h3 className="font-headline text-lg font-semibold">
+              <div className="relative">
+                <h3 className={`font-headline text-lg font-semibold ${imageUrl ? "text-white" : ""}`}>
                   {language === "ne" ? cat.name_ne : cat.name_en}
                 </h3>
-                <p className={`text-sm text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
+                <p className={`text-sm ${language === "ne" ? "lang-ne" : ""} ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>
                   {language === "ne" ? cat.name_en : cat.name_ne}
                 </p>
               </div>
               {(cat.description_en || cat.description_ne) && (
-                <p className="text-sm text-muted-foreground">
+                <p className={`relative text-sm ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>
                   {language === "ne" ? cat.description_ne : cat.description_en}
                 </p>
               )}
-              <div className="mt-auto flex items-center justify-end border-t border-border pt-3">
+              <div className={`relative mt-auto flex items-center justify-end border-t pt-3 ${imageUrl ? "border-white/20" : "border-border"}`}>
                 <Button asChild size="sm">
                   <Link href={`/app/exams/${cat.slug}`}>
                     {t("common.startPrep")}

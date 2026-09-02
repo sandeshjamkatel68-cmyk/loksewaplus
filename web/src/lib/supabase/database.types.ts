@@ -89,6 +89,7 @@ export type Database = {
           code: string | null;
           description_en: string | null;
           description_ne: string | null;
+          image_url: string | null;
           created_at: string;
           updated_at: string;
         },

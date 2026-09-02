@@ -129,21 +129,30 @@ export default function SubjectSelectionPage({
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {subjects?.map((subject) => {
               const count = subjectSetCounts?.get(subject.id) ?? 0;
+              const imageUrl = subjectImages?.get(subject.slug);
               return (
                 <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
                   {/* This is real Loksewa syllabus text (chapter names straight
                       from the official document), not a UI label to translate —
                       Nepali stays primary/large here regardless of the site's
                       EN/NE toggle, the same way Gorkhapatra's column names do. */}
-                  <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                    {count === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
-                    <h3 className="lang-ne font-headline line-clamp-4 text-sm font-semibold sm:text-base">
+                  <Card
+                    className="relative flex aspect-square h-full flex-col items-center justify-center gap-2 overflow-hidden p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
+                    style={
+                      imageUrl
+                        ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
+                        : undefined
+                    }
+                  >
+                    {imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />}
+                    {count === 0 && <Badge variant="outline" className="relative text-[10px]">Coming soon</Badge>}
+                    <h3 className={`lang-ne relative font-headline line-clamp-4 text-sm font-semibold sm:text-base ${imageUrl ? "text-white" : ""}`}>
                       {subject.name_ne}
                     </h3>
-                    <p className="line-clamp-2 text-xs text-muted-foreground">
+                    <p className={`relative line-clamp-2 text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>
                       {subject.name_en}
                     </p>
-                    {count > 0 && <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>}
+                    {count > 0 && <p className={`relative text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{count} set{count === 1 ? "" : "s"}</p>}
                   </Card>
                 </Link>
               );

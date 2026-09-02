@@ -180,13 +180,19 @@ export function useCreateTopic() {
   });
 }
 
+const IMAGE_TABLE_INVALIDATION_KEY: Record<"categories" | "subjects" | "topics", string> = {
+  categories: "admin-categories",
+  subjects: "admin-subjects",
+  topics: "admin-topics",
+};
+
 /** Uploads a background image to the public taxonomy-images bucket and
- *  points subjects.image_url / topics.image_url at the resulting URL —
- *  used for the Pretest chapter/sub-topic card backgrounds. */
+ *  points categories.image_url / subjects.image_url / topics.image_url
+ *  at the resulting URL — used for the exam browsing card backgrounds. */
 export function useUploadTaxonomyImage() {
   const { user, queryClient } = useTaxonomyMutations();
   return useMutation({
-    mutationFn: async (input: { table: "subjects" | "topics"; id: string; parentId: string; file: File }) => {
+    mutationFn: async (input: { table: "categories" | "subjects" | "topics"; id: string; parentId?: string; file: File }) => {
       const supabase = createClient();
       const ext = input.file.name.split(".").pop() ?? "jpg";
       const path = `${input.table}/${input.id}-${Date.now()}.${ext}`;
@@ -207,11 +213,12 @@ export function useUploadTaxonomyImage() {
         .single();
       if (error) throw error;
 
+      const entityType = input.table === "categories" ? "category" : input.table.slice(0, -1);
       if (user) {
         await writeAuditLog({
           actorId: user.id,
-          action: `update_${input.table.slice(0, -1)}_image`,
-          entityType: input.table.slice(0, -1),
+          action: `update_${entityType}_image`,
+          entityType,
           entityId: input.id,
           after: { image_url: imageUrl },
         });
@@ -219,7 +226,8 @@ export function useUploadTaxonomyImage() {
       return data;
     },
     onSuccess: (_data, vars) => {
-      queryClient.invalidateQueries({ queryKey: [vars.table === "subjects" ? "admin-subjects" : "admin-topics", vars.parentId] });
+      const key = IMAGE_TABLE_INVALIDATION_KEY[vars.table];
+      queryClient.invalidateQueries({ queryKey: vars.parentId ? [key, vars.parentId] : [key] });
     },
   });
 }

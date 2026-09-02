@@ -86,9 +86,9 @@ function ImageUploadButton({
   parentId,
   imageUrl,
 }: {
-  table: "subjects" | "topics";
+  table: "categories" | "subjects" | "topics";
   id: string;
-  parentId: string;
+  parentId?: string;
   imageUrl: string | null | undefined;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -163,6 +163,7 @@ export default function TaxonomyPage() {
         setSubjectId(undefined);
         setTopicId(undefined);
       },
+      imageTable: "categories" as const,
       add: (
         <AddNodeDialog
           label="category"
@@ -265,11 +266,11 @@ export default function TaxonomyPage() {
                     </div>
                     {"questionCount" in item && <Badge variant="outline">{item.questionCount}</Badge>}
                   </button>
-                  {"imageTable" in col && col.imageTable && col.imageParentId && (
+                  {"imageTable" in col && col.imageTable && (col.imageTable === "categories" || col.imageParentId) && (
                     <ImageUploadButton
                       table={col.imageTable}
                       id={item.id}
-                      parentId={col.imageParentId}
+                      parentId={"imageParentId" in col ? col.imageParentId : undefined}
                       imageUrl={"image_url" in item ? (item.image_url as string | null) : null}
                     />
                   )}
