@@ -348,7 +348,7 @@ function PullNowButton() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Pull failed");
       setResult(
-        `${data.newsInserted} news item${data.newsInserted === 1 ? "" : "s"} added, ${data.mcqsDrafted} MCQ${data.mcqsDrafted === 1 ? "" : "s"} drafted for review${data.skippedDuplicate ? `, ${data.skippedDuplicate} already seen` : ""}.`,
+        `${data.newsInserted} news item${data.newsInserted === 1 ? "" : "s"} added, ${data.mcqsDrafted} MCQ${data.mcqsDrafted === 1 ? "" : "s"} drafted for review, ${data.bastugatPublished + data.bisayagatPublished} Gorkhapatra Q&A published${data.skippedDuplicate ? `, ${data.skippedDuplicate} already seen` : ""}.`,
       );
       queryClient.invalidateQueries({ queryKey: ["admin-current-affairs"] });
     } catch (e) {

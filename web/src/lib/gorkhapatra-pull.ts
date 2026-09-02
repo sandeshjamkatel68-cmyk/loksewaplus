@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 const RSS_URL = "https://gorkhapatraonline.com/rss";
 const MAX_ITEMS = 12;
 const MAX_MCQS = 10;
+const MAX_QA_PER_SECTION = 5;
 
 type RssItem = {
   title: string;
@@ -20,14 +21,19 @@ type AiMcq = {
   question_ne: string;
   options: { text_en: string; text_ne: string; correct: boolean }[];
 };
+type AiQaPair = { question_en: string; question_ne: string; answer_en: string; answer_ne: string };
 
 export type GorkhapatraPullResult = {
   ok: boolean;
   newsInserted: number;
   mcqsDrafted: number;
+  bastugatPublished: number;
+  bisayagatPublished: number;
   skippedDuplicate: number;
   error?: string;
 };
+
+const EMPTY_COUNTS = { newsInserted: 0, mcqsDrafted: 0, bastugatPublished: 0, bisayagatPublished: 0 };
 
 async function fetchRssItems(): Promise<RssItem[]> {
   const res = await fetch(RSS_URL, {
@@ -93,12 +99,17 @@ function parseJsonLoose<T>(text: string): T | null {
  *  - news as published current_affairs rows (short excerpt + real
  *    link back to gorkhapatraonline.com — not full-text reproduction)
  *  - MCQs as draft questions (ai_generated=true) + draft current_affairs
- *    rows, invisible to students until an admin reviews and publishes.
+ *    + draft gorkhapatra_entries rows, invisible to students until an
+ *    admin reviews and publishes (feeds a real scored practice exam,
+ *    so a human checks it first)
+ *  - bastugat/bisayagat Q&A pairs as published gorkhapatra_entries
+ *    rows directly (plain reference reading, not scored, same risk
+ *    tier as the news teasers)
  */
 export async function runGorkhapatraPull(): Promise<GorkhapatraPullResult> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
-    return { ok: false, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate: 0, error: "GROQ_API_KEY not configured" };
+    return { ok: false, ...EMPTY_COUNTS, skippedDuplicate: 0, error: "GROQ_API_KEY not configured" };
   }
 
   const admin = createAdminClient();
@@ -107,10 +118,10 @@ export async function runGorkhapatraPull(): Promise<GorkhapatraPullResult> {
   try {
     items = await fetchRssItems();
   } catch (e) {
-    return { ok: false, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate: 0, error: (e as Error).message };
+    return { ok: false, ...EMPTY_COUNTS, skippedDuplicate: 0, error: (e as Error).message };
   }
   if (items.length === 0) {
-    return { ok: true, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate: 0, error: "No RSS items found" };
+    return { ok: true, ...EMPTY_COUNTS, skippedDuplicate: 0, error: "No RSS items found" };
   }
 
   const { data: existing } = await admin
@@ -122,7 +133,7 @@ export async function runGorkhapatraPull(): Promise<GorkhapatraPullResult> {
   const newItems = items.filter((i) => !existingUrls.has(i.link));
   const skippedDuplicate = items.length - newItems.length;
   if (newItems.length === 0) {
-    return { ok: true, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate };
+    return { ok: true, ...EMPTY_COUNTS, skippedDuplicate };
   }
 
   const prompt = `You are helping a Nepal Loksewa (civil service) exam-prep app process today's Gorkhapatra news headlines.
@@ -130,22 +141,26 @@ export async function runGorkhapatraPull(): Promise<GorkhapatraPullResult> {
 Here are ${newItems.length} Nepali news items (title + short excerpt):
 ${newItems.map((it, i) => `${i + 1}. ${it.title}\n${it.description}`).join("\n\n")}
 
+IMPORTANT: every question must stand alone — never reference "the first item", "the news above", or any numbering from this list. State the actual subject (place/person/organization) in the question itself.
+
 Respond with ONLY a JSON object, no other text, in this exact shape:
 {
   "articles": [ { "title_en": "<short factual English summary title, NOT a literal translation>", "body_en": "<1-2 sentence factual English summary>" }, ... one per item, same order ],
-  "mcqs": [ { "question_en": "...", "question_ne": "...", "options": [ {"text_en":"...","text_ne":"...","correct":true}, {"text_en":"...","text_ne":"...","correct":false}, {"text_en":"...","text_ne":"...","correct":false}, {"text_en":"...","text_ne":"...","correct":false} ] }, ... up to ${MAX_MCQS} questions testing factual recall of these events, each with exactly 4 options and exactly one correct:true ]
+  "mcqs": [ { "question_en": "...", "question_ne": "...", "options": [ {"text_en":"...","text_ne":"...","correct":true}, {"text_en":"...","text_ne":"...","correct":false}, {"text_en":"...","text_ne":"...","correct":false}, {"text_en":"...","text_ne":"...","correct":false} ] }, ... up to ${MAX_MCQS} questions testing factual recall of these events, each with exactly 4 options and exactly one correct:true ],
+  "bastugat": [ { "question_en": "...", "question_ne": "...", "answer_en": "<short, one-line factual answer>", "answer_ne": "..." }, ... up to ${MAX_QA_PER_SECTION} short objective Q&A pairs (crisp one-fact recall, e.g. "Who/What/When/How much") ],
+  "bisayagat": [ { "question_en": "...", "question_ne": "...", "answer_en": "<answer with 1 sentence of subject-matter context, not just the bare fact>", "answer_ne": "..." }, ... up to ${MAX_QA_PER_SECTION} subject-wise Q&A pairs giving slightly more background/context than bastugat, not just a bare fact ]
 }`;
 
   let aiText: string;
   try {
     aiText = await callGroq(prompt, apiKey);
   } catch (e) {
-    return { ok: false, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate, error: (e as Error).message };
+    return { ok: false, ...EMPTY_COUNTS, skippedDuplicate, error: (e as Error).message };
   }
 
-  const parsed = parseJsonLoose<{ articles: AiArticleSummary[]; mcqs: AiMcq[] }>(aiText);
+  const parsed = parseJsonLoose<{ articles: AiArticleSummary[]; mcqs: AiMcq[]; bastugat: AiQaPair[]; bisayagat: AiQaPair[] }>(aiText);
   if (!parsed || !Array.isArray(parsed.articles)) {
-    return { ok: false, newsInserted: 0, mcqsDrafted: 0, skippedDuplicate, error: "Couldn't parse AI response" };
+    return { ok: false, ...EMPTY_COUNTS, skippedDuplicate, error: "Couldn't parse AI response" };
   }
 
   const today = new Date().toISOString().slice(0, 10);
@@ -230,5 +245,41 @@ Respond with ONLY a JSON object, no other text, in this exact shape:
     if (!caErr && !gpErr) mcqsDrafted++;
   }
 
-  return { ok: true, newsInserted, mcqsDrafted, skippedDuplicate };
+  // Bastugat/bisayagat are plain reference Q&A, not part of any scored
+  // exam set — same risk tier as the news teasers (a stated fact +
+  // answer, not a graded question), so these auto-publish like news
+  // does, unlike the MCQs above which feed a real timed practice exam.
+  let bastugatPublished = 0;
+  for (const qa of (Array.isArray(parsed.bastugat) ? parsed.bastugat.slice(0, MAX_QA_PER_SECTION) : [])) {
+    if (!qa.question_en || !qa.answer_en) continue;
+    const { error } = await admin.from("gorkhapatra_entries").insert({
+      section: "bastugat",
+      published_date: today,
+      question_en: qa.question_en,
+      question_ne: qa.question_ne || qa.question_en,
+      answer_en: qa.answer_en,
+      answer_ne: qa.answer_ne || qa.answer_en,
+      status: "published",
+      sort_order: bastugatPublished,
+    });
+    if (!error) bastugatPublished++;
+  }
+
+  let bisayagatPublished = 0;
+  for (const qa of (Array.isArray(parsed.bisayagat) ? parsed.bisayagat.slice(0, MAX_QA_PER_SECTION) : [])) {
+    if (!qa.question_en || !qa.answer_en) continue;
+    const { error } = await admin.from("gorkhapatra_entries").insert({
+      section: "bisayagat",
+      published_date: today,
+      question_en: qa.question_en,
+      question_ne: qa.question_ne || qa.question_en,
+      answer_en: qa.answer_en,
+      answer_ne: qa.answer_ne || qa.answer_en,
+      status: "published",
+      sort_order: bisayagatPublished,
+    });
+    if (!error) bisayagatPublished++;
+  }
+
+  return { ok: true, newsInserted, mcqsDrafted, bastugatPublished, bisayagatPublished, skippedDuplicate };
 }
