@@ -1,19 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
-import type { GorkhapatraSection } from "@/lib/queries/admin/gorkhapatra";
 
-export function useGorkhapatraEntries(section: GorkhapatraSection) {
+/**
+ * All published sections at once, newest first — the student page
+ * groups these by published_date (real Gorkhapatra GK content only
+ * ever runs on Wednesdays) and orders bastugat -> bisayagat -> mcq
+ * within each date, so it fetches everything in one query rather than
+ * one query per tab.
+ */
+export function useGorkhapatraEntries() {
   return useQuery({
-    queryKey: ["gorkhapatra", section],
+    queryKey: ["gorkhapatra"],
     queryFn: async () => {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("gorkhapatra_entries")
         .select("*, questions(question_en, question_ne)")
-        .eq("section", section)
         .eq("status", "published")
         .order("published_date", { ascending: false })
-        .limit(50);
+        .limit(150);
       if (error) throw error;
       return data;
     },

@@ -99,12 +99,15 @@ function parseJsonLoose<T>(text: string): T | null {
  *  - news as published current_affairs rows (short excerpt + real
  *    link back to gorkhapatraonline.com — not full-text reproduction)
  *  - MCQs as draft questions (ai_generated=true) + draft current_affairs
- *    + draft gorkhapatra_entries rows, invisible to students until an
- *    admin reviews and publishes (feeds a real scored practice exam,
- *    so a human checks it first)
- *  - bastugat/bisayagat Q&A pairs as published gorkhapatra_entries
- *    rows directly (plain reference reading, not scored, same risk
- *    tier as the news teasers)
+ *    rows daily (feeds the growing current-affairs practice bank, so
+ *    this part runs every day), invisible to students until an admin
+ *    reviews and publishes
+ *  - the same MCQs additionally queue as draft gorkhapatra_entries rows,
+ *    and bastugat/bisayagat Q&A publish directly — but ONLY on a
+ *    Wednesday. The real Gorkhapatra GK column only ever runs on
+ *    Wednesdays, and /app/app/gorkhapatra groups strictly by Wednesday
+ *    date, so writing these on any other day would just be permanently
+ *    invisible dead rows.
  */
 export async function runGorkhapatraPull(): Promise<GorkhapatraPullResult> {
   const apiKey = process.env.GROQ_API_KEY;
@@ -164,6 +167,7 @@ Respond with ONLY a JSON object, no other text, in this exact shape:
   }
 
   const today = new Date().toISOString().slice(0, 10);
+  const isWednesdayToday = new Date().getUTCDay() === 3;
   let newsInserted = 0;
   for (let i = 0; i < newItems.length; i++) {
     const item = newItems[i];
@@ -229,18 +233,24 @@ Respond with ONLY a JSON object, no other text, in this exact shape:
 
     // Also queues in the Gorkhapatra MCQ tab (web/src/app/app/gorkhapatra)
     // — same question, same draft-until-reviewed gate, just a second
-    // place it surfaces once approved.
-    const { error: gpErr } = await admin.from("gorkhapatra_entries").insert({
-      section: "mcq",
-      published_date: today,
-      question_id: question.id,
-      question_en: "",
-      question_ne: "",
-      answer_en: "",
-      answer_ne: "",
-      status: "draft",
-      sort_order: mcqsDrafted,
-    });
+    // place it surfaces once approved. Only meaningful on a Wednesday:
+    // that page groups strictly by Wednesday date and filters out
+    // everything else (the real Gorkhapatra GK column is Wednesday-only),
+    // so writing one on a Monday would just be a permanently-invisible row.
+    let gpErr: { message: string } | null = null;
+    if (isWednesdayToday) {
+      ({ error: gpErr } = await admin.from("gorkhapatra_entries").insert({
+        section: "mcq",
+        published_date: today,
+        question_id: question.id,
+        question_en: "",
+        question_ne: "",
+        answer_en: "",
+        answer_ne: "",
+        status: "draft",
+        sort_order: mcqsDrafted,
+      }));
+    }
 
     if (!caErr && !gpErr) mcqsDrafted++;
   }
@@ -249,36 +259,40 @@ Respond with ONLY a JSON object, no other text, in this exact shape:
   // exam set — same risk tier as the news teasers (a stated fact +
   // answer, not a graded question), so these auto-publish like news
   // does, unlike the MCQs above which feed a real timed practice exam.
+  // Wednesday-only for the same reason as the gorkhapatra_entries MCQ
+  // insert above — the page these feed only ever shows Wednesday content.
   let bastugatPublished = 0;
-  for (const qa of (Array.isArray(parsed.bastugat) ? parsed.bastugat.slice(0, MAX_QA_PER_SECTION) : [])) {
-    if (!qa.question_en || !qa.answer_en) continue;
-    const { error } = await admin.from("gorkhapatra_entries").insert({
-      section: "bastugat",
-      published_date: today,
-      question_en: qa.question_en,
-      question_ne: qa.question_ne || qa.question_en,
-      answer_en: qa.answer_en,
-      answer_ne: qa.answer_ne || qa.answer_en,
-      status: "published",
-      sort_order: bastugatPublished,
-    });
-    if (!error) bastugatPublished++;
-  }
-
   let bisayagatPublished = 0;
-  for (const qa of (Array.isArray(parsed.bisayagat) ? parsed.bisayagat.slice(0, MAX_QA_PER_SECTION) : [])) {
-    if (!qa.question_en || !qa.answer_en) continue;
-    const { error } = await admin.from("gorkhapatra_entries").insert({
-      section: "bisayagat",
-      published_date: today,
-      question_en: qa.question_en,
-      question_ne: qa.question_ne || qa.question_en,
-      answer_en: qa.answer_en,
-      answer_ne: qa.answer_ne || qa.answer_en,
-      status: "published",
-      sort_order: bisayagatPublished,
-    });
-    if (!error) bisayagatPublished++;
+  if (isWednesdayToday) {
+    for (const qa of (Array.isArray(parsed.bastugat) ? parsed.bastugat.slice(0, MAX_QA_PER_SECTION) : [])) {
+      if (!qa.question_en || !qa.answer_en) continue;
+      const { error } = await admin.from("gorkhapatra_entries").insert({
+        section: "bastugat",
+        published_date: today,
+        question_en: qa.question_en,
+        question_ne: qa.question_ne || qa.question_en,
+        answer_en: qa.answer_en,
+        answer_ne: qa.answer_ne || qa.answer_en,
+        status: "published",
+        sort_order: bastugatPublished,
+      });
+      if (!error) bastugatPublished++;
+    }
+
+    for (const qa of (Array.isArray(parsed.bisayagat) ? parsed.bisayagat.slice(0, MAX_QA_PER_SECTION) : [])) {
+      if (!qa.question_en || !qa.answer_en) continue;
+      const { error } = await admin.from("gorkhapatra_entries").insert({
+        section: "bisayagat",
+        published_date: today,
+        question_en: qa.question_en,
+        question_ne: qa.question_ne || qa.question_en,
+        answer_en: qa.answer_en,
+        answer_ne: qa.answer_ne || qa.answer_en,
+        status: "published",
+        sort_order: bisayagatPublished,
+      });
+      if (!error) bisayagatPublished++;
+    }
   }
 
   return { ok: true, newsInserted, mcqsDrafted, bastugatPublished, bisayagatPublished, skippedDuplicate };
