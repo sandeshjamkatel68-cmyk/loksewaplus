@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-10 text-sm leading-relaxed text-slate sm:px-6">
         <div>
           <h1 className="font-headline text-2xl font-semibold text-ink sm:text-3xl">Privacy Policy</h1>
-          <p className="mt-1 text-xs text-muted-foreground">Last updated: August 21, 2026</p>
+          <p className="mt-1 text-xs text-muted-foreground">Last updated: September 3, 2026</p>
         </div>
 
         <p>
@@ -49,7 +49,34 @@ export default function PrivacyPage() {
             <li>To keep the leaderboard, study groups, and live rooms working as shared, real-time features.</li>
             <li>To detect abuse (e.g. cheating patterns, spam, unusual import activity) and keep the question bank reliable.</li>
           </ul>
-          <p className="mt-1.5">We do not sell your data, and we do not run third-party advertising or ad-tracking on Loksewa Plus.</p>
+          <p className="mt-1.5">We do not sell your data.</p>
+        </section>
+
+        <section>
+          <h2 className="font-headline text-lg font-semibold text-ink">Advertising</h2>
+          <p className="mt-1.5">
+            We use Google AdSense to show ads on some pages. Google may use cookies or similar technologies
+            to serve ads based on your prior visits to this or other websites. You can opt out of
+            personalized advertising by visiting{" "}
+            <a
+              href="https://adssettings.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-secondary underline"
+            >
+              Google Ads Settings
+            </a>
+            , or generally at{" "}
+            <a
+              href="https://www.aboutads.info/choices"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-secondary underline"
+            >
+              aboutads.info
+            </a>
+            .
+          </p>
         </section>
 
         <section>
@@ -60,6 +87,7 @@ export default function PrivacyPage() {
             <li><strong>Vercel</strong> — hosts the website.</li>
             <li><strong>Resend</strong> — delivers account emails (verification, password reset).</li>
             <li><strong>Google</strong> (and, if you use it, Facebook) — only if you choose to sign in with them, to verify your identity.</li>
+            <li><strong>Google AdSense</strong> — serves ads on some pages; see Advertising below for how it uses cookies.</li>
           </ul>
           <p className="mt-1.5">We don&apos;t share your data with anyone else, except where required by law.</p>
         </section>
