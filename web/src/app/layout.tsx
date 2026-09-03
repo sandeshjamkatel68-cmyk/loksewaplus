@@ -8,7 +8,6 @@ import { ThemeProvider } from "@/lib/theme-context";
 import { AppSplash } from "@/components/app-splash";
 import { NativeOAuthListener } from "@/components/native-oauth-listener";
 import { NativeBackButton } from "@/components/native-back-button";
-import { AdsenseLoader } from "@/components/adsense-loader";
 
 // Runs before hydration so a stored "dark"/"system"+OS-dark choice
 // doesn't flash light first. Light stays the default with no script at
@@ -131,9 +130,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8665269312728517"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <AdsenseLoader />
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-V76HVJN7YV" strategy="afterInteractive" />
         <Script id="ga-init" strategy="afterInteractive">
           {`
