@@ -30,7 +30,7 @@ import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
 import { CurrentAffairsCard } from "@/components/dashboard/current-affairs-card";
 import { GorkhapatraCard } from "@/components/dashboard/gorkhapatra-card";
 import { DateConverterCard } from "@/components/dashboard/date-converter-card";
-import { convertGregorianToBs, formatBs } from "@/lib/calendar/convert";
+import { convertGregorianToBs, formatBs, formatWeekday } from "@/lib/calendar/convert";
 import {
   useContinueAttempt,
   useDashboardStats,
@@ -88,7 +88,7 @@ export default function DashboardPage() {
 
   const todayBs = useMemo(() => {
     const now = new Date();
-    return convertGregorianToBs(now.getFullYear(), now.getMonth() + 1, now.getDate()).bs;
+    return convertGregorianToBs(now.getFullYear(), now.getMonth() + 1, now.getDate());
   }, []);
 
   return (
@@ -113,7 +113,7 @@ export default function DashboardPage() {
               </span>
             )}
             <span className="inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary">
-              {formatBs(todayBs, language)}
+              {formatWeekday(todayBs.weekday, language)}, {formatBs(todayBs.bs, language)}
             </span>
           </p>
         </div>
