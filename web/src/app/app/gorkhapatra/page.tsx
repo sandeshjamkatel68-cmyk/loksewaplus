@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ExternalLink, Loader2, Newspaper } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useGorkhapatraEntries, useGorkhapatraMcqOptions } from "@/lib/queries/gorkhapatra";
+import { useCurrentAffairsNews } from "@/lib/queries/current-affairs";
 import { ReportQuestionButton } from "@/components/report-question-button";
 import { useT } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,9 @@ const SECTION_LABEL: Record<string, string> = {
   bisayagat: "विषयगत सामग्री",
   mcq: "बहुवैकल्पिक (MCQ)",
 };
-// Display order within a Wednesday's section, MCQ deliberately last.
+// Display order within a Wednesday's section — the full news paragraphs
+// read first (that's the actual column), then the Q&A distilled from
+// them, MCQ deliberately last.
 const SECTION_ORDER = ["bastugat", "bisayagat", "mcq"] as const;
 
 function McqEntry({
@@ -122,10 +125,56 @@ function QaEntry({
   );
 }
 
-type GorkhapatraEntry = NonNullable<ReturnType<typeof useGorkhapatraEntries>["data"]>[number];
-
-function WednesdaySection({ date, entries }: { date: string; entries: GorkhapatraEntry[] }) {
+/** Full readable news paragraph — no reveal-gate, this is the actual
+ *  article-style reading material, not a quiz teaser. */
+function NewsEntry({
+  titleEn,
+  titleNe,
+  bodyEn,
+  bodyNe,
+  imageUrl,
+  sourceUrl,
+}: {
+  titleEn: string;
+  titleNe: string;
+  bodyEn: string | null;
+  bodyNe: string | null;
+  imageUrl: string | null;
+  sourceUrl: string | null;
+}) {
   const { language } = useT();
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row">
+      {imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- real Gorkhapatra thumbnail, external URL
+        <img src={imageUrl} alt="" className="h-40 w-full shrink-0 rounded-lg border border-border object-cover sm:h-auto sm:w-40" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className={cn("font-headline text-base font-semibold", language === "ne" && "lang-ne")}>
+          {language === "ne" ? titleNe : titleEn}
+        </p>
+        <p className={cn("mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground", language === "ne" && "lang-ne")}>
+          {(language === "ne" ? bodyNe : bodyEn) || (language === "ne" ? titleNe : titleEn)}
+        </p>
+        {sourceUrl && (
+          <a
+            href={sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-secondary"
+          >
+            Read full article on Gorkhapatra <ExternalLink className="size-3" />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type GorkhapatraEntry = NonNullable<ReturnType<typeof useGorkhapatraEntries>["data"]>[number];
+type NewsRow = NonNullable<ReturnType<typeof useCurrentAffairsNews>["data"]>[number];
+
+function WednesdaySection({ date, entries, news }: { date: string; entries: GorkhapatraEntry[]; news: NewsRow[] }) {
   const bs = convertGregorianToBs(...(date.split("-").map(Number) as [number, number, number]));
 
   const bySection = new Map<string, GorkhapatraEntry[]>();
@@ -142,6 +191,25 @@ function WednesdaySection({ date, entries }: { date: string; entries: Gorkhapatr
         </h2>
       </div>
       <div className="space-y-5">
+        {news.length > 0 && (
+          <div>
+            <p className="lang-ne mb-2 text-sm font-semibold text-muted-foreground">समाचार</p>
+            <div className="space-y-3">
+              {news.map((n) => (
+                <Card key={n.id} className="p-4">
+                  <NewsEntry
+                    titleEn={n.title_en}
+                    titleNe={n.title_ne}
+                    bodyEn={n.body_en}
+                    bodyNe={n.body_ne}
+                    imageUrl={n.image_url}
+                    sourceUrl={n.source_url}
+                  />
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
         {SECTION_ORDER.map((section) => {
           const items = bySection.get(section);
           if (!items || items.length === 0) return null;
@@ -178,16 +246,26 @@ function WednesdaySection({ date, entries }: { date: string; entries: Gorkhapatr
 }
 
 export default function GorkhapatraPage() {
-  const { data: entries, isLoading } = useGorkhapatraEntries();
+  const { data: entries, isLoading: entriesLoading } = useGorkhapatraEntries();
+  const { data: newsRows, isLoading: newsLoading } = useCurrentAffairsNews(200);
+  const isLoading = entriesLoading || newsLoading;
 
   const wednesdayGroups = useMemo(() => {
-    const groups = new Map<string, GorkhapatraEntry[]>();
+    const entryGroups = new Map<string, GorkhapatraEntry[]>();
     for (const e of entries ?? []) {
       if (!isWednesday(e.published_date)) continue;
-      groups.set(e.published_date, [...(groups.get(e.published_date) ?? []), e]);
+      entryGroups.set(e.published_date, [...(entryGroups.get(e.published_date) ?? []), e]);
     }
-    return [...groups.entries()].sort(([a], [b]) => (a < b ? 1 : -1));
-  }, [entries]);
+    const newsGroups = new Map<string, NewsRow[]>();
+    for (const n of newsRows ?? []) {
+      if (!isWednesday(n.event_date)) continue;
+      newsGroups.set(n.event_date, [...(newsGroups.get(n.event_date) ?? []), n]);
+    }
+    const dates = new Set([...entryGroups.keys(), ...newsGroups.keys()]);
+    return [...dates]
+      .sort((a, b) => (a < b ? 1 : -1))
+      .map((date) => ({ date, entries: entryGroups.get(date) ?? [], news: newsGroups.get(date) ?? [] }));
+  }, [entries, newsRows]);
 
   return (
     <div className="space-y-8">
@@ -196,7 +274,7 @@ export default function GorkhapatraPage() {
           <Newspaper className="size-6 text-secondary" /> गोरखापत्र · Gorkhapatra
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every Wednesday's Gorkhapatra GK column, replicated here — objective Q&A, subject-wise material, and MCQs.
+          Every Wednesday's Gorkhapatra GK column, replicated here — full news reading, objective Q&A, subject-wise material, and MCQs.
         </p>
       </div>
 
@@ -213,8 +291,8 @@ export default function GorkhapatraPage() {
         </Card>
       )}
 
-      {wednesdayGroups.map(([date, dateEntries]) => (
-        <WednesdaySection key={date} date={date} entries={dateEntries} />
+      {wednesdayGroups.map((group) => (
+        <WednesdaySection key={group.date} date={group.date} entries={group.entries} news={group.news} />
       ))}
     </div>
   );

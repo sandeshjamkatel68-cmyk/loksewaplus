@@ -68,7 +68,7 @@ async function callGroq(prompt: string, apiKey: string): Promise<string> {
       model: "openai/gpt-oss-120b",
       messages: [{ role: "user", content: prompt }],
       temperature: 0.3,
-      max_tokens: 4000,
+      max_tokens: 6000,
     }),
   });
   if (!res.ok) throw new Error(`Groq error: ${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`);
@@ -148,7 +148,7 @@ IMPORTANT: every question must stand alone — never reference "the first item",
 
 Respond with ONLY a JSON object, no other text, in this exact shape:
 {
-  "articles": [ { "title_en": "<short factual English summary title, NOT a literal translation>", "body_en": "<1-2 sentence factual English summary>" }, ... one per item, same order ],
+  "articles": [ { "title_en": "<short factual English summary title, NOT a literal translation>", "body_en": "<a full, readable paragraph (5-8 sentences) covering who/what/when/where/why and any relevant numbers or quotes — written in your own words as a real news-style paragraph, NOT a verbatim translation of the original Nepali text>" }, ... one per item, same order ],
   "mcqs": [ { "question_en": "...", "question_ne": "...", "options": [ {"text_en":"...","text_ne":"...","correct":true}, {"text_en":"...","text_ne":"...","correct":false}, {"text_en":"...","text_ne":"...","correct":false}, {"text_en":"...","text_ne":"...","correct":false} ] }, ... up to ${MAX_MCQS} questions testing factual recall of these events, each with exactly 4 options and exactly one correct:true ],
   "bastugat": [ { "question_en": "...", "question_ne": "...", "answer_en": "<short, one-line factual answer>", "answer_ne": "..." }, ... up to ${MAX_QA_PER_SECTION} short objective Q&A pairs (crisp one-fact recall, e.g. "Who/What/When/How much") ],
   "bisayagat": [ { "question_en": "...", "question_ne": "...", "answer_en": "<answer with 1 sentence of subject-matter context, not just the bare fact>", "answer_ne": "..." }, ... up to ${MAX_QA_PER_SECTION} subject-wise Q&A pairs giving slightly more background/context than bastugat, not just a bare fact ]
