@@ -27,8 +27,8 @@ export default function ExamsPage() {
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {language === "ne"
-            ? "तयारी सुरु गर्न श्रेणी छान्नुहोस्। सबै सामग्री आधिकारिक रूपमा प्रमाणित छ।"
-            : "Select a category to begin your preparation. All materials are officially verified."}
+            ? "तयारी सुरु गर्न श्रेणी छान्नुहोस्। सबै सामग्री हाम्रो टिमद्वारा समीक्षा गरिएको छ।"
+            : "Select a category to begin your preparation. All materials are reviewed by our team."}
         </p>
       </div>
 
@@ -51,31 +51,23 @@ export default function ExamsPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {categories?.map((cat) => {
           const Icon = icons[cat.icon ?? ""] ?? Shield;
-          const imageUrl = cat.image_url;
           return (
-            <Card
-              key={cat.id}
-              className="relative flex min-h-[200px] flex-col gap-3 overflow-hidden p-5"
-              style={
-                imageUrl
-                  ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
-                  : undefined
-              }
-            >
-              {imageUrl && <div className="absolute inset-0 bg-black/70" />}
-              <div className="relative flex items-center justify-between">
-                {cat.code && <Badge className={imageUrl ? "border-white/30 bg-white/15 text-white" : undefined}>{cat.code}</Badge>}
-                <Icon className={`size-5 ${imageUrl ? "text-white" : "text-muted-foreground"}`} />
+            <Card key={cat.id} className="flex min-h-[200px] flex-col gap-3 p-5">
+              <div className="flex items-center justify-between">
+                {cat.code && <Badge>{cat.code}</Badge>}
+                <span className="flex size-9 items-center justify-center rounded-lg bg-secondary/10">
+                  <Icon className="size-5 text-secondary" />
+                </span>
               </div>
-              <div className="relative flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                <h3 className={`font-headline text-xl font-bold ${imageUrl ? "text-white" : ""}`}>
+              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
+                <h3 className="font-headline text-xl font-bold text-foreground">
                   {language === "ne" ? cat.name_ne : cat.name_en}
                 </h3>
-                <p className={`text-sm font-medium ${language === "ne" ? "lang-ne" : ""} ${imageUrl ? "text-white" : "text-muted-foreground"}`}>
+                <p className={`text-sm font-medium text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
                   {language === "ne" ? cat.name_en : cat.name_ne}
                 </p>
               </div>
-              <div className={`relative mt-auto flex items-center justify-center border-t pt-3 ${imageUrl ? "border-white/20" : "border-border"}`}>
+              <div className="mt-auto flex items-center justify-center border-t border-border pt-3">
                 <Button asChild size="sm" className="w-full">
                   <Link href={`/app/exams/${cat.slug}`}>
                     {t("common.startPrep")}
