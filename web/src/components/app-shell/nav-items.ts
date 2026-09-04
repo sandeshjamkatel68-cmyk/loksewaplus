@@ -10,7 +10,6 @@ import {
   LineChart,
   Settings,
   Bookmark,
-  Newspaper,
   Library,
   Map,
   FileStack,
@@ -33,7 +32,6 @@ export const primaryNav: NavItem[] = [
 
 export const secondaryNav: NavItem[] = [
   { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Rooms", icon: Radio },
-  { href: "/app/gorkhapatra", labelKey: "nav.gorkhapatra", labelEn: "Gorkhapatra", icon: Newspaper },
   { href: "/app/nepal-map", labelKey: "nav.nepalMap", labelEn: "Nepal Map", icon: Map },
   { href: "/app/past-papers", labelKey: "nav.pastPapers", labelEn: "Past Papers", icon: FileStack },
   { href: "/app/mistakes", labelKey: "nav.mistakes", labelEn: "Mistakes", icon: AlertTriangle },

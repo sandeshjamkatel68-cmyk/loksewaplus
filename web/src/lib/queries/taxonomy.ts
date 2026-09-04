@@ -17,7 +17,8 @@ export function useCategories() {
         .from("categories")
         .select("*")
         .eq("is_active", true)
-        .order("sort_order");
+        .order("sort_order")
+        .order("name_en");
       if (error) throw error;
       return data;
     },
@@ -96,7 +97,8 @@ export function useLevelsForCategory(categoryId: string | undefined) {
         .from("levels")
         .select("id, name_en, name_ne, slug")
         .eq("category_id", categoryId!)
-        .order("sort_order");
+        .order("sort_order")
+        .order("name_en");
       if (error) throw error;
       return data;
     },
@@ -145,7 +147,8 @@ export function useSubjectsForLevel(levelId: string | undefined) {
         .from("subjects")
         .select("id, name_en, name_ne, slug, image_url")
         .eq("level_id", levelId!)
-        .order("sort_order");
+        .order("sort_order")
+        .order("name_en");
       if (error) throw error;
       return data;
     },
@@ -193,11 +196,16 @@ export function useTopicsForSubject(subjectId: string | undefined) {
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
+      // sort_order ties (e.g. everything left at its 0 default) render in
+      // whatever order Postgres happens to return them, which reshuffles
+      // topics like a stray "General" between exam-year topics on every
+      // load — name_en as a tiebreaker keeps that stable and sensible.
       const { data: topics, error } = await supabase
         .from("topics")
         .select("id, name_en, name_ne, slug, sort_order")
         .eq("subject_id", subjectId!)
-        .order("sort_order");
+        .order("sort_order")
+        .order("name_en");
       if (error) throw error;
 
       const { data: sets } = await supabase

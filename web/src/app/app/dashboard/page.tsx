@@ -28,7 +28,6 @@ import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
 import { CurrentAffairsCard } from "@/components/dashboard/current-affairs-card";
-import { GorkhapatraCard } from "@/components/dashboard/gorkhapatra-card";
 import { DateConverterCard } from "@/components/dashboard/date-converter-card";
 import { convertGregorianToBs, formatBs, formatWeekday } from "@/lib/calendar/convert";
 import {
@@ -234,7 +233,6 @@ export default function DashboardPage() {
 
       <div className="space-y-8">
         <DateConverterCard />
-        <GorkhapatraCard />
         <CurrentAffairsCard />
 
         {/* Mistake bank */}

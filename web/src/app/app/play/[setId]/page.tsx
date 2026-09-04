@@ -12,12 +12,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
+import { MatchQuestionTable } from "@/components/quiz/match-question";
 import { QuestionPalette } from "@/components/quiz/question-palette";
 import { ReportQuestionButton } from "@/components/report-question-button";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useT, type Language } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 import { seededShuffle } from "@/lib/seeded-shuffle";
+import { parseMatchQuestion } from "@/lib/parse-match-question";
 import {
   useClearAnswer,
   useOrCreateAttempt,
@@ -247,9 +249,19 @@ export default function QuizRunnerPage({
             <Badge variant="outline">{question.marks} MARK</Badge>
             <Badge variant="outline" className="capitalize">{question.difficulty}</Badge>
           </div>
-          <h2 className={cn("mb-3 whitespace-pre-line text-lg font-semibold sm:mb-5", language === "ne" && "lang-ne")}>
-            {language === "ne" ? question.questionNe : question.questionEn}
-          </h2>
+          {(() => {
+            const questionText = language === "ne" ? question.questionNe : question.questionEn;
+            const parsedMatch = parseMatchQuestion(questionText);
+            return parsedMatch ? (
+              <div className="mb-3 text-lg sm:mb-5">
+                <MatchQuestionTable parsed={parsedMatch} langNe={language === "ne"} />
+              </div>
+            ) : (
+              <h2 className={cn("mb-3 whitespace-pre-line text-lg font-semibold sm:mb-5", language === "ne" && "lang-ne")}>
+                {questionText}
+              </h2>
+            );
+          })()}
 
           {question.type === "subjective" ? (
             <Textarea
@@ -277,10 +289,10 @@ export default function QuizRunnerPage({
             />
           ) : (
             <div className="space-y-2 sm:space-y-2.5">
-              {question.options.map((opt) => (
+              {question.options.map((opt, i) => (
                 <OMRBubble
                   key={opt.id}
-                  letter={opt.label}
+                  letter={String.fromCharCode(65 + i)}
                   label={language === "ne" ? opt.textNe : opt.textEn}
                   state={selectedOptionId === opt.id ? "selected" : "default"}
                   onClick={() => saveAnswer.mutate({ questionId: question.id, optionId: opt.id })}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
@@ -335,39 +334,6 @@ function CurrentAffairFormDialog({ item, trigger }: { item?: CurrentAffair; trig
   );
 }
 
-function PullNowButton() {
-  const [pending, setPending] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
-  const queryClient = useQueryClient();
-
-  async function run() {
-    setPending(true);
-    setResult(null);
-    try {
-      const res = await fetch("/api/admin/gorkhapatra-pull", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Pull failed");
-      setResult(
-        `${data.newsInserted} news item${data.newsInserted === 1 ? "" : "s"} added, ${data.mcqsDrafted} MCQ${data.mcqsDrafted === 1 ? "" : "s"} drafted for review, ${data.bastugatPublished + data.bisayagatPublished} Gorkhapatra Q&A published${data.skippedDuplicate ? `, ${data.skippedDuplicate} already seen` : ""}.`,
-      );
-      queryClient.invalidateQueries({ queryKey: ["admin-current-affairs"] });
-    } catch (e) {
-      setResult((e as Error).message);
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-col items-end gap-1">
-      <Button variant="outlined" onClick={run} disabled={pending}>
-        {pending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Pull latest news now
-      </Button>
-      {result && <p className="max-w-xs text-right text-xs text-muted-foreground">{result}</p>}
-    </div>
-  );
-}
-
 export default function AdminCurrentAffairsPage() {
   const { data: items, isLoading } = useAdminCurrentAffairs();
   const deleteOne = useDeleteCurrentAffair();
@@ -378,10 +344,8 @@ export default function AdminCurrentAffairsPage() {
         <p className="text-sm text-muted-foreground">
           <Badge variant="outline" className="mr-2">{items?.length ?? 0} total</Badge>
           Shown on every student&apos;s dashboard once published — nothing shows until you add something here.
-          News auto-pulls daily from Gorkhapatra; AI-drafted MCQs need review before they publish.
         </p>
         <div className="flex items-center gap-2">
-          <PullNowButton />
           <CurrentAffairFormDialog trigger={<Button><Plus className="size-4" /> New entry</Button>} />
         </div>
       </div>

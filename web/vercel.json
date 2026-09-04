@@ -1,8 +1,3 @@
 {
-  "crons": [
-    {
-      "path": "/api/cron/gorkhapatra-daily",
-      "schedule": "0 3 * * *"
-    }
-  ]
+  "crons": []
 }

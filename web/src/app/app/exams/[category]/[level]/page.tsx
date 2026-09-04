@@ -11,7 +11,6 @@ import { useT } from "@/lib/i18n/language-context";
 import {
   useLevelBySlugs,
   useSetCountsBySubjectForLevel,
-  useSubjectImagesForLevel,
   useSubjectsForLevel,
 } from "@/lib/queries/taxonomy";
 import { PRETEST_SYLLABUS } from "@/lib/pretest-syllabus";
@@ -30,7 +29,6 @@ export default function SubjectSelectionPage({
 
   const { data: chain, isLoading: chainLoading, isError: chainError } = useLevelBySlugs(category, level);
   const { data: subjects, isLoading: subjectsLoading } = useSubjectsForLevel(chain?.level.id);
-  const { data: subjectImages } = useSubjectImagesForLevel(chain?.level.id);
   const { data: subjectSetCounts } = useSetCountsBySubjectForLevel(chain?.level.id);
 
   // Flat categories (e.g. Pretest Full Set) have exactly one subject —
@@ -86,25 +84,16 @@ export default function SubjectSelectionPage({
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {PRETEST_SYLLABUS.map((chapter) => {
             const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
-            const imageUrl = subjectImages?.get(chapter.slug);
             return (
               <Link key={chapter.slug} href={`/app/exams/${category}/${level}/${chapter.slug}`}>
-                <Card
-                  className="relative flex aspect-square h-full flex-col items-center justify-center gap-3 overflow-hidden p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
-                  style={
-                    imageUrl
-                      ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
-                      : undefined
-                  }
-                >
-                  {imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />}
-                  <span className={`relative flex size-14 shrink-0 items-center justify-center rounded-2xl ${imageUrl ? "bg-white/15 text-white backdrop-blur-sm" : tint}`}>
+                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                  <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${tint}`}>
                     <Icon className="size-7" />
                   </span>
-                  <h3 className={`lang-ne relative font-headline line-clamp-3 text-sm font-semibold sm:text-base ${imageUrl ? "text-white" : ""}`}>
+                  <h3 className="lang-ne font-headline line-clamp-3 text-sm font-semibold sm:text-base">
                     {chapter.numberNe}. {chapter.titleNe}
                   </h3>
-                  <p className={`relative text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{chapter.marksNe}</p>
+                  <p className="text-xs text-muted-foreground">{chapter.marksNe}</p>
                 </Card>
               </Link>
             );
@@ -125,30 +114,21 @@ export default function SubjectSelectionPage({
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {subjects?.map((subject) => {
               const count = subjectSetCounts?.get(subject.id) ?? 0;
-              const imageUrl = subjectImages?.get(subject.slug);
               return (
                 <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
                   {/* This is real Loksewa syllabus text (chapter names straight
                       from the official document), not a UI label to translate —
                       Nepali stays primary/large here regardless of the site's
                       EN/NE toggle, the same way Gorkhapatra's column names do. */}
-                  <Card
-                    className="relative flex aspect-square h-full flex-col items-center justify-center gap-2 overflow-hidden p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
-                    style={
-                      imageUrl
-                        ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
-                        : undefined
-                    }
-                  >
-                    {imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />}
-                    {count === 0 && <Badge variant="outline" className="relative text-[10px]">Coming soon</Badge>}
-                    <h3 className={`lang-ne relative font-headline line-clamp-4 text-sm font-semibold sm:text-base ${imageUrl ? "text-white" : ""}`}>
+                  <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    {count === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
+                    <h3 className="lang-ne font-headline line-clamp-4 text-sm font-semibold sm:text-base">
                       {subject.name_ne}
                     </h3>
-                    <p className={`relative line-clamp-2 text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>
+                    <p className="line-clamp-2 text-xs text-muted-foreground">
                       {subject.name_en}
                     </p>
-                    {count > 0 && <p className={`relative text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{count} set{count === 1 ? "" : "s"}</p>}
+                    {count > 0 && <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>}
                   </Card>
                 </Link>
               );

@@ -11,7 +11,6 @@ import {
   useSetCountsByTopicSlug,
   useSetsForSubject,
   useSubjectBySlugs,
-  useTopicImagesForSubject,
   useTopicsForSubject,
 } from "@/lib/queries/taxonomy";
 import { findSyllabusChapterBySlug } from "@/lib/pretest-syllabus";
@@ -32,7 +31,6 @@ export default function TopicSelectionPage({
     subject,
   );
   const { data: setCounts, isLoading: countsLoading } = useSetCountsByTopicSlug(chain?.subject.id);
-  const { data: topicImages } = useTopicImagesForSubject(chain?.subject.id);
   // Matched by the URL's own subject slug, not by parsing the DB
   // subject's name — decouples the static browsing structure entirely
   // from whatever an admin/CSV import names the subject row as.
@@ -103,27 +101,16 @@ export default function TopicSelectionPage({
 
       {chain && !chapter && topics && topics.length > 0 && !isFlatSubject && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {topics.map((t) => {
-            const imageUrl = topicImages?.get(t.slug);
-            return (
-              <Link key={t.id} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
-                <Card
-                  className="relative flex aspect-square h-full flex-col items-center justify-center gap-1.5 overflow-hidden p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
-                  style={
-                    imageUrl
-                      ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
-                      : undefined
-                  }
-                >
-                  {imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />}
-                  {t.setCount === 0 && <Badge variant="outline" className="relative text-[10px]">Coming soon</Badge>}
-                  <h3 className={`lang-ne relative line-clamp-2 font-headline text-sm font-semibold sm:text-base ${imageUrl ? "text-white" : ""}`}>{t.name_ne}</h3>
-                  <p className={`relative line-clamp-1 text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{t.name_en}</p>
-                  {t.setCount > 0 && <p className={`relative text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{t.setCount} set{t.setCount === 1 ? "" : "s"}</p>}
-                </Card>
-              </Link>
-            );
-          })}
+          {topics.map((t) => (
+            <Link key={t.id} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
+              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                {t.setCount === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
+                <h3 className="lang-ne line-clamp-2 font-headline text-sm font-semibold sm:text-base">{t.name_ne}</h3>
+                <p className="line-clamp-1 text-xs text-muted-foreground">{t.name_en}</p>
+                {t.setCount > 0 && <p className="text-xs text-muted-foreground">{t.setCount} set{t.setCount === 1 ? "" : "s"}</p>}
+              </Card>
+            </Link>
+          ))}
         </div>
       )}
 
@@ -143,30 +130,21 @@ export default function TopicSelectionPage({
             {chapter.topics.map((t, i) => {
               const count = setCounts?.get(t.slug) ?? 0;
               const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
-              const imageUrl = topicImages?.get(t.slug);
               return (
                 <Link key={i} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
                   {/* Real syllabus text, not a UI label — Nepali stays
                       primary/large regardless of the site's EN/NE toggle. */}
-                  <Card
-                    className="relative flex aspect-square h-full flex-col items-center justify-center gap-1.5 overflow-hidden p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
-                    style={
-                      imageUrl
-                        ? { backgroundImage: `url(${imageUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
-                        : undefined
-                    }
-                  >
-                    {imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/10" />}
-                    <div className="relative flex w-full items-start justify-between gap-2">
-                      <span className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${imageUrl ? "bg-white/15 text-white backdrop-blur-sm" : tint}`}>
+                  <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                    <div className="flex w-full items-start justify-between gap-2">
+                      <span className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${tint}`}>
                         <Icon className="size-4" />
                       </span>
                       {count === 0 && <Badge variant="outline" className="shrink-0 text-[10px]">Coming soon</Badge>}
                     </div>
-                    <h3 className={`lang-ne relative line-clamp-2 font-headline text-sm font-semibold sm:text-base ${imageUrl ? "text-white" : ""}`}>{t.ne}</h3>
-                    <p className={`relative line-clamp-1 text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{t.en}</p>
+                    <h3 className="lang-ne line-clamp-2 font-headline text-sm font-semibold sm:text-base">{t.ne}</h3>
+                    <p className="line-clamp-1 text-xs text-muted-foreground">{t.en}</p>
                     {count > 0 && (
-                      <p className={`relative text-xs ${imageUrl ? "text-white/80" : "text-muted-foreground"}`}>{count} set{count === 1 ? "" : "s"}</p>
+                      <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>
                     )}
                   </Card>
                 </Link>
