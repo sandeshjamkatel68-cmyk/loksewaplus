@@ -47,21 +47,35 @@ function useInView<T extends HTMLElement>() {
   return { ref, inView };
 }
 
-/** Mountain triangle marker with a snow cap — reads as "peak" at a glance, unlike a plain dot. */
-function PeakGlyph({ x, y, scale, active }: { x: number; y: number; scale: number; active: boolean }) {
-  const s = (active ? 7.5 : 6) * scale;
-  const h = s * 1.1;
+/**
+ * A small layered range (a taller center peak flanked by two lower shoulders)
+ * with shaded rock faces and a snow cap — reads as "mountain" rather than a
+ * flat single triangle, and gently bobs so the peaks layer doesn't feel like
+ * a static list of dots pinned to blank space.
+ */
+function PeakGlyph({ x, y, scale, active, delay }: { x: number; y: number; scale: number; active: boolean; delay: number }) {
+  const s = (active ? 8 : 6.4) * scale;
+  const h = s * 1.15;
+
   return (
-    <g>
+    <g
+      className="peak-glyph"
+      style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${delay}ms` }}
+      filter="url(#peak-shadow)"
+    >
+      {/* Shoulders — set back and lower, suggest a range rather than one summit */}
+      <path d={`M ${x - s * 1.6} ${y + h * 0.32} L ${x - s * 0.55} ${y - h * 0.5} L ${x + s * 0.15} ${y + h * 0.32} Z`} fill="#8a7866" opacity={0.7} />
+      <path d={`M ${x + s * 1.6} ${y + h * 0.32} L ${x + s * 0.55} ${y - h * 0.55} L ${x - s * 0.15} ${y + h * 0.32} Z`} fill="#7c6a58" opacity={0.7} />
+
+      {/* Main peak: dark shaded face + lit face */}
+      <path d={`M ${x} ${y - h} L ${x - s} ${y + h * 0.32} L ${x} ${y + h * 0.32} Z`} fill="#5c4c3d" />
+      <path d={`M ${x} ${y - h} L ${x + s} ${y + h * 0.32} L ${x} ${y + h * 0.32} Z`} fill="#8a725c" />
+
+      {/* Snow cap */}
       <path
-        d={`M ${x} ${y - h} L ${x - s} ${y + h * 0.3} L ${x + s} ${y + h * 0.3} Z`}
-        fill="#6b5a4a"
-        stroke="#fff"
-        strokeWidth={0.4 * scale}
-      />
-      <path
-        d={`M ${x} ${y - h} L ${x - s * 0.42} ${y - h * 0.25} L ${x} ${y - h * 0.5} L ${x + s * 0.42} ${y - h * 0.25} Z`}
+        d={`M ${x} ${y - h} L ${x - s * 0.4} ${y - h * 0.28} L ${x - s * 0.12} ${y - h * 0.4} L ${x} ${y - h * 0.55} L ${x + s * 0.12} ${y - h * 0.4} L ${x + s * 0.4} ${y - h * 0.28} Z`}
         fill="#fff"
+        className="peak-snow"
       />
     </g>
   );
@@ -179,6 +193,24 @@ export function NepalMap() {
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerUp}
         >
+          <defs>
+            <linearGradient id="nepal-map-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#eaf3fb" />
+              <stop offset="100%" stopColor="#f8fafc" />
+            </linearGradient>
+            <filter id="peak-shadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="0.6" stdDeviation="0.6" floodOpacity="0.25" />
+            </filter>
+          </defs>
+
+          <rect x={VB_X} y={VB_Y} width={VB_W} height={VB_H} fill="url(#nepal-map-sky)" />
+
+          {/* Faint country silhouette, always on — so the Peaks-only layer
+              still reads as "mountains across Nepal" instead of icons
+              floating on blank space when districts are hidden. */}
+          {!showDistricts &&
+            DISTRICT_PATHS.map((d) => <path key={`silhouette-${d.slug}`} d={d.d} fill="#e4ecf3" stroke="none" />)}
+
           {showDistricts &&
             DISTRICT_PATHS.map((d, i) => {
               const fill =
@@ -228,30 +260,39 @@ export function NepalMap() {
             ))}
 
           {showPeaks &&
-            PEAK_MARKERS.map((p) => {
+            PEAK_MARKERS.map((p, i) => {
               const fact = factsBySlug.get(p.slug);
               const active = hoveredSlug === p.slug || selectedSlug === p.slug;
+              const showLabel = active || zoomScale > 1.3;
               return (
                 <g
                   key={p.slug}
-                  className="cursor-pointer"
+                  className="cursor-pointer transition-[opacity,transform] duration-300 ease-out"
+                  style={{
+                    opacity: inView ? 1 : 0,
+                    transformOrigin: `${p.x}px ${p.y}px`,
+                    transform: inView ? "scale(1)" : "scale(0.5)",
+                    transitionDelay: `${i * 25}ms`,
+                  }}
                   onMouseEnter={() => setHoveredSlug(p.slug)}
                   onMouseLeave={() => setHoveredSlug((s) => (s === p.slug ? null : s))}
                   onClick={() => setSelectedSlug(p.slug)}
                 >
-                  <PeakGlyph x={p.x} y={p.y} scale={labelScale} active={active} />
-                  <text
-                    x={p.x}
-                    y={p.y - 9 * labelScale}
-                    textAnchor="middle"
-                    fontSize={2.6 / labelScale + 1.4}
-                    fontWeight={600}
-                    fill="var(--ink)"
-                    className="pointer-events-none select-none"
-                    style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 0.7, strokeLinejoin: "round" }}
-                  >
-                    {language === "ne" ? fact?.name_ne ?? p.nameEn : p.nameEn}
-                  </text>
+                  <PeakGlyph x={p.x} y={p.y} scale={labelScale} active={active} delay={i * 130} />
+                  {showLabel && (
+                    <text
+                      x={p.x}
+                      y={p.y - 9 * labelScale}
+                      textAnchor="middle"
+                      fontSize={2.6 / labelScale + 1.4}
+                      fontWeight={600}
+                      fill="var(--ink)"
+                      className="pointer-events-none select-none"
+                      style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 0.7, strokeLinejoin: "round" }}
+                    >
+                      {language === "ne" ? fact?.name_ne ?? p.nameEn : p.nameEn}
+                    </text>
+                  )}
                 </g>
               );
             })}

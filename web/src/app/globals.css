@@ -259,6 +259,32 @@ h3,
   animation-fill-mode: forwards;
 }
 
+@keyframes peak-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.2px);
+  }
+}
+
+.peak-glyph {
+  animation: peak-bob 4.5s ease-in-out infinite;
+}
+
+@keyframes peak-glint {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.peak-snow {
+  animation: peak-glint 3.2s ease-in-out infinite;
+}
+
 * {
   border-color: var(--border);
 }

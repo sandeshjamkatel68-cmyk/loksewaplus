@@ -55,8 +55,12 @@ const DISTRICT_PATHS = simplifiedGeo.features.map((f) => {
 
 DISTRICT_PATHS.sort((a, b) => a.nameEn.localeCompare(b.nameEn));
 
-// Nepal's 8 eight-thousanders — [lat, lon], reprojected into the same SVG space.
+// Nepal's major Himalayan peaks — [lat, lon], reprojected into the same SVG
+// space as the districts. The 8 eight-thousanders plus the next tier of
+// well-known named peaks across every range from far-west to far-east, so
+// the "Peaks" layer reads as the whole Himalaya, not just the tallest 8.
 const PEAKS_RAW = [
+  // Eight-thousanders
   { slug: "everest", nameEn: "Mount Everest", lat: 27.9881, lon: 86.925, elevationM: 8849 },
   { slug: "kanchenjunga", nameEn: "Kanchenjunga", lat: 27.7025, lon: 88.1475, elevationM: 8586 },
   { slug: "lhotse", nameEn: "Lhotse", lat: 27.9617, lon: 86.9333, elevationM: 8516 },
@@ -65,6 +69,43 @@ const PEAKS_RAW = [
   { slug: "dhaulagiri", nameEn: "Dhaulagiri", lat: 28.6967, lon: 83.4931, elevationM: 8167 },
   { slug: "manaslu", nameEn: "Manaslu", lat: 28.5497, lon: 84.5597, elevationM: 8163 },
   { slug: "annapurna", nameEn: "Annapurna I", lat: 28.596, lon: 83.8203, elevationM: 8091 },
+  // Far west (Api-Saipal / Kanjiroba Himal)
+  { slug: "api", nameEn: "Api", lat: 30.0128, lon: 80.9375, elevationM: 7132 },
+  { slug: "saipal", nameEn: "Saipal", lat: 29.9411, lon: 81.2417, elevationM: 7031 },
+  { slug: "kanjiroba", nameEn: "Kanjiroba", lat: 29.3667, lon: 82.5833, elevationM: 6883 },
+  // Dhaulagiri massif neighbours
+  { slug: "churen-himal", nameEn: "Churen Himal", lat: 28.9078, lon: 83.1461, elevationM: 7371 },
+  { slug: "putha-hiunchuli", nameEn: "Putha Hiunchuli", lat: 28.9236, lon: 83.1656, elevationM: 7246 },
+  // Annapurna massif
+  { slug: "annapurna-2", nameEn: "Annapurna II", lat: 28.5333, lon: 84.1225, elevationM: 7937 },
+  { slug: "annapurna-3", nameEn: "Annapurna III", lat: 28.5883, lon: 83.9736, elevationM: 7555 },
+  { slug: "annapurna-4", nameEn: "Annapurna IV", lat: 28.5722, lon: 83.9917, elevationM: 7525 },
+  { slug: "annapurna-south", nameEn: "Annapurna South", lat: 28.5342, lon: 83.8197, elevationM: 7219 },
+  { slug: "machapuchare", nameEn: "Machapuchare", lat: 28.4981, lon: 83.9469, elevationM: 6993 },
+  { slug: "nilgiri", nameEn: "Nilgiri", lat: 28.7167, lon: 83.8, elevationM: 7061 },
+  { slug: "tilicho", nameEn: "Tilicho Peak", lat: 28.6667, lon: 83.7833, elevationM: 7134 },
+  { slug: "tukuche", nameEn: "Tukuche Peak", lat: 28.7, lon: 83.6167, elevationM: 6920 },
+  { slug: "himlung", nameEn: "Himlung Himal", lat: 28.65, lon: 84.35, elevationM: 7126 },
+  { slug: "kang-guru", nameEn: "Kang Guru", lat: 28.6667, lon: 84.35, elevationM: 6981 },
+  // Manaslu / Ganesh region
+  { slug: "himalchuli", nameEn: "Himalchuli", lat: 28.4406, lon: 84.635, elevationM: 7893 },
+  { slug: "ngadi-chuli", nameEn: "Ngadi Chuli", lat: 28.4964, lon: 84.6167, elevationM: 7871 },
+  { slug: "ganesh-himal", nameEn: "Ganesh Himal", lat: 28.3833, lon: 85.1333, elevationM: 7422 },
+  // Langtang / Rolwaling
+  { slug: "langtang-lirung", nameEn: "Langtang Lirung", lat: 28.2597, lon: 85.6947, elevationM: 7227 },
+  { slug: "dorje-lakpa", nameEn: "Dorje Lakpa", lat: 28.1667, lon: 85.8333, elevationM: 6966 },
+  { slug: "gaurishankar", nameEn: "Gaurishankar", lat: 27.9214, lon: 86.3439, elevationM: 7181 },
+  { slug: "numbur", nameEn: "Numbur", lat: 27.8167, lon: 86.3333, elevationM: 6959 },
+  // Khumbu
+  { slug: "nuptse", nameEn: "Nuptse", lat: 27.9614, lon: 86.8825, elevationM: 7861 },
+  { slug: "gyachung-kang", nameEn: "Gyachung Kang", lat: 27.9611, lon: 86.7469, elevationM: 7952 },
+  { slug: "pumori", nameEn: "Pumori", lat: 27.9581, lon: 86.8386, elevationM: 7161 },
+  { slug: "ama-dablam", nameEn: "Ama Dablam", lat: 27.8617, lon: 86.8617, elevationM: 6812 },
+  { slug: "cholatse", nameEn: "Cholatse", lat: 27.9139, lon: 86.7267, elevationM: 6440 },
+  // Makalu-Barun / far east
+  { slug: "baruntse", nameEn: "Baruntse", lat: 27.8564, lon: 86.9536, elevationM: 7129 },
+  { slug: "chamlang", nameEn: "Chamlang", lat: 27.8481, lon: 87.1131, elevationM: 7319 },
+  { slug: "jannu", nameEn: "Jannu", lat: 27.7139, lon: 88.0489, elevationM: 7710 },
 ];
 
 const PEAK_MARKERS = PEAKS_RAW.map((p) => {

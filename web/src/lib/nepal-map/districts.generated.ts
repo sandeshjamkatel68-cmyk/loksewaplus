@@ -849,5 +849,215 @@ export const PEAK_MARKERS: PeakMarker[] = [
     "elevationM": 8091,
     "x": 369.38,
     "y": 231.14
+  },
+  {
+    "slug": "api",
+    "nameEn": "Api",
+    "elevationM": 7132,
+    "x": 86.19,
+    "y": 71.53
+  },
+  {
+    "slug": "saipal",
+    "nameEn": "Saipal",
+    "elevationM": 7031,
+    "x": 116.07,
+    "y": 79.67
+  },
+  {
+    "slug": "kanjiroba",
+    "nameEn": "Kanjiroba",
+    "elevationM": 6883,
+    "x": 247.86,
+    "y": 144.6
+  },
+  {
+    "slug": "churen-himal",
+    "nameEn": "Churen Himal",
+    "elevationM": 7371,
+    "x": 303.15,
+    "y": 196.21
+  },
+  {
+    "slug": "putha-hiunchuli",
+    "nameEn": "Putha Hiunchuli",
+    "elevationM": 7246,
+    "x": 305.06,
+    "y": 194.43
+  },
+  {
+    "slug": "annapurna-2",
+    "nameEn": "Annapurna II",
+    "elevationM": 7937,
+    "x": 399.06,
+    "y": 238.16
+  },
+  {
+    "slug": "annapurna-3",
+    "nameEn": "Annapurna III",
+    "elevationM": 7555,
+    "x": 384.44,
+    "y": 232.01
+  },
+  {
+    "slug": "annapurna-4",
+    "nameEn": "Annapurna IV",
+    "elevationM": 7525,
+    "x": 386.22,
+    "y": 233.81
+  },
+  {
+    "slug": "annapurna-south",
+    "nameEn": "Annapurna South",
+    "elevationM": 7219,
+    "x": 369.32,
+    "y": 238.06
+  },
+  {
+    "slug": "machapuchare",
+    "nameEn": "Machapuchare",
+    "elevationM": 6993,
+    "x": 381.81,
+    "y": 242.09
+  },
+  {
+    "slug": "nilgiri",
+    "nameEn": "Nilgiri",
+    "elevationM": 7061,
+    "x": 367.38,
+    "y": 217.63
+  },
+  {
+    "slug": "tilicho",
+    "nameEn": "Tilicho Peak",
+    "elevationM": 7134,
+    "x": 365.74,
+    "y": 223.23
+  },
+  {
+    "slug": "tukuche",
+    "nameEn": "Tukuche Peak",
+    "elevationM": 6920,
+    "x": 349.38,
+    "y": 219.5
+  },
+  {
+    "slug": "himlung",
+    "nameEn": "Himlung Himal",
+    "elevationM": 7126,
+    "x": 421.41,
+    "y": 225.1
+  },
+  {
+    "slug": "kang-guru",
+    "nameEn": "Kang Guru",
+    "elevationM": 6981,
+    "x": 421.41,
+    "y": 223.23
+  },
+  {
+    "slug": "himalchuli",
+    "nameEn": "Himalchuli",
+    "elevationM": 7893,
+    "x": 449.41,
+    "y": 248.52
+  },
+  {
+    "slug": "ngadi-chuli",
+    "nameEn": "Ngadi Chuli",
+    "elevationM": 7871,
+    "x": 447.61,
+    "y": 242.28
+  },
+  {
+    "slug": "ganesh-himal",
+    "nameEn": "Ganesh Himal",
+    "elevationM": 7422,
+    "x": 498.36,
+    "y": 254.92
+  },
+  {
+    "slug": "langtang-lirung",
+    "nameEn": "Langtang Lirung",
+    "elevationM": 7227,
+    "x": 553.51,
+    "y": 268.71
+  },
+  {
+    "slug": "dorje-lakpa",
+    "nameEn": "Dorje Lakpa",
+    "elevationM": 6966,
+    "x": 567.13,
+    "y": 279.08
+  },
+  {
+    "slug": "gaurishankar",
+    "nameEn": "Gaurishankar",
+    "elevationM": 7181,
+    "x": 617.28,
+    "y": 306.38
+  },
+  {
+    "slug": "numbur",
+    "nameEn": "Numbur",
+    "elevationM": 6959,
+    "x": 616.24,
+    "y": 318.02
+  },
+  {
+    "slug": "nuptse",
+    "nameEn": "Nuptse",
+    "elevationM": 7861,
+    "x": 670.19,
+    "y": 301.93
+  },
+  {
+    "slug": "gyachung-kang",
+    "nameEn": "Gyachung Kang",
+    "elevationM": 7952,
+    "x": 656.87,
+    "y": 301.97
+  },
+  {
+    "slug": "pumori",
+    "nameEn": "Pumori",
+    "elevationM": 7161,
+    "x": 665.88,
+    "y": 302.3
+  },
+  {
+    "slug": "ama-dablam",
+    "nameEn": "Ama Dablam",
+    "elevationM": 6812,
+    "x": 668.15,
+    "y": 313.02
+  },
+  {
+    "slug": "cholatse",
+    "nameEn": "Cholatse",
+    "elevationM": 6440,
+    "x": 654.89,
+    "y": 307.21
+  },
+  {
+    "slug": "baruntse",
+    "nameEn": "Baruntse",
+    "elevationM": 7129,
+    "x": 677.18,
+    "y": 313.61
+  },
+  {
+    "slug": "chamlang",
+    "nameEn": "Chamlang",
+    "elevationM": 7319,
+    "x": 692.85,
+    "y": 314.53
+  },
+  {
+    "slug": "jannu",
+    "nameEn": "Jannu",
+    "elevationM": 7710,
+    "x": 784.77,
+    "y": 329.43
   }
 ];
