@@ -93,6 +93,12 @@ export function NepalMap() {
   const [viewBox, setViewBox] = useState({ x: VB_X, y: VB_Y, w: VB_W, h: VB_H });
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragState = useRef<{ x: number; y: number; vb: typeof viewBox } | null>(null);
+  // Active touch points by pointer id, plus a snapshot taken the moment a
+  // second finger lands — pinch-to-zoom needs both the starting distance
+  // between fingers (to derive the zoom factor) and the starting viewBox
+  // (so the map point under the fingers' midpoint stays there as it scales).
+  const activePointers = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchState = useRef<{ dist: number; vb: typeof viewBox } | null>(null);
   const zoomScale = VB_W / viewBox.w;
 
   function zoomBy(factor: number, cx = viewBox.x + viewBox.w / 2, cy = viewBox.y + viewBox.h / 2) {
@@ -119,21 +125,62 @@ export function NepalMap() {
     zoomBy(e.deltaY < 0 ? 1.25 : 0.8, px, py);
   }
 
+  function pointerDistance() {
+    const pts = [...activePointers.current.values()];
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  }
+
   function handlePointerDown(e: PointerEvent<SVGSVGElement>) {
     (e.target as Element).setPointerCapture(e.pointerId);
-    dragState.current = { x: e.clientX, y: e.clientY, vb: viewBox };
+    activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.current.size >= 2) {
+      dragState.current = null;
+      pinchState.current = { dist: pointerDistance(), vb: viewBox };
+    } else {
+      dragState.current = { x: e.clientX, y: e.clientY, vb: viewBox };
+    }
   }
   function handlePointerMove(e: PointerEvent<SVGSVGElement>) {
-    if (!dragState.current) return;
+    if (activePointers.current.has(e.pointerId)) {
+      activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
     const svg = svgRef.current;
     if (!svg) return;
     const rect = svg.getBoundingClientRect();
+
+    if (activePointers.current.size >= 2 && pinchState.current) {
+      const pts = [...activePointers.current.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const { vb, dist: startDist } = pinchState.current;
+      const factor = startDist > 0 ? dist / startDist : 1;
+      const newW = Math.min(VB_W, Math.max(VB_W / 8, vb.w / factor));
+      const newH = (newW / vb.w) * vb.h;
+      // Anchor: the map point under the fingers' midpoint when the pinch
+      // started, expressed in the pre-pinch viewBox, stays under the
+      // fingers' current midpoint as the map scales.
+      const anchorX = vb.x + ((midX - rect.left) / rect.width) * vb.w;
+      const anchorY = vb.y + ((midY - rect.top) / rect.height) * vb.h;
+      const relX = (anchorX - vb.x) / vb.w;
+      const relY = (anchorY - vb.y) / vb.h;
+      setViewBox({ x: anchorX - relX * newW, y: anchorY - relY * newH, w: newW, h: newH });
+      return;
+    }
+
+    if (!dragState.current) return;
     const dx = ((e.clientX - dragState.current.x) / rect.width) * dragState.current.vb.w;
     const dy = ((e.clientY - dragState.current.y) / rect.height) * dragState.current.vb.h;
     setViewBox({ ...dragState.current.vb, x: dragState.current.vb.x - dx, y: dragState.current.vb.y - dy });
   }
-  function handlePointerUp() {
-    dragState.current = null;
+  function handlePointerUp(e: PointerEvent<SVGSVGElement>) {
+    activePointers.current.delete(e.pointerId);
+    pinchState.current = null;
+    dragState.current =
+      activePointers.current.size === 1
+        ? { x: [...activePointers.current.values()][0].x, y: [...activePointers.current.values()][0].y, vb: viewBox }
+        : null;
   }
 
   const factsBySlug = useMemo(() => {
@@ -144,6 +191,11 @@ export function NepalMap() {
 
   const hoveredFact = hoveredSlug ? factsBySlug.get(hoveredSlug) : undefined;
   const hoveredDistrict = hoveredSlug ? DISTRICT_PATHS.find((d) => d.slug === hoveredSlug) : undefined;
+  const hoveredPeak = hoveredSlug ? PEAK_MARKERS.find((p) => p.slug === hoveredSlug) : undefined;
+  // Anchor point for the hover card — a district's centroid, or a peak's
+  // own marker position, so hovering a peak (not just clicking it) also
+  // surfaces its facts on desktop, same as districts already do.
+  const hoveredPoint = hoveredDistrict?.centroid ?? (hoveredPeak ? ([hoveredPeak.x, hoveredPeak.y] as const) : undefined);
   const selectedFact = selectedSlug ? factsBySlug.get(selectedSlug) : undefined;
 
   const showDistricts = layer === "districts" || layer === "both";
@@ -191,6 +243,7 @@ export function NepalMap() {
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           onPointerLeave={handlePointerUp}
         >
           <defs>
@@ -278,6 +331,11 @@ export function NepalMap() {
                   onMouseLeave={() => setHoveredSlug((s) => (s === p.slug ? null : s))}
                   onClick={() => setSelectedSlug(p.slug)}
                 >
+                  {/* Invisible, generously-sized hit area — the drawn glyph
+                      is thin and hard to land a finger on precisely once
+                      zoomed out on a phone screen. */}
+                  <circle cx={p.x} cy={p.y} r={9 * labelScale} fill="transparent" />
+                  {active && <circle cx={p.x} cy={p.y} r={7 * labelScale} fill="var(--secondary)" opacity={0.18} className="peak-halo" />}
                   <PeakGlyph x={p.x} y={p.y} scale={labelScale} active={active} delay={i * 130} />
                   {showLabel && (
                     <text
@@ -298,9 +356,9 @@ export function NepalMap() {
             })}
         </svg>
 
-        {hoveredFact && hoveredDistrict && (() => {
-          const leftPct = ((hoveredDistrict.centroid[0] - viewBox.x) / viewBox.w) * 100;
-          const topPct = ((hoveredDistrict.centroid[1] - viewBox.y) / viewBox.h) * 100;
+        {hoveredFact && hoveredPoint && (() => {
+          const leftPct = ((hoveredPoint[0] - viewBox.x) / viewBox.w) * 100;
+          const topPct = ((hoveredPoint[1] - viewBox.y) / viewBox.h) * 100;
           // Centering the card on the point overflows the container near
           // the edges (a district like Kanchanpur sits close to the west
           // edge) — clamp the anchor point itself instead of the card, so

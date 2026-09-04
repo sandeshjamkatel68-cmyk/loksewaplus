@@ -285,6 +285,23 @@ h3,
   animation: peak-glint 3.2s ease-in-out infinite;
 }
 
+@keyframes peak-halo {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.1;
+  }
+}
+
+.peak-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: peak-halo 1.8s ease-in-out infinite;
+}
+
 * {
   border-color: var(--border);
 }
