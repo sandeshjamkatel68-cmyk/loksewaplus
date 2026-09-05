@@ -13,6 +13,7 @@ import {
   Library,
   Map,
   FileStack,
+  Newspaper,
 } from "lucide-react";
 
 export type NavItem = {
@@ -31,6 +32,7 @@ export const primaryNav: NavItem[] = [
 ];
 
 export const secondaryNav: NavItem[] = [
+  { href: "/app/exams/gorkhapatra-mcq-2083", labelKey: "nav.gorkhapatraMcq", labelEn: "Gorkhapatra MCQ", icon: Newspaper },
   { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Rooms", icon: Radio },
   { href: "/app/nepal-map", labelKey: "nav.nepalMap", labelEn: "Nepal Map", icon: Map },
   { href: "/app/past-papers", labelKey: "nav.pastPapers", labelEn: "Past Papers", icon: FileStack },

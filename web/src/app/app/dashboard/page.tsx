@@ -12,6 +12,7 @@ import {
   HelpCircle,
   Loader2,
   Map,
+  Newspaper,
   Radio,
   Target,
   Trophy,
@@ -232,6 +233,22 @@ export default function DashboardPage() {
 
       <div className="space-y-8">
         <DateConverterCard />
+
+        {/* Gorkhapatra MCQ 2083 — direct shortcut to the exam category */}
+        <Card className="p-5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+              <Newspaper className="size-4.5" />
+            </span>
+            <p className="text-sm font-semibold">Gorkhapatra MCQ 2083</p>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Real Wednesday GK Q&amp;A from Gorkhapatra, organized by month — practice the whole year&apos;s worth.
+          </p>
+          <Button asChild className="mt-4 w-full">
+            <Link href="/app/exams/gorkhapatra-mcq-2083">Start Prep</Link>
+          </Button>
+        </Card>
 
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">
