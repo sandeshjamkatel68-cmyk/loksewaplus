@@ -60,12 +60,7 @@ export default function ExamsPage() {
                 </span>
               </div>
               <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                <h3 className="font-headline text-xl font-bold text-foreground">
-                  {language === "ne" ? cat.name_ne : cat.name_en}
-                </h3>
-                <p className={`text-sm font-medium text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
-                  {language === "ne" ? cat.name_en : cat.name_ne}
-                </p>
+                <h3 className="font-headline text-xl font-bold text-foreground">{cat.name_en}</h3>
               </div>
               <div className="mt-auto flex items-center justify-center border-t border-border pt-3">
                 <Button asChild size="sm" className="w-full">
