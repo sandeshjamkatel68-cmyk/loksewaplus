@@ -118,7 +118,7 @@ export default function SubjectSelectionPage({
                 <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
                   <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                     {count === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
-                    <h3 className="font-headline line-clamp-4 text-sm font-bold sm:text-base">
+                    <h3 className="font-headline line-clamp-4 text-lg font-extrabold sm:text-xl">
                       {subject.name_en}
                     </h3>
                     {count > 0 && <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>}
