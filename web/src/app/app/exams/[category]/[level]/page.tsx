@@ -121,6 +121,7 @@ export default function SubjectSelectionPage({
                     <h3 className="font-headline line-clamp-4 text-lg font-extrabold sm:text-xl">
                       {subject.name_en}
                     </h3>
+                    <p className="lang-ne line-clamp-2 text-xs text-muted-foreground">{subject.name_ne}</p>
                     {count > 0 && <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>}
                   </Card>
                 </Link>

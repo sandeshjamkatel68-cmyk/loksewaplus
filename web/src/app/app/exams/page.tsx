@@ -61,6 +61,7 @@ export default function ExamsPage() {
               </div>
               <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
                 <h3 className="font-headline text-xl font-bold text-foreground">{cat.name_en}</h3>
+                <p className="lang-ne text-sm font-medium text-muted-foreground">{cat.name_ne}</p>
               </div>
               <div className="mt-auto flex items-center justify-center border-t border-border pt-3">
                 <Button asChild size="sm" className="w-full">
