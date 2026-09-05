@@ -174,6 +174,7 @@ export default function DashboardPage() {
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map, tint: "bg-flag/10 text-flag" },
             { href: "/app/past-papers", label: "Past Papers", icon: FileStack, tint: "bg-secondary/10 text-secondary" },
+            { href: "/app/exams/gorkhapatra-mcq-2083", label: "Gorkhapatra MCQ", icon: Newspaper, tint: "bg-correct/10 text-correct" },
           ].map(({ href, label, icon: Icon, tint }) => (
             <Link key={href} href={href}>
               <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
@@ -233,22 +234,6 @@ export default function DashboardPage() {
 
       <div className="space-y-8">
         <DateConverterCard />
-
-        {/* Gorkhapatra MCQ 2083 — direct shortcut to the exam category */}
-        <Card className="p-5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary">
-              <Newspaper className="size-4.5" />
-            </span>
-            <p className="text-sm font-semibold">Gorkhapatra MCQ 2083</p>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Real Wednesday GK Q&amp;A from Gorkhapatra, organized by month — practice the whole year&apos;s worth.
-          </p>
-          <Button asChild className="mt-4 w-full">
-            <Link href="/app/exams/gorkhapatra-mcq-2083">Start Prep</Link>
-          </Button>
-        </Card>
 
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">
