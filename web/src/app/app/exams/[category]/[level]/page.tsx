@@ -116,18 +116,11 @@ export default function SubjectSelectionPage({
               const count = subjectSetCounts?.get(subject.id) ?? 0;
               return (
                 <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
-                  {/* This is real Loksewa syllabus text (chapter names straight
-                      from the official document), not a UI label to translate —
-                      Nepali stays primary/large here regardless of the site's
-                      EN/NE toggle, the same way Gorkhapatra's column names do. */}
                   <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                     {count === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
-                    <h3 className="lang-ne font-headline line-clamp-4 text-sm font-semibold sm:text-base">
-                      {subject.name_ne}
-                    </h3>
-                    <p className="line-clamp-2 text-xs text-muted-foreground">
+                    <h3 className="font-headline line-clamp-4 text-sm font-bold sm:text-base">
                       {subject.name_en}
-                    </p>
+                    </h3>
                     {count > 0 && <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>}
                   </Card>
                 </Link>
