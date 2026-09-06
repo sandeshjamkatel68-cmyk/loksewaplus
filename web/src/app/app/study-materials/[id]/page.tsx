@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Download, Loader2, Lock } from "lucide-react";
+import { ChevronLeft, Download, Loader2, Lock, Printer } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -102,11 +102,14 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
       <div className="flex flex-wrap items-center gap-3">
         {material.access === "free" ? (
           material.source_url ? (
-            // Real uploaded file — a proper download, not the client-side
-            // jsPDF export (which can't render Devanagari at all).
+            // Opens the real uploaded PDF (correct Devanagari rendering,
+            // unlike the client-side jsPDF export below) in the browser's
+            // own PDF viewer, which has a Print button built in — this
+            // link intentionally isn't a forced <a download> so it opens
+            // as a page to print rather than an immediate file save.
             <Button asChild className="ml-auto">
               <a href={material.source_url} target="_blank" rel="noopener noreferrer">
-                <Download className="size-4" /> Download full PDF
+                <Printer className="size-4" /> Print full PDF
               </a>
             </Button>
           ) : (
