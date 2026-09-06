@@ -174,7 +174,7 @@ export default function DashboardPage() {
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map, tint: "bg-flag/10 text-flag" },
             { href: "/app/past-papers", label: "Past Papers", icon: FileStack, tint: "bg-secondary/10 text-secondary" },
-            { href: "/app/exams/gorkhapatra-mcq-2083", label: "Gorkhapatra MCQ", icon: Newspaper, tint: "bg-correct/10 text-correct" },
+            { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper, tint: "bg-correct/10 text-correct" },
           ].map(({ href, label, icon: Icon, tint }) => (
             <Link key={href} href={href}>
               <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
