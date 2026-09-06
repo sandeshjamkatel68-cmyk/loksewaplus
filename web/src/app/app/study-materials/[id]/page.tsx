@@ -2,7 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Download, ExternalLink, Loader2, Lock } from "lucide-react";
+import { ChevronLeft, Download, Loader2, Lock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,12 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
   const title = language === "ne" ? material.title_ne : material.title_en;
   const content = language === "ne" ? material.content_ne : material.content_en;
 
+  // Lines written as "उत्तर: ..." / "Answer: ..." (the Q&A study-material
+  // convention) get their answer highlighted — everything else renders as
+  // plain text, same as before.
+  const ANSWER_LINE = /^((?:उत्तर|Answer)\s*:\s*)(.+)$/;
+  const contentLines = (content || "").split("\n");
+
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-center justify-between gap-2">
@@ -68,31 +74,46 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
         </h1>
       </div>
 
-      <Card className="p-5">
-        <p
-          className={cn("select-none whitespace-pre-line text-sm leading-relaxed", language === "ne" && "lang-ne")}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          {content || "No content yet."}
-        </p>
+      <Card
+        className={cn("select-none p-5 text-sm leading-relaxed", language === "ne" && "lang-ne")}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        {content ? (
+          contentLines.map((line, i) => {
+            const match = ANSWER_LINE.exec(line);
+            return (
+              <p key={i} className="whitespace-pre-line">
+                {match ? (
+                  <>
+                    {match[1]}
+                    <mark className="rounded bg-flag/60 px-1.5 py-0.5 font-semibold text-ink">{match[2]}</mark>
+                  </>
+                ) : (
+                  line || " "
+                )}
+              </p>
+            );
+          })
+        ) : (
+          "No content yet."
+        )}
       </Card>
 
       <div className="flex flex-wrap items-center gap-3">
-        {material.source_url && (
-          <a
-            href={material.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-secondary"
-          >
-            Source <ExternalLink className="size-3.5" />
-          </a>
-        )}
-
         {material.access === "free" ? (
-          <Button variant="outlined" size="sm" className="ml-auto" onClick={() => exportStudyMaterialPdf(title, content)}>
-            <Download className="size-4" /> Export PDF
-          </Button>
+          material.source_url ? (
+            // Real uploaded file — a proper download, not the client-side
+            // jsPDF export (which can't render Devanagari at all).
+            <Button asChild className="ml-auto">
+              <a href={material.source_url} target="_blank" rel="noopener noreferrer">
+                <Download className="size-4" /> Download full PDF
+              </a>
+            </Button>
+          ) : (
+            <Button variant="outlined" size="sm" className="ml-auto" onClick={() => exportStudyMaterialPdf(title, content)}>
+              <Download className="size-4" /> Export PDF
+            </Button>
+          )
         ) : (
           <Button variant="outlined" size="sm" className="ml-auto" disabled title="Premium download is coming soon">
             <Lock className="size-4" /> Premium — download coming soon
