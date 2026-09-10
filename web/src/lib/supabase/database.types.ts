@@ -808,6 +808,22 @@ export type Database = {
       };
     };
     Functions: {
+      list_my_sessions: {
+        Args: Record<string, never>;
+        Returns: {
+          id: string;
+          created_at: string;
+          updated_at: string | null;
+          user_agent: string | null;
+          ip: string | null;
+          aal: string | null;
+          is_current: boolean;
+        }[];
+      };
+      revoke_my_session: {
+        Args: { target_session_id: string };
+        Returns: void;
+      };
       submit_attempt: {
         Args: { p_attempt_id: string };
         Returns: {

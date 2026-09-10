@@ -208,6 +208,7 @@ export default function SettingsPage() {
         </p>
         <Row label="Edit profile" onClick={openEditDialog} />
         <Row label="Change password" onClick={() => { setPwError(null); setPwSuccess(false); setPwOpen(true); }} />
+        <Row label="Linked devices" onClick={() => router.push("/app/settings/devices")} />
         <div className="flex items-center justify-between border-b border-border px-4 py-3.5 last:border-0">
           <span className="text-sm font-medium">Two-factor authentication</span>
           {verifiedFactor ? (
