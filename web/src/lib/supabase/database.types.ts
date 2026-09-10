@@ -735,6 +735,21 @@ export type Database = {
         { key: string; enabled: boolean; rollout_percent: number; description: string | null },
         "key"
       >;
+      qr_login_requests: Table<
+        {
+          id: string;
+          token_hash: string;
+          status: "pending" | "approved" | "denied";
+          created_at: string;
+          expires_at: string;
+          approved_by: string | null;
+          access_token: string | null;
+          refresh_token: string | null;
+          request_ip: string | null;
+          request_user_agent: string | null;
+        },
+        "token_hash" | "expires_at"
+      >;
     };
     Views: {
       question_options_public: {

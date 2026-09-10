@@ -1,7 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-
-const STAFF_ROLES = new Set(["staff", "reviewer", "admin"]);
+import { STAFF_ROLES } from "@/lib/auth/staff-roles";
 
 /**
  * Refreshes the Supabase session cookie on every request so Server

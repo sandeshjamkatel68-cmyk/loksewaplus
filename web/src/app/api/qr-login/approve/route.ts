@@ -1,0 +1,65 @@
+import { createHash } from "crypto";
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+/** Called from the phone, which is already signed in — mints a fresh
+ *  session for that same account and hands it to the waiting laptop. */
+export async function POST(request: Request) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  }
+
+  const { token } = (await request.json()) as { token?: string };
+  if (!token) {
+    return NextResponse.json({ error: "token is required" }, { status: 400 });
+  }
+
+  const admin = createAdminClient();
+  const { data: row } = await admin
+    .from("qr_login_requests")
+    .select("id, status, expires_at")
+    .eq("token_hash", hashToken(token))
+    .maybeSingle();
+
+  if (!row || row.status !== "pending" || new Date(row.expires_at) < new Date()) {
+    return NextResponse.json({ error: "This QR code has expired." }, { status: 410 });
+  }
+
+  // A fresh pair, not the caller's current one — inherits the same AAL
+  // (if the phone did TOTP, the laptop lands signed in at aal2 too).
+  const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+  if (refreshErr || !refreshed.session) {
+    return NextResponse.json({ error: refreshErr?.message ?? "Could not mint a session" }, { status: 500 });
+  }
+
+  const { error: updateErr } = await admin
+    .from("qr_login_requests")
+    .update({
+      status: "approved",
+      approved_by: user.id,
+      access_token: refreshed.session.access_token,
+      refresh_token: refreshed.session.refresh_token,
+    })
+    .eq("id", row.id);
+  if (updateErr) {
+    return NextResponse.json({ error: updateErr.message }, { status: 500 });
+  }
+
+  await admin.from("audit_logs").insert({
+    actor_id: user.id,
+    action: "qr_login_approved",
+    entity_type: "qr_login_requests",
+    entity_id: row.id,
+  });
+
+  return NextResponse.json({ ok: true });
+}
