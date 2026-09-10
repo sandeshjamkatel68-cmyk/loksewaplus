@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { STAFF_ROLES } from "@/lib/auth/staff-roles";
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -16,6 +17,13 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  }
+
+  // QR sign-in exists for admin convenience — restrict it to staff
+  // accounts so it's not an alternate login surface for everyone.
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  if (!profile || !STAFF_ROLES.has(profile.role)) {
+    return NextResponse.json({ error: "QR sign-in is only available for staff accounts." }, { status: 403 });
   }
 
   const { token } = (await request.json()) as { token?: string };

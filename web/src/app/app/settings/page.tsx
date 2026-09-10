@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useChangePassword, useCurrentProfile, useUpdateProfile, useUploadAvatar } from "@/lib/queries/profile";
 import { useMfaFactors, useUnenrollMfa } from "@/lib/queries/mfa";
 import { useTheme, type ThemeChoice } from "@/lib/theme-context";
+import { STAFF_ROLES } from "@/lib/auth/staff-roles";
 import { cn } from "@/lib/utils";
 
 function Row({ label, right, onClick, disabled, disabledHint }: { label: string; right?: React.ReactNode; onClick?: () => void; disabled?: boolean; disabledHint?: string }) {
@@ -208,7 +209,9 @@ export default function SettingsPage() {
         </p>
         <Row label="Edit profile" onClick={openEditDialog} />
         <Row label="Change password" onClick={() => { setPwError(null); setPwSuccess(false); setPwOpen(true); }} />
-        <Row label="Linked devices" onClick={() => router.push("/app/settings/devices")} />
+        {profile?.role && STAFF_ROLES.has(profile.role) && (
+          <Row label="Linked devices" onClick={() => router.push("/app/settings/devices")} />
+        )}
         <div className="flex items-center justify-between border-b border-border px-4 py-3.5 last:border-0">
           <span className="text-sm font-medium">Two-factor authentication</span>
           {verifiedFactor ? (

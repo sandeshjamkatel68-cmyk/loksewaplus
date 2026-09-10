@@ -102,9 +102,16 @@ function SignInForm() {
       <p className="mt-5 text-center text-sm text-muted-foreground">
         Don&apos;t have an account? <Link href="/signup" className="font-semibold text-secondary">Sign up</Link>
       </p>
-      <p className="mt-2 text-center text-sm">
-        <Link href="/qr-login" className="font-semibold text-secondary">Sign in with QR code</Link>
-      </p>
+      {/* QR sign-in is an admin-only convenience — only surfaced when the
+          user got here via the /admin auth redirect, not on a plain
+          student sign-in visit. */}
+      {searchParams.get("redirect")?.startsWith("/admin") && (
+        <p className="mt-2 text-center text-sm">
+          <Link href={`/qr-login?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`} className="font-semibold text-secondary">
+            Sign in with QR code
+          </Link>
+        </p>
+      )}
     </Card>
   );
 }
