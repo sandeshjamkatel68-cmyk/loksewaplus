@@ -7,13 +7,17 @@ import {
   ArrowRight,
   Bookmark,
   ClipboardList,
+  FileLock2,
   FileStack,
   Flame,
+  GraduationCap,
   HelpCircle,
+  Landmark,
   Loader2,
   Map,
   Newspaper,
   Radio,
+  Shield,
   Target,
   Trophy,
   Zap,
@@ -24,6 +28,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { PerformanceChart } from "@/components/dashboard/performance-chart";
 import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { useCategories } from "@/lib/queries/taxonomy";
 import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
@@ -46,10 +51,21 @@ function formatStartsIn(scheduledAt: string): string {
   return `starts in ${hours} hour${hours === 1 ? "" : "s"}`;
 }
 
+// Same lookup as /app/categories, kept in sync there — dashboard quick
+// actions show categories directly instead of a single "Exams" tile
+// that led to an intermediate listing page.
+const CATEGORY_ICONS: Record<string, typeof Shield> = {
+  shield: Shield,
+  "grad-cap": GraduationCap,
+  bank: Landmark,
+  "file-lock": FileLock2,
+};
+
 export default function DashboardPage() {
   const router = useRouter();
   const { t, language } = useT();
   const { profile, isLoading: profileLoading } = useCurrentProfile();
+  const { data: categories } = useCategories();
   const { data: stats } = useDashboardStats();
   const { data: mistakes } = useMistakeBankSummary();
   const startMistakePractice = useStartMistakePractice();
@@ -167,8 +183,20 @@ export default function DashboardPage() {
 
         {/* Quick actions */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {categories?.map((cat) => {
+            const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
+            return (
+              <Link key={cat.id} href={`/app/${cat.slug}`}>
+                <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="text-sm font-medium">{cat.name_en}</span>
+                </Card>
+              </Link>
+            );
+          })}
           {[
-            { href: "/app/categories", label: "Exams", icon: ClipboardList, tint: "bg-secondary/10 text-secondary" },
             { href: "/app/rooms", label: "Rooms", icon: Radio, tint: "bg-secondary/10 text-secondary" },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct" },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
