@@ -186,8 +186,8 @@ export default function DashboardPage() {
           {categories?.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
             return (
-              <Link key={cat.id} href={`/app/${cat.slug}`}>
-                <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
+                <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                   <span className="flex size-12 items-center justify-center rounded-full bg-secondary/10 text-secondary">
                     <Icon className="size-5" />
                   </span>
@@ -204,8 +204,8 @@ export default function DashboardPage() {
             { href: "/app/past-papers", label: "Past Papers", icon: FileStack, tint: "bg-secondary/10 text-secondary" },
             { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper, tint: "bg-correct/10 text-correct" },
           ].map(({ href, label, icon: Icon, tint }) => (
-            <Link key={href} href={href}>
-              <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+            <Link key={href} href={href} className="h-full">
+              <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                 <span className={`flex size-12 items-center justify-center rounded-full ${tint}`}>
                   <Icon className="size-5" />
                 </span>
@@ -214,8 +214,8 @@ export default function DashboardPage() {
             </Link>
           ))}
           {dailyQuiz ? (
-            <Link href={`/app/play/${dailyQuiz.id}`}>
-              <Card className="flex flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
+            <Link href={`/app/play/${dailyQuiz.id}`} className="h-full">
+              <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                 <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag">
                   <HelpCircle className="size-5" />
                 </span>
@@ -224,7 +224,7 @@ export default function DashboardPage() {
             </Link>
           ) : (
             <Card
-              className="flex flex-col items-center justify-center gap-3 p-5 text-center opacity-50"
+              className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center opacity-50"
               title="No daily quiz has been published yet"
             >
               <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag">
