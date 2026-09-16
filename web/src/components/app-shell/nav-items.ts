@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Home,
-  ClipboardList,
   Radio,
   BarChart3,
   User,
@@ -25,7 +24,6 @@ export type NavItem = {
 
 export const primaryNav: NavItem[] = [
   { href: "/app/dashboard", labelKey: "nav.home", labelEn: "Home", icon: Home },
-  { href: "/app/categories", labelKey: "nav.exams", labelEn: "Exams", icon: ClipboardList },
   { href: "/app/study-materials", labelKey: "nav.studyMaterials", labelEn: "Study", icon: Library },
   { href: "/app/leaderboard", labelKey: "nav.rank", labelEn: "Rank", icon: BarChart3 },
   { href: "/app/settings", labelKey: "nav.profile", labelEn: "Profile", icon: User },

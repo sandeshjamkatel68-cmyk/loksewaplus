@@ -16,7 +16,7 @@ export function DesktopSidebar() {
     ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || user?.email || "Student"
     : user?.email ?? "…";
 
-  const items = [...primaryNav.slice(0, 4), ...secondaryNav];
+  const items = [...primaryNav.slice(0, 3), ...secondaryNav];
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-4 py-6 md:flex">
