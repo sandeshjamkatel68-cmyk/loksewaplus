@@ -132,7 +132,7 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
           </Button>
         )}
         <Button asChild variant="outlined" size="lg">
-          <Link href="/app/exams">Back to categories</Link>
+          <Link href="/app/categories">Back to categories</Link>
         </Button>
         <Button asChild variant="secondary" size="lg" className="sm:col-span-2">
           <Link href="/app/dashboard">Go to dashboard</Link>

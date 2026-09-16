@@ -201,7 +201,7 @@ export default function QuizRunnerPage({
           : "This set couldn't be loaded."}
         <div className="mt-4">
           <Button asChild variant="outlined">
-            <Link href="/app/exams">Back to exams</Link>
+            <Link href="/app/categories">Back to exams</Link>
           </Button>
         </div>
       </Card>
@@ -220,7 +220,7 @@ export default function QuizRunnerPage({
         {/* Header */}
         <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-paper sm:px-4 sm:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Link href="/app/exams" className="shrink-0 opacity-80 hover:opacity-100">
+            <Link href="/app/categories" className="shrink-0 opacity-80 hover:opacity-100">
               <X className="size-5" />
             </Link>
             <p className="min-w-0 flex-1 truncate text-sm font-semibold">

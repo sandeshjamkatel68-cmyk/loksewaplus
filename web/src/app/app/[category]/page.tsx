@@ -24,7 +24,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
   // genuinely still have more than one.
   useEffect(() => {
     if (levels && levels.length === 1) {
-      router.replace(`/app/exams/${category}/${levels[0].slug}`);
+      router.replace(`/app/${category}/${levels[0].slug}`);
     }
   }, [levels, category, router]);
 
@@ -39,7 +39,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
   return (
     <div className="space-y-5">
       <div>
-        <BackLink fallbackHref="/app/exams" />
+        <BackLink fallbackHref="/app/categories" />
         {cat && (
           <h1 className="font-headline text-2xl font-semibold sm:text-3xl">
             {language === "ne" ? cat.name_ne : cat.name_en}
@@ -63,7 +63,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
 
       <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {levels?.map((level) => (
-          <Link key={level.id} href={`/app/exams/${category}/${level.slug}`}>
+          <Link key={level.id} href={`/app/${category}/${level.slug}`}>
             <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
               <h3 className="lang-ne font-headline line-clamp-3 text-xl font-semibold">
                 {level.name_ne}

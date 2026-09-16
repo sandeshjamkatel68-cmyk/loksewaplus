@@ -6,7 +6,7 @@ const BASE_URL = "https://www.loksewaplus.com";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Only the truly public, unauthenticated pages — everything under
   // /app and /admin requires a session and isn't meant to be indexed.
-  const staticRoutes = ["", "/exams", "/signin", "/signup", "/forgot", "/terms", "/privacy", "/contact"];
+  const staticRoutes = ["", "/categories", "/signin", "/signup", "/forgot", "/terms", "/privacy", "/contact"];
 
   // Only categories/levels/subjects with at least one published,
   // non-empty set — the same categories_with_content/levels_with_content/
@@ -36,28 +36,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // changed on every crawl, which makes lastmod meaningless noise
   // instead of a real freshness signal.
   const now = new Date();
-  const examRoutes: { route: string; lastModified: Date }[] = [];
+  const examRoutes: { route: string; lastModified: Date; isSubjectPage: boolean }[] = [];
   for (const cat of categories ?? []) {
-    examRoutes.push({ route: `/exams/${cat.slug}`, lastModified: new Date(cat.updated_at) });
+    examRoutes.push({ route: `/${cat.slug}`, lastModified: new Date(cat.updated_at), isSubjectPage: false });
   }
   for (const subject of subjects ?? []) {
     const level = levelById.get(subject.level_id);
     const category = level ? categoryById.get(level.category_id) : undefined;
     if (level && category) {
       examRoutes.push({
-        route: `/exams/${category.slug}/${level.slug}/${subject.slug}`,
+        route: `/${category.slug}/${level.slug}/${subject.slug}`,
         lastModified: new Date(subject.updated_at),
+        isSubjectPage: true,
       });
     }
   }
 
   return [
-    ...staticRoutes.map((route) => ({ route, lastModified: now })),
+    ...staticRoutes.map((route) => ({ route, lastModified: now, isSubjectPage: false })),
     ...examRoutes,
-  ].map(({ route, lastModified }) => ({
+  ].map(({ route, lastModified, isSubjectPage }) => ({
     url: `${BASE_URL}${route}`,
     lastModified,
     changeFrequency: route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1 : route.startsWith("/exams/") && route.split("/").length > 3 ? 0.8 : 0.5,
+    priority: route === "" ? 1 : isSubjectPage ? 0.8 : 0.5,
   }));
 }

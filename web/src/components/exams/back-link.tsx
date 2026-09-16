@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
 /**
- * Every level of /app/exams auto-skips forward via router.replace() when
+ * Every level of the /app/[category] browsing tree auto-skips forward via router.replace() when
  * it has exactly one child (one level, one subject...) — see the
  * `router.replace` calls in the category/level pages. replace() never
  * adds a history entry, so the collapsed intermediate pages never

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Loksewa Exam Categories - Free Practice Questions",
   description:
     "Browse every Loksewa exam category and subject with real practice questions — Kharidar, Nayab Subba, and more, in Nepali and English.",
-  alternates: { canonical: "/exams" },
+  alternates: { canonical: "/categories" },
 };
 
 export const revalidate = 3600;
@@ -125,7 +125,7 @@ export default async function ExamsIndexPage() {
                 {cat.subjects.map((subject) => (
                   <Link
                     key={subject.id}
-                    href={`/exams/${cat.slug}/${subject.levelSlug}/${subject.slug}`}
+                    href={`/${cat.slug}/${subject.levelSlug}/${subject.slug}`}
                     className="flex items-center justify-between rounded-lg border border-border p-4 text-sm font-medium text-secondary hover:underline"
                   >
                     {subject.name_en} practice questions

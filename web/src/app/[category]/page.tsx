@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title,
     description,
-    alternates: { canonical: `/exams/${data.category.slug}` },
+    alternates: { canonical: `/${data.category.slug}` },
     openGraph: { title: `${title} | Loksewa Plus`, description },
   };
 }
@@ -75,7 +75,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Exams", item: "https://www.loksewaplus.com/exams" },
+      { "@type": "ListItem", position: 1, name: "Categories", item: "https://www.loksewaplus.com/categories" },
       { "@type": "ListItem", position: 2, name: category.name_en },
     ],
   };
@@ -97,7 +97,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <nav className="text-sm text-muted-foreground">
-          <Link href="/exams" className="hover:text-ink">Exams</Link> / <span className="text-ink">{category.name_en}</span>
+          <Link href="/categories" className="hover:text-ink">Categories</Link> / <span className="text-ink">{category.name_en}</span>
         </nav>
         <h1 className="mt-3 font-headline text-3xl font-semibold sm:text-4xl">{category.name_en} Practice Questions</h1>
         {category.name_ne && category.name_ne !== category.name_en && (
@@ -107,7 +107,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {subjects.map((subject) => (
-            <Link key={subject.id} href={`/exams/${category.slug}/${subject.levelSlug}/${subject.slug}`}>
+            <Link key={subject.id} href={`/${category.slug}/${subject.levelSlug}/${subject.slug}`}>
               <Card className="flex items-center justify-between p-5 text-sm font-medium text-secondary transition-colors hover:border-ink/30">
                 {subject.name_en} practice questions
                 <ArrowRight className="size-3.5 shrink-0" />

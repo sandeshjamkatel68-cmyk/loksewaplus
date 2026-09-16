@@ -169,7 +169,7 @@ export default function LeaderboardPage() {
                 set and claim an early spot.
               </p>
               <Button asChild size="sm" className="mt-1">
-                <Link href="/app/exams">Start a quiz</Link>
+                <Link href="/app/categories">Start a quiz</Link>
               </Button>
             </Card>
           )}

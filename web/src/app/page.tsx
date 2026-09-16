@@ -96,7 +96,7 @@ export default async function LandingPage() {
                 </Link>
               </Button>
               <Button asChild variant="outlined" size="lg">
-                <Link href="/exams">Browse exam categories</Link>
+                <Link href="/categories">Browse exam categories</Link>
               </Button>
             </div>
             <div className="font-stat mt-8 flex gap-8 text-sm text-slate">
@@ -147,7 +147,7 @@ export default async function LandingPage() {
         <h2 className="text-center font-headline text-3xl font-semibold">Choose your exam</h2>
         <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
           {categories?.map((cat) => (
-            <Link key={cat.id} href={`/exams/${cat.slug}`}>
+            <Link key={cat.id} href={`/${cat.slug}`}>
               <Card className="h-full p-5 transition-colors hover:border-ink/30">
                 <h3 className="font-headline text-lg font-semibold">{cat.name_en}</h3>
                 {cat.name_ne && cat.name_ne !== cat.name_en && <p className="text-sm text-slate">{cat.name_ne}</p>}
@@ -194,7 +194,7 @@ export default async function LandingPage() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Explore</p>
               <ul className="mt-3 space-y-2 text-sm">
-                <li><Link href="/exams" className="text-slate hover:text-ink">Exam categories</Link></li>
+                <li><Link href="/categories" className="text-slate hover:text-ink">Exam categories</Link></li>
                 <li><Link href="/signup" className="text-slate hover:text-ink">Create account</Link></li>
                 <li><Link href="/signin" className="text-slate hover:text-ink">Sign in</Link></li>
               </ul>

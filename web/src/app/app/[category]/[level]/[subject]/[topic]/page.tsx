@@ -25,7 +25,7 @@ export default function TopicSetSelectionPage({
   return (
     <div className="space-y-5">
       <div>
-        <BackLink fallbackHref={`/app/exams/${category}/${level}/${subject}`} />
+        <BackLink fallbackHref={`/app/${category}/${level}/${subject}`} />
         {chain && (
           <>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">

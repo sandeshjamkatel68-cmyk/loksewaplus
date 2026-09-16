@@ -36,7 +36,7 @@ export default function SubjectSelectionPage({
   // does for categories with only one level.
   useEffect(() => {
     if (!IS_PRETEST(category, level) && subjects && subjects.length === 1) {
-      router.replace(`/app/exams/${category}/${level}/${subjects[0].slug}`);
+      router.replace(`/app/${category}/${level}/${subjects[0].slug}`);
     }
   }, [subjects, category, level, router]);
 
@@ -51,7 +51,7 @@ export default function SubjectSelectionPage({
   return (
     <div className="space-y-5">
       <div>
-        <BackLink fallbackHref={`/app/exams/${category}`} />
+        <BackLink fallbackHref={`/app/${category}`} />
         {chain && (
           <>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -66,7 +66,7 @@ export default function SubjectSelectionPage({
 
       {IS_PRETEST(category, level) && (
         <Link
-          href={`/app/exams/${category}/${level}/syllabus`}
+          href={`/app/${category}/${level}/syllabus`}
           className="lang-ne flex items-center gap-2 rounded-lg border border-secondary/30 bg-secondary/5 px-4 py-3 text-sm font-medium text-secondary hover:bg-secondary/10"
         >
           <ListTree className="size-4 shrink-0" /> पूर्ण पाठ्यक्रम हेर्नुहोस् — सबै अध्याय र उपविषय एकैचोटि
@@ -85,7 +85,7 @@ export default function SubjectSelectionPage({
           {PRETEST_SYLLABUS.map((chapter) => {
             const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
             return (
-              <Link key={chapter.slug} href={`/app/exams/${category}/${level}/${chapter.slug}`}>
+              <Link key={chapter.slug} href={`/app/${category}/${level}/${chapter.slug}`}>
                 <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                   <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${tint}`}>
                     <Icon className="size-7" />
@@ -115,7 +115,7 @@ export default function SubjectSelectionPage({
             {subjects?.map((subject) => {
               const count = subjectSetCounts?.get(subject.id) ?? 0;
               return (
-                <Link key={subject.id} href={`/app/exams/${category}/${level}/${subject.slug}`}>
+                <Link key={subject.id} href={`/app/${category}/${level}/${subject.slug}`}>
                   <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                     {count === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
                     <h3 className="font-headline line-clamp-4 text-lg font-extrabold sm:text-xl">

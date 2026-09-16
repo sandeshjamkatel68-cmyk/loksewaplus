@@ -63,7 +63,7 @@ export default function TopicSelectionPage({
   return (
     <div className="space-y-5">
       <div>
-        <BackLink fallbackHref={`/app/exams/${category}/${level}`} />
+        <BackLink fallbackHref={`/app/${category}/${level}`} />
         {chain && (
           <>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -102,7 +102,7 @@ export default function TopicSelectionPage({
       {chain && !chapter && topics && topics.length > 0 && !isFlatSubject && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {topics.map((t) => (
-            <Link key={t.id} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
+            <Link key={t.id} href={`/app/${category}/${level}/${subject}/${t.slug}`}>
               <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                 {t.setCount === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
                 <h3 className="lang-ne line-clamp-2 font-headline text-sm font-semibold sm:text-base">{t.name_ne}</h3>
@@ -120,7 +120,7 @@ export default function TopicSelectionPage({
               chapter lives on the static syllabus page — the cards below
               stay short/square and link there for the exact full text. */}
           <Link
-            href="/app/exams/sangathit-sanstha-pretest/pretest/syllabus"
+            href="/app/sangathit-sanstha-pretest/pretest/syllabus"
             className="lang-ne inline-block text-sm font-medium text-secondary hover:underline"
           >
             यस अध्यायको पूर्ण पाठ्यक्रम हेर्नुहोस् →
@@ -131,7 +131,7 @@ export default function TopicSelectionPage({
               const count = setCounts?.get(t.slug) ?? 0;
               const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
               return (
-                <Link key={i} href={`/app/exams/${category}/${level}/${subject}/${t.slug}`}>
+                <Link key={i} href={`/app/${category}/${level}/${subject}/${t.slug}`}>
                   {/* Real syllabus text, not a UI label — Nepali stays
                       primary/large regardless of the site's EN/NE toggle. */}
                   <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">

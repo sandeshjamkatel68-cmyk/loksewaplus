@@ -62,6 +62,26 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // The /exams and /app/exams path segment was dropped in favor of
+  // routing categories directly off the root (e.g. /loksewa/... instead
+  // of /exams/loksewa/...). These URLs were already indexed and linked
+  // externally, so permanent redirects preserve that instead of 404ing.
+  async redirects() {
+    return [
+      { source: "/exams", destination: "/categories", permanent: true },
+      { source: "/exams/:category", destination: "/:category", permanent: true },
+      { source: "/exams/:category/:level/:subject", destination: "/:category/:level/:subject", permanent: true },
+      { source: "/app/exams", destination: "/app/categories", permanent: true },
+      { source: "/app/exams/:category", destination: "/app/:category", permanent: true },
+      { source: "/app/exams/:category/:level", destination: "/app/:category/:level", permanent: true },
+      { source: "/app/exams/:category/:level/:subject", destination: "/app/:category/:level/:subject", permanent: true },
+      {
+        source: "/app/exams/:category/:level/:subject/:topic",
+        destination: "/app/:category/:level/:subject/:topic",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 // org/project/authToken are only needed to upload source maps for

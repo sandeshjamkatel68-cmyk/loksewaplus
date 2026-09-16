@@ -8,7 +8,7 @@ export default function SyllabusPage() {
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
         <Link
-          href="/app/exams/sangathit-sanstha-pretest/pretest"
+          href="/app/sangathit-sanstha-pretest/pretest"
           className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="size-4" /> Back

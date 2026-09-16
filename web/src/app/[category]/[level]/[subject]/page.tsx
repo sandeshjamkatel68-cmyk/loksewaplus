@@ -90,7 +90,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return {
     title,
     description,
-    alternates: { canonical: `/exams/${category.slug}/${level.slug}/${subject.slug}` },
+    alternates: { canonical: `/${category.slug}/${level.slug}/${subject.slug}` },
     openGraph: { title: `${title} | Loksewa Plus`, description },
   };
 }
@@ -108,8 +108,8 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Exams", item: "https://www.loksewaplus.com/exams" },
-      { "@type": "ListItem", position: 2, name: category.name_en, item: `https://www.loksewaplus.com/exams/${category.slug}` },
+      { "@type": "ListItem", position: 1, name: "Categories", item: "https://www.loksewaplus.com/categories" },
+      { "@type": "ListItem", position: 2, name: category.name_en, item: `https://www.loksewaplus.com/${category.slug}` },
       { "@type": "ListItem", position: 3, name: level.name_en },
       { "@type": "ListItem", position: 4, name: subject.name_en },
     ],
@@ -132,9 +132,9 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
 
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-          <Link href="/exams" className="hover:text-ink">Exams</Link>
+          <Link href="/categories" className="hover:text-ink">Categories</Link>
           <span>/</span>
-          <Link href={`/exams/${category.slug}`} className="hover:text-ink">{category.name_en}</Link>
+          <Link href={`/${category.slug}`} className="hover:text-ink">{category.name_en}</Link>
           <span>/</span>
           <span>{level.name_en}</span>
           <span>/</span>
