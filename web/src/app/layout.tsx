@@ -45,18 +45,21 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal"],
+  display: "swap",
 });
 
 const mukta = Mukta({
   variable: "--font-mukta",
   subsets: ["devanagari", "latin"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 const SITE_URL = "https://www.loksewaplus.com";
