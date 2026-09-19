@@ -37,6 +37,39 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      {/* Move to the next/previous set within this series — sits at the
+          very top so it's the first thing visible, not buried mid-page. */}
+      {prevSet || nextSet ? (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-1.5 shadow-sm">
+          {prevSet ? (
+            <Link
+              href={`/app/play/${prevSet.id}`}
+              className="group flex flex-1 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+            >
+              <ArrowLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+              <span className="truncate">Set {prevSet.setNumber}</span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {nextSet ? (
+            <Link
+              href={`/app/play/${nextSet.id}`}
+              className="group flex flex-1 items-center justify-end gap-1.5 rounded-lg bg-secondary px-3 py-2 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary/90"
+            >
+              <span className="truncate">Set {nextSet.setNumber}</span>
+              <ArrowRight className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          ) : (
+            <span />
+          )}
+        </div>
+      ) : (
+        <p className="rounded-xl border border-dashed border-border py-2.5 text-center text-sm text-muted-foreground">
+          This is the only set in this series — no other sets to move to yet.
+        </p>
+      )}
+
       {/* OMR-style transcript */}
       <Card className="border-2 border-dashed border-ink/30 bg-ink p-6 text-center text-paper sm:p-8">
         <p className="text-xs uppercase tracking-[0.2em] text-paper/60">Official Transcript</p>
@@ -116,34 +149,6 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
               : "You scored below the average for this set."}
           </p>
         </Card>
-      )}
-
-      {/* Move to the next/previous set within this series */}
-      {prevSet || nextSet ? (
-        <div className="flex gap-2">
-          {prevSet ? (
-            <Button asChild variant="outlined" size="lg" className="flex-1 justify-start">
-              <Link href={`/app/play/${prevSet.id}`}>
-                <ArrowLeft className="size-4" /> Set {prevSet.setNumber}
-              </Link>
-            </Button>
-          ) : (
-            <div className="flex-1" />
-          )}
-          {nextSet ? (
-            <Button asChild size="lg" className="flex-1 justify-end">
-              <Link href={`/app/play/${nextSet.id}`}>
-                Set {nextSet.setNumber} <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-          ) : (
-            <div className="flex-1" />
-          )}
-        </div>
-      ) : (
-        <p className="rounded-lg border border-dashed border-border py-3 text-center text-sm text-muted-foreground">
-          This is the only set in this series — no other sets to move to yet.
-        </p>
       )}
 
       {/* Actions */}
