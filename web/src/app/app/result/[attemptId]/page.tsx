@@ -118,8 +118,8 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
         </Card>
       )}
 
-      {/* Move to the next/previous set within this topic */}
-      {(prevSet || nextSet) && (
+      {/* Move to the next/previous set within this series */}
+      {prevSet || nextSet ? (
         <div className="flex gap-2">
           {prevSet ? (
             <Button asChild variant="outlined" size="lg" className="flex-1 justify-start">
@@ -140,6 +140,10 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
             <div className="flex-1" />
           )}
         </div>
+      ) : (
+        <p className="rounded-lg border border-dashed border-border py-3 text-center text-sm text-muted-foreground">
+          This is the only set in this series — no other sets to move to yet.
+        </p>
       )}
 
       {/* Actions */}
