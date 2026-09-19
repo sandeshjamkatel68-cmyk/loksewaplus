@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ListTree } from "lucide-react";
+import { BookOpen, ChevronRight, ListTree } from "lucide-react";
 import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +17,11 @@ import { PRETEST_SYLLABUS } from "@/lib/pretest-syllabus";
 import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
 
 const IS_PRETEST = (category: string, level: string) => category === "sangathit-sanstha-pretest" && level === "pretest";
+
+// Rotates through the app's existing brand accents instead of a
+// fixed color per subject — subjects are admin-authored free text,
+// there's no stable key to map a specific color to.
+const TINTS = ["bg-secondary/10 text-secondary", "bg-flag/10 text-flag", "bg-correct/10 text-correct"];
 
 export default function SubjectSelectionPage({
   params,
@@ -78,7 +83,7 @@ export default function SubjectSelectionPage({
         // All 10 chapters, always, in order — not dependent on the
         // subjects table being complete/correctly named/sorted. See
         // lib/pretest-syllabus.ts for why.
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
           {PRETEST_SYLLABUS.map((chapter) => {
             const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
             return (
@@ -102,18 +107,30 @@ export default function SubjectSelectionPage({
             <Card className="p-5 text-sm text-muted-foreground">No subjects published yet for this level.</Card>
           )}
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {subjects?.map((subject) => {
+          <div className="grid grid-cols-2 gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
+            {subjects?.map((subject, i) => {
               const count = subjectSetCounts?.get(subject.id) ?? 0;
               return (
                 <Link key={subject.id} href={`/app/${category}/${level}/${subject.slug}`}>
-                  <Card className="flex aspect-square h-full flex-col items-center justify-center gap-2 p-4 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                    {count === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
-                    <h3 className="font-headline line-clamp-4 text-lg font-extrabold sm:text-xl">
-                      {subject.name_en}
-                    </h3>
-                    <p className="lang-ne line-clamp-2 text-xs text-muted-foreground">{subject.name_ne}</p>
-                    {count > 0 && <p className="text-xs text-muted-foreground">{count} set{count === 1 ? "" : "s"}</p>}
+                  <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${TINTS[i % TINTS.length]}`}>
+                        <BookOpen className="size-5" />
+                      </span>
+                      {count === 0 && <Badge variant="outline" className="shrink-0 text-[10px]">Coming soon</Badge>}
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-headline line-clamp-2 text-lg font-extrabold sm:text-xl">
+                        {subject.name_en}
+                      </h3>
+                      <p className="lang-ne line-clamp-1 text-sm text-muted-foreground">{subject.name_ne}</p>
+                    </div>
+                    {count > 0 && (
+                      <p className="flex items-center gap-1 text-xs font-medium text-secondary">
+                        {count} set{count === 1 ? "" : "s"}
+                        <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </p>
+                    )}
                   </Card>
                 </Link>
               );

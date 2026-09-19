@@ -2,11 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronRight, Layers } from "lucide-react";
 import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { BackLink } from "@/components/exams/back-link";
 import { useT } from "@/lib/i18n/language-context";
 import { useCategoryBySlug, useLevelsForCategory } from "@/lib/queries/taxonomy";
+
+// Rotates through the app's existing brand accents instead of a
+// fixed color per level — levels are admin-authored free text,
+// there's no stable key to map a specific color to.
+const TINTS = ["bg-secondary/10 text-secondary", "bg-flag/10 text-flag", "bg-correct/10 text-correct"];
 
 export default function LevelSelectionPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = use(params);
@@ -51,16 +57,25 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
         <Card className="p-5 text-sm text-muted-foreground">No levels published yet for this category.</Card>
       )}
 
-      <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {levels?.map((level) => (
+      <div className="grid gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
+        {levels?.map((level, i) => (
           <Link key={level.id} href={`/app/${category}/${level.slug}`}>
-            <Card className="flex h-full min-h-40 flex-col justify-center gap-2 p-5 transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <h3 className="lang-ne font-headline line-clamp-3 text-xl font-semibold">
-                {level.name_ne}
-              </h3>
-              <p className="line-clamp-2 text-sm text-muted-foreground">
-                {level.name_en}
-              </p>
+            <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
+              <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${TINTS[i % TINTS.length]}`}>
+                <Layers className="size-5" />
+              </span>
+              <div className="flex-1">
+                <h3 className="lang-ne font-headline line-clamp-3 text-xl font-semibold">
+                  {level.name_ne}
+                </h3>
+                <p className="line-clamp-2 text-sm text-muted-foreground">
+                  {level.name_en}
+                </p>
+              </div>
+              <span className="flex items-center gap-1 text-xs font-medium text-secondary">
+                Browse subjects
+                <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+              </span>
             </Card>
           </Link>
         ))}

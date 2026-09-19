@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +16,11 @@ import {
 import { findSyllabusChapterBySlug } from "@/lib/pretest-syllabus";
 import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
 import { SetCard } from "@/components/exams/set-card";
+
+// Rotates through the app's existing brand accents instead of a
+// fixed color per topic — topics are admin-authored free text,
+// there's no stable key to map a specific color to.
+const TINTS = ["bg-secondary/10 text-secondary", "bg-flag/10 text-flag", "bg-correct/10 text-correct"];
 
 export default function TopicSelectionPage({
   params,
@@ -93,14 +99,26 @@ export default function TopicSelectionPage({
       )}
 
       {chain && !chapter && topics && topics.length > 0 && !isFlatSubject && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {topics.map((t) => (
+        <div className="grid grid-cols-2 gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
+          {topics.map((t, i) => (
             <Link key={t.id} href={`/app/${category}/${level}/${subject}/${t.slug}`}>
-              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                {t.setCount === 0 && <Badge variant="outline" className="text-[10px]">Coming soon</Badge>}
-                <h3 className="lang-ne line-clamp-2 font-headline text-sm font-semibold sm:text-base">{t.name_ne}</h3>
-                <p className="line-clamp-1 text-xs text-muted-foreground">{t.name_en}</p>
-                {t.setCount > 0 && <p className="text-xs text-muted-foreground">{t.setCount} set{t.setCount === 1 ? "" : "s"}</p>}
+              <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${TINTS[i % TINTS.length]}`}>
+                    <BookOpen className="size-5" />
+                  </span>
+                  {t.setCount === 0 && <Badge variant="outline" className="shrink-0 text-[10px]">Coming soon</Badge>}
+                </div>
+                <div className="flex-1">
+                  <h3 className="lang-ne line-clamp-2 font-headline text-base font-bold sm:text-lg">{t.name_ne}</h3>
+                  <p className="line-clamp-1 text-sm text-muted-foreground">{t.name_en}</p>
+                </div>
+                {t.setCount > 0 && (
+                  <p className="flex items-center gap-1 text-xs font-medium text-secondary">
+                    {t.setCount} set{t.setCount === 1 ? "" : "s"}
+                    <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </p>
+                )}
               </Card>
             </Link>
           ))}
@@ -119,7 +137,7 @@ export default function TopicSelectionPage({
             यस अध्यायको पूर्ण पाठ्यक्रम हेर्नुहोस् →
           </Link>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
             {chapter.topics.map((t, i) => {
               const count = setCounts?.get(t.slug) ?? 0;
               const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
