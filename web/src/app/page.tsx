@@ -114,20 +114,20 @@ export default async function LandingPage() {
           />
         </div>
 
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-24">
+          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-20">
             <div>
-              <span className="inline-block rounded-full border border-flag/40 bg-flag/10 px-3 py-1 text-xs font-semibold text-flag">
+              <span className="inline-block rounded-full border border-flag/40 bg-flag/10 px-2.5 py-1 text-xs font-semibold text-flag">
                 Bureaucratic Excellence
               </span>
-              <h1 className="mt-4 font-headline text-4xl font-semibold leading-tight sm:text-5xl">
+              <h1 className="mt-3 font-headline text-3xl font-semibold leading-tight sm:mt-4 sm:text-4xl md:text-5xl">
                 Prepare for Loksewa with confidence, in नेपाली and English.
               </h1>
-              <p className="mt-4 text-lg text-slate">
+              <p className="mt-3 text-sm text-slate sm:mt-4 sm:text-lg">
                 A trustworthy, reviewed question bank, practice that adapts to your mistakes, and live
                 quiz rooms: everything the guide books and Facebook groups never gave you.
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-3 sm:mt-7">
                 <Button asChild size="lg">
                   <Link href="/signup">
                     Start preparing free <ArrowRight className="size-4" />
@@ -137,21 +137,21 @@ export default async function LandingPage() {
                   <Link href="/categories">Browse exam categories</Link>
                 </Button>
               </div>
-              <div className="font-stat mt-8 flex gap-8 text-sm text-slate">
+              <div className="font-stat mt-5 flex gap-6 text-xs text-slate sm:mt-8 sm:gap-8 sm:text-sm">
                 <div>
-                  <span className="text-2xl font-bold text-ink">
+                  <span className="text-xl font-bold text-ink sm:text-2xl">
                     <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" />
                   </span>
                   <br />Questions
                 </div>
                 <div>
-                  <span className="text-2xl font-bold text-ink">
+                  <span className="text-xl font-bold text-ink sm:text-2xl">
                     <AnimatedCounter value={stats?.total_users ?? 0} />
                   </span>
                   <br />Aspirants
                 </div>
                 <div>
-                  <span className="text-2xl font-bold text-ink">
+                  <span className="text-xl font-bold text-ink sm:text-2xl">
                     <AnimatedCounter value={stats?.total_categories ?? 0} />
                   </span>
                   <br />Exam categories
