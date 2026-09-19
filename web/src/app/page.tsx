@@ -8,6 +8,7 @@ import {
   Landmark,
   Radio,
   Shield,
+  Sparkles,
   Trophy,
   Users2,
 } from "lucide-react";
@@ -97,19 +98,20 @@ export default async function LandingPage() {
         </div>
       </header>
 
-      {/* Hero — background glow is pure CSS (no image), h1 text/markup
-          unchanged from before so the LCP fix (font-display: swap)
-          keeps applying to the exact same element. */}
-      <section className="relative">
+      {/* Hero — background glow/wave are pure CSS+SVG (no image), h1
+          text/markup unchanged from before so the LCP fix
+          (font-display: swap) keeps applying to the exact same element. */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-secondary/[0.07] via-flag/[0.05] to-paper">
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-24 -left-24 size-[28rem] animate-drift rounded-full bg-secondary/10 blur-3xl" />
-          <div className="absolute top-1/3 -right-32 size-[26rem] animate-drift-slow rounded-full bg-flag/10 blur-3xl" />
+          <div className="absolute -top-16 -left-16 size-72 animate-drift rounded-full bg-secondary/25 blur-3xl sm:-top-24 sm:-left-24 sm:size-[28rem]" />
+          <div className="absolute top-1/4 -right-16 size-64 animate-drift-slow rounded-full bg-flag/25 blur-3xl sm:-right-32 sm:size-[26rem]" />
+          <div className="absolute bottom-0 left-1/3 size-56 animate-drift rounded-full bg-secondary/15 blur-3xl sm:size-96" />
           <div
-            className="absolute inset-0 opacity-[0.035]"
+            className="absolute inset-0 opacity-[0.05]"
             style={{
               backgroundImage:
                 "linear-gradient(var(--ink) 1px, transparent 1px), linear-gradient(90deg, var(--ink) 1px, transparent 1px)",
-              backgroundSize: "40px 40px",
+              backgroundSize: "32px 32px",
             }}
           />
         </div>
@@ -117,11 +119,13 @@ export default async function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-24">
           <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-20">
             <div>
-              <span className="inline-block rounded-full border border-flag/40 bg-flag/10 px-2.5 py-1 text-xs font-semibold text-flag">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-flag/40 bg-flag/15 px-2.5 py-1 text-xs font-semibold text-flag shadow-sm">
+                <Sparkles className="size-3" />
                 Bureaucratic Excellence
               </span>
               <h1 className="mt-3 font-headline text-3xl font-semibold leading-tight sm:mt-4 sm:text-4xl md:text-5xl">
-                Prepare for Loksewa with confidence, in नेपाली and English.
+                Prepare for Loksewa with confidence, in <span className="text-secondary">नेपाली</span> and{" "}
+                <span className="text-flag">English</span>.
               </h1>
               <p className="mt-3 text-sm text-slate sm:mt-4 sm:text-lg">
                 A trustworthy, reviewed question bank, practice that adapts to your mistakes, and live
@@ -161,6 +165,15 @@ export default async function LandingPage() {
             <QuizDemoCard />
           </div>
         </div>
+
+        <svg
+          className="relative block h-10 w-full sm:h-16"
+          viewBox="0 0 1440 80"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0,32 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" style={{ fill: "var(--surface)" }} />
+        </svg>
       </section>
 
       <section id="features" className="border-y border-border bg-surface py-16 sm:py-20">
