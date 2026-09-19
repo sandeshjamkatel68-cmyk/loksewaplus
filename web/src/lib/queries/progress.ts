@@ -50,3 +50,50 @@ export function useStudyConsistency(periodDays: number) {
     },
   });
 }
+
+export type AttemptHistoryRow = {
+  id: string;
+  submittedAt: string | null;
+  score: number;
+  maxScore: number;
+  percentage: number | null;
+  status: string;
+  titleEn: string;
+  titleNe: string;
+};
+
+/** Every completed attempt, most recent first — lets a user find their
+ *  way back to any past result page, not just the one they just took. */
+export function useAttemptHistory(limit = 50) {
+  const { user } = useCurrentProfile();
+
+  return useQuery({
+    queryKey: ["attempt-history", user?.id, limit],
+    enabled: !!user,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("attempts")
+        .select("id, submitted_at, score, max_score, percentage, status, question_sets(title_en, title_ne)")
+        .eq("user_id", user!.id)
+        .in("status", ["submitted", "evaluated"])
+        .order("submitted_at", { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+
+      return (data ?? []).map((row): AttemptHistoryRow => {
+        const set = row.question_sets as { title_en: string; title_ne: string } | null;
+        return {
+          id: row.id,
+          submittedAt: row.submitted_at,
+          score: row.score ?? 0,
+          maxScore: row.max_score ?? 0,
+          percentage: row.percentage,
+          status: row.status,
+          titleEn: set?.title_en ?? "Untitled set",
+          titleNe: set?.title_ne ?? "",
+        };
+      });
+    },
+  });
+}

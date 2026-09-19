@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Flame, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, Flame, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrentProfile } from "@/lib/queries/profile";
-import { useStudyConsistency } from "@/lib/queries/progress";
+import { useAttemptHistory, useStudyConsistency } from "@/lib/queries/progress";
+import { useT } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 
 const levelClass = ["bg-muted", "bg-ink/20", "bg-ink/40", "bg-ink/70", "bg-ink"];
@@ -20,8 +23,10 @@ const PERIODS = [
 export default function ProgressPage() {
   const [period, setPeriod] = useState("30");
   const { profile } = useCurrentProfile();
+  const { language } = useT();
   const periodDays = PERIODS.find((p) => p.value === period)?.days ?? 30;
   const { data, isLoading } = useStudyConsistency(periodDays);
+  const { data: history, isLoading: historyLoading } = useAttemptHistory();
 
   return (
     <div className="space-y-6">
@@ -91,6 +96,59 @@ export default function ProgressPage() {
               More
             </div>
           </>
+        )}
+      </Card>
+
+      <Card className="p-5">
+        <h3 className="font-headline text-base font-semibold">Your attempts</h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Every set you&apos;ve completed — jump back into any result.
+        </p>
+
+        {historyLoading && (
+          <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> Loading attempts...
+          </div>
+        )}
+
+        {!historyLoading && (!history || history.length === 0) && (
+          <p className="mt-4 text-sm text-muted-foreground">No completed attempts yet.</p>
+        )}
+
+        {history && history.length > 0 && (
+          <div className="mt-4 max-h-[28rem] space-y-2 overflow-y-auto pr-1">
+            {history.map((attempt) => {
+              const qualified = (attempt.percentage ?? 0) >= 40;
+              return (
+                <Link key={attempt.id} href={`/app/result/${attempt.id}`}>
+                  <div className="flex items-center gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-muted/50">
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("truncate text-sm font-medium", language === "ne" && "lang-ne")}>
+                        {language === "ne" && attempt.titleNe ? attempt.titleNe : attempt.titleEn}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {attempt.submittedAt
+                          ? new Date(attempt.submittedAt).toLocaleDateString(undefined, {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "—"}
+                      </p>
+                    </div>
+                    {attempt.status === "evaluated" ? (
+                      <Badge variant={qualified ? "success" : "danger"}>
+                        {attempt.score}/{attempt.maxScore} · {attempt.percentage ?? 0}%
+                      </Badge>
+                    ) : (
+                      <Badge variant="warning">Awaiting grading</Badge>
+                    )}
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         )}
       </Card>
     </div>
