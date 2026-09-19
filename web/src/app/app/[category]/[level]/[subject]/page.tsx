@@ -99,7 +99,7 @@ export default function TopicSelectionPage({
       )}
 
       {chain && !chapter && topics && topics.length > 0 && !isFlatSubject && (
-        <div className="grid grid-cols-2 gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {topics.map((t, i) => (
             <Link key={t.id} href={`/app/${category}/${level}/${subject}/${t.slug}`}>
               <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
@@ -137,7 +137,7 @@ export default function TopicSelectionPage({
             यस अध्यायको पूर्ण पाठ्यक्रम हेर्नुहोस् →
           </Link>
 
-          <div className="grid grid-cols-2 gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {chapter.topics.map((t, i) => {
               const count = setCounts?.get(t.slug) ?? 0;
               const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];

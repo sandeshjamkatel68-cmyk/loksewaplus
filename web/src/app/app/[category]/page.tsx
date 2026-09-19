@@ -57,7 +57,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
         <Card className="p-5 text-sm text-muted-foreground">No levels published yet for this category.</Card>
       )}
 
-      <div className="grid gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {levels?.map((level, i) => (
           <Link key={level.id} href={`/app/${category}/${level.slug}`}>
             <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
