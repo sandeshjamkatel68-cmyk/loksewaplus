@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { BackLink } from "@/components/exams/back-link";
@@ -28,12 +27,9 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
     }
   }, [levels, category, router]);
 
+  // Redirect is near-instant — a spinner here would just flash.
   if (levels && levels.length === 1) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" /> Loading...
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -46,12 +42,6 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
           </h1>
         )}
       </div>
-
-      {(catLoading || levelsLoading) && (
-        <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading levels...
-        </div>
-      )}
 
       {catError && (
         <Card className="p-5 text-sm text-muted-foreground">This category doesn&apos;t exist.</Card>

@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { SetCard } from "@/components/exams/set-card";
@@ -14,13 +13,13 @@ export default function TopicSetSelectionPage({
 }) {
   const { category, level, subject, topic } = use(params);
 
-  const { data: chain, isLoading: chainLoading, isError: chainError } = useTopicBySlugs(
+  const { data: chain, isError: chainError } = useTopicBySlugs(
     category,
     level,
     subject,
     topic,
   );
-  const { data: sets, isLoading: setsLoading } = useSetsForTopic(chain?.topic.id);
+  const { data: sets } = useSetsForTopic(chain?.topic.id);
 
   return (
     <div className="space-y-5">
@@ -28,7 +27,7 @@ export default function TopicSetSelectionPage({
         <BackLink fallbackHref={`/app/${category}/${level}/${subject}`} />
         {chain && (
           <>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
               {chain.category.name_en} &gt; {chain.subject.name_en} &gt; {chain.topic.name_en}
             </p>
             {/* Real syllabus topic text, not a UI label — Nepali stays
@@ -40,12 +39,6 @@ export default function TopicSetSelectionPage({
           </>
         )}
       </div>
-
-      {(chainLoading || setsLoading) && (
-        <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading sets...
-        </div>
-      )}
 
       {chainError && (
         <Card className="p-5 text-sm text-muted-foreground">This topic doesn&apos;t exist.</Card>

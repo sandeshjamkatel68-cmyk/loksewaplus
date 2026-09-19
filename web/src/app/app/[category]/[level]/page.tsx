@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ListTree, Loader2 } from "lucide-react";
+import { ListTree } from "lucide-react";
 import { use, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,8 +27,8 @@ export default function SubjectSelectionPage({
   const { language } = useT();
   const router = useRouter();
 
-  const { data: chain, isLoading: chainLoading, isError: chainError } = useLevelBySlugs(category, level);
-  const { data: subjects, isLoading: subjectsLoading } = useSubjectsForLevel(chain?.level.id);
+  const { data: chain, isError: chainError } = useLevelBySlugs(category, level);
+  const { data: subjects } = useSubjectsForLevel(chain?.level.id);
   const { data: subjectSetCounts } = useSetCountsBySubjectForLevel(chain?.level.id);
 
   // Flat categories (e.g. Pretest Full Set) have exactly one subject —
@@ -40,12 +40,9 @@ export default function SubjectSelectionPage({
     }
   }, [subjects, category, level, router]);
 
+  // Redirect is near-instant — a spinner here would just flash.
   if (!IS_PRETEST(category, level) && subjects && subjects.length === 1) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" /> Loading...
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -54,7 +51,7 @@ export default function SubjectSelectionPage({
         <BackLink fallbackHref={`/app/${category}`} />
         {chain && (
           <>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
               {chain.category.name_en} &gt; {chain.level.name_en}
             </p>
             <h1 className="font-headline text-2xl font-semibold sm:text-3xl">
@@ -101,12 +98,6 @@ export default function SubjectSelectionPage({
         </div>
       ) : (
         <>
-          {(chainLoading || subjectsLoading) && (
-            <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Loading subjects...
-            </div>
-          )}
-
           {chain && subjects && subjects.length === 0 && (
             <Card className="p-5 text-sm text-muted-foreground">No subjects published yet for this level.</Card>
           )}

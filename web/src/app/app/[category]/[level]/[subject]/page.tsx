@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
 import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,12 +24,12 @@ export default function TopicSelectionPage({
   const { category, level, subject } = use(params);
   const { language } = useT();
 
-  const { data: chain, isLoading: chainLoading, isError: chainError } = useSubjectBySlugs(
+  const { data: chain, isError: chainError } = useSubjectBySlugs(
     category,
     level,
     subject,
   );
-  const { data: setCounts, isLoading: countsLoading } = useSetCountsByTopicSlug(chain?.subject.id);
+  const { data: setCounts } = useSetCountsByTopicSlug(chain?.subject.id);
   // Matched by the URL's own subject slug, not by parsing the DB
   // subject's name — decouples the static browsing structure entirely
   // from whatever an admin/CSV import names the subject row as.
@@ -39,7 +38,7 @@ export default function TopicSelectionPage({
   // Non-Pretest subjects (e.g. Pretest Full Set) don't have a static
   // syllabus entry — fall back to the subject's real topics/sets from
   // the DB instead of hardcoded structure.
-  const { data: topics, isLoading: topicsLoading } = useTopicsForSubject(!chapter ? chain?.subject.id : undefined);
+  const { data: topics } = useTopicsForSubject(!chapter ? chain?.subject.id : undefined);
   // A flat category like Pretest Full Set still needs *some* Topic
   // value in a CSV, and people keep typing different placeholders for
   // it ("General", the subject's own name, ...) — each one creates a
@@ -56,7 +55,7 @@ export default function TopicSelectionPage({
     return n === "general" || (!!subjectNameLower && n === subjectNameLower);
   };
   const isFlatSubject = !!topics && topics.every((t) => isPlaceholderTopic(t.name_en));
-  const { data: flatSets, isLoading: flatSetsLoading } = useSetsForSubject(
+  const { data: flatSets } = useSetsForSubject(
     !chapter && isFlatSubject ? chain?.subject.id : undefined,
   );
 
@@ -66,7 +65,7 @@ export default function TopicSelectionPage({
         <BackLink fallbackHref={`/app/${category}/${level}`} />
         {chain && (
           <>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
               {chain.category.name_en} &gt; {chain.level.name_en} &gt; {chain.subject.name_en}
             </p>
             <h1 className="font-headline text-2xl font-semibold sm:text-3xl">
@@ -75,12 +74,6 @@ export default function TopicSelectionPage({
           </>
         )}
       </div>
-
-      {(chainLoading || countsLoading || (!chapter && (topicsLoading || (isFlatSubject && flatSetsLoading)))) && (
-        <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading...
-        </div>
-      )}
 
       {chainError && (
         <Card className="p-5 text-sm text-muted-foreground">
