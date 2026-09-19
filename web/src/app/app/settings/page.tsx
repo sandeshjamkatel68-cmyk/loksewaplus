@@ -13,6 +13,7 @@ import { useChangePassword, useCurrentProfile, useUpdateProfile, useUploadAvatar
 import { useMfaFactors, useUnenrollMfa } from "@/lib/queries/mfa";
 import { useTheme, type ThemeChoice } from "@/lib/theme-context";
 import { STAFF_ROLES } from "@/lib/auth/staff-roles";
+import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
 import { cn } from "@/lib/utils";
 
 function Row({ label, right, onClick, disabled, disabledHint }: { label: string; right?: React.ReactNode; onClick?: () => void; disabled?: boolean; disabledHint?: string }) {
@@ -53,6 +54,7 @@ export default function SettingsPage() {
   const changePassword = useChangePassword();
 
   const [editOpen, setEditOpen] = useState(false);
+  const [focusOpen, setFocusOpen] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [editError, setEditError] = useState<string | null>(null);
@@ -208,6 +210,7 @@ export default function SettingsPage() {
           Account
         </p>
         <Row label="Edit profile" onClick={openEditDialog} />
+        <Row label="Study focus" onClick={() => setFocusOpen(true)} />
         <Row label="Change password" onClick={() => { setPwError(null); setPwSuccess(false); setPwOpen(true); }} />
         {profile?.role && STAFF_ROLES.has(profile.role) && (
           <Row label="Linked devices" onClick={() => router.push("/app/settings/devices")} />
@@ -352,6 +355,14 @@ export default function SettingsPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {focusOpen && user && (
+        <CategoryPreferencesDialog
+          userId={user.id}
+          initialCategoryIds={profile?.preferred_category_ids ?? null}
+          onClose={() => setFocusOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -124,6 +124,23 @@ export function useUpdateProfile() {
   });
 }
 
+/** `categoryIds: null` means "no preference" — dashboard shows every
+ *  category, same as before this feature existed. */
+export function useUpdateCategoryPreferences() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { userId: string; categoryIds: string[] | null }) => {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("profiles")
+        .update({ preferred_category_ids: input.categoryIds, onboarding_complete: true })
+        .eq("id", input.userId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY }),
+  });
+}
+
 export function useChangePassword() {
   return useMutation({
     mutationFn: async (newPassword: string) => {

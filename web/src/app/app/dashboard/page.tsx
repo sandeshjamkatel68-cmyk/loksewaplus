@@ -29,6 +29,7 @@ import { PerformanceChart } from "@/components/dashboard/performance-chart";
 import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useCategories } from "@/lib/queries/taxonomy";
+import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
 import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
@@ -64,7 +65,7 @@ const CATEGORY_ICONS: Record<string, typeof Shield> = {
 export default function DashboardPage() {
   const router = useRouter();
   const { t, language } = useT();
-  const { profile, isLoading: profileLoading } = useCurrentProfile();
+  const { profile, user, isLoading: profileLoading } = useCurrentProfile();
   const { data: categories } = useCategories();
   const { data: stats } = useDashboardStats();
   const { data: mistakes } = useMistakeBankSummary();
@@ -107,6 +108,10 @@ export default function DashboardPage() {
   }, []);
 
   return (
+    <>
+      {user && profile && !profile.onboarding_complete && (
+        <CategoryPreferencesDialog userId={user.id} forceChoice />
+      )}
     <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
       <div className="space-y-6 lg:col-span-2">
         {/* Greeting strip */}
@@ -183,7 +188,9 @@ export default function DashboardPage() {
 
         {/* Quick actions */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {categories?.map((cat) => {
+          {categories
+            ?.filter((cat) => !profile?.preferred_category_ids || profile.preferred_category_ids.includes(cat.id))
+            .map((cat) => {
             const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
             return (
               <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
@@ -346,5 +353,6 @@ export default function DashboardPage() {
         )}
       </div>
     </div>
+    </>
   );
 }

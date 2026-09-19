@@ -71,6 +71,7 @@ export type Database = {
           longest_streak_days: number;
           last_active_date: string | null;
           onboarding_complete: boolean;
+          preferred_category_ids: string[] | null;
           status: "active" | "suspended" | "deleted";
           created_at: string;
           updated_at: string;
