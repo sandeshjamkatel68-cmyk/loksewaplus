@@ -609,6 +609,7 @@ export type Database = {
           created_at: string;
           reviewed_by: string | null;
           reviewed_at: string | null;
+          admin_response: string | null;
         },
         "question_id" | "reported_by" | "reason",
         [

@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Flag, Loader2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { useAdminQuestionReports, useUpdateQuestionReportStatus } from "@/lib/queries/admin/question-reports";
 
 const statusVariant: Record<string, "default" | "success" | "outline" | "danger"> = {
@@ -26,6 +28,7 @@ const reasonLabel: Record<string, string> = {
 export default function AdminQuestionReportsPage() {
   const { data: reports, isLoading } = useAdminQuestionReports();
   const updateStatus = useUpdateQuestionReportStatus();
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const openCount = reports?.filter((r) => r.status === "open").length ?? 0;
 
@@ -54,6 +57,7 @@ export default function AdminQuestionReportsPage() {
           const q = r.questions as { question_en: string; question_ne: string } | null;
           const reporter = r.profiles as { first_name: string | null; last_name: string | null; email: string | null } | null;
           const reporterName = [reporter?.first_name, reporter?.last_name].filter(Boolean).join(" ") || reporter?.email?.split("@")[0] || "A student";
+          const isFinal = r.status === "resolved" || r.status === "dismissed";
 
           return (
             <Card key={r.id} className={`p-5 ${r.status === "open" ? "border-wrong/40" : ""}`}>
@@ -74,6 +78,22 @@ export default function AdminQuestionReportsPage() {
 
               {r.message && <p className="mt-2 rounded-lg bg-muted p-3 text-sm">{r.message}</p>}
 
+              {isFinal ? (
+                r.admin_response && (
+                  <p className="mt-3 rounded-lg border border-correct/30 bg-correct/5 p-3 text-sm">
+                    <span className="font-semibold">Sent to {reporterName}: </span>
+                    {r.admin_response}
+                  </p>
+                )
+              ) : (
+                <Textarea
+                  value={drafts[r.id] ?? ""}
+                  onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: e.target.value }))}
+                  placeholder="Optional note to the reporter — what you fixed, or why it's not an issue. Left blank sends a default thank-you message."
+                  className="mt-3 min-h-16 text-sm"
+                />
+              )}
+
               <div className="mt-4 flex flex-wrap gap-2">
                 {r.question_id && (
                   <Button asChild size="sm" variant="outlined">
@@ -85,15 +105,25 @@ export default function AdminQuestionReportsPage() {
                     Mark reviewed
                   </Button>
                 )}
-                {r.status !== "resolved" && (
-                  <Button size="sm" variant="outlined" onClick={() => updateStatus.mutate({ id: r.id, status: "resolved" })} disabled={updateStatus.isPending}>
-                    Mark resolved
-                  </Button>
-                )}
-                {r.status !== "dismissed" && (
-                  <Button size="sm" variant="destructive" onClick={() => updateStatus.mutate({ id: r.id, status: "dismissed" })} disabled={updateStatus.isPending}>
-                    Dismiss
-                  </Button>
+                {!isFinal && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outlined"
+                      onClick={() => updateStatus.mutate({ id: r.id, status: "resolved", adminResponse: drafts[r.id] })}
+                      disabled={updateStatus.isPending}
+                    >
+                      Mark resolved & notify
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => updateStatus.mutate({ id: r.id, status: "dismissed", adminResponse: drafts[r.id] })}
+                      disabled={updateStatus.isPending}
+                    >
+                      Dismiss & notify
+                    </Button>
+                  </>
                 )}
               </div>
             </Card>

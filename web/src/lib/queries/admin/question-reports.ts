@@ -22,17 +22,57 @@ export function useAdminQuestionReports() {
   });
 }
 
+const DEFAULT_MESSAGE: Record<"resolved" | "dismissed", string> = {
+  resolved: "We looked into it and made a fix. Thanks for flagging this — it genuinely helps.",
+  dismissed: "We looked into it and didn't find an issue with this question. Thanks for taking the time to report it.",
+};
+
 export function useUpdateQuestionReportStatus() {
   const { user } = useCurrentProfile();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: "reviewed" | "resolved" | "dismissed" }) => {
+    mutationFn: async ({
+      id,
+      status,
+      adminResponse,
+    }: {
+      id: string;
+      status: "reviewed" | "resolved" | "dismissed";
+      adminResponse?: string;
+    }) => {
       const supabase = createClient();
+
+      // reported_by is needed to notify the right user — not returned
+      // by the update itself, so fetched first.
+      const { data: report, error: fetchErr } = await supabase
+        .from("question_reports")
+        .select("reported_by")
+        .eq("id", id)
+        .single();
+      if (fetchErr) throw fetchErr;
+
       const { error } = await supabase
         .from("question_reports")
-        .update({ status, reviewed_by: user?.id, reviewed_at: new Date().toISOString() })
+        .update({
+          status,
+          reviewed_by: user?.id,
+          reviewed_at: new Date().toISOString(),
+          admin_response: adminResponse || null,
+        })
         .eq("id", id);
       if (error) throw error;
+
+      // Only "resolved"/"dismissed" are conclusions worth notifying
+      // about — "reviewed" just means someone looked at it, the
+      // reporter isn't waiting on that one.
+      if (status === "resolved" || status === "dismissed") {
+        await supabase.from("notifications").insert({
+          user_id: report.reported_by,
+          type: "report_" + status,
+          title: status === "resolved" ? "Your report was resolved" : "Your report was reviewed",
+          body: adminResponse?.trim() || DEFAULT_MESSAGE[status],
+        });
+      }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-question-reports"] }),
   });
