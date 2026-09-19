@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { use } from "react";
-import { CheckCircle2, XCircle, MinusCircle, Bookmark, Zap, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, MinusCircle, Bookmark, Zap, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAttemptResult } from "@/lib/queries/quiz";
@@ -29,7 +29,7 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
     );
   }
 
-  const { attempt, comparisonAvg, bookmarkedCount } = data;
+  const { attempt, comparisonAvg, bookmarkedCount, prevSet, nextSet } = data;
   const set = attempt.question_sets as { title_en: string; title_ne: string; pass_percentage: number } | null;
   const percentage = attempt.percentage ?? 0;
   const qualified = set ? percentage >= set.pass_percentage : false;
@@ -116,6 +116,30 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
               : "You scored below the average for this set."}
           </p>
         </Card>
+      )}
+
+      {/* Move to the next/previous set within this topic */}
+      {(prevSet || nextSet) && (
+        <div className="flex gap-2">
+          {prevSet ? (
+            <Button asChild variant="outlined" size="lg" className="flex-1 justify-start">
+              <Link href={`/app/play/${prevSet.id}`}>
+                <ArrowLeft className="size-4" /> Set {prevSet.setNumber}
+              </Link>
+            </Button>
+          ) : (
+            <div className="flex-1" />
+          )}
+          {nextSet ? (
+            <Button asChild size="lg" className="flex-1 justify-end">
+              <Link href={`/app/play/${nextSet.id}`}>
+                Set {nextSet.setNumber} <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+          ) : (
+            <div className="flex-1" />
+          )}
+        </div>
       )}
 
       {/* Actions */}

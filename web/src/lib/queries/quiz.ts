@@ -312,7 +312,7 @@ export function useAttemptResult(attemptId: string) {
       const supabase = createClient();
       const { data: attempt, error } = await supabase
         .from("attempts")
-        .select("*, question_sets(title_en, title_ne, pass_percentage)")
+        .select("*, question_sets(title_en, title_ne, pass_percentage, topic_id, set_number)")
         .eq("id", attemptId)
         .single();
       if (error) throw error;
@@ -337,7 +337,43 @@ export function useAttemptResult(attemptId: string) {
         }
       }
 
-      return { attempt, comparisonAvg, bookmarkedCount: bookmarkedCount ?? 0 };
+      // Sibling sets in the same topic, for the "Previous/Next set"
+      // buttons — set_number is stored as text ("1", "10", "2", ...),
+      // so sort numerically rather than trusting DB/lexicographic order.
+      // A topic can hold more than one distinct set series sharing the
+      // same numbering (e.g. content copied in from two source topics —
+      // "Nepal's Geography Set 5" and "World Geography Set 5" both
+      // living under one topic), so siblings are additionally scoped to
+      // sets whose title matches the current set's title with the
+      // trailing "Set N" stripped off, keeping navigation inside the
+      // same series instead of hopping to an unrelated one that
+      // happens to share a number.
+      let prevSet: { id: string; setNumber: number } | null = null;
+      let nextSet: { id: string; setNumber: number } | null = null;
+      const setInfo = attempt.question_sets as {
+        title_en: string | null;
+        topic_id: string | null;
+        set_number: string | null;
+      } | null;
+      if (setInfo?.topic_id) {
+        const seriesKey = (title: string | null) => (title ?? "").replace(/\s*Set\s*\d+\s*$/i, "").trim();
+        const currentSeries = seriesKey(setInfo.title_en);
+        const { data: siblings } = await supabase
+          .from("question_sets")
+          .select("id, title_en, set_number")
+          .eq("topic_id", setInfo.topic_id)
+          .eq("status", "published");
+        const sorted = (siblings ?? [])
+          .filter((s) => seriesKey(s.title_en) === currentSeries)
+          .map((s) => ({ id: s.id, setNumber: Number(s.set_number) }))
+          .filter((s) => !Number.isNaN(s.setNumber))
+          .sort((a, b) => a.setNumber - b.setNumber);
+        const currentIndex = sorted.findIndex((s) => s.id === attempt.set_id);
+        if (currentIndex > 0) prevSet = sorted[currentIndex - 1];
+        if (currentIndex >= 0 && currentIndex < sorted.length - 1) nextSet = sorted[currentIndex + 1];
+      }
+
+      return { attempt, comparisonAvg, bookmarkedCount: bookmarkedCount ?? 0, prevSet, nextSet };
     },
   });
 }
