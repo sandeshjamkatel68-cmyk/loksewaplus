@@ -754,6 +754,18 @@ export type Database = {
       >;
     };
     Views: {
+      public_profiles: {
+        Row: {
+          id: string;
+          first_name: string | null;
+          last_name: string | null;
+          avatar_url: string | null;
+          xp: number;
+          streak_days: number;
+          display_name: string;
+        };
+        Relationships: [];
+      };
       question_options_public: {
         Row: {
           id: string;

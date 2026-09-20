@@ -10,11 +10,8 @@ export type LeaderboardRow = {
   rank: number;
 };
 
-function resolveName(p: { first_name: string | null; last_name: string | null; email?: string | null }) {
-  const name = [p.first_name, p.last_name].filter(Boolean).join(" ");
-  if (name) return name;
-  if (p.email) return p.email.split("@")[0];
-  return "Aspirant";
+function resolveName(p: { display_name: string }) {
+  return p.display_name;
 }
 
 /**
@@ -38,8 +35,8 @@ export function useLeaderboard(scope: string, period: string) {
       const supabase = createClient();
 
       const { data, error } = await supabase
-        .from("profiles")
-        .select("id, first_name, last_name, email, xp")
+        .from("public_profiles")
+        .select("id, display_name, xp")
         .gt("xp", 0)
         .order("xp", { ascending: false })
         .limit(50);
@@ -56,13 +53,13 @@ export function useLeaderboard(scope: string, period: string) {
 
       if (!me && user) {
         const { data: myProfile } = await supabase
-          .from("profiles")
-          .select("first_name, last_name, email, xp")
+          .from("public_profiles")
+          .select("display_name, xp")
           .eq("id", user.id)
           .single();
         if (myProfile && myProfile.xp > 0) {
           const { count } = await supabase
-            .from("profiles")
+            .from("public_profiles")
             .select("*", { count: "exact", head: true })
             .gt("xp", myProfile.xp);
           me = {

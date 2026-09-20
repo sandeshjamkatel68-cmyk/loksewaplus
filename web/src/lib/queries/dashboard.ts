@@ -28,7 +28,7 @@ export function useDashboardStats() {
           : 0;
 
       const { count: higherXpCount, error: rankErr } = await supabase
-        .from("profiles")
+        .from("public_profiles")
         .select("*", { count: "exact", head: true })
         .gt("xp", profile?.xp ?? 0);
       if (rankErr) throw rankErr;

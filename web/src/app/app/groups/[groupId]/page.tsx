@@ -17,11 +17,8 @@ import {
   useSendMessage,
 } from "@/lib/queries/groups";
 
-function resolveAuthorName(author?: { first_name: string | null; last_name: string | null; email: string | null } | null) {
-  const name = [author?.first_name, author?.last_name].filter(Boolean).join(" ");
-  if (name) return name;
-  if (author?.email) return author.email.split("@")[0];
-  return "Group member";
+function resolveAuthorName(author?: { display_name: string } | null) {
+  return author?.display_name ?? "Group member";
 }
 
 export default function GroupChatPage({ params }: { params: Promise<{ groupId: string }> }) {
