@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { use } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, MinusCircle, Bookmark, Zap, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, MinusCircle, Bookmark, Share2, Zap, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
 import { Confetti } from "@/components/rooms/winner-celebration";
 import { useAttemptResult } from "@/lib/queries/quiz";
 import { useT } from "@/lib/i18n/language-context";
+import { shareScore } from "@/lib/share-score";
 
 export default function ResultPage({ params }: { params: Promise<{ attemptId: string }> }) {
   const { attemptId } = use(params);
@@ -107,6 +108,15 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
             AWAITING MANUAL GRADING
           </span>
         )}
+        <button
+          type="button"
+          onClick={() =>
+            shareScore(set ? (language === "ne" ? set.title_ne : set.title_en) : "a Loksewa Plus set", attempt.score ?? 0, attempt.max_score ?? 0, percentage)
+          }
+          className="relative mx-auto mt-4 flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-paper transition-colors hover:bg-white/20"
+        >
+          <Share2 className="size-3.5" /> Share your score
+        </button>
       </Card>
 
       {/* Stat tiles */}
