@@ -48,7 +48,7 @@ export default function ExamsPage() {
         <Card className="p-5 text-sm text-muted-foreground">No categories published yet.</Card>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {categories?.map((cat) => {
           const Icon = icons[cat.icon ?? ""] ?? Shield;
           return (

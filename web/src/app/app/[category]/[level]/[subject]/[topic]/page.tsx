@@ -53,7 +53,7 @@ export default function TopicSetSelectionPage({
         <EmptyState icon={FileQuestion} title="No sets here yet" hint="New sets are added regularly — check back soon." />
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sets?.map((set) => <SetCard key={set.id} set={set} />)}
       </div>
     </div>

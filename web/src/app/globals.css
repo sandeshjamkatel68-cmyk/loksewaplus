@@ -378,3 +378,61 @@ h3,
 * {
   border-color: var(--border);
 }
+
+/* ---------------------------------------------------------------
+   Motion system. Only transform/opacity are animated (compositor-only,
+   smooth on low-end Android). Everything is switched off under
+   prefers-reduced-motion at the bottom of this block.
+   --------------------------------------------------------------- */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheet-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes sheet-left { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes sheet-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes modal-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes modal-drop { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.96); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes answer-pop { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@keyframes answer-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+
+.anim-overlay[data-state="open"] { animation: fade-in 180ms ease-out both; }
+.anim-overlay[data-state="closed"] { animation: fade-out 150ms ease-in both; }
+
+/* Dialogs: bottom sheet on phones, centered pop from sm up. */
+.anim-dialog[data-state="open"] { animation: sheet-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-dialog[data-state="closed"] { animation: sheet-down 200ms ease-in both; }
+@media (min-width: 640px) {
+  .anim-dialog[data-state="open"] { animation: modal-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .anim-dialog[data-state="closed"] { animation: modal-drop 150ms ease-in both; }
+}
+
+.anim-sheet-bottom[data-state="open"] { animation: sheet-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-sheet-bottom[data-state="closed"] { animation: sheet-down 200ms ease-in both; }
+.anim-sheet-right[data-state="open"] { animation: sheet-left 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-sheet-right[data-state="closed"] { animation: sheet-right 200ms ease-in both; }
+
+.animate-page-in { animation: page-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* Staggered entrance for card grids/lists: put .stagger on the parent. */
+.stagger > * { animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 45ms; }
+.stagger > *:nth-child(3) { animation-delay: 90ms; }
+.stagger > *:nth-child(4) { animation-delay: 135ms; }
+.stagger > *:nth-child(5) { animation-delay: 180ms; }
+.stagger > *:nth-child(6) { animation-delay: 225ms; }
+.stagger > *:nth-child(7) { animation-delay: 270ms; }
+.stagger > *:nth-child(8) { animation-delay: 315ms; }
+.stagger > *:nth-child(n + 9) { animation-delay: 360ms; }
+
+.animate-answer-pop { animation: answer-pop 320ms ease-out; }
+.animate-answer-shake { animation: answer-shake 380ms ease-in-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-overlay, .anim-dialog, .anim-sheet-bottom, .anim-sheet-right,
+  .animate-page-in, .stagger > *, .animate-answer-pop, .animate-answer-shake {
+    animation: none !important;
+  }
+}

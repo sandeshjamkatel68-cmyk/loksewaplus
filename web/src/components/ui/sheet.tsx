@@ -10,9 +10,9 @@ const SheetClose = DialogPrimitive.Close;
 
 const sideClasses = {
   bottom:
-    "inset-x-0 bottom-0 w-full rounded-t-2xl border-t data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom max-h-[85vh]",
+    "inset-x-0 bottom-0 w-full rounded-t-2xl border-t anim-sheet-bottom max-h-[85vh]",
   right:
-    "inset-y-0 right-0 h-full w-full max-w-sm border-l data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+    "inset-y-0 right-0 h-full w-full max-w-sm border-l anim-sheet-right",
 };
 
 function SheetContent({
@@ -25,7 +25,7 @@ function SheetContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/50" />
+      <DialogPrimitive.Overlay className="anim-overlay fixed inset-0 z-50 bg-ink/50" />
       <DialogPrimitive.Content
         data-slot="sheet-content"
         className={cn(

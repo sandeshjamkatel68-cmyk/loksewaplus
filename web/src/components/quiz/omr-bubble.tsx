@@ -50,6 +50,8 @@ export function OMRBubble({
       className={cn(
         "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all active:scale-[0.98] sm:p-4",
         rowClasses[state],
+        state === "correct" && "animate-answer-pop",
+        state === "wrong" && "animate-answer-shake",
         className,
       )}
     >

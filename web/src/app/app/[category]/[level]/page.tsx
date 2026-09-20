@@ -84,7 +84,7 @@ export default function SubjectSelectionPage({
         // All 10 chapters, always, in order — not dependent on the
         // subjects table being complete/correctly named/sorted. See
         // lib/pretest-syllabus.ts for why.
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div className="stagger grid grid-cols-2 gap-4 sm:grid-cols-3">
           {PRETEST_SYLLABUS.map((chapter) => {
             const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
             return (
@@ -110,7 +110,7 @@ export default function SubjectSelectionPage({
             <Card className="p-5 text-sm text-muted-foreground">No subjects published yet for this level.</Card>
           )}
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="stagger grid grid-cols-2 gap-4 sm:grid-cols-3">
             {subjects?.map((subject, i) => {
               const count = subjectSetCounts?.get(subject.id) ?? 0;
               return (
