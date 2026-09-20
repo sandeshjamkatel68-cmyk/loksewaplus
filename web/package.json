@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:smoke": "playwright test",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "test:rls": "node scripts/rls-audit.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { STAFF_ROLES } from "@/lib/auth/staff-roles";
+import { rateLimit } from "@/lib/rate-limit";
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -26,8 +27,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "QR sign-in is only available for staff accounts." }, { status: 403 });
   }
 
-  const { token } = (await request.json()) as { token?: string };
-  if (!token) {
+  const limited = await rateLimit(request, "qr-approve", 20, 60, user.id);
+  if (limited) return limited;
+
+  const { token } = ((await request.json().catch(() => null)) ?? {}) as { token?: string };
+  if (!token || typeof token !== "string") {
     return NextResponse.json({ error: "token is required" }, { status: 400 });
   }
 
@@ -46,7 +50,8 @@ export async function POST(request: Request) {
   // (if the phone did TOTP, the laptop lands signed in at aal2 too).
   const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
   if (refreshErr || !refreshed.session) {
-    return NextResponse.json({ error: refreshErr?.message ?? "Could not mint a session" }, { status: 500 });
+    console.error("qr approve: refreshSession failed", refreshErr);
+    return NextResponse.json({ error: "Could not complete sign-in. Please try again." }, { status: 500 });
   }
 
   const { error: updateErr } = await admin
@@ -59,7 +64,8 @@ export async function POST(request: Request) {
     })
     .eq("id", row.id);
   if (updateErr) {
-    return NextResponse.json({ error: updateErr.message }, { status: 500 });
+    console.error("qr approve: update failed", updateErr);
+    return NextResponse.json({ error: "Could not complete sign-in. Please try again." }, { status: 500 });
   }
 
   await admin.from("audit_logs").insert({

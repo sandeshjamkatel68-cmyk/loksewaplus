@@ -1,6 +1,7 @@
 import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { rateLimit } from "@/lib/rate-limit";
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -9,6 +10,10 @@ function hashToken(token: string) {
 /** Polled by the laptop every ~1.5s. No auth required — the random
  *  token itself is the credential for "which login request is mine". */
 export async function GET(request: Request) {
+  // Polled every ~1.5s (about 40/min) for up to 2 minutes.
+  const limited = await rateLimit(request, "qr-status", 90, 60);
+  if (limited) return limited;
+
   const token = new URL(request.url).searchParams.get("token");
   if (!token) {
     return NextResponse.json({ error: "token is required" }, { status: 400 });

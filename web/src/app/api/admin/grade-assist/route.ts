@@ -1,15 +1,19 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { rateLimit } from "@/lib/rate-limit";
 
-type RequestBody = {
-  questionEn: string;
-  questionNe: string;
-  rubric: { criterionEn: string; criterionNe: string; points: number }[];
-  modelAnswerEn: string;
-  modelAnswerNe: string;
-  candidateAnswer: string;
-  maxMarks: number;
-};
+const BodySchema = z.object({
+  questionEn: z.string().max(5000),
+  questionNe: z.string().max(5000),
+  rubric: z
+    .array(z.object({ criterionEn: z.string().max(1000), criterionNe: z.string().max(1000), points: z.number().min(0).max(1000) }))
+    .max(30),
+  modelAnswerEn: z.string().max(10000),
+  modelAnswerNe: z.string().max(10000),
+  candidateAnswer: z.string().max(20000),
+  maxMarks: z.number().min(0).max(1000),
+});
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -25,12 +29,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not authorized" }, { status: 403 });
   }
 
+  const limited = await rateLimit(request, "grade-assist", 30, 3600, user.id);
+  if (limited) return limited;
+
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ error: "AI grading assist isn't configured (missing GROQ_API_KEY)." }, { status: 502 });
   }
 
-  const body = (await request.json()) as RequestBody;
+  const parsedBody = BodySchema.safeParse(await request.json().catch(() => null));
+  if (!parsedBody.success) {
+    return NextResponse.json({ error: "Invalid grading request." }, { status: 400 });
+  }
+  const body = parsedBody.data;
   const rubricText = body.rubric.length
     ? body.rubric.map((r) => `- ${r.criterionEn || r.criterionNe} (${r.points} pts)`).join("\n")
     : "No rubric provided — grade holistically against the model answer.";
@@ -76,8 +87,8 @@ Grade the candidate's answer against the rubric and model answer. Respond with O
   }
 
   if (!aiResponse.ok) {
-    const detail = await aiResponse.text().catch(() => "");
-    return NextResponse.json({ error: `AI grading service error: ${aiResponse.status} ${detail.slice(0, 200)}` }, { status: 502 });
+    console.error("grade-assist upstream error", aiResponse.status, await aiResponse.text().catch(() => ""));
+    return NextResponse.json({ error: `AI grading service error (${aiResponse.status}).` }, { status: 502 });
   }
 
   const data = await aiResponse.json();

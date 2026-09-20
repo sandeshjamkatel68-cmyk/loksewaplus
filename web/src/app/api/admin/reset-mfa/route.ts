@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -16,8 +17,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Only admins can reset another user's MFA" }, { status: 403 });
   }
 
-  const { targetUserId } = (await request.json()) as { targetUserId?: string };
-  if (!targetUserId) {
+  const limited = await rateLimit(request, "reset-mfa", 10, 60, user.id);
+  if (limited) return limited;
+
+  const { targetUserId } = ((await request.json().catch(() => null)) ?? {}) as { targetUserId?: string };
+  if (!targetUserId || typeof targetUserId !== "string") {
     return NextResponse.json({ error: "targetUserId is required" }, { status: 400 });
   }
 

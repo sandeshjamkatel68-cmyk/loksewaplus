@@ -889,6 +889,10 @@ export type Database = {
         Args: { p_answer_id: string; p_marks: number; p_feedback: string | null };
         Returns: { answer_id: string; marks_awarded: number; attempt_evaluated: boolean };
       };
+      check_rate_limit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number };
+        Returns: boolean;
+      };
       check_import_rate_limit: {
         Args: Record<string, never>;
         Returns: void;

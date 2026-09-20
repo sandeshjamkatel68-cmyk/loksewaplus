@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { rateLimit } from "@/lib/rate-limit";
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -16,8 +17,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  const { token } = (await request.json()) as { token?: string };
-  if (!token) {
+  const limited = await rateLimit(request, "qr-deny", 20, 60, user.id);
+  if (limited) return limited;
+
+  const { token } = ((await request.json().catch(() => null)) ?? {}) as { token?: string };
+  if (!token || typeof token !== "string") {
     return NextResponse.json({ error: "token is required" }, { status: 400 });
   }
 
