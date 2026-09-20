@@ -14,6 +14,7 @@ import { useMfaFactors, useUnenrollMfa } from "@/lib/queries/mfa";
 import { useTheme, type FontScale, type ThemeChoice } from "@/lib/theme-context";
 import { STAFF_ROLES } from "@/lib/auth/staff-roles";
 import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
+import { DownloadedSetsCard } from "@/components/settings/downloaded-sets-card";
 import { cn } from "@/lib/utils";
 
 function Row({ label, right, onClick, disabled, disabledHint }: { label: string; right?: React.ReactNode; onClick?: () => void; disabled?: boolean; disabledHint?: string }) {
@@ -299,6 +300,8 @@ export default function SettingsPage() {
           right={<Badge variant="outline">Coming soon</Badge>}
         />
       </Card>
+
+      <DownloadedSetsCard />
 
       <Button variant="secondary" className="w-full" onClick={handleSignOut}>
         Sign out

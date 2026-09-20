@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Check, CloudDownload, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useDownloadedSetIds, useDownloadSet } from "@/lib/offline/downloads";
 
 export type ExamSet = {
   id: string;
@@ -19,6 +21,10 @@ export type ExamSet = {
 
 export function SetCard({ set }: { set: ExamSet }) {
   const questionCount = set.set_questions?.[0]?.count ?? 0;
+  const { downloadedIds, refresh } = useDownloadedSetIds();
+  const downloadSet = useDownloadSet();
+  const isDownloaded = downloadedIds.has(set.id);
+
   return (
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-2">
@@ -47,9 +53,30 @@ export function SetCard({ set }: { set: ExamSet }) {
         <span>{set.total_marks} marks</span>
       </div>
       {set.access === "premium" && <Badge variant="warning">Premium</Badge>}
-      <div className="mt-auto pt-1">
-        <Button asChild variant="outlined" className="w-full">
+      <div className="mt-auto flex items-center gap-2 pt-1">
+        <Button asChild variant="outlined" className="flex-1">
           <Link href={`/app/play/${set.id}`}>Start</Link>
+        </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          size="icon"
+          aria-label={isDownloaded ? "Downloaded for offline practice" : "Download for offline practice"}
+          disabled={downloadSet.isPending}
+          onClick={(e) => {
+            e.preventDefault();
+            if (isDownloaded) return;
+            downloadSet.mutate(set.id, { onSuccess: refresh });
+          }}
+          className={isDownloaded ? "border-correct/40 text-correct-fg" : undefined}
+        >
+          {downloadSet.isPending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : isDownloaded ? (
+            <Check className="size-4" />
+          ) : (
+            <CloudDownload className="size-4" />
+          )}
         </Button>
       </div>
     </Card>

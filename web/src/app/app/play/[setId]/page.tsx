@@ -20,7 +20,12 @@ import { useT, type Language } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 import { seededShuffle } from "@/lib/seeded-shuffle";
 import { useSwipe } from "@/lib/hooks/use-swipe";
+import { useOnlineStatus } from "@/lib/hooks/use-online-status";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
+import { useOfflineSet } from "@/lib/offline/downloads";
+import { OfflinePlayer } from "./offline-player";
+import { EmptyState } from "@/components/ui/empty-state";
+import { CloudOff } from "lucide-react";
 import {
   useClearAnswer,
   useOrCreateAttempt,
@@ -49,8 +54,10 @@ export default function QuizRunnerPage({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const { data: setData, isLoading: setLoading, isError: setError } = useSetWithQuestions(setId);
-  const { data: attemptData, isLoading: attemptLoading } = useOrCreateAttempt(setId);
+  const isOnline = useOnlineStatus();
+  const { data: offlineSet, isLoading: offlineLoading } = useOfflineSet(!isOnline ? setId : undefined);
+  const { data: setData, isLoading: setLoading, isError: setError } = useSetWithQuestions(isOnline ? setId : "");
+  const { data: attemptData, isLoading: attemptLoading } = useOrCreateAttempt(isOnline ? setId : "");
   const saveAnswer = useSaveAnswer(attemptData?.attempt.id);
   const saveSubjectiveAnswer = useSaveSubjectiveAnswer(attemptData?.attempt.id);
   const clearAnswer = useClearAnswer(attemptData?.attempt.id);
@@ -189,6 +196,27 @@ export default function QuizRunnerPage({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining]);
+
+  if (!isOnline) {
+    if (offlineLoading) {
+      return (
+        <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Checking downloaded sets...
+        </div>
+      );
+    }
+    if (!offlineSet) {
+      return (
+        <EmptyState
+          icon={CloudOff}
+          title="Not available offline"
+          hint="You're offline and haven't downloaded this set. Connect to the internet, open this set once, and tap Download for offline to practice it without a connection next time."
+          action={{ label: "Back to categories", href: "/app/categories" }}
+        />
+      );
+    }
+    return <OfflinePlayer offlineSet={offlineSet} initialLanguage={language} />;
+  }
 
   if (setLoading || attemptLoading) {
     return (
