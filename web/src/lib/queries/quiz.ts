@@ -380,7 +380,34 @@ export function useAttemptResult(attemptId: string) {
         if (currentIndex >= 0 && currentIndex < sorted.length - 1) nextSet = sorted[currentIndex + 1];
       }
 
-      return { attempt, comparisonAvg, bookmarkedCount: bookmarkedCount ?? 0, prevSet, nextSet };
+      // One step up the browse hierarchy: the topic's set list when the
+      // set has a topic, otherwise the subject's page.
+      let parent: { href: string; label: string } | null = null;
+      if (setInfo?.subject_id) {
+        const { data: subj } = await supabase
+          .from("subjects")
+          .select("slug, name_en, levels(slug, categories(slug))")
+          .eq("id", setInfo.subject_id)
+          .maybeSingle();
+        const lvl = subj?.levels as unknown as { slug: string; categories: { slug: string } | null } | null;
+        if (subj && lvl?.categories) {
+          const base = `/app/${lvl.categories.slug}/${lvl.slug}/${subj.slug}`;
+          if (setInfo.topic_id) {
+            const { data: topic } = await supabase
+              .from("topics")
+              .select("slug, name_en")
+              .eq("id", setInfo.topic_id)
+              .maybeSingle();
+            parent = topic
+              ? { href: `${base}/${topic.slug}`, label: topic.name_en }
+              : { href: base, label: subj.name_en };
+          } else {
+            parent = { href: base, label: subj.name_en };
+          }
+        }
+      }
+
+      return { attempt, comparisonAvg, bookmarkedCount: bookmarkedCount ?? 0, prevSet, nextSet, parent };
     },
   });
 }

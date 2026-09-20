@@ -29,7 +29,7 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
     );
   }
 
-  const { attempt, comparisonAvg, bookmarkedCount, prevSet, nextSet } = data;
+  const { attempt, comparisonAvg, bookmarkedCount, prevSet, nextSet, parent } = data;
   const set = attempt.question_sets as { title_en: string; title_ne: string; pass_percentage: number } | null;
   const percentage = attempt.percentage ?? 0;
   const qualified = set ? percentage >= set.pass_percentage : false;
@@ -37,6 +37,16 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
+      {parent && (
+        <Link
+          href={parent.href}
+          className="group inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+          <span className="truncate">Back to all sets</span>
+        </Link>
+      )}
+
       {/* Move to the next/previous set within this series — sits at the
           very top so it's the first thing visible, not buried mid-page. */}
       {prevSet || nextSet ? (
