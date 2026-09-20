@@ -344,9 +344,16 @@ h3,
     transition: none;
   }
   .animate-drift,
-  .animate-drift-slow {
+  .animate-drift-slow,
+  .animate-confetti-fall {
     animation: none;
   }
+}
+
+/* Visible keyboard/switch-access focus ring on every interactive element. */
+:where(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
 }
 
 * {

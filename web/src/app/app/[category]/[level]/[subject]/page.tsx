@@ -15,6 +15,7 @@ import {
 } from "@/lib/queries/taxonomy";
 import { findSyllabusChapterBySlug } from "@/lib/pretest-syllabus";
 import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
+import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { SetCard } from "@/components/exams/set-card";
 
 // Rotates through the app's existing brand accents instead of a
@@ -30,7 +31,7 @@ export default function TopicSelectionPage({
   const { category, level, subject } = use(params);
   const { language } = useT();
 
-  const { data: chain, isError: chainError } = useSubjectBySlugs(
+  const { data: chain, isLoading: chainLoading, isError: chainError } = useSubjectBySlugs(
     category,
     level,
     subject,
@@ -44,7 +45,7 @@ export default function TopicSelectionPage({
   // Non-Pretest subjects (e.g. Pretest Full Set) don't have a static
   // syllabus entry — fall back to the subject's real topics/sets from
   // the DB instead of hardcoded structure.
-  const { data: topics } = useTopicsForSubject(!chapter ? chain?.subject.id : undefined);
+  const { data: topics, isLoading: topicsLoading } = useTopicsForSubject(!chapter ? chain?.subject.id : undefined);
   // A flat category like Pretest Full Set still needs *some* Topic
   // value in a CSV, and people keep typing different placeholders for
   // it ("General", the subject's own name, ...) — each one creates a
@@ -80,6 +81,8 @@ export default function TopicSelectionPage({
           </>
         )}
       </div>
+
+      {(chainLoading || (!chapter && topicsLoading)) && <CardGridSkeleton />}
 
       {chainError && (
         <Card className="p-5 text-sm text-muted-foreground">

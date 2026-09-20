@@ -13,6 +13,7 @@ import {
   useSetCountsBySubjectForLevel,
   useSubjectsForLevel,
 } from "@/lib/queries/taxonomy";
+import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { PRETEST_SYLLABUS } from "@/lib/pretest-syllabus";
 import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
 
@@ -32,8 +33,8 @@ export default function SubjectSelectionPage({
   const { language } = useT();
   const router = useRouter();
 
-  const { data: chain, isError: chainError } = useLevelBySlugs(category, level);
-  const { data: subjects } = useSubjectsForLevel(chain?.level.id);
+  const { data: chain, isLoading: chainLoading, isError: chainError } = useLevelBySlugs(category, level);
+  const { data: subjects, isLoading: subjectsLoading } = useSubjectsForLevel(chain?.level.id);
   const { data: subjectSetCounts } = useSetCountsBySubjectForLevel(chain?.level.id);
 
   // Flat categories (e.g. Pretest Full Set) have exactly one subject —
@@ -103,6 +104,8 @@ export default function SubjectSelectionPage({
         </div>
       ) : (
         <>
+          {(chainLoading || subjectsLoading) && <CardGridSkeleton count={3} />}
+
           {chain && subjects && subjects.length === 0 && (
             <Card className="p-5 text-sm text-muted-foreground">No subjects published yet for this level.</Card>
           )}

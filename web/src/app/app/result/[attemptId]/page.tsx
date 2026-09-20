@@ -5,6 +5,8 @@ import { use } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, XCircle, MinusCircle, Bookmark, Zap, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { CountUp } from "@/components/ui/count-up";
+import { Confetti } from "@/components/rooms/winner-celebration";
 import { useAttemptResult } from "@/lib/queries/quiz";
 import { useT } from "@/lib/i18n/language-context";
 
@@ -81,13 +83,14 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
       )}
 
       {/* OMR-style transcript */}
-      <Card className="border-2 border-dashed border-ink/30 bg-ink p-6 text-center text-paper sm:p-8">
+      <Card className="relative overflow-hidden border-2 border-dashed border-ink/30 bg-ink p-6 text-center text-paper sm:p-8">
+        {attempt.status === "evaluated" && qualified && <Confetti />}
         <p className="text-xs uppercase tracking-[0.2em] text-paper/60">Official Transcript</p>
         <p className="mt-3 text-xs uppercase tracking-widest text-paper/50">
           {set ? (language === "ne" ? set.title_ne : set.title_en) : "Result"}
         </p>
         <p className="font-stat mt-4 text-5xl font-bold tabular-nums sm:text-6xl">
-          {attempt.score}
+          <CountUp value={attempt.score ?? 0} />
           <span className="text-2xl text-paper/50">/{attempt.max_score}</span>
         </p>
         <p className="font-stat mt-1 text-lg text-secondary">{percentage}%</p>

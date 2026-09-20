@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 const CONFETTI_COLORS = ["#1a365d", "#e0a800", "#0f8a5f", "#5a6b84", "#101b2d"];
 
-function Confetti() {
+export function Confetti() {
   // Lightweight CSS-only confetti — no extra dependency for one
   // celebratory moment. useMemo so the random layout doesn't reshuffle
   // on every re-render (e.g. a score tick coming in over realtime).

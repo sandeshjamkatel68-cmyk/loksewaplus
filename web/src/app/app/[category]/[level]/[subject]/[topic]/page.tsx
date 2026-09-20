@@ -3,6 +3,7 @@
 import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { SetCard } from "@/components/exams/set-card";
+import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { BackLink } from "@/components/exams/back-link";
 import { useSetsForTopic, useTopicBySlugs } from "@/lib/queries/taxonomy";
 
@@ -13,13 +14,13 @@ export default function TopicSetSelectionPage({
 }) {
   const { category, level, subject, topic } = use(params);
 
-  const { data: chain, isError: chainError } = useTopicBySlugs(
+  const { data: chain, isLoading: chainLoading, isError: chainError } = useTopicBySlugs(
     category,
     level,
     subject,
     topic,
   );
-  const { data: sets } = useSetsForTopic(chain?.topic.id);
+  const { data: sets, isLoading: setsLoading } = useSetsForTopic(chain?.topic.id);
 
   return (
     <div className="space-y-5">
@@ -39,6 +40,8 @@ export default function TopicSetSelectionPage({
           </>
         )}
       </div>
+
+      {(chainLoading || setsLoading) && <CardGridSkeleton />}
 
       {chainError && (
         <Card className="p-5 text-sm text-muted-foreground">This topic doesn&apos;t exist.</Card>

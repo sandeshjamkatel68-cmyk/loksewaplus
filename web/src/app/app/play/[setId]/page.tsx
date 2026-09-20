@@ -19,6 +19,7 @@ import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useT, type Language } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 import { seededShuffle } from "@/lib/seeded-shuffle";
+import { useSwipe } from "@/lib/hooks/use-swipe";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
 import {
   useClearAnswer,
@@ -79,6 +80,10 @@ export default function QuizRunnerPage({
   }, [setData?.questions, attemptId, setData?.set.shuffle_questions, setData?.set.shuffle_options]);
   const total = questions.length;
   const question = questions[current - 1];
+  const swipe = useSwipe(
+    () => setCurrent((c) => Math.min(total, c + 1)),
+    () => setCurrent((c) => Math.max(1, c - 1)),
+  );
 
   const answersByQuestion = useMemo(() => {
     const map = new Map<string, { selectedOptionIds: string[]; bookmarked: boolean; subjectiveAnswer: string }>();
@@ -242,7 +247,8 @@ export default function QuizRunnerPage({
           <p className="rounded-lg bg-wrong/10 px-3 py-2 text-sm text-wrong">{submitError}</p>
         )}
 
-        {/* Question card */}
+        {/* Question card — swipe left/right on touch screens to move between questions */}
+        <div {...swipe}>
         <Card className="p-3.5 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center gap-2 font-data text-xs text-muted-foreground sm:mb-3">
             <span>QUESTION {current} | {total}</span>
@@ -301,6 +307,7 @@ export default function QuizRunnerPage({
             </div>
           )}
         </Card>
+        </div>
 
         {/* Secondary controls */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-4">
