@@ -1,5 +1,6 @@
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { haptic } from "@/lib/haptics";
 
 export type OMRState = "default" | "selected" | "correct" | "wrong" | "disabled";
 
@@ -38,9 +39,16 @@ export function OMRBubble({
   return (
     <Comp
       type={onClick ? "button" : undefined}
-      onClick={onClick}
+      onClick={
+        onClick
+          ? () => {
+              haptic("tap");
+              onClick();
+            }
+          : undefined
+      }
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors sm:p-4",
+        "flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all active:scale-[0.98] sm:p-4",
         rowClasses[state],
         className,
       )}

@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/lib/theme-context";
 import { AppSplash } from "@/components/app-splash";
 import { NativeOAuthListener } from "@/components/native-oauth-listener";
 import { NativeBackButton } from "@/components/native-back-button";
+import { ServiceWorkerRegister } from "@/components/service-worker-register";
 
 // Runs before hydration so a stored "dark"/"system"+OS-dark choice
 // doesn't flash light first. Light stays the default with no script at
@@ -160,6 +161,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: "cover",
   themeColor: "#101b2d",
 };
 
@@ -194,6 +196,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <AppSplash />
               <NativeOAuthListener />
               <NativeBackButton />
+              <ServiceWorkerRegister />
               {children}
             </LanguageProvider>
           </QueryClientProvider>
