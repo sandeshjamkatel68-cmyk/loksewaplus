@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Lint
+        working-directory: web
+        # Non-blocking for now: the codebase has ~44 pre-existing lint
+        # errors (mostly react-hooks/set-state-in-effect) predating this
+        # workflow. Surfaced in the log, but doesn't fail the build until
+        # that backlog is cleared — otherwise CI is red on day one and
+        # gets ignored.
+        run: npm run lint || true
+
+      - name: Unit tests
+        working-directory: web
+        run: npm run test:unit
+
+      - name: Typecheck + build
+        working-directory: web
+        env:
+          # Dummy values: this build only needs to prove the app compiles
+          # and type-checks. It never talks to a real Supabase project —
+          # no live secrets are used or required in CI.
+          NEXT_PUBLIC_SUPABASE_URL: https://ci-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-anon-key
+          SUPABASE_SECRET_KEY: ci-placeholder-secret-key
+        run: npm run build
