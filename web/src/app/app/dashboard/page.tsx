@@ -37,6 +37,7 @@ import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useCategories } from "@/lib/queries/taxonomy";
 import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
+import { NamePromptDialog, shouldAskForName } from "@/components/dashboard/name-prompt-dialog";
 import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
@@ -109,6 +110,11 @@ export default function DashboardPage() {
     ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Student"
     : "";
 
+  const [nameAsked, setNameAsked] = useState(false);
+  useEffect(() => {
+    setNameAsked(shouldAskForName());
+  }, []);
+
   const todayBs = useMemo(() => {
     const now = new Date();
     return convertGregorianToBs(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -118,6 +124,9 @@ export default function DashboardPage() {
     <>
       {user && profile && !profile.onboarding_complete && (
         <CategoryPreferencesDialog userId={user.id} forceChoice />
+      )}
+      {user && profile && profile.onboarding_complete && (!profile.first_name?.trim() || profile.first_name.trim().toLowerCase() === "aspirant") && nameAsked && (
+        <NamePromptDialog userId={user.id} onClose={() => setNameAsked(false)} />
       )}
     <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
       <div className="space-y-6 lg:col-span-2">

@@ -1,5 +1,6 @@
 "use client";
 
+import { shownName } from "@/lib/anon-name";
 import { use, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, File as FileIcon, Loader2, Paperclip, Send, X } from "lucide-react";
@@ -17,8 +18,8 @@ import {
   useSendMessage,
 } from "@/lib/queries/groups";
 
-function resolveAuthorName(author?: { display_name: string } | null) {
-  return author?.display_name ?? "Group member";
+function resolveAuthorName(userId: string, author?: { display_name: string } | null) {
+  return author ? shownName(userId, author.display_name) : "Group member";
 }
 
 export default function GroupChatPage({ params }: { params: Promise<{ groupId: string }> }) {
@@ -107,7 +108,7 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
             )}
             {messages?.map((m, i) => {
               const self = m.user_id === user?.id;
-              const authorName = resolveAuthorName(m.author);
+              const authorName = resolveAuthorName(m.user_id, m.author);
               const prev = messages[i - 1];
               const showAuthor = !self && (!prev || prev.user_id !== m.user_id);
               const isImage = m.attachment_url && /\.(png|jpe?g|gif|webp)$/i.test(m.attachment_url);

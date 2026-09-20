@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { shownName } from "@/lib/anon-name";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
@@ -187,7 +188,7 @@ export function useRoomParticipants(roomId: string) {
       const { data: profiles } = userIds.length
         ? await supabase.from("public_profiles").select("id, display_name").in("id", userIds)
         : { data: [] as { id: string; display_name: string }[] };
-      const nameMap = new Map((profiles ?? []).map((p) => [p.id, p.display_name]));
+      const nameMap = new Map((profiles ?? []).map((p) => [p.id, shownName(p.id, p.display_name)]));
 
       return data
         .map((p) => ({ ...p, name: nameMap.get(p.user_id) ?? "Aspirant" }))

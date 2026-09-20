@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { shownName } from "@/lib/anon-name";
 
 export type LeaderboardRow = {
   id: string;
@@ -10,9 +11,6 @@ export type LeaderboardRow = {
   rank: number;
 };
 
-function resolveName(p: { display_name: string }) {
-  return p.display_name;
-}
 
 /**
  * Only "global" scope + "all" period is backed by real data right now
@@ -44,7 +42,7 @@ export function useLeaderboard(scope: string, period: string) {
 
       const rows: LeaderboardRow[] = data.map((p, i) => ({
         id: p.id,
-        name: resolveName(p),
+        name: shownName(p.id, p.display_name),
         xp: p.xp,
         rank: i + 1,
       }));
@@ -64,7 +62,7 @@ export function useLeaderboard(scope: string, period: string) {
             .gt("xp", myProfile.xp);
           me = {
             id: user.id,
-            name: resolveName(myProfile),
+            name: shownName(user.id, myProfile.display_name),
             xp: myProfile.xp,
             rank: (count ?? 0) + 1,
           };
