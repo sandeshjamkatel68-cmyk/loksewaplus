@@ -317,97 +317,99 @@ export function useAttemptResult(attemptId: string) {
         .single();
       if (error) throw error;
 
-      const { count: bookmarkedCount } = await supabase
-        .from("attempt_answers")
-        .select("*", { count: "exact", head: true })
-        .eq("attempt_id", attemptId)
-        .eq("is_bookmarked", true);
-
-      let comparisonAvg: number | null = null;
-      if (attempt.set_id) {
-        const { data: others } = await supabase
-          .from("attempts")
-          .select("percentage")
-          .eq("set_id", attempt.set_id)
-          .neq("id", attemptId)
-          .in("status", ["submitted", "evaluated"]);
-        if (others && others.length > 0) {
-          comparisonAvg =
-            others.reduce((sum, o) => sum + (o.percentage ?? 0), 0) / others.length;
-        }
-      }
-
-      // Sibling sets, for the "Previous/Next set" buttons — set_number
-      // is stored as text ("1", "10", "2", ...), so sort numerically
-      // rather than trusting DB/lexicographic order. About a third of
-      // published sets have no topic_id (organized directly under a
-      // subject instead), so siblings are scoped by topic_id when one
-      // exists and fall back to subject_id when it doesn't — otherwise
-      // this silently found no siblings for a third of all content.
-      // Either way, a topic/subject can hold more than one distinct set
-      // series sharing the same numbering (e.g. content copied in from
-      // two source topics — "Nepal's Geography Set 5" and "World
-      // Geography Set 5" both living under one topic), so siblings are
-      // additionally scoped to sets whose title matches the current
-      // set's title with the trailing "Set N" stripped off, keeping
-      // navigation inside the same series instead of hopping to an
-      // unrelated one that happens to share a number.
-      let prevSet: { id: string; setNumber: number } | null = null;
-      let nextSet: { id: string; setNumber: number } | null = null;
       const setInfo = attempt.question_sets as {
         title_en: string | null;
         topic_id: string | null;
         subject_id: string | null;
         set_number: string | null;
       } | null;
-      const groupColumn = setInfo?.topic_id ? "topic_id" : setInfo?.subject_id ? "subject_id" : null;
-      const groupId = setInfo?.topic_id ?? setInfo?.subject_id ?? null;
-      if (groupColumn && groupId) {
-        const seriesKey = (title: string | null) => (title ?? "").replace(/\s*Set\s*\d+\s*$/i, "").trim();
-        const currentSeries = seriesKey(setInfo!.title_en);
-        const { data: siblings } = await supabase
-          .from("question_sets")
-          .select("id, title_en, set_number")
-          .eq(groupColumn, groupId)
-          .eq("status", "published");
-        const sorted = (siblings ?? [])
-          .filter((s) => seriesKey(s.title_en) === currentSeries)
-          .map((s) => ({ id: s.id, setNumber: Number(s.set_number) }))
-          .filter((s) => !Number.isNaN(s.setNumber))
-          .sort((a, b) => a.setNumber - b.setNumber);
-        const currentIndex = sorted.findIndex((s) => s.id === attempt.set_id);
-        if (currentIndex > 0) prevSet = sorted[currentIndex - 1];
-        if (currentIndex >= 0 && currentIndex < sorted.length - 1) nextSet = sorted[currentIndex + 1];
-      }
+
+      // Everything below only needs `attempt`, and none of it depends on
+      // the others — run it all at once instead of as a waterfall.
+      const bookmarkedCountP = supabase
+        .from("attempt_answers")
+        .select("*", { count: "exact", head: true })
+        .eq("attempt_id", attemptId)
+        .eq("is_bookmarked", true)
+        .then((r) => r.count ?? 0);
+
+      const comparisonAvgP = (async (): Promise<number | null> => {
+        if (!attempt.set_id) return null;
+        const { data: others } = await supabase
+          .from("attempts")
+          .select("percentage")
+          .eq("set_id", attempt.set_id)
+          .neq("id", attemptId)
+          .in("status", ["submitted", "evaluated"]);
+        if (!others || others.length === 0) return null;
+        return others.reduce((sum, o) => sum + (o.percentage ?? 0), 0) / others.length;
+      })();
+
+      // Sibling sets, for the "Previous/Next set" buttons — set_number
+      // is stored as text ("1", "10", "2", ...), so sort numerically
+      // rather than trusting DB/lexicographic order. About a third of
+      // published sets have no topic_id (organized directly under a
+      // subject instead), so siblings are scoped by topic_id when one
+      // exists and fall back to subject_id when it doesn't. A topic or
+      // subject can also hold more than one distinct series sharing the
+      // same numbering, so siblings are further scoped to sets whose
+      // title matches the current set's title minus its trailing
+      // "Set N", keeping navigation inside the same series.
+      const siblingsP = (async () => {
+        let prevSet: { id: string; setNumber: number } | null = null;
+        let nextSet: { id: string; setNumber: number } | null = null;
+        const groupColumn = setInfo?.topic_id ? "topic_id" : setInfo?.subject_id ? "subject_id" : null;
+        const groupId = setInfo?.topic_id ?? setInfo?.subject_id ?? null;
+        if (groupColumn && groupId) {
+          const seriesKey = (title: string | null) => (title ?? "").replace(/\s*Set\s*\d+\s*$/i, "").trim();
+          const currentSeries = seriesKey(setInfo!.title_en);
+          const { data: siblings } = await supabase
+            .from("question_sets")
+            .select("id, title_en, set_number")
+            .eq(groupColumn, groupId)
+            .eq("status", "published");
+          const sorted = (siblings ?? [])
+            .filter((x) => seriesKey(x.title_en) === currentSeries)
+            .map((x) => ({ id: x.id, setNumber: Number(x.set_number) }))
+            .filter((x) => !Number.isNaN(x.setNumber))
+            .sort((a, b) => a.setNumber - b.setNumber);
+          const currentIndex = sorted.findIndex((x) => x.id === attempt.set_id);
+          if (currentIndex > 0) prevSet = sorted[currentIndex - 1];
+          if (currentIndex >= 0 && currentIndex < sorted.length - 1) nextSet = sorted[currentIndex + 1];
+        }
+        return { prevSet, nextSet };
+      })();
 
       // One step up the browse hierarchy: the topic's set list when the
-      // set has a topic, otherwise the subject's page.
-      let parent: { href: string; label: string } | null = null;
-      if (setInfo?.subject_id) {
-        const { data: subj } = await supabase
-          .from("subjects")
-          .select("slug, name_en, levels(slug, categories(slug))")
-          .eq("id", setInfo.subject_id)
-          .maybeSingle();
+      // set has a topic, otherwise the subject's page. Subject and topic
+      // lookups are independent, so they run together.
+      const parentP = (async (): Promise<{ href: string; label: string } | null> => {
+        if (!setInfo?.subject_id) return null;
+        const [{ data: subj }, topicRes] = await Promise.all([
+          supabase
+            .from("subjects")
+            .select("slug, name_en, levels(slug, categories(slug))")
+            .eq("id", setInfo.subject_id)
+            .maybeSingle(),
+          setInfo.topic_id
+            ? supabase.from("topics").select("slug, name_en").eq("id", setInfo.topic_id).maybeSingle()
+            : Promise.resolve({ data: null }),
+        ]);
         const lvl = subj?.levels as unknown as { slug: string; categories: { slug: string } | null } | null;
-        if (subj && lvl?.categories) {
-          const base = `/app/${lvl.categories.slug}/${lvl.slug}/${subj.slug}`;
-          if (setInfo.topic_id) {
-            const { data: topic } = await supabase
-              .from("topics")
-              .select("slug, name_en")
-              .eq("id", setInfo.topic_id)
-              .maybeSingle();
-            parent = topic
-              ? { href: `${base}/${topic.slug}`, label: topic.name_en }
-              : { href: base, label: subj.name_en };
-          } else {
-            parent = { href: base, label: subj.name_en };
-          }
-        }
-      }
+        if (!subj || !lvl?.categories) return null;
+        const base = `/app/${lvl.categories.slug}/${lvl.slug}/${subj.slug}`;
+        const topic = topicRes.data;
+        return topic ? { href: `${base}/${topic.slug}`, label: topic.name_en } : { href: base, label: subj.name_en };
+      })();
 
-      return { attempt, comparisonAvg, bookmarkedCount: bookmarkedCount ?? 0, prevSet, nextSet, parent };
+      const [bookmarkedCount, comparisonAvg, { prevSet, nextSet }, parent] = await Promise.all([
+        bookmarkedCountP,
+        comparisonAvgP,
+        siblingsP,
+        parentP,
+      ]);
+
+      return { attempt, comparisonAvg, bookmarkedCount, prevSet, nextSet, parent };
     },
   });
 }

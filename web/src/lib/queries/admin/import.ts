@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { writeAuditLog } from "./audit-log";
@@ -66,6 +65,7 @@ export async function parseImportFile(file: File): Promise<ParsedFile> {
   const ext = file.name.split(".").pop()?.toLowerCase();
 
   if (ext === "xlsx" || ext === "xls") {
+    const XLSX = await import("xlsx");
     const buffer = await file.arrayBuffer();
     const workbook = XLSX.read(buffer, { type: "array" });
     const sheet = workbook.Sheets[workbook.SheetNames[0]];

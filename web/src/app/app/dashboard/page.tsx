@@ -25,7 +25,14 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { PerformanceChart } from "@/components/dashboard/performance-chart";
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// recharts is heavy; load it only once the dashboard has data to plot.
+const PerformanceChart = dynamic(
+  () => import("@/components/dashboard/performance-chart").then((m) => m.PerformanceChart),
+  { ssr: false, loading: () => <Skeleton className="h-56 w-full" /> },
+);
 import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useCategories } from "@/lib/queries/taxonomy";

@@ -1,7 +1,7 @@
-import { jsPDF } from "jspdf";
-
 /** Renders a study material's title + plain-text content into a downloadable PDF, client-side. */
-export function exportStudyMaterialPdf(title: string, content: string) {
+export async function exportStudyMaterialPdf(title: string, content: string) {
+  // Loaded on demand: jsPDF is large and only needed on this click.
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
