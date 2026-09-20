@@ -54,7 +54,7 @@ export function ContactFormPage() {
         <Card className="mt-8 p-6 sm:p-8">
           {status === "sent" ? (
             <div className="flex flex-col items-center py-8 text-center">
-              <CheckCircle2 className="size-10 text-correct" />
+              <CheckCircle2 className="size-10 text-correct-fg" />
               <p className="mt-3 font-headline text-lg font-semibold">Message sent</p>
               <p className="mt-1 text-sm text-slate">Thanks — we'll get back to you at {email}.</p>
             </div>
@@ -92,7 +92,7 @@ export function ContactFormPage() {
                 aria-hidden="true"
               />
 
-              {status === "error" && <p className="text-sm text-wrong">{error}</p>}
+              {status === "error" && <p className="text-sm text-wrong-fg">{error}</p>}
 
               <Button type="submit" size="lg" disabled={status === "sending"} className="w-full sm:w-auto">
                 {status === "sending" ? <Loader2 className="size-4 animate-spin" /> : "Send message"}
@@ -103,7 +103,7 @@ export function ContactFormPage() {
 
         <p className="mt-6 text-center text-sm text-slate">
           Prefer email? Write to{" "}
-          <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary underline">
+          <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary-fg underline">
             sandeshjamkatel68@gmail.com
           </a>
         </p>

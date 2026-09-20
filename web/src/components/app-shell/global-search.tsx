@@ -76,7 +76,7 @@ export function GlobalSearch() {
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-3 rounded-lg px-2.5 py-2 hover:bg-muted"
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary/10 text-secondary">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary/10 text-secondary-fg">
                   <Icon className="size-4" />
                 </span>
                 <div className="min-w-0">

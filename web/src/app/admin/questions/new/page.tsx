@@ -224,13 +224,13 @@ export default function NewQuestionPage() {
       </div>
 
       {savedFlash && (
-        <Card className="mb-4 flex items-center gap-2 border-correct/30 bg-correct/5 p-3 text-sm text-correct">
+        <Card className="mb-4 flex items-center gap-2 border-correct/30 bg-correct/5 p-3 text-sm text-correct-fg">
           <Check className="size-4" /> Saved. Same category/level/subject kept — write the next one.
         </Card>
       )}
 
       {error && (
-        <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">{error}</Card>
+        <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong-fg">{error}</Card>
       )}
 
       <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_320px]">
@@ -423,10 +423,10 @@ export default function NewQuestionPage() {
                           setRubric((rows) => rows.map((row, j) => (j === i ? { ...row, points: Number(e.target.value) || 0 } : row)))
                         }
                       />
-                      <button
+                      <button aria-label="Remove"
                         type="button"
                         onClick={() => setRubric((rows) => rows.filter((_, j) => j !== i))}
-                        className="shrink-0 text-muted-foreground hover:text-wrong"
+                        className="shrink-0 text-muted-foreground hover:text-wrong-fg"
                         disabled={rubric.length === 1}
                       >
                         <X className="size-4" />
@@ -463,9 +463,9 @@ export default function NewQuestionPage() {
           <Card
             className={`flex items-center gap-2 p-4 ${parity ? "border-correct/30 bg-correct/5" : "border-flag/40 bg-flag/5"}`}
           >
-            <Check className={`size-4 shrink-0 ${parity ? "text-correct" : "text-flag"}`} />
+            <Check className={`size-4 shrink-0 ${parity ? "text-correct-fg" : "text-flag-fg"}`} />
             <div>
-              <p className={`text-sm font-semibold ${parity ? "text-correct" : "text-flag"}`}>Translation Parity</p>
+              <p className={`text-sm font-semibold ${parity ? "text-correct-fg" : "text-flag-fg"}`}>Translation Parity</p>
               <p className="text-xs text-muted-foreground">
                 {parity ? "Both languages complete. Ready to publish." : "Fill in both languages for every field to submit for review."}
               </p>
@@ -518,7 +518,7 @@ export default function NewQuestionPage() {
               </div>
               {type !== "subjective" && (
                 <div>
-                  <p className="mb-1.5 text-sm font-semibold text-wrong">Negative</p>
+                  <p className="mb-1.5 text-sm font-semibold text-wrong-fg">Negative</p>
                   <Input value={negativeMarks} onChange={(e) => setNegativeMarks(e.target.value)} type="number" step="0.1" min="0" />
                 </div>
               )}

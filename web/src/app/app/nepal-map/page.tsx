@@ -9,7 +9,7 @@ export default function NepalMapPage() {
   return (
     <div>
       <div className="mb-5 flex items-center gap-2.5">
-        <span className="flex size-10 items-center justify-center rounded-full bg-flag/10 text-flag">
+        <span className="flex size-10 items-center justify-center rounded-full bg-flag/10 text-flag-fg">
           <Map className="size-5" />
         </span>
         <div>

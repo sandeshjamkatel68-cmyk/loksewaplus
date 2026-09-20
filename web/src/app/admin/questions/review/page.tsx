@@ -61,16 +61,16 @@ export default function ReviewQueuePage() {
       <Card className="mb-4 flex items-center justify-between p-3">
         <span className="text-sm text-muted-foreground">Reviewing {index + 1} of {queue.length}</span>
         <div className="flex items-center gap-2">
-          <Button variant="outlined" size="icon" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
+          <Button aria-label="Previous" variant="outlined" size="icon" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
             <ChevronLeft className="size-4" />
           </Button>
-          <Button variant="outlined" size="icon" disabled={index >= queue.length - 1} onClick={() => setIndex((i) => i + 1)}>
+          <Button aria-label="Next" variant="outlined" size="icon" disabled={index >= queue.length - 1} onClick={() => setIndex((i) => i + 1)}>
             <ChevronRight className="size-4" />
           </Button>
         </div>
       </Card>
 
-      {error && <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">{error}</Card>}
+      {error && <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong-fg">{error}</Card>}
 
       <Card className="p-5">
         <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
@@ -123,7 +123,7 @@ export default function ReviewQueuePage() {
           </Button>
           <Button
             variant="outlined"
-            className="border-flag text-flag hover:bg-flag/10"
+            className="border-flag text-flag-fg hover:bg-flag/10"
             onClick={() => handleDecision("request_changes")}
             disabled={decide.isPending}
           >

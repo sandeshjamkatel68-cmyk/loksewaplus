@@ -60,7 +60,7 @@ export default function GroupsPage() {
               <DialogTitle>Create a study group</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              {createError && <p className="text-sm text-wrong">{createError}</p>}
+              {createError && <p className="text-sm text-wrong-fg">{createError}</p>}
               <Input
                 placeholder="Group name"
                 value={newGroupName}
@@ -86,7 +86,7 @@ export default function GroupsPage() {
             {joinGroup.isPending && <Loader2 className="size-4 animate-spin" />} Join
           </Button>
         </div>
-        {joinError && <p className="mt-1.5 text-sm text-wrong">{joinError}</p>}
+        {joinError && <p className="mt-1.5 text-sm text-wrong-fg">{joinError}</p>}
       </div>
 
       {isLoading && (

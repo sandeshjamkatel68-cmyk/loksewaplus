@@ -73,7 +73,7 @@ export function LinkedDevicesPage() {
           return (
             <Card key={s.id} className="flex items-center gap-3 p-4">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary/10">
-                <Icon className="size-5 text-secondary" />
+                <Icon className="size-5 text-secondary-fg" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">

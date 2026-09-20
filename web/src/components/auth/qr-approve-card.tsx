@@ -42,7 +42,7 @@ export function QrApproveCard({ token, email }: { token: string | null; email: s
   if (result === "approved") {
     return (
       <Card className="flex flex-col items-center gap-2 p-6 text-center sm:p-8">
-        <CheckCircle2 className="size-8 text-correct" />
+        <CheckCircle2 className="size-8 text-correct-fg" />
         <p className="font-medium">You&apos;re signed in on your other device.</p>
       </Card>
     );
@@ -60,7 +60,7 @@ export function QrApproveCard({ token, email }: { token: string | null; email: s
   if (result === "error") {
     return (
       <Card className="flex flex-col items-center gap-2 p-6 text-center sm:p-8">
-        <XCircle className="size-8 text-wrong" />
+        <XCircle className="size-8 text-wrong-fg" />
         <p className="font-medium">{errorMessage}</p>
         <p className="text-sm text-muted-foreground">Generate a new code on the other device and try again.</p>
       </Card>
@@ -69,7 +69,7 @@ export function QrApproveCard({ token, email }: { token: string | null; email: s
 
   return (
     <Card className="flex flex-col items-center gap-4 p-6 text-center sm:p-8">
-      <MonitorSmartphone className="size-8 text-secondary" />
+      <MonitorSmartphone className="size-8 text-secondary-fg" />
       <div>
         <h1 className="font-headline text-xl font-semibold">Sign in on another device?</h1>
         <p className="mt-1 text-sm text-muted-foreground">

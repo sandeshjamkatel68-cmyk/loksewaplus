@@ -41,7 +41,7 @@ export default function ResetPasswordPage() {
       <p className="mt-1 text-sm text-muted-foreground">Choose a new password for your account.</p>
 
       {serverError && (
-        <p className="mt-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong">
+        <p className="mt-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong-fg">
           {serverError}
         </p>
       )}
@@ -50,13 +50,13 @@ export default function ResetPasswordPage() {
         <div>
           <label htmlFor="password" className="mb-1.5 block text-sm font-medium">New Password</label>
           <Input id="password" type="password" placeholder="••••••••••••" {...register("password")} />
-          {errors.password && <p className="mt-1 text-xs text-wrong">{errors.password.message}</p>}
+          {errors.password && <p className="mt-1 text-xs text-wrong-fg">{errors.password.message}</p>}
         </div>
         <div>
           <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium">Confirm Password</label>
           <Input id="confirmPassword" type="password" placeholder="••••••••••••" {...register("confirmPassword")} />
           {errors.confirmPassword && (
-            <p className="mt-1 text-xs text-wrong">{errors.confirmPassword.message}</p>
+            <p className="mt-1 text-xs text-wrong-fg">{errors.confirmPassword.message}</p>
           )}
         </div>
         <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>

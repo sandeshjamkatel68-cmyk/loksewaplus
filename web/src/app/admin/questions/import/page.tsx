@@ -167,7 +167,7 @@ export default function ImportWizardPage() {
                 <span
                   className={cn(
                     "flex size-8 items-center justify-center rounded-full border-2 font-data text-xs font-semibold",
-                    i < step ? "border-correct bg-correct text-white" : i === step ? "border-secondary text-secondary" : "border-border text-muted-foreground",
+                    i < step ? "border-correct bg-correct text-white" : i === step ? "border-secondary text-secondary-fg" : "border-border text-muted-foreground",
                   )}
                 >
                   {i < step ? <Check className="size-4" /> : i + 1}
@@ -200,7 +200,7 @@ export default function ImportWizardPage() {
               <Button size="sm" className="mt-2" onClick={() => fileInputRef.current?.click()}>
                 Browse Files
               </Button>
-              <a href="/question-import-template.csv" download className="mt-1 text-xs text-secondary">
+              <a href="/question-import-template.csv" download className="mt-1 text-xs text-secondary-fg">
                 Download the template file
               </a>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
@@ -226,7 +226,7 @@ export default function ImportWizardPage() {
                 <span className="font-data">Pretest Full Set &gt; General &gt; Full Set</span> as the{" "}
                 <span className="font-data">topic_path</span> — character-for-character, same rule as above.
               </p>
-              <p className="mt-2 max-w-sm text-center text-xs text-wrong">
+              <p className="mt-2 max-w-sm text-center text-xs text-wrong-fg">
                 The <span className="font-semibold">Category</span> and <span className="font-semibold">Subject</span>{" "}
                 segments of <span className="font-data">topic_path</span> must match an existing one{" "}
                 <span className="font-semibold">exactly</span> (case-insensitive, but otherwise character-for-character)
@@ -234,11 +234,11 @@ export default function ImportWizardPage() {
                 exact names from the admin Taxonomy page rather than retyping them. <span className="font-semibold">Topic</span>{" "}
                 is still auto-created if it&apos;s new, since sub-topics are legitimately added over time.
               </p>
-              {parseError && <p className="mt-2 text-xs text-wrong">{parseError}</p>}
+              {parseError && <p className="mt-2 text-xs text-wrong-fg">{parseError}</p>}
               {file && parsed && (
                 <Card className="mt-3 w-full p-3 text-left text-xs">
                   <p className="font-medium">{file.name}</p>
-                  <p className="mt-1 flex items-center gap-1 text-correct">
+                  <p className="mt-1 flex items-center gap-1 text-correct-fg">
                     <Check className="size-3" /> {parsed.rows.length.toLocaleString()} rows detected
                   </p>
                 </Card>
@@ -310,7 +310,7 @@ export default function ImportWizardPage() {
                           </select>
                         </td>
                         <td className="p-3">
-                          {ok ? <Check className="size-4 text-correct" /> : <AlertTriangle className="size-4 text-flag" />}
+                          {ok ? <Check className="size-4 text-correct-fg" /> : <AlertTriangle className="size-4 text-flag-fg" />}
                         </td>
                       </tr>
                     );
@@ -354,7 +354,7 @@ export default function ImportWizardPage() {
                       <tr key={i} className="border-b border-border last:border-0">
                         <td className="p-3">{e.row}</td>
                         <td className="p-3 font-data">{e.field}</td>
-                        <td className="p-3 text-wrong">{e.message}</td>
+                        <td className="p-3 text-wrong-fg">{e.message}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -368,8 +368,8 @@ export default function ImportWizardPage() {
           <div>
             {commitError && (
               <Card className="mb-4 flex items-center gap-2 border-wrong/30 bg-wrong/5 p-4">
-                <AlertTriangle className="size-4 text-wrong" />
-                <p className="text-sm text-wrong">{commitError}</p>
+                <AlertTriangle className="size-4 text-wrong-fg" />
+                <p className="text-sm text-wrong-fg">{commitError}</p>
               </Card>
             )}
             {!commitResult && !commitError && (
@@ -383,9 +383,9 @@ export default function ImportWizardPage() {
             {commitResult && (
               <>
                 <Card className="mb-4 flex items-center gap-2 border-correct/30 bg-correct/5 p-4">
-                  <Check className="size-4 text-correct" />
+                  <Check className="size-4 text-correct-fg" />
                   <div>
-                    <p className="text-sm font-semibold text-correct">Import complete</p>
+                    <p className="text-sm font-semibold text-correct-fg">Import complete</p>
                     <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported with their CSV status honored.</p>
                   </div>
                 </Card>

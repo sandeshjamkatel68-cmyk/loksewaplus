@@ -24,7 +24,7 @@ import {
 function ResultPanel({ result, language }: { result: ConversionResult; language: "en" | "ne" }) {
   return (
     <div className="mt-4 rounded-lg bg-secondary/10 p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
+      <p className="text-xs font-semibold uppercase tracking-wide text-secondary-fg">
         {language === "ne" ? "परिणाम" : "Converted date"}
       </p>
       <p className="mt-1 text-lg font-semibold">
@@ -96,7 +96,7 @@ export function DateConverterCard() {
   return (
     <Card className="p-5">
       <CardHeader className="flex-row items-center gap-2.5 space-y-0 p-0 pb-3">
-        <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+        <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary-fg">
           <ArrowLeftRight className="size-4.5" />
         </span>
         <CardTitle>{language === "ne" ? "मिति रूपान्तरण" : "Date Converter"}</CardTitle>
@@ -143,7 +143,7 @@ export function DateConverterCard() {
                 onChange={(e) => setBsDay(e.target.value)}
               />
             </div>
-            {bsError && <p className="mt-2 text-xs text-wrong">{bsError}</p>}
+            {bsError && <p className="mt-2 text-xs text-wrong-fg">{bsError}</p>}
             {bsResult && !bsError && <ResultPanel result={bsResult} language={language} />}
           </TabsContent>
 
@@ -178,7 +178,7 @@ export function DateConverterCard() {
                 onChange={(e) => setAdDay(e.target.value)}
               />
             </div>
-            {adError && <p className="mt-2 text-xs text-wrong">{adError}</p>}
+            {adError && <p className="mt-2 text-xs text-wrong-fg">{adError}</p>}
             {adResult && !adError && <ResultPanel result={adResult} language={language} />}
           </TabsContent>
         </Tabs>

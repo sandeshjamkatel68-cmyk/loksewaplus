@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
+import { FileQuestion } from "lucide-react";
 import { use } from "react";
 import { Card } from "@/components/ui/card";
 import { SetCard } from "@/components/exams/set-card";
@@ -48,7 +50,7 @@ export default function TopicSetSelectionPage({
       )}
 
       {chain && sets && sets.length === 0 && (
-        <Card className="p-5 text-sm text-muted-foreground">No published sets here yet — check back soon.</Card>
+        <EmptyState icon={FileQuestion} title="No sets here yet" hint="New sets are added regularly — check back soon." />
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

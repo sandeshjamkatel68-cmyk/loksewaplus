@@ -39,7 +39,7 @@ export default function ExamsPage() {
       )}
 
       {isError && (
-        <Card className="border-wrong/30 bg-wrong/5 p-5 text-sm text-wrong">
+        <Card className="border-wrong/30 bg-wrong/5 p-5 text-sm text-wrong-fg">
           Couldn&apos;t load exam categories. Please try again.
         </Card>
       )}
@@ -56,7 +56,7 @@ export default function ExamsPage() {
               <div className="flex items-center justify-between">
                 {cat.code && <Badge>{cat.code}</Badge>}
                 <span className="flex size-9 items-center justify-center rounded-lg bg-secondary/10">
-                  <Icon className="size-5 text-secondary" />
+                  <Icon className="size-5 text-secondary-fg" />
                 </span>
               </div>
               <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">

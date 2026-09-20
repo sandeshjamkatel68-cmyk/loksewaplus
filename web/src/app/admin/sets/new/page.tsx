@@ -202,7 +202,7 @@ export default function NewSetPage() {
           </p>
         </div>
 
-        {error && <p className="text-sm text-wrong">{error}</p>}
+        {error && <p className="text-sm text-wrong-fg">{error}</p>}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => router.push("/admin/sets")}>Cancel</Button>

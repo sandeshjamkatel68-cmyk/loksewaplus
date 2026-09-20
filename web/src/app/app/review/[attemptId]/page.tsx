@@ -123,7 +123,7 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
                 <Bookmark
                   className={cn(
                     "size-4",
-                    bookmarkedIds?.has(question.question_id) && "fill-flag text-flag",
+                    bookmarkedIds?.has(question.question_id) && "fill-flag text-flag-fg",
                   )}
                 />
                 {bookmarkedIds?.has(question.question_id) ? "Saved" : "Save"}
@@ -132,10 +132,10 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
               <span
                 className={`rounded border px-2 py-0.5 font-data text-xs font-semibold ${
                   question.is_correct
-                    ? "border-correct text-correct"
+                    ? "border-correct text-correct-fg"
                     : isUnattempted(question)
                       ? "border-muted-foreground text-muted-foreground"
-                      : "border-wrong text-wrong"
+                      : "border-wrong text-wrong-fg"
                 }`}
               >
                 {question.is_correct ? "CORRECT" : isUnattempted(question) ? "UNATTEMPTED" : "INCORRECT"}
@@ -166,7 +166,7 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
                 </div>
               </div>
               {question.marks_awarded === null ? (
-                <span className="inline-block rounded border border-flag/60 px-3 py-1 font-data text-xs font-semibold text-flag">
+                <span className="inline-block rounded border border-flag/60 px-3 py-1 font-data text-xs font-semibold text-flag-fg">
                   PENDING GRADING
                 </span>
               ) : (
@@ -226,7 +226,7 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
                     {(isYourAnswer || isCorrect) && (
                       <span
                         className={`absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold ${
-                          isCorrect ? "text-correct" : "text-wrong"
+                          isCorrect ? "text-correct-fg" : "text-wrong-fg"
                         }`}
                       >
                         {isCorrect ? "Correct answer" : "Your answer"}

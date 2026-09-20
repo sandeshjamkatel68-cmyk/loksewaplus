@@ -126,7 +126,7 @@ export default async function ExamsIndexPage() {
                   <Link
                     key={subject.id}
                     href={`/${cat.slug}/${subject.levelSlug}/${subject.slug}`}
-                    className="flex items-center justify-between rounded-lg border border-border p-4 text-sm font-medium text-secondary hover:underline"
+                    className="flex items-center justify-between rounded-lg border border-border p-4 text-sm font-medium text-secondary-fg hover:underline"
                   >
                     {subject.name_en} practice questions
                     <ArrowRight className="size-3.5 shrink-0" />

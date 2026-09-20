@@ -62,7 +62,7 @@ export default function PrivacyPage() {
               href="https://adssettings.google.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-secondary underline"
+              className="text-secondary-fg underline"
             >
               Google Ads Settings
             </a>
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
               href="https://www.aboutads.info/choices"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-secondary underline"
+              className="text-secondary-fg underline"
             >
               aboutads.info
             </a>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
               Delete your account from Settings at any time — this permanently removes your profile, exam
               history, XP, and messages. This can&apos;t be undone.
             </li>
-            <li>Email <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary underline">sandeshjamkatel68@gmail.com</a> for any data request we haven&apos;t built a self-service option for yet.</li>
+            <li>Email <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary-fg underline">sandeshjamkatel68@gmail.com</a> for any data request we haven&apos;t built a self-service option for yet.</li>
           </ul>
         </section>
 
@@ -141,14 +141,14 @@ export default function PrivacyPage() {
         <section>
           <h2 className="font-headline text-lg font-semibold text-ink">9. Contact</h2>
           <p className="mt-1.5">
-            <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary underline">
+            <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary-fg underline">
               sandeshjamkatel68@gmail.com
             </a>
           </p>
         </section>
 
         <p className="pt-4 text-xs text-muted-foreground">
-          See also our <Link href="/terms" className="text-secondary underline">Terms of Service</Link>.
+          See also our <Link href="/terms" className="text-secondary-fg underline">Terms of Service</Link>.
         </p>
       </main>
     </div>

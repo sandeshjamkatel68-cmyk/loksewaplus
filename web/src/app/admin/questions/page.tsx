@@ -112,7 +112,7 @@ function AdminQuestionsPageInner() {
       )}
 
       {(publish.isError || retire.isError) && (
-        <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">
+        <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong-fg">
           {(publish.error as Error)?.message || (retire.error as Error)?.message}
         </Card>
       )}

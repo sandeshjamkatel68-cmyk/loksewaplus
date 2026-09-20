@@ -108,7 +108,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {subjects.map((subject) => (
             <Link key={subject.id} href={`/${category.slug}/${subject.levelSlug}/${subject.slug}`}>
-              <Card className="flex items-center justify-between p-5 text-sm font-medium text-secondary transition-colors hover:border-ink/30">
+              <Card className="flex items-center justify-between p-5 text-sm font-medium text-secondary-fg transition-colors hover:border-ink/30">
                 {subject.name_en} practice questions
                 <ArrowRight className="size-3.5 shrink-0" />
               </Card>

@@ -280,7 +280,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
         </div>
       </div>
 
-      {error && <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">{error}</Card>}
+      {error && <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong-fg">{error}</Card>}
 
       <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_360px]">
         <Card className="min-w-0 p-5">
@@ -305,16 +305,16 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
                     {sq.questions.type.replace("_", " ")} · {sq.marks_override ?? sq.questions.marks} marks · {sq.questions.status}
                   </p>
                 </div>
-                <Link href={`/admin/questions/${sq.question_id}/edit`} className="shrink-0 text-xs font-medium text-secondary hover:underline">
+                <Link href={`/admin/questions/${sq.question_id}/edit`} className="shrink-0 text-xs font-medium text-secondary-fg hover:underline">
                   Edit
                 </Link>
-                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
+                <button aria-label="Move up" type="button" onClick={() => move(i, -1)} disabled={i === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
                   <ArrowUp className="size-4" />
                 </button>
-                <button type="button" onClick={() => move(i, 1)} disabled={i === data.questions.length - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
+                <button aria-label="Move down" type="button" onClick={() => move(i, 1)} disabled={i === data.questions.length - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
                   <ArrowDown className="size-4" />
                 </button>
-                <button type="button" onClick={() => removeQuestion.mutate(sq.question_id)} className="text-muted-foreground hover:text-wrong">
+                <button aria-label="Remove" type="button" onClick={() => removeQuestion.mutate(sq.question_id)} className="text-muted-foreground hover:text-wrong-fg">
                   <X className="size-4" />
                 </button>
               </div>

@@ -123,7 +123,7 @@ export default function EvaluationPage() {
       </div>
 
       {saveError && (
-        <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong">{saveError}</Card>
+        <Card className="mb-4 border-wrong/30 bg-wrong/5 p-3 text-sm text-wrong-fg">{saveError}</Card>
       )}
 
       <div className="grid gap-5 lg:grid-cols-[280px_1fr_300px]">
@@ -173,7 +173,7 @@ export default function EvaluationPage() {
 
         <div className="space-y-4">
           <Card className="border-secondary/30 bg-secondary/5 p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-secondary">
+            <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-secondary-fg">
               <Sparkles className="size-4" /> AI Evaluation Assist
             </p>
             {!aiSuggestion && !aiLoading && !aiError && (
@@ -188,7 +188,7 @@ export default function EvaluationPage() {
             )}
             {aiError && (
               <div className="space-y-2">
-                <p className="flex items-center gap-1.5 text-xs text-wrong">
+                <p className="flex items-center gap-1.5 text-xs text-wrong-fg">
                   <AlertTriangle className="size-3.5" /> {aiError}
                 </p>
                 <Button size="sm" variant="outlined" className="w-full" onClick={getAiSuggestion}>

@@ -119,13 +119,13 @@ export default async function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-24">
           <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-20">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-flag/40 bg-flag/15 px-2.5 py-1 text-xs font-semibold text-flag shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-flag/40 bg-flag/15 px-2.5 py-1 text-xs font-semibold text-flag-fg shadow-sm">
                 <Sparkles className="size-3" />
                 Bureaucratic Excellence
               </span>
               <h1 className="mt-3 font-headline text-3xl font-semibold leading-tight sm:mt-4 sm:text-4xl md:text-5xl">
-                Prepare for Loksewa with confidence, in <span className="text-secondary">नेपाली</span> and{" "}
-                <span className="text-flag">English</span>.
+                Prepare for Loksewa with confidence, in <span className="text-secondary-fg">नेपाली</span> and{" "}
+                <span className="text-flag-fg">English</span>.
               </h1>
               <p className="mt-3 text-sm text-slate sm:mt-4 sm:text-lg">
                 A trustworthy, reviewed question bank, practice that adapts to your mistakes, and live
@@ -188,7 +188,7 @@ export default async function LandingPage() {
                   <span className="font-stat absolute -right-1 -top-3 text-6xl font-bold text-ink/[0.04]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="relative flex size-11 items-center justify-center rounded-lg bg-secondary/10 text-secondary transition-colors group-hover:bg-secondary group-hover:text-white">
+                  <span className="relative flex size-11 items-center justify-center rounded-lg bg-secondary/10 text-secondary-fg transition-colors group-hover:bg-secondary group-hover:text-white">
                     <Icon className="size-5" />
                   </span>
                   <h3 className="relative mt-3 font-headline text-base font-semibold">{title}</h3>
@@ -214,7 +214,7 @@ export default async function LandingPage() {
               <Reveal key={cat.id} delayMs={i * 70}>
                 <Link href={`/${cat.slug}`} className="block h-full">
                   <Card className="group relative flex h-full items-start gap-4 overflow-hidden border-l-4 border-l-secondary/30 p-5 transition-all hover:-translate-y-0.5 hover:border-l-secondary hover:shadow-lg">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-secondary/10 text-secondary-fg">
                       <Icon className="size-5" />
                     </span>
                     <div className="min-w-0 flex-1">

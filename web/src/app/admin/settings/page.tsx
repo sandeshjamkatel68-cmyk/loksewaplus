@@ -53,7 +53,7 @@ export default function AdminSettingsPage() {
               <DialogTitle>Create a feature flag</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              {error && <p className="text-sm text-wrong">{error}</p>}
+              {error && <p className="text-sm text-wrong-fg">{error}</p>}
               <Input placeholder="Key (e.g. new_leaderboard_ui)" value={newKey} onChange={(e) => setNewKey(e.target.value)} />
               <Input placeholder="Description (optional)" value={newDescription} onChange={(e) => setNewDescription(e.target.value)} />
               <Button className="w-full" onClick={handleCreate} disabled={createFlag.isPending}>

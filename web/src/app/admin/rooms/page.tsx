@@ -84,7 +84,7 @@ export default function AdminRoomsPage() {
               <DialogTitle>Create a live room</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              {error && <p className="text-sm text-wrong">{error}</p>}
+              {error && <p className="text-sm text-wrong-fg">{error}</p>}
               <Input placeholder="Title (English)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Input placeholder="शीर्षक (नेपाली)" className="lang-ne" value={titleNe} onChange={(e) => setTitleNe(e.target.value)} />
               <select
@@ -123,7 +123,7 @@ export default function AdminRoomsPage() {
         {rooms?.map((r) => (
           <Link key={r.id} href={`/admin/rooms/${r.id}`}>
             <Card className="flex items-center gap-4 p-4 hover:border-ink/40">
-              <span className="flex size-11 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+              <span className="flex size-11 items-center justify-center rounded-full bg-secondary/10 text-secondary-fg">
                 <Radio className="size-5" />
               </span>
               <div className="min-w-0 flex-1">

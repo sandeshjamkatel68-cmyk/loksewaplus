@@ -80,7 +80,7 @@ export function CategoryPreferencesDialog({
                 className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-muted"
               >
                 <Checkbox checked={checked} onCheckedChange={() => toggle(cat.id)} />
-                <Icon className="size-4 text-secondary" />
+                <Icon className="size-4 text-secondary-fg" />
                 <span className="text-sm font-medium">{cat.name_en}</span>
               </label>
             );

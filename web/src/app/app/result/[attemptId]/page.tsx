@@ -112,10 +112,10 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
       {/* Stat tiles */}
       <div className="grid grid-cols-4 gap-2 sm:gap-3">
         {[
-          { label: "Correct", value: attempt.correct_count, icon: CheckCircle2, color: "text-correct" },
-          { label: "Wrong", value: attempt.wrong_count, icon: XCircle, color: "text-wrong" },
+          { label: "Correct", value: attempt.correct_count, icon: CheckCircle2, color: "text-correct-fg" },
+          { label: "Wrong", value: attempt.wrong_count, icon: XCircle, color: "text-wrong-fg" },
           { label: "Unattempted", value: unattempted, icon: MinusCircle, color: "text-muted-foreground" },
-          { label: "Bookmarked", value: bookmarkedCount, icon: Bookmark, color: "text-flag" },
+          { label: "Bookmarked", value: bookmarkedCount, icon: Bookmark, color: "text-flag-fg" },
         ].map(({ label, value, icon: Icon, color }) => (
           <Card key={label} className="flex flex-col items-center gap-1 p-3 text-center sm:p-4">
             <Icon className={`size-5 ${color}`} />
@@ -127,7 +127,7 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
 
       {/* XP */}
       <Card className="flex items-center gap-3 p-4">
-        <span className="flex size-9 items-center justify-center rounded-full bg-flag/15 text-flag">
+        <span className="flex size-9 items-center justify-center rounded-full bg-flag/15 text-flag-fg">
           <Zap className="size-4.5 size-[18px]" />
         </span>
         <div>

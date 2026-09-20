@@ -174,7 +174,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
         )}
 
         <Card className="mt-8 bg-ink p-7 text-center text-paper">
-          <CheckCircle2 className="mx-auto size-8 text-secondary" />
+          <CheckCircle2 className="mx-auto size-8 text-secondary-fg" />
           <h2 className="mt-3 font-headline text-xl font-semibold">See the answers and take the full test</h2>
           <p className="mt-1.5 text-sm text-paper/70">
             Sign up free for {sets.length} full {subject.name_en} set{sets.length === 1 ? "" : "s"}, timed scoring,

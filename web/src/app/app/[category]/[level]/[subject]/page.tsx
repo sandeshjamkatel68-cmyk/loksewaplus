@@ -21,7 +21,7 @@ import { SetCard } from "@/components/exams/set-card";
 // Rotates through the app's existing brand accents instead of a
 // fixed color per topic — topics are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-secondary/10 text-secondary", "bg-flag/10 text-flag", "bg-correct/10 text-correct"];
+const TINTS = ["bg-secondary/10 text-secondary-fg", "bg-flag/10 text-flag-fg", "bg-correct/10 text-correct-fg"];
 
 export default function TopicSelectionPage({
   params,
@@ -117,7 +117,7 @@ export default function TopicSelectionPage({
                   <p className="line-clamp-1 text-sm text-muted-foreground">{t.name_en}</p>
                 </div>
                 {t.setCount > 0 && (
-                  <p className="flex items-center gap-1 text-xs font-medium text-secondary">
+                  <p className="flex items-center gap-1 text-xs font-medium text-secondary-fg">
                     {t.setCount} set{t.setCount === 1 ? "" : "s"}
                     <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                   </p>
@@ -135,7 +135,7 @@ export default function TopicSelectionPage({
               stay short/square and link there for the exact full text. */}
           <Link
             href="/app/sangathit-sanstha-pretest/pretest/syllabus"
-            className="lang-ne inline-block text-sm font-medium text-secondary hover:underline"
+            className="lang-ne inline-block text-sm font-medium text-secondary-fg hover:underline"
           >
             यस अध्यायको पूर्ण पाठ्यक्रम हेर्नुहोस् →
           </Link>

@@ -57,7 +57,7 @@ export function ReportQuestionButton({ questionId, className }: { questionId: st
       <DialogTrigger asChild>
         <button
           type="button"
-          className={`inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-wrong ${className ?? ""}`}
+          className={`inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-wrong-fg ${className ?? ""}`}
         >
           <Flag className="size-3.5" /> Report an issue
         </button>
@@ -65,7 +65,7 @@ export function ReportQuestionButton({ questionId, className }: { questionId: st
       <DialogContent className="max-w-sm">
         {sent ? (
           <div className="flex flex-col items-center gap-2 py-6 text-center">
-            <CheckCircle2 className="size-8 text-correct" />
+            <CheckCircle2 className="size-8 text-correct-fg" />
             <p className="font-semibold">Thanks — reported.</p>
             <p className="text-sm text-muted-foreground">A reviewer will take a look.</p>
           </div>
@@ -95,7 +95,7 @@ export function ReportQuestionButton({ questionId, className }: { questionId: st
                 onChange={(e) => setMessage(e.target.value)}
                 maxLength={2000}
               />
-              {report.isError && <p className="text-sm text-wrong">Couldn&apos;t send that. Try again.</p>}
+              {report.isError && <p className="text-sm text-wrong-fg">Couldn&apos;t send that. Try again.</p>}
               <Button className="w-full" onClick={submit} disabled={report.isPending}>
                 {report.isPending && <Loader2 className="size-4 animate-spin" />} Submit report
               </Button>

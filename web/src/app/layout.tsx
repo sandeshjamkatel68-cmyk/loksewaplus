@@ -34,6 +34,9 @@ const themeInitScript = `
       theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     }
     document.documentElement.dataset.theme = theme;
+    var scale = window.localStorage.getItem("loksewaplus:font-scale");
+    if (scale === "large") document.documentElement.style.fontSize = "112.5%";
+    if (scale === "xlarge") document.documentElement.style.fontSize = "125%";
     if (!window.sessionStorage.getItem("loksewaplus:splash-shown")) {
       document.documentElement.style.background = "#101b2d";
     }

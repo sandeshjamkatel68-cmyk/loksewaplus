@@ -55,13 +55,13 @@ export default function AuditLogPage() {
                   <div className="grid gap-3 sm:grid-cols-2">
                     {l.before !== null && (
                       <Card className="border-wrong/30 bg-wrong/5 p-3">
-                        <p className="mb-1 text-xs font-semibold text-wrong">BEFORE</p>
+                        <p className="mb-1 text-xs font-semibold text-wrong-fg">BEFORE</p>
                         <pre className="overflow-x-auto font-data text-xs">{JSON.stringify(l.before, null, 2)}</pre>
                       </Card>
                     )}
                     {l.after !== null && (
                       <Card className="border-correct/30 bg-correct/5 p-3">
-                        <p className="mb-1 text-xs font-semibold text-correct">AFTER</p>
+                        <p className="mb-1 text-xs font-semibold text-correct-fg">AFTER</p>
                         <pre className="overflow-x-auto font-data text-xs">{JSON.stringify(l.after, null, 2)}</pre>
                       </Card>
                     )}

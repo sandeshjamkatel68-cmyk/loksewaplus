@@ -64,7 +64,7 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <Badge variant="outline">{material.category}</Badge>
           {material.access === "premium" && (
-            <span className="flex items-center gap-1 text-xs font-semibold text-flag">
+            <span className="flex items-center gap-1 text-xs font-semibold text-flag-fg">
               <Lock className="size-3" /> Premium
             </span>
           )}

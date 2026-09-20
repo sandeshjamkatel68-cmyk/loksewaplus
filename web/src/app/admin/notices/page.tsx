@@ -178,7 +178,7 @@ function NoticeFormDialog({
             </div>
           </div>
 
-          {error && <p className="text-sm text-wrong">{error}</p>}
+          {error && <p className="text-sm text-wrong-fg">{error}</p>}
 
           <Button className="w-full" onClick={submit} disabled={isPending}>
             {isPending && <Loader2 className="size-4 animate-spin" />} {notice ? "Save changes" : "Create notice"}

@@ -79,7 +79,7 @@ function MfaPageInner() {
         </p>
 
         {error && (
-          <p className="mt-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong">{error}</p>
+          <p className="mt-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong-fg">{error}</p>
         )}
 
         <div className="mt-6">
@@ -120,7 +120,7 @@ function MfaPageInner() {
       )}
 
       {enroll.isError && (
-        <p className="mt-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong">
+        <p className="mt-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong-fg">
           {(enroll.error as Error).message}
         </p>
       )}
@@ -136,7 +136,7 @@ function MfaPageInner() {
               <p className="mb-1.5 text-xs font-medium text-muted-foreground">Manual Entry Key</p>
               <div className="flex items-center gap-2">
                 <Input readOnly value={enroll.data.totp.secret} className="font-data text-xs" />
-                <Button variant="outlined" size="icon" onClick={copySecret} type="button">
+                <Button aria-label="Copy" variant="outlined" size="icon" onClick={copySecret} type="button">
                   <Copy className="size-4" />
                 </Button>
               </div>
@@ -158,7 +158,7 @@ function MfaPageInner() {
           </div>
 
           {error && (
-            <p className="mt-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong">{error}</p>
+            <p className="mt-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong-fg">{error}</p>
           )}
 
           <Button

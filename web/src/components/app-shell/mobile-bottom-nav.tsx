@@ -31,7 +31,7 @@ export function MobileBottomNav() {
                 )}
               >
                 <Icon
-                  className={cn("size-5", active && "text-secondary")}
+                  className={cn("size-5", active && "text-secondary-fg")}
                   strokeWidth={active ? 2.5 : 2}
                 />
                 {t(labelKey)}

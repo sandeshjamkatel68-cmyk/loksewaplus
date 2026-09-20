@@ -1,8 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +48,7 @@ export default function MistakesPage() {
               Unmastered mistakes
             </p>
             {data.masteredCount > 0 && (
-              <p className="mt-2 text-sm text-correct">{data.masteredCount} mastered so far</p>
+              <p className="mt-2 text-sm text-correct-fg">{data.masteredCount} mastered so far</p>
             )}
             <Button
               className="mt-4 w-full"
@@ -56,13 +57,16 @@ export default function MistakesPage() {
             >
               {startMistakePractice.isPending && <Loader2 className="size-4 animate-spin" />} Practice these now
             </Button>
-            {error && <p className="mt-2 text-xs text-wrong">{error}</p>}
+            {error && <p className="mt-2 text-xs text-wrong-fg">{error}</p>}
           </Card>
 
           {data.rows.length === 0 ? (
-            <Card className="p-6 text-center text-sm text-muted-foreground">
-              No mistakes yet. Nice work, or you haven&apos;t taken an exam yet.
-            </Card>
+            <EmptyState
+              icon={CheckCircle2}
+              title="No mistakes yet"
+              hint="Nice work, or you haven't taken an exam yet. Wrong answers will collect here for practice."
+              action={{ label: "Take an exam", href: "/app/categories" }}
+            />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {data.rows.map((r) => (

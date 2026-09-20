@@ -20,14 +20,14 @@ import {
 // brand tokens already used everywhere else in the app instead of
 // introducing off-palette colors.
 export const CHAPTER_ICONS: Record<string, { icon: LucideIcon; tint: string }> = {
-  "geography-population-environment": { icon: Globe, tint: "bg-secondary/10 text-secondary" },
-  "history-culture-social-system": { icon: Landmark, tint: "bg-flag/10 text-flag" },
-  "nepal-s-economic-development": { icon: TrendingUp, tint: "bg-correct/10 text-correct" },
-  "constitution-governance-system": { icon: Scale, tint: "bg-secondary/10 text-secondary" },
-  "international-relations-international-organizations": { icon: Handshake, tint: "bg-flag/10 text-flag" },
-  "science-technology-public-health-current-affairs": { icon: FlaskConical, tint: "bg-correct/10 text-correct" },
-  "office-public-administration": { icon: Building2, tint: "bg-secondary/10 text-secondary" },
-  "public-enterprise-knowledge": { icon: Briefcase, tint: "bg-flag/10 text-flag" },
-  "applied-mathematics": { icon: Calculator, tint: "bg-correct/10 text-correct" },
-  "language-competency-test-english-nepali": { icon: Languages, tint: "bg-secondary/10 text-secondary" },
+  "geography-population-environment": { icon: Globe, tint: "bg-secondary/10 text-secondary-fg" },
+  "history-culture-social-system": { icon: Landmark, tint: "bg-flag/10 text-flag-fg" },
+  "nepal-s-economic-development": { icon: TrendingUp, tint: "bg-correct/10 text-correct-fg" },
+  "constitution-governance-system": { icon: Scale, tint: "bg-secondary/10 text-secondary-fg" },
+  "international-relations-international-organizations": { icon: Handshake, tint: "bg-flag/10 text-flag-fg" },
+  "science-technology-public-health-current-affairs": { icon: FlaskConical, tint: "bg-correct/10 text-correct-fg" },
+  "office-public-administration": { icon: Building2, tint: "bg-secondary/10 text-secondary-fg" },
+  "public-enterprise-knowledge": { icon: Briefcase, tint: "bg-flag/10 text-flag-fg" },
+  "applied-mathematics": { icon: Calculator, tint: "bg-correct/10 text-correct-fg" },
+  "language-competency-test-english-nepali": { icon: Languages, tint: "bg-secondary/10 text-secondary-fg" },
 };

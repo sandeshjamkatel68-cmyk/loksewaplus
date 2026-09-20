@@ -42,7 +42,7 @@ export default function AdminHelpPage() {
           {FAQ.map(({ icon: Icon, q, a }) => (
             <Card key={q.en} className="p-5">
               <div className="mb-2 flex items-start gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary/10 text-secondary">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary/10 text-secondary-fg">
                   <Icon className="size-4.5" />
                 </span>
                 <p className={`pt-1.5 text-sm font-semibold ${language === "ne" ? "lang-ne" : ""}`}>
@@ -58,7 +58,7 @@ export default function AdminHelpPage() {
 
         <Card className="h-fit p-5">
           <div className="mb-2 flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-flag/10 text-flag">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-flag/10 text-flag-fg">
               <Mail className="size-4.5" />
             </span>
             <p className="text-sm font-semibold">
@@ -70,7 +70,7 @@ export default function AdminHelpPage() {
               ? "प्राविधिक समस्या वा पहुँच अनुरोधका लागि प्लेटफर्म व्यवस्थापकलाई सम्पर्क गर्नुहोस्।"
               : "For technical issues or access requests, reach out to the platform administrator directly."}
           </p>
-          <a href="mailto:support@loksewaplus.app" className="mt-3 inline-block text-sm font-medium text-secondary">
+          <a href="mailto:support@loksewaplus.app" className="mt-3 inline-block text-sm font-medium text-secondary-fg">
             support@loksewaplus.app
           </a>
         </Card>

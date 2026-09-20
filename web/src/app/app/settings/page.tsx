@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useChangePassword, useCurrentProfile, useUpdateProfile, useUploadAvatar } from "@/lib/queries/profile";
 import { useMfaFactors, useUnenrollMfa } from "@/lib/queries/mfa";
-import { useTheme, type ThemeChoice } from "@/lib/theme-context";
+import { useTheme, type FontScale, type ThemeChoice } from "@/lib/theme-context";
 import { STAFF_ROLES } from "@/lib/auth/staff-roles";
 import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ function Row({ label, right, onClick, disabled, disabledHint }: { label: string;
 export default function SettingsPage() {
   const router = useRouter();
   const { profile, user, isLoading, signOut, refreshProfile } = useCurrentProfile();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, fontScale, setFontScale } = useTheme();
   const { uploadAvatar } = useUploadAvatar();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -192,7 +192,7 @@ export default function SettingsPage() {
                 onChange={handleAvatarChange}
               />
             </div>
-            {uploadError && <p className="text-xs text-wrong">{uploadError}</p>}
+            {uploadError && <p className="text-xs text-wrong-fg">{uploadError}</p>}
             <p className="font-headline text-lg font-semibold">{displayName || user?.email}</p>
             <p className="text-sm text-muted-foreground">{user?.email}</p>
             <div className="flex items-center gap-2">
@@ -269,6 +269,29 @@ export default function SettingsPage() {
             ))}
           </div>
         </div>
+        <div className="flex items-center justify-between px-4 py-3.5">
+          <span className="text-sm font-medium">Text size</span>
+          <div className="flex items-center gap-1 rounded-full border border-border p-0.5" role="group" aria-label="Text size">
+            {([["normal", "A", "text-xs"], ["large", "A", "text-sm"], ["xlarge", "A", "text-base"]] as [FontScale, string, string][]).map(
+              ([f, label, size]) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFontScale(f)}
+                  aria-label={f === "normal" ? "Normal text size" : f === "large" ? "Large text size" : "Extra large text size"}
+                  aria-pressed={fontScale === f}
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-full font-semibold",
+                    size,
+                    fontScale === f ? "bg-ink text-paper" : "text-muted-foreground",
+                  )}
+                >
+                  {label}
+                </button>
+              ),
+            )}
+          </div>
+        </div>
         <Row
           label="Daily study reminder"
           disabled
@@ -291,7 +314,7 @@ export default function SettingsPage() {
             <DialogTitle>Edit profile</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            {editError && <p className="text-sm text-wrong">{editError}</p>}
+            {editError && <p className="text-sm text-wrong-fg">{editError}</p>}
             <div>
               <p className="mb-1.5 text-xs font-medium text-muted-foreground">First name</p>
               <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
@@ -314,8 +337,8 @@ export default function SettingsPage() {
             <DialogTitle>Change password</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            {pwError && <p className="text-sm text-wrong">{pwError}</p>}
-            {pwSuccess && <p className="text-sm text-correct">Password updated.</p>}
+            {pwError && <p className="text-sm text-wrong-fg">{pwError}</p>}
+            {pwSuccess && <p className="text-sm text-correct-fg">Password updated.</p>}
             <div>
               <p className="mb-1.5 text-xs font-medium text-muted-foreground">New password</p>
               <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
@@ -342,7 +365,7 @@ export default function SettingsPage() {
               This permanently deletes your account and all your data. This can&apos;t be undone. Type{" "}
               <span className="font-semibold text-foreground">DELETE</span> to confirm.
             </p>
-            {deleteError && <p className="text-sm text-wrong">{deleteError}</p>}
+            {deleteError && <p className="text-sm text-wrong-fg">{deleteError}</p>}
             <Input value={deleteConfirmText} onChange={(e) => setDeleteConfirmText(e.target.value)} placeholder="DELETE" />
             <Button
               variant="destructive"

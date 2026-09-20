@@ -47,6 +47,8 @@ export function NotificationBell() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
+        aria-label={count > 0 ? `Notifications, ${count} unread` : "Notifications"}
+        aria-expanded={open}
         className="relative flex size-9 items-center justify-center rounded-full border border-border text-foreground"
       >
         <Bell className="size-4.5 size-[18px]" />
@@ -59,7 +61,7 @@ export function NotificationBell() {
         <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-lg border border-border bg-card shadow-lg">
           <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
             <p className="text-sm font-semibold">Notifications</p>
-            <Link href="/app/notices" className="text-xs font-medium text-secondary" onMouseDown={(e) => e.preventDefault()}>
+            <Link href="/app/notices" className="text-xs font-medium text-secondary-fg" onMouseDown={(e) => e.preventDefault()}>
               View all
             </Link>
           </div>

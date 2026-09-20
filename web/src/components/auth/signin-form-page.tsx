@@ -75,7 +75,7 @@ function SignInForm() {
       </div>
 
       {(serverError || searchParams.get("error")) && (
-        <p className="mb-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong">
+        <p className="mb-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong-fg">
           {serverError ?? "Something went wrong signing you in. Please try again."}
         </p>
       )}
@@ -84,15 +84,15 @@ function SignInForm() {
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email Address</label>
           <Input id="email" type="email" placeholder="ram.sharma@example.com" {...register("email")} />
-          {errors.email && <p className="mt-1 text-xs text-wrong">{errors.email.message}</p>}
+          {errors.email && <p className="mt-1 text-xs text-wrong-fg">{errors.email.message}</p>}
         </div>
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label htmlFor="password" className="text-sm font-medium">Password</label>
-            <Link href="/forgot" className="text-xs font-medium text-secondary">Forgot password?</Link>
+            <Link href="/forgot" className="text-xs font-medium text-secondary-fg">Forgot password?</Link>
           </div>
           <Input id="password" type="password" placeholder="••••••••••••" {...register("password")} />
-          {errors.password && <p className="mt-1 text-xs text-wrong">{errors.password.message}</p>}
+          {errors.password && <p className="mt-1 text-xs text-wrong-fg">{errors.password.message}</p>}
         </div>
         <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="size-4 animate-spin" />} Sign in
@@ -100,14 +100,14 @@ function SignInForm() {
       </form>
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
-        Don&apos;t have an account? <Link href="/signup" className="font-semibold text-secondary">Sign up</Link>
+        Don&apos;t have an account? <Link href="/signup" className="font-semibold text-secondary-fg">Sign up</Link>
       </p>
       {/* QR sign-in is an admin-only convenience — only surfaced when the
           user got here via the /admin auth redirect, not on a plain
           student sign-in visit. */}
       {searchParams.get("redirect")?.startsWith("/admin") && (
         <p className="mt-2 text-center text-sm">
-          <Link href={`/qr-login?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`} className="font-semibold text-secondary">
+          <Link href={`/qr-login?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`} className="font-semibold text-secondary-fg">
             Sign in with QR code
           </Link>
         </p>

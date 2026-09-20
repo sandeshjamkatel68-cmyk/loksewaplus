@@ -38,7 +38,7 @@ export default function AdminContactPage() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-semibold">{m.name}</p>
-                <a href={`mailto:${m.email}`} className="text-sm text-secondary underline">
+                <a href={`mailto:${m.email}`} className="text-sm text-secondary-fg underline">
                   {m.email}
                 </a>
               </div>

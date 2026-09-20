@@ -164,7 +164,7 @@ function MaterialFormDialog({
             </div>
           </div>
 
-          {error && <p className="text-sm text-wrong">{error}</p>}
+          {error && <p className="text-sm text-wrong-fg">{error}</p>}
 
           <Button className="w-full" onClick={submit} disabled={isPending}>
             {isPending && <Loader2 className="size-4 animate-spin" />} {item ? "Save changes" : "Create material"}
@@ -228,7 +228,7 @@ export default function AdminStudyMaterialsPage() {
             </div>
             <div className="flex shrink-0 gap-2">
               <MaterialFormDialog category={category} item={item} trigger={<Button size="sm" variant="outlined">Edit</Button>} />
-              <Button
+              <Button aria-label="Delete"
                 size="sm"
                 variant="destructive"
                 onClick={() => confirm("Delete this study material?") && deleteOne.mutate(item.id)}

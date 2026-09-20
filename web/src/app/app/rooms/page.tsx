@@ -23,7 +23,7 @@ export default function RoomsPage() {
       <div className="space-y-3">
         {rooms?.map((r) => (
           <Card key={r.id} className="flex items-center gap-4 p-4">
-            <span className={`flex size-11 items-center justify-center rounded-full ${r.status === "live" ? "bg-secondary/10 text-secondary" : "bg-muted text-muted-foreground"}`}>
+            <span className={`flex size-11 items-center justify-center rounded-full ${r.status === "live" ? "bg-secondary/10 text-secondary-fg" : "bg-muted text-muted-foreground"}`}>
               <Radio className="size-5" />
             </span>
             <div className="min-w-0 flex-1">

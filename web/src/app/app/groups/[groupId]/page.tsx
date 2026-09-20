@@ -73,7 +73,7 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
   return (
     <div className="mx-auto flex h-[calc(100vh-8.5rem)] max-w-3xl flex-col md:h-[calc(100vh-5.5rem)]">
       <div className="mb-3 flex items-center gap-3">
-        <Link href="/app/groups" className="text-muted-foreground hover:text-foreground">
+        <Link aria-label="Back to groups" href="/app/groups" className="text-muted-foreground hover:text-foreground">
           <ChevronLeft className="size-5" />
         </Link>
         <Avatar className="size-9">
@@ -167,16 +167,16 @@ export default function GroupChatPage({ params }: { params: Promise<{ groupId: s
             <div className="mt-2 flex items-center gap-2 rounded-lg border border-border bg-muted p-2 text-xs">
               <FileIcon className="size-3.5 shrink-0" />
               <span className="min-w-0 flex-1 truncate">{attachedFile.name}</span>
-              <button type="button" onClick={() => setAttachedFile(null)} className="shrink-0 text-muted-foreground hover:text-wrong">
+              <button aria-label="Remove attachment" type="button" onClick={() => setAttachedFile(null)} className="shrink-0 text-muted-foreground hover:text-wrong-fg">
                 <X className="size-3.5" />
               </button>
             </div>
           )}
-          {sendError && <p className="mt-1 text-xs text-wrong">{sendError}</p>}
+          {sendError && <p className="mt-1 text-xs text-wrong-fg">{sendError}</p>}
 
           <div className="mt-3 flex items-center gap-2">
             <input ref={fileInputRef} type="file" className="hidden" onChange={handleFilePick} />
-            <Button variant="outlined" size="icon" onClick={() => fileInputRef.current?.click()} type="button">
+            <Button aria-label="Attach file" variant="outlined" size="icon" onClick={() => fileInputRef.current?.click()} type="button">
               <Paperclip className="size-4" />
             </Button>
             <Input

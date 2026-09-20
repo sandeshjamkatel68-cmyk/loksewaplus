@@ -61,7 +61,7 @@ export default function StudyMaterialsPage() {
               <div className="flex items-start justify-between gap-2">
                 <Badge variant="outline">{m.category}</Badge>
                 {m.access === "premium" && (
-                  <span className="flex items-center gap-1 text-xs font-semibold text-flag">
+                  <span className="flex items-center gap-1 text-xs font-semibold text-flag-fg">
                     <Lock className="size-3" /> Premium
                   </span>
                 )}

@@ -32,9 +32,9 @@ export function QuestionPalette({
             className={cn(
               "relative flex aspect-square items-center justify-center rounded-full border-2 font-data text-sm font-semibold transition-colors",
               isCurrent
-                ? "border-wrong text-wrong"
+                ? "border-wrong text-wrong-fg"
                 : isBookmarked
-                  ? "border-flag text-flag"
+                  ? "border-flag text-flag-fg"
                   : isAnswered
                     ? "border-ink bg-ink text-paper"
                     : "border-border text-muted-foreground",
@@ -42,7 +42,7 @@ export function QuestionPalette({
           >
             {n}
             {isBookmarked && (
-              <Bookmark className="absolute -right-1 -top-1 size-3.5 fill-flag text-flag" />
+              <Bookmark className="absolute -right-1 -top-1 size-3.5 fill-flag text-flag-fg" />
             )}
           </button>
         );

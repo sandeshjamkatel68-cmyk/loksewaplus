@@ -63,7 +63,7 @@ export default function ContentHealthPage() {
       )}
 
       {isError && (
-        <Card className="border-wrong/30 bg-wrong/5 p-5 text-sm text-wrong">Couldn&apos;t run the health scan.</Card>
+        <Card className="border-wrong/30 bg-wrong/5 p-5 text-sm text-wrong-fg">Couldn&apos;t run the health scan.</Card>
       )}
 
       {!isLoading && !isError && (
@@ -80,7 +80,7 @@ export default function ContentHealthPage() {
 
           {filtered.length === 0 ? (
             <Card className="flex flex-col items-center gap-2 p-10 text-center text-muted-foreground">
-              <CheckCircle2 className="size-8 text-correct" />
+              <CheckCircle2 className="size-8 text-correct-fg" />
               <p className="font-semibold text-foreground">
                 {filter === "all" ? "Nothing to flag right now." : "Nothing in this category."}
               </p>
@@ -96,9 +96,9 @@ export default function ContentHealthPage() {
                       <span
                         className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
                           meta.severity === "danger"
-                            ? "bg-wrong/10 text-wrong"
+                            ? "bg-wrong/10 text-wrong-fg"
                             : meta.severity === "warning"
-                              ? "bg-flag/10 text-flag"
+                              ? "bg-flag/10 text-flag-fg"
                               : "bg-muted text-muted-foreground"
                         }`}
                       >

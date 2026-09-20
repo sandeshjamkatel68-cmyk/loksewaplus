@@ -1,8 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Flame, Loader2 } from "lucide-react";
+import { BarChart3, ChevronRight, Flame, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -50,7 +51,7 @@ export default function ProgressPage() {
         </Card>
         <Card className="p-5">
           <p className="font-stat flex items-center gap-1.5 text-3xl font-bold">
-            <Flame className="size-6 text-flag" /> {profile?.longest_streak_days ?? 0}
+            <Flame className="size-6 text-flag-fg" /> {profile?.longest_streak_days ?? 0}
           </p>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Longest streak (days)</p>
         </Card>
@@ -112,7 +113,13 @@ export default function ProgressPage() {
         )}
 
         {!historyLoading && (!history || history.length === 0) && (
-          <p className="mt-4 text-sm text-muted-foreground">No completed attempts yet.</p>
+          <EmptyState
+            className="mt-4"
+            icon={BarChart3}
+            title="No attempts yet"
+            hint="Your finished sets and scores will appear here."
+            action={{ label: "Start a set", href: "/app/categories" }}
+          />
         )}
 
         {history && history.length > 0 && (

@@ -60,7 +60,7 @@ export function SignUpFormPage() {
   if (submittedEmail) {
     return (
       <Card className="flex flex-col items-center gap-3 p-8 text-center">
-        <MailCheck className="size-10 text-correct" />
+        <MailCheck className="size-10 text-correct-fg" />
         <h1 className="font-headline text-xl font-semibold">Check your email</h1>
         <p className="text-sm text-muted-foreground">
           We sent a confirmation link to <span className="font-medium text-foreground">{submittedEmail}</span>.
@@ -94,7 +94,7 @@ export function SignUpFormPage() {
       </div>
 
       {serverError && (
-        <p className="mb-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong">
+        <p className="mb-4 rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong-fg">
           {serverError}
         </p>
       )}
@@ -104,23 +104,23 @@ export function SignUpFormPage() {
           <div>
             <label htmlFor="firstName" className="mb-1.5 block text-sm font-medium">First Name</label>
             <Input id="firstName" placeholder="Ram" {...register("firstName")} />
-            {errors.firstName && <p className="mt-1 text-xs text-wrong">{errors.firstName.message}</p>}
+            {errors.firstName && <p className="mt-1 text-xs text-wrong-fg">{errors.firstName.message}</p>}
           </div>
           <div>
             <label htmlFor="lastName" className="mb-1.5 block text-sm font-medium">Last Name</label>
             <Input id="lastName" placeholder="Sharma" {...register("lastName")} />
-            {errors.lastName && <p className="mt-1 text-xs text-wrong">{errors.lastName.message}</p>}
+            {errors.lastName && <p className="mt-1 text-xs text-wrong-fg">{errors.lastName.message}</p>}
           </div>
         </div>
         <div>
           <label htmlFor="dob" className="mb-1.5 block text-sm font-medium">Date of Birth</label>
           <Input id="dob" type="date" {...register("dob")} />
-          {errors.dob && <p className="mt-1 text-xs text-wrong">{errors.dob.message}</p>}
+          {errors.dob && <p className="mt-1 text-xs text-wrong-fg">{errors.dob.message}</p>}
         </div>
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email Address</label>
           <Input id="email" type="email" placeholder="ram.sharma@example.com" {...register("email")} />
-          {errors.email && <p className="mt-1 text-xs text-wrong">{errors.email.message}</p>}
+          {errors.email && <p className="mt-1 text-xs text-wrong-fg">{errors.email.message}</p>}
         </div>
         <div>
           <label htmlFor="password" className="mb-1.5 block text-sm font-medium">Password</label>
@@ -134,13 +134,13 @@ export function SignUpFormPage() {
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
-          {errors.password && <p className="mt-1 text-xs text-wrong">{errors.password.message}</p>}
+          {errors.password && <p className="mt-1 text-xs text-wrong-fg">{errors.password.message}</p>}
         </div>
         <div>
           <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium">Confirm Password</label>
           <Input id="confirmPassword" type="password" placeholder="••••••••••••" {...register("confirmPassword")} />
           {errors.confirmPassword && (
-            <p className="mt-1 text-xs text-wrong">{errors.confirmPassword.message}</p>
+            <p className="mt-1 text-xs text-wrong-fg">{errors.confirmPassword.message}</p>
           )}
         </div>
         <div>
@@ -156,10 +156,10 @@ export function SignUpFormPage() {
                 />
               )}
             />
-            I agree to the <Link href="/terms" className="text-secondary underline">Terms</Link> and{" "}
-            <Link href="/privacy" className="text-secondary underline">Privacy Policy</Link>
+            I agree to the <Link href="/terms" className="text-secondary-fg underline">Terms</Link> and{" "}
+            <Link href="/privacy" className="text-secondary-fg underline">Privacy Policy</Link>
           </label>
-          {errors.acceptTerms && <p className="mt-1 text-xs text-wrong">{errors.acceptTerms.message}</p>}
+          {errors.acceptTerms && <p className="mt-1 text-xs text-wrong-fg">{errors.acceptTerms.message}</p>}
         </div>
         <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="size-4 animate-spin" />} Create account
@@ -167,7 +167,7 @@ export function SignUpFormPage() {
       </form>
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
-        Already have an account? <Link href="/signin" className="font-semibold text-secondary">Sign in</Link>
+        Already have an account? <Link href="/signin" className="font-semibold text-secondary-fg">Sign in</Link>
       </p>
     </Card>
   );

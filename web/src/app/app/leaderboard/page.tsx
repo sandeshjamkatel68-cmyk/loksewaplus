@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useState } from "react";
 import Link from "next/link";
 import { Loader2, Sparkles, Trophy } from "lucide-react";
@@ -28,7 +29,7 @@ export default function LeaderboardPage() {
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Rankings</h1>
-        <Trophy className="size-6 text-flag" />
+        <Trophy className="size-6 text-flag-fg" />
       </div>
 
       {onlineIds.size > 0 && (
@@ -73,9 +74,12 @@ export default function LeaderboardPage() {
       )}
 
       {supported && !isLoading && rows.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">
-          No one has earned XP yet. Be the first!
-        </Card>
+        <EmptyState
+          icon={Trophy}
+          title="No one has earned XP yet"
+          hint="Finish a set to claim the top spot."
+          action={{ label: "Start practicing", href: "/app/categories" }}
+        />
       )}
 
       {supported && !isLoading && rows.length > 0 && (
@@ -138,7 +142,7 @@ export default function LeaderboardPage() {
 
             {me && !meInTop && (
               <Card className="flex items-center gap-3.5 border-2 border-secondary p-4">
-                <span className="w-7 text-center text-base font-semibold text-secondary">{me.rank}</span>
+                <span className="w-7 text-center text-base font-semibold text-secondary-fg">{me.rank}</span>
                 <div className="relative">
                   <Avatar className="size-11">
                     <AvatarFallback>{me.name.charAt(0)}</AvatarFallback>
@@ -160,7 +164,7 @@ export default function LeaderboardPage() {
               of trailing off into blank space. */}
           {rows.length < 3 && (
             <Card className="flex flex-col items-center gap-2 border-dashed p-6 text-center">
-              <span className="flex size-11 items-center justify-center rounded-full bg-flag/10 text-flag">
+              <span className="flex size-11 items-center justify-center rounded-full bg-flag/10 text-flag-fg">
                 <Sparkles className="size-5" />
               </span>
               <p className="text-sm font-semibold">Rankings are still filling up</p>

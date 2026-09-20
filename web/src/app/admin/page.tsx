@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
         <Card className="p-5 lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="font-headline text-lg font-semibold">Recent Activity</h3>
-            <a href="/admin/audit" className="text-sm font-medium text-secondary">View all</a>
+            <a href="/admin/audit" className="text-sm font-medium text-secondary-fg">View all</a>
           </div>
           {activityLoading && (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">

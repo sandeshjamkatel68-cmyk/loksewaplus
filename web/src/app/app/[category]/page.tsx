@@ -12,7 +12,7 @@ import { useCategoryBySlug, useLevelsForCategory } from "@/lib/queries/taxonomy"
 // Rotates through the app's existing brand accents instead of a
 // fixed color per level — levels are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-secondary/10 text-secondary", "bg-flag/10 text-flag", "bg-correct/10 text-correct"];
+const TINTS = ["bg-secondary/10 text-secondary-fg", "bg-flag/10 text-flag-fg", "bg-correct/10 text-correct-fg"];
 
 export default function LevelSelectionPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = use(params);
@@ -72,7 +72,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
                   {level.name_en}
                 </p>
               </div>
-              <span className="flex items-center gap-1 text-xs font-medium text-secondary">
+              <span className="flex items-center gap-1 text-xs font-medium text-secondary-fg">
                 Browse subjects
                 <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>

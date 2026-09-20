@@ -60,7 +60,7 @@ function AddNodeDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button className="text-muted-foreground hover:text-foreground">
+        <button aria-label="Add" className="text-muted-foreground hover:text-foreground">
           <Plus className="size-4" />
         </button>
       </DialogTrigger>
@@ -317,7 +317,7 @@ export default function TaxonomyPage() {
                 {mergeTopic.isPending && <Loader2 className="size-4 animate-spin" />} Merge
               </Button>
             </div>
-            <p className="mt-3 flex items-start gap-2 rounded-lg border border-wrong/30 bg-wrong/5 p-3 text-xs text-wrong">
+            <p className="mt-3 flex items-start gap-2 rounded-lg border border-wrong/30 bg-wrong/5 p-3 text-xs text-wrong-fg">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
               Merging is permanent and will be logged in the audit trail. All {selectedTopic.questionCount}{" "}
               question(s) currently under &quot;{selectedTopic.name_en}&quot; will be permanently moved to

@@ -147,7 +147,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
             <div className="flex items-center justify-between font-data text-xs text-muted-foreground">
               <span>Answers locked</span>
               {submittedResult && (
-                <span className={cn("font-semibold", submittedResult.isCorrect ? "text-correct" : "text-wrong")}>
+                <span className={cn("font-semibold", submittedResult.isCorrect ? "text-correct-fg" : "text-wrong-fg")}>
                   {submittedResult.isCorrect ? "CORRECT" : "INCORRECT"}
                 </span>
               )}
@@ -192,7 +192,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
           <div className="space-y-4">
             <WinnerCelebration participants={participants ?? []} myRank={myRank} />
             <div className="text-center">
-              <Link href="/app/rooms" className="text-sm font-medium text-secondary">
+              <Link href="/app/rooms" className="text-sm font-medium text-secondary-fg">
                 Back to rooms
               </Link>
             </div>
@@ -201,7 +201,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
 
         <Link
           href="/app/rooms"
-          className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card p-2 text-xs text-wrong lg:hidden"
+          className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card p-2 text-xs text-wrong-fg lg:hidden"
         >
           <LogOut className="size-4" /> Exit room
         </Link>
@@ -214,7 +214,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
         )}
         <div className="space-y-2">
           {participants?.slice(0, 10).map((p, i) => (
-            <div key={p.user_id} className={cn("flex items-center gap-2 text-sm", p.user_id === user?.id && "font-semibold text-secondary")}>
+            <div key={p.user_id} className={cn("flex items-center gap-2 text-sm", p.user_id === user?.id && "font-semibold text-secondary-fg")}>
               <span className="w-5 text-center font-data text-xs text-muted-foreground">{i + 1}</span>
               <Avatar className="size-7">
                 <AvatarFallback className="text-xs">{p.name.charAt(0)}</AvatarFallback>

@@ -101,14 +101,14 @@ export default function TermsPage() {
           <h2 className="font-headline text-lg font-semibold text-ink">7. Contact</h2>
           <p className="mt-1.5">
             Questions about these terms:{" "}
-            <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary underline">
+            <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary-fg underline">
               sandeshjamkatel68@gmail.com
             </a>
           </p>
         </section>
 
         <p className="pt-4 text-xs text-muted-foreground">
-          See also our <Link href="/privacy" className="text-secondary underline">Privacy Policy</Link>.
+          See also our <Link href="/privacy" className="text-secondary-fg underline">Privacy Policy</Link>.
         </p>
       </main>
     </div>

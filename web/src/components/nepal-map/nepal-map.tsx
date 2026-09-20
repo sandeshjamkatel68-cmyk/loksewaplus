@@ -222,13 +222,13 @@ export function NepalMap() {
 
       <div ref={ref} className="relative mt-4 overflow-hidden rounded-xl border border-border bg-card p-2">
         <div className="absolute right-3 top-3 z-10 flex flex-col gap-1">
-          <Button size="icon" variant="outlined" className="size-8 bg-card" onClick={() => zoomBy(1.4)}>
+          <Button aria-label="Zoom in" size="icon" variant="outlined" className="size-8 bg-card" onClick={() => zoomBy(1.4)}>
             <ZoomIn className="size-4" />
           </Button>
-          <Button size="icon" variant="outlined" className="size-8 bg-card" onClick={() => zoomBy(1 / 1.4)}>
+          <Button aria-label="Zoom out" size="icon" variant="outlined" className="size-8 bg-card" onClick={() => zoomBy(1 / 1.4)}>
             <ZoomOut className="size-4" />
           </Button>
-          <Button size="icon" variant="outlined" className="size-8 bg-card" onClick={resetZoom}>
+          <Button aria-label="Reset view" size="icon" variant="outlined" className="size-8 bg-card" onClick={resetZoom}>
             <RotateCcw className="size-4" />
           </Button>
         </div>

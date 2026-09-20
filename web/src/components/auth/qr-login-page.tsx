@@ -96,7 +96,7 @@ function QrLoginForm() {
           <img src={qrDataUrl} alt="QR code to sign in" className="size-full" />
         )}
         {status === "approved" && (
-          <div className="flex flex-col items-center gap-2 text-correct">
+          <div className="flex flex-col items-center gap-2 text-correct-fg">
             <Loader2 className="size-6 animate-spin" />
             <p className="text-sm font-medium">Signed in — redirecting...</p>
           </div>

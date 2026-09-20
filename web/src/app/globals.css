@@ -40,6 +40,13 @@
   --input: var(--rule);
   --ring: var(--ink);
   --radius: 0.75rem;
+  /* Text-safe variants (WCAG AA >= 4.5:1 on card/background). The plain
+     --flag/--correct/--secondary stay for fills, borders and text on the
+     dark ink surfaces; use text-*-fg for text on themed surfaces. */
+  --flag-fg: #7a5800;
+  --correct-fg: #0b7550;
+  --wrong-fg: #c8102e;
+  --secondary-fg: #1a365d;
 }
 
 /* Neutral charcoal, not navy — the earlier dark palette leaned into
@@ -66,6 +73,10 @@
   --border: #2e3035;
   --input: #2e3035;
   --ring: #eef0f2;
+  --flag-fg: #f0b429;
+  --correct-fg: #3fcf99;
+  --wrong-fg: #ff7a8a;
+  --secondary-fg: #8fb0e0;
 }
 
 /*
@@ -95,6 +106,10 @@
   --border: var(--rule);
   --input: var(--rule);
   --ring: var(--ink);
+  --flag-fg: #7a5800;
+  --correct-fg: #0b7550;
+  --wrong-fg: #c8102e;
+  --secondary-fg: #1a365d;
 }
 
 /*
@@ -134,6 +149,10 @@
   --color-wrong: var(--wrong);
   --color-skipped: var(--skipped);
   --color-flag: var(--flag);
+  --color-flag-fg: var(--flag-fg);
+  --color-correct-fg: var(--correct-fg);
+  --color-wrong-fg: var(--wrong-fg);
+  --color-secondary-fg: var(--secondary-fg);
   --color-slate: var(--slate);
   --color-rule: var(--rule);
 

@@ -225,7 +225,7 @@ export default function QuizRunnerPage({
         {/* Header */}
         <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-paper sm:px-4 sm:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Link href="/app/categories" className="shrink-0 opacity-80 hover:opacity-100">
+            <Link aria-label="Exit quiz" href="/app/categories" className="shrink-0 opacity-80 hover:opacity-100">
               <X className="size-5" />
             </Link>
             <p className="min-w-0 flex-1 truncate text-sm font-semibold">
@@ -244,7 +244,7 @@ export default function QuizRunnerPage({
         </div>
         <Progress value={(current / total) * 100} indicatorClassName="bg-secondary" />
         {submitError && (
-          <p className="rounded-lg bg-wrong/10 px-3 py-2 text-sm text-wrong">{submitError}</p>
+          <p className="rounded-lg bg-wrong/10 px-3 py-2 text-sm text-wrong-fg">{submitError}</p>
         )}
 
         {/* Question card — swipe left/right on touch screens to move between questions */}

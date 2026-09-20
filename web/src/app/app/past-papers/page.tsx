@@ -24,7 +24,7 @@ export default function PastPapersPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2.5">
-        <span className="flex size-10 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+        <span className="flex size-10 items-center justify-center rounded-full bg-secondary/10 text-secondary-fg">
           <FileStack className="size-5" />
         </span>
         <div>

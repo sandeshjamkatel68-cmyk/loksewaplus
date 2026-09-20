@@ -22,7 +22,7 @@ const IS_PRETEST = (category: string, level: string) => category === "sangathit-
 // Rotates through the app's existing brand accents instead of a
 // fixed color per subject — subjects are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-secondary/10 text-secondary", "bg-flag/10 text-flag", "bg-correct/10 text-correct"];
+const TINTS = ["bg-secondary/10 text-secondary-fg", "bg-flag/10 text-flag-fg", "bg-correct/10 text-correct-fg"];
 
 export default function SubjectSelectionPage({
   params,
@@ -70,7 +70,7 @@ export default function SubjectSelectionPage({
       {IS_PRETEST(category, level) && (
         <Link
           href={`/app/${category}/${level}/syllabus`}
-          className="lang-ne flex items-center gap-2 rounded-lg border border-secondary/30 bg-secondary/5 px-4 py-3 text-sm font-medium text-secondary hover:bg-secondary/10"
+          className="lang-ne flex items-center gap-2 rounded-lg border border-secondary/30 bg-secondary/5 px-4 py-3 text-sm font-medium text-secondary-fg hover:bg-secondary/10"
         >
           <ListTree className="size-4 shrink-0" /> पूर्ण पाठ्यक्रम हेर्नुहोस् — सबै अध्याय र उपविषय एकैचोटि
         </Link>
@@ -129,7 +129,7 @@ export default function SubjectSelectionPage({
                       <p className="lang-ne line-clamp-1 text-sm text-muted-foreground">{subject.name_ne}</p>
                     </div>
                     {count > 0 && (
-                      <p className="flex items-center gap-1 text-xs font-medium text-secondary">
+                      <p className="flex items-center gap-1 text-xs font-medium text-secondary-fg">
                         {count} set{count === 1 ? "" : "s"}
                         <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                       </p>

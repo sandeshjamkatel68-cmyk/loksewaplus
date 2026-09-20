@@ -128,11 +128,11 @@ export default function DashboardPage() {
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {t("dashboard.subtitle")}
             {(profile?.streak_days ?? 0) > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-flag/10 px-2 py-0.5 text-xs font-semibold text-flag">
+              <span className="inline-flex items-center gap-1 rounded-full bg-flag/10 px-2 py-0.5 text-xs font-semibold text-flag-fg">
                 <Flame className="size-3.5" /> {profile!.streak_days} day streak
               </span>
             )}
-            <span className="inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary">
+            <span className="inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary-fg">
               {formatWeekday(todayBs.weekday, language)}, {formatBs(todayBs.bs, language)}
             </span>
           </p>
@@ -195,7 +195,7 @@ export default function DashboardPage() {
             return (
               <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
                 <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                  <span className="flex size-12 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-secondary/10 text-secondary-fg">
                     <Icon className="size-5" />
                   </span>
                   <span className="text-sm font-medium">{cat.name_en}</span>
@@ -204,12 +204,12 @@ export default function DashboardPage() {
             );
           })}
           {[
-            { href: "/app/rooms", label: "Rooms", icon: Radio, tint: "bg-secondary/10 text-secondary" },
-            { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct" },
-            { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag" },
-            { href: "/app/nepal-map", label: "Nepal Map", icon: Map, tint: "bg-flag/10 text-flag" },
-            { href: "/app/past-papers", label: "Past Papers", icon: FileStack, tint: "bg-secondary/10 text-secondary" },
-            { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper, tint: "bg-correct/10 text-correct" },
+            { href: "/app/rooms", label: "Rooms", icon: Radio, tint: "bg-secondary/10 text-secondary-fg" },
+            { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct-fg" },
+            { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag-fg" },
+            { href: "/app/nepal-map", label: "Nepal Map", icon: Map, tint: "bg-flag/10 text-flag-fg" },
+            { href: "/app/past-papers", label: "Past Papers", icon: FileStack, tint: "bg-secondary/10 text-secondary-fg" },
+            { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper, tint: "bg-correct/10 text-correct-fg" },
           ].map(({ href, label, icon: Icon, tint }) => (
             <Link key={href} href={href} className="h-full">
               <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
@@ -223,7 +223,7 @@ export default function DashboardPage() {
           {dailyQuiz ? (
             <Link href={`/app/play/${dailyQuiz.id}`} className="h-full">
               <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag">
+                <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag-fg">
                   <HelpCircle className="size-5" />
                 </span>
                 <span className="text-sm font-medium">Daily quiz</span>
@@ -234,7 +234,7 @@ export default function DashboardPage() {
               className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center opacity-50"
               title="No daily quiz has been published yet"
             >
-              <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag">
+              <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag-fg">
                 <HelpCircle className="size-5" />
               </span>
               <span className="text-sm font-medium">Daily quiz</span>
@@ -273,7 +273,7 @@ export default function DashboardPage() {
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-full bg-flag/15 text-flag">
+            <span className="flex size-9 items-center justify-center rounded-full bg-flag/15 text-flag-fg">
               <Target className="size-4.5" />
             </span>
             <p className="text-sm font-semibold">{t("dashboard.mistakeBank")}</p>
@@ -293,7 +293,7 @@ export default function DashboardPage() {
             {startMistakePractice.isPending && <Loader2 className="size-4 animate-spin" />}
             {t("dashboard.practiceMistakes")}
           </Button>
-          {mistakePracticeError && <p className="mt-2 text-xs text-wrong">{mistakePracticeError}</p>}
+          {mistakePracticeError && <p className="mt-2 text-xs text-wrong-fg">{mistakePracticeError}</p>}
           <Link href="/app/mistakes" className="mt-2 block text-center text-xs text-muted-foreground hover:text-foreground">
             View mistake bank
           </Link>
@@ -305,7 +305,7 @@ export default function DashboardPage() {
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <CardTitle>{t("dashboard.notices")}</CardTitle>
-              <Link href="/app/notices" className="text-sm font-medium text-secondary">
+              <Link href="/app/notices" className="text-sm font-medium text-secondary-fg">
                 {t("common.viewAll")}
               </Link>
             </CardHeader>
@@ -333,7 +333,7 @@ export default function DashboardPage() {
         {(liveRoom || nextScheduledRoom) && (
           <Card>
             <CardHeader className="flex-row items-center gap-2.5 space-y-0">
-              <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary">
+              <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary-fg">
                 <Radio className="size-4.5" />
               </span>
               <CardTitle>Upcoming rooms</CardTitle>

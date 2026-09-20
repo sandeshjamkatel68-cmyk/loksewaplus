@@ -1,7 +1,8 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useEffect } from "react";
-import { Loader2 } from "lucide-react";
+import { Bell, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/language-context";
 import { useMarkNoticeRead, useNotices } from "@/lib/queries/notices";
@@ -27,9 +28,7 @@ export default function NoticesPage() {
       )}
 
       {!isLoading && notices && notices.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">
-          No notices yet. Announcements from admins will show up here.
-        </Card>
+        <EmptyState icon={Bell} title="No notices yet" hint="Announcements from the Loksewa Plus team will show up here." />
       )}
 
       <div className="space-y-3">
@@ -40,7 +39,7 @@ export default function NoticesPage() {
                 {language === "ne" ? n.title_ne : n.title_en}
               </p>
               {n.priority === "high" && (
-                <span className="shrink-0 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary">
+                <span className="shrink-0 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary-fg">
                   Important
                 </span>
               )}
