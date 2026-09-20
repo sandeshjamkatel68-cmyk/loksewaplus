@@ -822,6 +822,10 @@ export type Database = {
       };
     };
     Functions: {
+      get_leaderboard: {
+        Args: { p_since?: string | null; p_category?: string | null; p_limit?: number };
+        Returns: { user_id: string; display_name: string; points: number; rank: number; is_me: boolean }[];
+      };
       list_my_sessions: {
         Args: Record<string, never>;
         Returns: {

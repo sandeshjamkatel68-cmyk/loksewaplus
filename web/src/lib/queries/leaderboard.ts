@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { shownName } from "@/lib/anon-name";
+import { convertBsToGregorian, convertGregorianToBs } from "@/lib/calendar/convert";
 
 export type LeaderboardRow = {
   id: string;
@@ -11,64 +12,67 @@ export type LeaderboardRow = {
   rank: number;
 };
 
+export type LeaderboardPeriod = "today" | "week" | "month" | "all";
+
+const NPT_OFFSET_MS = (5 * 60 + 45) * 60 * 1000;
 
 /**
- * Only "global" scope + "all" period is backed by real data right now
- * — it's a direct ranking of profiles.xp. Category/level/institution
- * scoping has no schema to key off (a user isn't tied to one exam
- * category), and per-period (today/week/month) XP would need either a
- * live xp_events aggregation query or the leaderboard_snapshots job
- * from the spec — neither exists yet, so those combinations honestly
- * report "not available" instead of silently showing all-time numbers
- * under a misleading label.
+ * Start of the ranking window as a UTC ISO string, or null for all time.
+ * Windows follow Nepal time: a day starts at midnight NPT, a week on
+ * Sunday, a month on the 1st of the current Bikram Sambat month.
  */
-export function useLeaderboard(scope: string, period: string) {
+export function periodStart(period: LeaderboardPeriod, now = new Date()): string | null {
+  if (period === "all") return null;
+  const npt = new Date(now.getTime() + NPT_OFFSET_MS);
+  let y = npt.getUTCFullYear();
+  let m = npt.getUTCMonth() + 1;
+  let d = npt.getUTCDate();
+
+  if (period === "week") {
+    const back = npt.getUTCDay();
+    const s = new Date(Date.UTC(y, m - 1, d - back));
+    y = s.getUTCFullYear();
+    m = s.getUTCMonth() + 1;
+    d = s.getUTCDate();
+  } else if (period === "month") {
+    const bs = convertGregorianToBs(y, m, d).bs;
+    const first = convertBsToGregorian(bs.year, bs.month, 1).gregorian;
+    y = first.year;
+    m = first.month;
+    d = first.day;
+  }
+  return new Date(Date.UTC(y, m - 1, d) - NPT_OFFSET_MS).toISOString();
+}
+
+/**
+ * Ranked XP for a window, optionally within one category — computed by
+ * the get_leaderboard database function from xp_events, so every window
+ * (today / week / month / all time) is real. `me` is the caller's row,
+ * present even when they're outside the returned top entries.
+ */
+export function useLeaderboard(period: LeaderboardPeriod, categoryId: string | null) {
   const { user } = useCurrentProfile();
-  const supported = scope === "global" && period === "all";
 
   return useQuery({
-    queryKey: ["leaderboard", scope, period, user?.id],
-    enabled: supported,
+    queryKey: ["leaderboard", period, categoryId, user?.id],
     queryFn: async () => {
       const supabase = createClient();
-
-      const { data, error } = await supabase
-        .from("public_profiles")
-        .select("id, display_name, xp")
-        .gt("xp", 0)
-        .order("xp", { ascending: false })
-        .limit(50);
+      const { data, error } = await supabase.rpc("get_leaderboard", {
+        p_since: periodStart(period),
+        p_category: categoryId,
+        p_limit: 50,
+      });
       if (error) throw error;
 
-      const rows: LeaderboardRow[] = data.map((p, i) => ({
-        id: p.id,
-        name: shownName(p.id, p.display_name),
-        xp: p.xp,
-        rank: i + 1,
+      const all: LeaderboardRow[] = data.map((r) => ({
+        id: r.user_id,
+        name: shownName(r.user_id, r.display_name),
+        xp: Number(r.points),
+        rank: Number(r.rank),
       }));
-
-      let me = rows.find((r) => r.id === user?.id) ?? null;
-
-      if (!me && user) {
-        const { data: myProfile } = await supabase
-          .from("public_profiles")
-          .select("display_name, xp")
-          .eq("id", user.id)
-          .single();
-        if (myProfile && myProfile.xp > 0) {
-          const { count } = await supabase
-            .from("public_profiles")
-            .select("*", { count: "exact", head: true })
-            .gt("xp", myProfile.xp);
-          me = {
-            id: user.id,
-            name: shownName(user.id, myProfile.display_name),
-            xp: myProfile.xp,
-            rank: (count ?? 0) + 1,
-          };
-        }
-      }
-
+      const meRow = data.find((r) => r.is_me);
+      const me = meRow ? all.find((r) => r.id === meRow.user_id)! : null;
+      const rows = all.filter((r) => r.rank <= 50);
       return { rows, me };
     },
   });
