@@ -256,7 +256,7 @@ export default function DashboardPage() {
             const Icon = categoryIcon(cat);
             return (
               <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
-                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 border-flag/30 bg-flag/5 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm">
                   <Icon className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
                   <span className="text-sm font-medium leading-snug">{cat.name_en}</span>
                 </Card>
@@ -279,7 +279,7 @@ export default function DashboardPage() {
             { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="h-full">
-              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 border-flag/30 bg-flag/5 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm">
                 <Icon className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
                 <span className="text-sm font-medium leading-snug">{label}</span>
               </Card>
@@ -287,7 +287,7 @@ export default function DashboardPage() {
           ))}
           {dailyQuiz ? (
             <Link href={`/app/play/${dailyQuiz.id}`} className="h-full">
-              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 border-flag/30 bg-flag/5 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm">
                 <HelpCircle className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
                 <span className="text-sm font-medium leading-snug">Daily quiz</span>
               </Card>
@@ -309,7 +309,7 @@ export default function DashboardPage() {
       <div className="order-3 space-y-8 lg:order-1">
 
         {/* Web only: explore links live in the side column */}
-        <Card className="hidden overflow-hidden p-0 lg:block">
+        <Card className="hidden overflow-hidden border-flag/30 bg-flag/5 p-0 lg:block">
           <p className="border-b border-dashed border-border px-5 py-3 font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
             Explore
           </p>
@@ -325,7 +325,7 @@ export default function DashboardPage() {
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-3 border-b border-border/60 px-5 py-3 text-sm font-medium last:border-b-0 hover:bg-muted/40"
+              className="flex items-center gap-3 border-b border-border/60 px-5 py-3 text-sm font-medium last:border-b-0 hover:bg-flag/10"
             >
               <Icon className="size-4.5 shrink-0 text-ink" strokeWidth={1.5} />
               <span className="flex-1">{label}</span>
@@ -336,7 +336,7 @@ export default function DashboardPage() {
 
 
         {/* Web only: this week's top three */}
-        <Card className="hidden overflow-hidden p-0 lg:block">
+        <Card className="hidden overflow-hidden border-flag/30 bg-flag/5 p-0 lg:block">
           <div className="flex items-center justify-between border-b border-dashed border-border px-5 py-3">
             <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
               Top this week
