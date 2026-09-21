@@ -432,6 +432,12 @@ export default function ImportWizardPage() {
             </label>
           )}
           {step === 2 && (
+            <p className="basis-full text-xs text-muted-foreground">
+              Each row goes into the set matching its <span className="font-data">set_number</span> under that topic. If that set already exists,
+              the questions are added to it. Use a new set_number (2, 3, ...) to create a new set.
+            </p>
+          )}
+          {step === 2 && (
             <Button disabled={validating || !validation || validation.valid.length === 0 || commitImport.isPending} onClick={handleCommit}>
               {commitImport.isPending && <Loader2 className="size-4 animate-spin" />} Commit import
             </Button>
