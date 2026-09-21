@@ -23,15 +23,11 @@ export function ExamCountdownCard() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-card p-4 text-left transition-colors hover:border-secondary/40 hover:bg-muted/40"
+          className="flex w-full items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 py-2.5 text-left text-sm transition-colors hover:bg-muted/40"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary/10 text-secondary-fg">
-            <CalendarClock className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">Set your exam date</p>
-            <p className="text-xs text-muted-foreground">Get a countdown and a daily target to stay on pace.</p>
-          </div>
+          <CalendarClock className="size-4 shrink-0 text-muted-foreground" />
+          <span className="flex-1 whitespace-nowrap font-medium">Set your exam date</span>
+          <span className="hidden text-xs text-muted-foreground sm:inline">Countdown and daily target</span>
         </button>
         {open && <ExamTargetDialog userId={user.id} initialDate={null} initialCategoryId={null} onClose={() => setOpen(false)} />}
       </>
@@ -44,10 +40,10 @@ export function ExamCountdownCard() {
 
   return (
     <>
-      <Card className="border-0 bg-ink p-5 text-paper">
+      <Card className="border-0 bg-ink p-3.5 text-paper sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10">
+            <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-white/10">
               <span className="font-stat text-2xl font-bold leading-none">
                 {overdue ? "0" : daysLeft ?? "…"}
               </span>
@@ -74,7 +70,7 @@ export function ExamCountdownCard() {
           </button>
         </div>
         {!overdue && plan && plan.remainingSets > 0 && (
-          <p className="mt-3 rounded-lg bg-white/10 px-3 py-2 text-xs font-medium">
+          <p className="mt-2.5 rounded-md bg-white/10 px-3 py-2 text-xs">
             Finish about <span className="font-stat font-bold">{plan.setsPerDay}</span> set{plan.setsPerDay === 1 ? "" : "s"} a
             day to cover everything before your exam.{" "}
             <Link href="/app/categories" className="underline hover:no-underline">Start now →</Link>

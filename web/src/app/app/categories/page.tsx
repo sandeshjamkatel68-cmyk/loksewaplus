@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Landmark, FileLock2, GraduationCap, Shield, Loader2 } from "lucide-react";
+import { ChevronRight, Landmark, FileLock2, GraduationCap, Shield, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/language-context";
 import { useCategories } from "@/lib/queries/taxonomy";
 
@@ -48,29 +46,20 @@ export default function ExamsPage() {
         <Card className="p-5 text-sm text-muted-foreground">No categories published yet.</Card>
       )}
 
-      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="stagger grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {categories?.map((cat) => {
           const Icon = icons[cat.icon ?? ""] ?? Shield;
           return (
-            <Card key={cat.id} className="flex min-h-[200px] flex-col gap-3 p-5">
-              <div className="flex items-center justify-between">
-                {cat.code && <Badge>{cat.code}</Badge>}
-                <span className="flex size-9 items-center justify-center rounded-lg bg-secondary/10">
-                  <Icon className="size-5 text-secondary-fg" />
-                </span>
-              </div>
-              <div className="flex flex-1 flex-col items-center justify-center gap-1 text-center">
-                <h3 className="font-headline text-xl font-bold text-foreground">{cat.name_en}</h3>
-                <p className="lang-ne text-sm font-medium text-muted-foreground">{cat.name_ne}</p>
-              </div>
-              <div className="mt-auto flex items-center justify-center border-t border-border pt-3">
-                <Button asChild size="sm" className="w-full">
-                  <Link href={`/app/${cat.slug}`}>
-                    {t("common.startPrep")}
-                  </Link>
-                </Button>
-              </div>
-            </Card>
+            <Link key={cat.id} href={`/app/${cat.slug}`}>
+              <Card className="flex items-center gap-4 p-4 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm sm:p-5">
+                <Icon className="size-7 shrink-0 text-ink" strokeWidth={1.5} />
+                <div className="min-w-0 flex-1">
+                  <h3 className="font-headline text-base font-semibold leading-snug sm:text-lg">{cat.name_en}</h3>
+                  <p className="lang-ne text-sm text-muted-foreground">{cat.name_ne}</p>
+                </div>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Card>
+            </Link>
           );
         })}
       </div>

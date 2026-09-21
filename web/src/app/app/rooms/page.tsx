@@ -5,6 +5,7 @@ import { Loader2, Radio, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useRoomsList } from "@/lib/queries/rooms";
 
 export default function RoomsPage() {
@@ -20,9 +21,18 @@ export default function RoomsPage() {
         </div>
       )}
 
+      {!isLoading && rooms && rooms.length === 0 && (
+        <EmptyState
+          icon={Radio}
+          title="No live rooms right now"
+          hint="Rooms are timed quizzes everyone plays together. When one is scheduled or live, it shows up here and on your dashboard."
+          action={{ label: "Practice meanwhile", href: "/app/categories" }}
+        />
+      )}
+
       <div className="space-y-3">
         {rooms?.map((r) => (
-          <Card key={r.id} className="flex items-center gap-4 p-4">
+          <Card key={r.id} className="flex flex-wrap items-center gap-3 p-4 sm:gap-4">
             <span className={`flex size-11 items-center justify-center rounded-full ${r.status === "live" ? "bg-secondary/10 text-secondary-fg" : "bg-muted text-muted-foreground"}`}>
               <Radio className="size-5" />
             </span>
