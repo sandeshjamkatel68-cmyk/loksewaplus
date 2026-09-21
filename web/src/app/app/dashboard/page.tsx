@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Award,
+  ChevronRight,
   Bookmark,
   FileLock2,
   FileStack,
@@ -229,15 +230,15 @@ export default function DashboardPage() {
         {/* Practice: exam categories */}
         <section className="space-y-3">
           <SectionLabel>Practice</SectionLabel>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {categories
             ?.filter((cat) => !profile?.preferred_category_ids || profile.preferred_category_ids.includes(cat.id))
             .map((cat) => {
             const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
             return (
               <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
-                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center sm:aspect-auto sm:min-h-[4.5rem] sm:flex-row sm:justify-start sm:gap-3.5 sm:px-4 sm:py-3.5 sm:text-left transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
-                  <Icon className="size-8 shrink-0 text-ink sm:size-6" strokeWidth={1.5} />
+                <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+                  <Icon className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
                   <span className="text-sm font-medium leading-snug">{cat.name_en}</span>
                 </Card>
               </Link>
@@ -247,9 +248,9 @@ export default function DashboardPage() {
         </section>
 
         {/* Explore: tools */}
-        <section className="space-y-3">
+        <section className="space-y-3 lg:hidden">
           <SectionLabel>Explore</SectionLabel>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {[
             { href: "/app/rooms", label: "Rooms", icon: Radio },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
@@ -259,25 +260,25 @@ export default function DashboardPage() {
             { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="h-full">
-              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center sm:aspect-auto sm:min-h-[4.5rem] sm:flex-row sm:justify-start sm:gap-3.5 sm:px-4 sm:py-3.5 sm:text-left transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
-                <Icon className="size-8 shrink-0 text-ink sm:size-6" strokeWidth={1.5} />
+              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+                <Icon className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
                 <span className="text-sm font-medium leading-snug">{label}</span>
               </Card>
             </Link>
           ))}
           {dailyQuiz ? (
             <Link href={`/app/play/${dailyQuiz.id}`} className="h-full">
-              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center sm:aspect-auto sm:min-h-[4.5rem] sm:flex-row sm:justify-start sm:gap-3.5 sm:px-4 sm:py-3.5 sm:text-left transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
-                <HelpCircle className="size-8 shrink-0 text-ink sm:size-6" strokeWidth={1.5} />
+              <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+                <HelpCircle className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
                 <span className="text-sm font-medium leading-snug">Daily quiz</span>
               </Card>
             </Link>
           ) : (
             <Card
-              className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center sm:aspect-auto sm:min-h-[4.5rem] sm:flex-row sm:justify-start sm:gap-3.5 sm:px-4 sm:py-3.5 sm:text-left opacity-50"
+              className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center opacity-50"
               title="No daily quiz has been published yet"
             >
-              <HelpCircle className="size-8 shrink-0 text-ink sm:size-6" strokeWidth={1.5} />
+              <HelpCircle className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
               <span className="text-sm font-medium leading-snug">Daily quiz</span>
             </Card>
           )}
@@ -305,6 +306,32 @@ export default function DashboardPage() {
       </div>
 
       <div className="space-y-8">
+
+        {/* Web only: explore links live in the side column */}
+        <Card className="hidden overflow-hidden p-0 lg:block">
+          <p className="border-b border-dashed border-border px-5 py-3 font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            Explore
+          </p>
+          {[
+            { href: "/app/rooms", label: "Rooms", icon: Radio },
+            { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
+            { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
+            { href: "/app/nepal-map", label: "Nepal Map", icon: Map },
+            { href: "/app/past-papers", label: "Past Papers", icon: FileStack },
+            { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper },
+            ...(dailyQuiz ? [{ href: `/app/play/${dailyQuiz.id}`, label: "Daily quiz", icon: HelpCircle }] : []),
+          ].map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex items-center gap-3 border-b border-border/60 px-5 py-3 text-sm font-medium last:border-b-0 hover:bg-muted/40"
+            >
+              <Icon className="size-4.5 shrink-0 text-ink" strokeWidth={1.5} />
+              <span className="flex-1">{label}</span>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </Link>
+          ))}
+        </Card>
 
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">
