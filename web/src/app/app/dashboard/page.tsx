@@ -6,6 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Award,
+  Building2,
+  ClipboardCheck,
+  Globe,
+  Sprout,
   ChevronRight,
   Bookmark,
   FileLock2,
@@ -68,6 +72,19 @@ const CATEGORY_ICONS: Record<string, typeof Shield> = {
   bank: Landmark,
   "file-lock": FileLock2,
 };
+
+// Falls back to a slug hint so categories without an icon set in the CMS
+// don't all render as the same shield.
+function categoryIcon(cat: { icon: string | null; slug: string }) {
+  if (cat.icon && CATEGORY_ICONS[cat.icon] && cat.icon !== "shield") return CATEGORY_ICONS[cat.icon];
+  const slug = cat.slug.toLowerCase();
+  if (slug.includes("agri") || slug.includes("veter")) return Sprout;
+  if (slug.includes("current")) return Globe;
+  if (slug.includes("pretest") || slug.includes("test")) return ClipboardCheck;
+  if (slug.includes("sanstha") || slug.includes("sangathit")) return Building2;
+  if (slug.includes("loksewa")) return Landmark;
+  return CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
+}
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -230,11 +247,11 @@ export default function DashboardPage() {
         {/* Practice: exam categories */}
         <section className="space-y-3">
           <SectionLabel>Practice</SectionLabel>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 xl:grid-cols-5">
           {categories
             ?.filter((cat) => !profile?.preferred_category_ids || profile.preferred_category_ids.includes(cat.id))
             .map((cat) => {
-            const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
+            const Icon = categoryIcon(cat);
             return (
               <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
                 <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">

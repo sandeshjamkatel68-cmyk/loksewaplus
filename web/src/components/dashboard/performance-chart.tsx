@@ -7,7 +7,7 @@ export function PerformanceChart({ data }: { data: { day: string; score: number 
 
   return (
     <div className="w-full">
-      <div className="h-48 w-full">
+      <div className="h-48 w-full sm:h-60">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
@@ -17,7 +17,7 @@ export function PerformanceChart({ data }: { data: { day: string; score: number 
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 6" />
-          <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="day" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} minTickGap={56} />
           <YAxis
             domain={[0, 100]}
             ticks={[0, 50, 100]}
