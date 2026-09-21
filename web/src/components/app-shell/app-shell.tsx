@@ -18,7 +18,7 @@ export function AppShell({
         <TopBar title={title} />
         <OfflineBanner />
         <OfflineSyncBanner />
-        <main className="flex-1 pb-20 md:pb-0">
+        <main className="min-w-0 flex-1 overflow-x-clip pb-20 md:pb-0">
           <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-8 sm:py-8">{children}</div>
         </main>
         <MobileBottomNav />

@@ -42,14 +42,14 @@ export function ExamCountdownCard() {
     <>
       <Card className="border-0 bg-ink p-3.5 text-paper sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <div className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-white/10">
               <span className="font-stat text-2xl font-bold leading-none">
                 {overdue ? "0" : daysLeft ?? "…"}
               </span>
               <span className="text-[9px] uppercase tracking-wide text-paper/60">days</span>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{categoryName || "Your exam"}</p>
               <p className="text-xs text-paper/70">
                 {overdue

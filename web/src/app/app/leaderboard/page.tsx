@@ -61,7 +61,7 @@ function PodiumSpot({ entry, online }: { entry: LeaderboardRow; online: boolean 
         </Avatar>
         {online && <span className="absolute bottom-0 right-0 size-3.5 rounded-full border-2 border-ink bg-correct" />}
       </div>
-      <p className="line-clamp-2 w-full break-words px-1 text-center text-sm font-semibold leading-tight sm:text-lg">
+      <p className="line-clamp-2 w-full px-0.5 text-center text-xs font-semibold leading-tight [overflow-wrap:anywhere] sm:px-1 sm:text-lg">
         {entry.name}
       </p>
       <p className="mb-2 text-xs font-medium text-flag sm:text-base">{entry.xp.toLocaleString()} XP</p>
@@ -217,7 +217,7 @@ export default function LeaderboardPage() {
         <div
           role="tablist"
           aria-label="Ranking period"
-          className="flex w-full gap-1 overflow-x-auto rounded-full border border-border bg-card p-1 shadow-sm sm:w-auto"
+          className="flex w-full gap-0.5 overflow-x-auto rounded-full border border-border bg-card p-1 shadow-sm sm:w-auto"
         >
           {PERIODS.map((p) => (
             <button
@@ -226,7 +226,7 @@ export default function LeaderboardPage() {
               aria-selected={period === p.value}
               onClick={() => setPeriod(p.value)}
               className={cn(
-                "flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:flex-none",
+                "flex-1 whitespace-nowrap rounded-full px-2 py-2 text-xs font-semibold transition-colors sm:flex-none sm:px-4 sm:text-sm",
                 period === p.value ? "bg-ink text-paper shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >

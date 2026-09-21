@@ -136,8 +136,8 @@ export default function DashboardPage() {
       {user && profile && profile.onboarding_complete && (!profile.first_name?.trim() || profile.first_name.trim().toLowerCase() === "aspirant") && nameAsked && (
         <NamePromptDialog userId={user.id} onClose={() => setNameAsked(false)} />
       )}
-    <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
-      <div className="space-y-6 lg:col-span-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3 lg:gap-8">
+      <div className="min-w-0 space-y-6 lg:col-span-2">
         {/* Greeting strip */}
         <div>
           <p className={`font-headline text-3xl font-semibold sm:text-4xl ${language === "ne" ? "lang-ne" : "lang-en"}`}>
