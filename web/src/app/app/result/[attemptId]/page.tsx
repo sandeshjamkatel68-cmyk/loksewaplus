@@ -79,7 +79,7 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
         </div>
       ) : (
         <p className="rounded-xl border border-dashed border-border py-2.5 text-center text-sm text-muted-foreground">
-          This is the only set in this series — no other sets to move to yet.
+          This is the only set in this series, no other sets to move to yet.
         </p>
       )}
 

@@ -34,7 +34,7 @@ export default function PastPapersPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {language === "ne"
               ? "वास्तविक विगतका लोकसेवा परीक्षाहरू, वर्ष र सेवा अनुसार।"
-              : "Real past Loksewa exams, grouped by service and year — attempt them as a full timed mock."}
+              : "Real past Loksewa exams, grouped by service and year. Attempt them as a full timed mock."}
           </p>
         </div>
       </div>
@@ -54,7 +54,7 @@ export default function PastPapersPage() {
       {!isLoading && !isError && grouped.length === 0 && (
         <Card className="flex flex-col items-center gap-2 p-10 text-center text-muted-foreground">
           <FileStack className="size-8" />
-          <p>{language === "ne" ? "अहिलेसम्म कुनै प्रश्नपत्र थपिएको छैन।" : "No past papers published yet — check back soon."}</p>
+          <p>{language === "ne" ? "अहिलेसम्म कुनै प्रश्नपत्र थपिएको छैन।" : "No past papers published yet, check back soon."}</p>
         </Card>
       )}
 

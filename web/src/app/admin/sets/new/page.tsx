@@ -120,7 +120,7 @@ export default function NewSetPage() {
             </select>
           </div>
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Topic is optional — set it to group this set with other sets under the same topic (e.g. "Set 1", "Set 2" per topic instead of per subject).
+            Topic is optional, set it to group this set with other sets under the same topic (e.g. "Set 1", "Set 2" per topic instead of per subject).
           </p>
         </div>
 

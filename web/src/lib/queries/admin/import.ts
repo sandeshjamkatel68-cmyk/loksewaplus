@@ -317,7 +317,7 @@ export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise
       errors.push({
         row: row.rowNumber,
         field: "topic_path",
-        message: `Category "${row.category}" doesn't exist — this would silently create a new duplicate category instead of landing in the right one. Existing categories: ${categoryNames.join(", ")}.`,
+        message: `Category "${row.category}" doesn't exist. This would silently create a new duplicate category instead of landing in the right one. Existing categories: ${categoryNames.join(", ")}.`,
       });
       continue;
     }
@@ -327,7 +327,7 @@ export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise
       errors.push({
         row: row.rowNumber,
         field: "topic_path",
-        message: `Subject "${row.subject}" doesn't exist under "${category.name_en}" — this would silently create a new duplicate subject instead of landing in the right one. Existing subjects there: ${existing}.`,
+        message: `Subject "${row.subject}" doesn't exist under "${category.name_en}". This would silently create a new duplicate subject instead of landing in the right one. Existing subjects there: ${existing}.`,
       });
     }
   }
@@ -490,8 +490,8 @@ function makeSetResolver() {
       const orders = (existing.set_questions as { sort_order: number }[] | null) ?? [];
       maxSortOrder = orders.reduce((max, o) => Math.max(max, o.sort_order), 0);
     } else {
-      const titleEn = input.titleEn || `${input.topicName} — Set ${input.setNumber}`;
-      const titleNe = input.titleNe || `${input.topicName} — सेट ${input.setNumber}`;
+      const titleEn = input.titleEn || `${input.topicName} Set ${input.setNumber}`;
+      const titleNe = input.titleNe || `${input.topicName} सेट ${input.setNumber}`;
       const slug = await uniqueSetSlug(slugify(`${input.subjectName}-${input.topicName}-set-${input.setNumber}`));
 
       const { data, error } = await supabase

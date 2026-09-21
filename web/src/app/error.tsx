@@ -19,7 +19,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
       </span>
       <h1 className="mt-6 font-headline text-2xl font-semibold text-ink sm:text-3xl">Something went wrong</h1>
       <p className="mt-2 max-w-sm text-sm text-slate">
-        This wasn&apos;t supposed to happen. Try again, or head back home — if it keeps happening, let us know.
+        This wasn&apos;t supposed to happen. Try again, or head back home. If it keeps happening, let us know.
       </p>
       <div className="mt-6 flex gap-3">
         <Button variant="outlined" onClick={() => reset()}>

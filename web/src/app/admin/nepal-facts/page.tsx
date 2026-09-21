@@ -196,7 +196,7 @@ export default function AdminNepalFactsPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           <Badge variant="outline" className="mr-2">{items?.length ?? 0} shown</Badge>
-          Powers the interactive Nepal map's hover/tap facts — slug must match the map geometry.
+          Powers the interactive Nepal map's hover/tap facts, slug must match the map geometry.
         </p>
         <FactFormDialog kind={kind} trigger={<Button><Plus className="size-4" /> New {kind}</Button>} />
       </div>

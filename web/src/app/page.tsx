@@ -232,14 +232,14 @@ export default async function LandingPage() {
           })}
           {(!categories || categories.length === 0) && (
             <p className="col-span-full text-center text-sm text-muted-foreground">
-              Exam categories are being added — check back soon.
+              Exam categories are being added. Check back soon.
             </p>
           )}
           {categories && categories.length > 0 && (
             <Reveal delayMs={categories.length * 70}>
               <Card className="flex h-full flex-col items-start justify-center border-dashed p-5 text-slate">
                 <p className="font-headline text-lg font-semibold text-ink">More exam categories</p>
-                <p className="mt-1 text-sm">Nayab Subba, Ra.pa. Anamik, Shikshak Sewa, and more — launching soon.</p>
+                <p className="mt-1 text-sm">Nayab Subba, Ra.pa. Anamik, Shikshak Sewa, and more: launching soon.</p>
               </Card>
             </Reveal>
           )}

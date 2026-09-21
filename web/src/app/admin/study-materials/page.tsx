@@ -143,7 +143,7 @@ function MaterialFormDialog({
             </div>
             {form.access === "premium" && (
               <p className="mt-1.5 text-xs text-muted-foreground">
-                Premium gates download/export only — reading is always free. No payment processor is wired up yet.
+                Premium gates download/export only, reading is always free. No payment processor is wired up yet.
               </p>
             )}
           </div>
@@ -186,7 +186,7 @@ export default function AdminStudyMaterialsPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           <Badge variant="outline" className="mr-2">{items?.length ?? 0} shown</Badge>
-          Readable reference documents, tagged by category — separate from the exam question bank.
+          Readable reference documents, tagged by category, separate from the exam question bank.
         </p>
         <MaterialFormDialog category={category} trigger={<Button><Plus className="size-4" /> New material</Button>} />
       </div>

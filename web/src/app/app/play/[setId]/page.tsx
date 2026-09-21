@@ -185,7 +185,7 @@ export default function QuizRunnerPage({
       setSubmitError(
         navigator.onLine
           ? "Couldn't submit your attempt. Please try again."
-          : "You're offline — your answers are saved, submit again once you're back online."
+          : "You're offline. Your answers are saved, so submit again once you're back online."
       );
     }
   }
@@ -275,7 +275,7 @@ export default function QuizRunnerPage({
           <p className="rounded-lg bg-wrong/10 px-3 py-2 text-sm text-wrong-fg">{submitError}</p>
         )}
 
-        {/* Question card — swipe left/right on touch screens to move between questions */}
+        {/* Question card, swipe left/right on touch screens to move between questions */}
         <div {...swipe}>
         <Card className="p-3.5 sm:p-5">
           <div className="mb-2 flex flex-wrap items-center gap-2 font-data text-xs text-muted-foreground sm:mb-3">

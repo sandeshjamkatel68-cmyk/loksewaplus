@@ -29,7 +29,7 @@ export function SetCard({ set }: { set: ExamSet }) {
     <Card className="flex flex-col gap-3 p-5">
       <div className="flex items-start justify-between gap-2">
         <span className="flex size-8 items-center justify-center rounded-md bg-muted font-data text-xs font-semibold">
-          {set.set_number ?? "—"}
+          {set.set_number ?? "-"}
         </span>
         {set.exam_body && set.exam_year ? (
           <Badge variant="sindoor">

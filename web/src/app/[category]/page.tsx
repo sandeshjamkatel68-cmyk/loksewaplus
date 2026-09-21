@@ -114,7 +114,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
               </Card>
             </Link>
           ))}
-          {subjects.length === 0 && <p className="text-sm text-muted-foreground">Subjects are being added — check back soon.</p>}
+          {subjects.length === 0 && <p className="text-sm text-muted-foreground">Subjects are being added. Check back soon.</p>}
         </div>
 
         <Card className="mt-10 bg-ink p-7 text-center text-paper">

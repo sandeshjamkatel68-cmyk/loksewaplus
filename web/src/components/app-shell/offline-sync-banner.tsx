@@ -47,7 +47,7 @@ export function OfflineSyncBanner() {
   if (syncing) {
     return (
       <div className="flex items-center justify-center gap-2 bg-secondary/10 px-4 py-2 text-center text-sm font-medium text-secondary-fg">
-        <CloudUpload className="size-4 shrink-0 animate-pulse" /> Syncing offline practice — grading your results...
+        <CloudUpload className="size-4 shrink-0 animate-pulse" /> Syncing offline practice and grading your results...
       </div>
     );
   }
@@ -57,7 +57,7 @@ export function OfflineSyncBanner() {
     return (
       <div className="flex items-center justify-center gap-2 bg-flag/10 px-4 py-2 text-center text-sm font-medium text-flag-fg">
         <CloudUpload className="size-4 shrink-0" />
-        {pendingCount} offline attempt{pendingCount === 1 ? "" : "s"} saved — will sync when you&apos;re back online.
+        {pendingCount} offline attempt{pendingCount === 1 ? "" : "s"} saved, will sync when you&apos;re back online.
       </div>
     );
   }

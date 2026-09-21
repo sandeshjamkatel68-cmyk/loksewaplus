@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const metadata = {
   title: "Terms of Service",
-  description: "The terms that govern using Loksewa Plus — accounts, content, acceptable use, and liability.",
+  description: "The terms that govern using Loksewa Plus, accounts, content, acceptable use, and liability.",
   alternates: { canonical: "/terms" },
 };
 
@@ -48,7 +48,7 @@ export default function TermsPage() {
             <li>You&apos;re responsible for activity that happens under your account.</li>
             <li>One account per person. Accounts are for individual use, not for sharing access with others.</li>
             <li>
-              You can delete your account at any time from Settings — this permanently removes your
+              You can delete your account at any time from Settings. This permanently removes your
               profile, attempt history, and XP.
             </li>
           </ul>

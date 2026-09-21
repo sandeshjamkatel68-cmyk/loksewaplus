@@ -48,7 +48,7 @@ export function ContactFormPage() {
       <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
         <h1 className="font-headline text-3xl font-semibold sm:text-4xl">Contact us</h1>
         <p className="mt-3 text-slate">
-          Found a bug, have a question, or want to suggest an exam category? Send it here — we read every message.
+          Found a bug, have a question, or want to suggest an exam category? Send it here. We read every message.
         </p>
 
         <Card className="mt-8 p-6 sm:p-8">
@@ -56,7 +56,7 @@ export function ContactFormPage() {
             <div className="flex flex-col items-center py-8 text-center">
               <CheckCircle2 className="size-10 text-correct-fg" />
               <p className="mt-3 font-headline text-lg font-semibold">Message sent</p>
-              <p className="mt-1 text-sm text-slate">Thanks — we'll get back to you at {email}.</p>
+              <p className="mt-1 text-sm text-slate">Thanks, we'll get back to you at {email}.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">

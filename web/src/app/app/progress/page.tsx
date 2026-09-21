@@ -106,7 +106,7 @@ export default function ProgressPage() {
       <Card className="p-5">
         <h3 className="font-headline text-base font-semibold">Your attempts</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every set you&apos;ve completed — jump back into any result.
+          Every set you&apos;ve completed. Jump back into any result.
         </p>
 
         {historyLoading && (
@@ -143,7 +143,7 @@ export default function ProgressPage() {
                               month: "short",
                               year: "numeric",
                             })
-                          : "—"}
+                          : "-"}
                       </p>
                     </div>
                     {attempt.status === "evaluated" ? (

@@ -66,7 +66,7 @@ export function ReportQuestionButton({ questionId, className }: { questionId: st
         {sent ? (
           <div className="flex flex-col items-center gap-2 py-6 text-center">
             <CheckCircle2 className="size-8 text-correct-fg" />
-            <p className="font-semibold">Thanks — reported.</p>
+            <p className="font-semibold">Thanks, reported.</p>
             <p className="text-sm text-muted-foreground">A reviewer will take a look.</p>
           </div>
         ) : (
@@ -90,7 +90,7 @@ export function ReportQuestionButton({ questionId, className }: { questionId: st
                 ))}
               </div>
               <Textarea
-                placeholder="Add details (optional) — e.g. what you think the correct answer is"
+                placeholder="Add details (optional), e.g. what you think the correct answer is"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 maxLength={2000}

@@ -139,7 +139,7 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
               </div>
               {correctOptionIds && (
                 <p className="mt-3 text-xs text-muted-foreground">
-                  Correct option id(s): {correctOptionIds.join(", ") || "—"}
+                  Correct option id(s): {correctOptionIds.join(", ") || "none"}
                 </p>
               )}
             </Card>

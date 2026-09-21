@@ -225,7 +225,7 @@ export default function NewQuestionPage() {
 
       {savedFlash && (
         <Card className="mb-4 flex items-center gap-2 border-correct/30 bg-correct/5 p-3 text-sm text-correct-fg">
-          <Check className="size-4" /> Saved. Same category/level/subject kept — write the next one.
+          <Check className="size-4" /> Saved. Same category/level/subject kept. Write the next one.
         </Card>
       )}
 

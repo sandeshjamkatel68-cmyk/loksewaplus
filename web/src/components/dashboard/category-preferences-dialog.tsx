@@ -66,7 +66,7 @@ export function CategoryPreferencesDialog({
         <DialogHeader>
           <DialogTitle>What would you like to focus on?</DialogTitle>
           <DialogDescription>
-            Pick the categories you&apos;re preparing for — your dashboard will highlight just those. Leave
+            Pick the categories you&apos;re preparing for. Your dashboard will highlight just those. Leave
             everything checked if you&apos;re not sure yet.
           </DialogDescription>
         </DialogHeader>

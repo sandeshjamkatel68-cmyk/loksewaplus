@@ -60,7 +60,7 @@ export function useContentHealth() {
             id: `empty_set_${s.id}`,
             kind: "empty_set",
             label: s.title_en,
-            detail: "Published with 0 questions — visible in browsing but breaks when opened.",
+            detail: "Published with 0 questions: visible in browsing but breaks when opened.",
             href: `/admin/sets/${s.id}`,
           });
         }
@@ -107,7 +107,7 @@ export function useContentHealth() {
                   id: `dup_${d.id}`,
                   kind: "duplicate_set_number",
                   label: d.title_en,
-                  detail: `Set number "${num}" is reused ${count} times in the same ${label} — likely fragmented content.`,
+                  detail: `Set number "${num}" is reused ${count} times in the same ${label}, likely fragmented content.`,
                   href: `/admin/sets/${d.id}`,
                 });
               }
@@ -137,7 +137,7 @@ export function useContentHealth() {
             id: `title_${s.id}`,
             kind: "title_mismatch",
             label: s.title_en,
-            detail: `Doesn't match its topic's name ("${topic.name_en}") — check for a stale title from before a merge.`,
+            detail: `Doesn't match its topic's name ("${topic.name_en}"). Check for a stale title from before a merge.`,
             href: `/admin/sets/${s.id}`,
           });
         }

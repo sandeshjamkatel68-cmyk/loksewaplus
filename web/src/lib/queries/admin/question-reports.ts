@@ -23,7 +23,7 @@ export function useAdminQuestionReports() {
 }
 
 const DEFAULT_MESSAGE: Record<"resolved" | "dismissed", string> = {
-  resolved: "We looked into it and made a fix. Thanks for flagging this — it genuinely helps.",
+  resolved: "We looked into it and made a fix. Thanks for flagging this, it genuinely helps.",
   dismissed: "We looked into it and didn't find an issue with this question. Thanks for taking the time to report it.",
 };
 

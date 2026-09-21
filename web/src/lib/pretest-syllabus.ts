@@ -62,7 +62,7 @@ export const PRETEST_SYLLABUS: SyllabusChapter[] = [
     marksNe: "१० अङ्क",
     slug: "nepal-s-economic-development",
     topics: [
-      { ne: "कुल गार्हस्थ्य उत्पादन (GDP), राष्ट्रिय आय, मुद्रास्फीति, शोधनान्तर स्थिति (BOP), विप्रेषण (Remittance), वैदेशिक लगानी र वैदेशिक सहायता सम्बन्धी सामान्य जानकारी", en: "GDP, National Income, Inflation, BOP, Remittance, Foreign Investment & Aid — General Information", slug: "gdp-national-income-inflation-bop-remittance-foreign-investment-aid-general-information" },
+      { ne: "कुल गार्हस्थ्य उत्पादन (GDP), राष्ट्रिय आय, मुद्रास्फीति, शोधनान्तर स्थिति (BOP), विप्रेषण (Remittance), वैदेशिक लगानी र वैदेशिक सहायता सम्बन्धी सामान्य जानकारी", en: "GDP, National Income, Inflation, BOP, Remittance, Foreign Investment & Aid: General Information", slug: "gdp-national-income-inflation-bop-remittance-foreign-investment-aid-general-information" },
       { ne: "योजनाबद्ध विकास: वर्तमान आवधिक योजनाको सोच, लक्ष्य, रणनीति र अनुगमन संयन्त्र", en: "Planned Development: Current Periodic Plan's Vision, Goals, Strategy & Monitoring Mechanism", slug: "planned-development-current-periodic-plan-s-vision-goals-strategy-monitoring-mechanism" },
       { ne: "क्षेत्रगत विकास : कृषि, उद्योग, व्यापार, पर्यटन, यातायात, ऊर्जा, शिक्षा, स्वास्थ्य र सूचना तथा सञ्चार प्रविधि", en: "Sectoral Development: Agriculture, Industry, Trade, Tourism, Transport, Energy, Education, Health & ICT", slug: "sectoral-development-agriculture-industry-trade-tourism-transport-energy-education-health-ict" },
       { ne: "वित्तीय र मौद्रिक नीतिको आधारभूत जानकारी", en: "Basic Information on Fiscal & Monetary Policy", slug: "basic-information-on-fiscal-monetary-policy" },
@@ -169,8 +169,8 @@ export const PRETEST_SYLLABUS: SyllabusChapter[] = [
     marksNe: "१० अङ्क",
     slug: "language-competency-test-english-nepali",
     topics: [
-      { ne: "English Grammar and Vocabulary (5 Marks) — Parts of speech (nouns, pronouns, adjectives, verbs, adverbs, prepositions, conjunctions, interjections); sentence structure, clauses, tense, voice, subject-verb agreement; vocabulary: word meanings, synonyms, antonyms and derivatives", en: "English Grammar and Vocabulary (5 Marks)", slug: "english-grammar-and-vocabulary-5-marks" },
-      { ne: "नेपाली व्याकरण र शब्दभण्डार (५ अंक) — शुद्ध लेखन (वर्णविन्यास), पदसङ्गति, पदवर्ग, धातु, क्रिया, काल र पक्ष, कारक, विभक्ति, वाच्य, वाक्य संरचना, शब्दनिर्माण, पर्यायवाची/विपरीतार्थक शब्द, उखान टुक्का", en: "Nepali Grammar and Vocabulary (5 Marks)", slug: "nepali-grammar-and-vocabulary-5-marks" },
+      { ne: "English Grammar and Vocabulary (5 Marks): Parts of speech (nouns, pronouns, adjectives, verbs, adverbs, prepositions, conjunctions, interjections); sentence structure, clauses, tense, voice, subject-verb agreement; vocabulary: word meanings, synonyms, antonyms and derivatives", en: "English Grammar and Vocabulary (5 Marks)", slug: "english-grammar-and-vocabulary-5-marks" },
+      { ne: "नेपाली व्याकरण र शब्दभण्डार (५ अंक): शुद्ध लेखन (वर्णविन्यास), पदसङ्गति, पदवर्ग, धातु, क्रिया, काल र पक्ष, कारक, विभक्ति, वाच्य, वाक्य संरचना, शब्दनिर्माण, पर्यायवाची/विपरीतार्थक शब्द, उखान टुक्का", en: "Nepali Grammar and Vocabulary (5 Marks)", slug: "nepali-grammar-and-vocabulary-5-marks" },
     ],
     note: "द्रष्टव्यः भाषा सक्षमता परीक्षण (अङ्ग्रेजी र नेपाली) का प्रश्नहरूको प्रकृति र स्तर दशम कक्षासम्म शिक्षित कुनै पनि उम्मेदवारले कुनै विशेष अध्ययन बिना नै उत्तर दिन सक्ने किसिमको हुनेछ।",
   },

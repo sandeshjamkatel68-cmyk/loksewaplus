@@ -146,7 +146,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
         </h1>
         <p className="mt-3 text-lg text-slate">
           {totalQuestions > 0
-            ? `${totalQuestions}+ reviewed ${subject.name_en} questions for the ${category.name_en} — ${level.name_en} exam, available in Nepali and English.`
+            ? `${totalQuestions}+ reviewed ${subject.name_en} questions for the ${category.name_en}, ${level.name_en} exam, available in Nepali and English.`
             : `Practice questions for ${subject.name_en} (${level.name_en}, ${category.name_en}) are being added.`}
         </p>
 

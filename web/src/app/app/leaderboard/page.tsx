@@ -368,7 +368,7 @@ export default function LeaderboardPage() {
               {[
                 "Finish a set for the first time to earn XP.",
                 "Repeat attempts don't add XP, so try new sets.",
-                "Rushing through won't count — take your time.",
+                "Rushing through won't count. Take your time.",
               ].map((tip) => (
                 <p key={tip} className="flex gap-2 text-sm text-muted-foreground">
                   <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-secondary" />

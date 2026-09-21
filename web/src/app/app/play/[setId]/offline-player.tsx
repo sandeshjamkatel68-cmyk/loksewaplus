@@ -143,7 +143,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
           <p className="font-headline text-lg font-semibold">Saved for later grading</p>
           <p className="mt-1 text-sm text-muted-foreground">
             You answered {answered.size} of {total} questions offline. Your real score, XP, and streak will be
-            worked out the moment you&apos;re back online — this app checks automatically.
+            worked out the moment you&apos;re back online, this app checks automatically.
           </p>
         </div>
         <Button asChild size="lg" className="w-full">
@@ -178,7 +178,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
           </div>
         </div>
         <p className="flex items-center justify-center gap-1.5 rounded-lg bg-flag/10 px-3 py-2 text-center text-xs font-medium text-flag-fg">
-          <CloudOff className="size-3.5 shrink-0" /> Offline practice — graded once you&apos;re back online
+          <CloudOff className="size-3.5 shrink-0" /> Offline practice: graded once you&apos;re back online
         </p>
         <Progress value={(current / total) * 100} indicatorClassName="bg-secondary" />
 

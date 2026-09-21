@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   const body = parsedBody.data;
   const rubricText = body.rubric.length
     ? body.rubric.map((r) => `- ${r.criterionEn || r.criterionNe} (${r.points} pts)`).join("\n")
-    : "No rubric provided — grade holistically against the model answer.";
+    : "No rubric provided. Grade holistically against the model answer.";
 
   const prompt = `You are grading a Loksewa (Nepal civil service exam) subjective answer.
 

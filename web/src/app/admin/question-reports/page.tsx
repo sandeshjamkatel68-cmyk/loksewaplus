@@ -36,7 +36,7 @@ export default function AdminQuestionReportsPage() {
     <AdminShell title="Question Reports">
       <p className="mb-4 text-sm text-muted-foreground">
         <Badge variant={openCount > 0 ? "danger" : "outline"} className="mr-2">{openCount} open</Badge>
-        Issues students flagged directly from a question — quiz play, review, current affairs, or Gorkhapatra.
+        Issues students flagged directly from a question during quiz play, review, current affairs, or Gorkhapatra.
       </p>
 
       {isLoading && (
@@ -89,7 +89,7 @@ export default function AdminQuestionReportsPage() {
                 <Textarea
                   value={drafts[r.id] ?? ""}
                   onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: e.target.value }))}
-                  placeholder="Optional note to the reporter — what you fixed, or why it's not an issue. Left blank sends a default thank-you message."
+                  placeholder="Optional note to the reporter: what you fixed, or why it's not an issue. Left blank sends a default thank-you message."
                   className="mt-3 min-h-16 text-sm"
                 />
               )}

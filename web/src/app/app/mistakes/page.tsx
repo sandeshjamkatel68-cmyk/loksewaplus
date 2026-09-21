@@ -60,7 +60,7 @@ export default function MistakesPage() {
               {data.dueCount > 0 ? "Practice what's due" : "Practice ahead of schedule"}
             </Button>
             <p className="mt-2 text-xs text-muted-foreground">
-              Mistakes you fix come back at growing intervals — 1, 2, 4 days and on — so a question only counts as
+              Mistakes you fix come back at growing intervals: 1, 2, 4 days and on, so a question only counts as
               mastered once you&apos;ve actually retained it, not just gotten it right once.
             </p>
             {error && <p className="mt-2 text-xs text-wrong-fg">{error}</p>}

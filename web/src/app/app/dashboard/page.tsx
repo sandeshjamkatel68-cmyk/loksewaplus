@@ -172,7 +172,7 @@ export default function DashboardPage() {
 
         <ExamCountdownCard />
 
-        {/* Live room banner — only shown when a room is actually live */}
+        {/* Live room banner, only shown when a room is actually live */}
         {liveRoom && (
           <Card className="flex items-center justify-between border-ink bg-ink p-4 text-paper">
             <div className="flex items-center gap-3">
@@ -192,7 +192,7 @@ export default function DashboardPage() {
           </Card>
         )}
 
-        {/* Continue where you left off — real, only shown if an in-progress attempt exists */}
+        {/* Continue where you left off, real, only shown if an in-progress attempt exists */}
         {continueAttempt && (
           <Card className="border-none bg-secondary p-5 text-secondary-foreground">
             <p className="text-xs font-semibold uppercase tracking-wide text-white/80">
@@ -278,10 +278,10 @@ export default function DashboardPage() {
 
         {/* Stats row */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard label={t("dashboard.examsTaken")} value={stats?.examsTaken ?? "—"} icon={<ClipboardList className="size-5" />} />
-          <StatCard label={t("dashboard.averageScore")} value={stats ? `${stats.averageScore}%` : "—"} icon={<Target className="size-5" />} />
-          <StatCard label="Global rank" value={stats ? `${stats.globalRank}` : "—"} icon={<Trophy className="size-5" />} />
-          <StatCard label="Total XP" value={stats?.totalXp ?? "—"} icon={<Zap className="size-5" />} />
+          <StatCard label={t("dashboard.examsTaken")} value={stats?.examsTaken ?? "-"} icon={<ClipboardList className="size-5" />} />
+          <StatCard label={t("dashboard.averageScore")} value={stats ? `${stats.averageScore}%` : "-"} icon={<Target className="size-5" />} />
+          <StatCard label="Global rank" value={stats ? `${stats.globalRank}` : "-"} icon={<Trophy className="size-5" />} />
+          <StatCard label="Total XP" value={stats?.totalXp ?? "-"} icon={<Zap className="size-5" />} />
         </div>
 
         {/* Performance chart */}
@@ -363,7 +363,7 @@ export default function DashboardPage() {
           </Card>
         )}
 
-        {/* Upcoming rooms — same treatment: nothing to show, nothing rendered. */}
+        {/* Upcoming rooms, same treatment: nothing to show, nothing rendered. */}
         {(liveRoom || nextScheduledRoom) && (
           <Card>
             <CardHeader className="flex-row items-center gap-2.5 space-y-0">

@@ -119,7 +119,7 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
           )
         ) : (
           <Button variant="outlined" size="sm" className="ml-auto" disabled title="Premium download is coming soon">
-            <Lock className="size-4" /> Premium — download coming soon
+            <Lock className="size-4" /> Premium: download coming soon
           </Button>
         )}
       </div>

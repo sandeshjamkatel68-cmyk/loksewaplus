@@ -53,7 +53,7 @@ export default function ContentHealthPage() {
     <AdminShell title="Content Health">
       <p className="mb-4 text-sm text-muted-foreground">
         Proactive checks for the taxonomy-fragmentation class of bug (phantom topics, mismatched titles,
-        empty published sets) — catches it before a student does.
+        empty published sets) that catch it before a student does.
       </p>
 
       {isLoading && (

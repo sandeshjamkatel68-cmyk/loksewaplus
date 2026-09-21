@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Loksewa Exam Categories - Free Practice Questions",
   description:
-    "Browse every Loksewa exam category and subject with real practice questions — Kharidar, Nayab Subba, and more, in Nepali and English.",
+    "Browse every Loksewa exam category and subject with real practice questions, Kharidar, Nayab Subba, and more, in Nepali and English.",
   alternates: { canonical: "/categories" },
 };
 
@@ -33,7 +33,7 @@ const FAQS = [
   },
   {
     q: "What subjects and categories are covered?",
-    a: "Coverage is organized by category and subject the same way the Public Service Commission structures its exams — new subjects are added regularly, see the categories above for what's live right now.",
+    a: "Coverage is organized by category and subject the same way the Public Service Commission structures its exams. New subjects are added regularly; see the categories above for what's live right now.",
   },
 ];
 
@@ -111,7 +111,7 @@ export default async function ExamsIndexPage() {
         <h1 className="font-headline text-3xl font-semibold sm:text-4xl">Loksewa Exam Categories</h1>
         <p className="mt-3 max-w-2xl text-lg text-slate">
           Real, reviewed practice questions organized the way the Public Service Commission actually structures
-          exams — by category and subject, in both Nepali and English.
+          exams, by category and subject, in both Nepali and English.
         </p>
 
         <div className="mt-10 space-y-8">
@@ -139,7 +139,7 @@ export default async function ExamsIndexPage() {
             </Card>
           ))}
           {(!categories || categories.length === 0) && (
-            <p className="text-sm text-muted-foreground">Exam categories are being added — check back soon.</p>
+            <p className="text-sm text-muted-foreground">Exam categories are being added. Check back soon.</p>
           )}
         </div>
 

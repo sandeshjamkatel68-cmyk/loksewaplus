@@ -50,7 +50,7 @@ export default function TopicSetSelectionPage({
       )}
 
       {chain && sets && sets.length === 0 && (
-        <EmptyState icon={FileQuestion} title="No sets here yet" hint="New sets are added regularly — check back soon." />
+        <EmptyState icon={FileQuestion} title="No sets here yet" hint="New sets are added regularly. Check back soon." />
       )}
 
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

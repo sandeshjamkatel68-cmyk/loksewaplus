@@ -205,18 +205,18 @@ export default function ImportWizardPage() {
               </a>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
                 <span className="font-semibold">topic_path</span> controls what students see: it must be exactly{" "}
-                <span className="font-data">Category &gt; Subject &gt; Topic</span> — whatever you put in the first
+                <span className="font-data">Category &gt; Subject &gt; Topic</span>, whatever you put in the first
                 segment becomes the category name in the app, so use your real category name, not the template&apos;s
                 example text.
               </p>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
                 <span className="font-semibold">set_number</span> only needs to be unique within one Topic, not the
-                whole Subject — two different topics under the same subject can each have their own &quot;Set 1&quot;.
+                whole Subject, two different topics under the same subject can each have their own &quot;Set 1&quot;.
                 Rows land in the same set only when both <span className="font-data">topic_path</span> and{" "}
                 <span className="font-data">set_number</span> match exactly.
               </p>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
-                Leave <span className="font-semibold">set_number</span> blank to skip assigning it by hand —
+                Leave <span className="font-semibold">set_number</span> blank to skip assigning it by hand , 
                 questions auto-fill into sets of 20 per topic, in the order rows appear in the file, with the last
                 set getting whatever remains. This picks up correctly on a later import too (it tops up an
                 under-20 set before starting a new one), so you can upload the same topic in batches over time.
@@ -224,13 +224,13 @@ export default function ImportWizardPage() {
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
                 For <span className="font-semibold">Pretest Full Set</span> mock tests, use{" "}
                 <span className="font-data">Pretest Full Set &gt; General &gt; Full Set</span> as the{" "}
-                <span className="font-data">topic_path</span> — character-for-character, same rule as above.
+                <span className="font-data">topic_path</span>, matched character-for-character, same rule as above.
               </p>
               <p className="mt-2 max-w-sm text-center text-xs text-wrong-fg">
                 The <span className="font-semibold">Category</span> and <span className="font-semibold">Subject</span>{" "}
                 segments of <span className="font-data">topic_path</span> must match an existing one{" "}
-                <span className="font-semibold">exactly</span> (case-insensitive, but otherwise character-for-character)
-                — the Validate step now blocks rows that don&apos;t, instead of silently creating a duplicate. Copy the
+                <span className="font-semibold">exactly</span> (case-insensitive, but otherwise character-for-character).
+                The Validate step now blocks rows that don&apos;t, instead of silently creating a duplicate. Copy the
                 exact names from the admin Taxonomy page rather than retyping them. <span className="font-semibold">Topic</span>{" "}
                 is still auto-created if it&apos;s new, since sub-topics are legitimately added over time.
               </p>

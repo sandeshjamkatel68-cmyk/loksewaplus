@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const metadata = {
   title: "Privacy Policy",
-  description: "How Loksewa Plus collects, uses, and protects your data — Supabase, Vercel, and what we never do with it.",
+  description: "How Loksewa Plus collects, uses, and protects your data, including the providers involved (Supabase, Vercel) and what we never do with it.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -32,20 +32,20 @@ export default function PrivacyPage() {
         <section>
           <h2 className="font-headline text-lg font-semibold text-ink">1. What we collect</h2>
           <ul className="mt-1.5 list-disc space-y-1 pl-5">
-            <li><strong>Account info:</strong> name, email address, date of birth, and password (or, if you sign in with Google, the profile info Google shares with us — name, email, avatar).</li>
-            <li><strong>Study activity:</strong> exam attempts, answers, scores, XP, streaks, bookmarks, and mistake history — this is the core of how the app tracks your progress.</li>
+            <li><strong>Account info:</strong> name, email address, date of birth, and password (or, if you sign in with Google, the profile info Google shares with us, name, email, avatar).</li>
+            <li><strong>Study activity:</strong> exam attempts, answers, scores, XP, streaks, bookmarks, and mistake history, this is the core of how the app tracks your progress.</li>
             <li><strong>Content you create:</strong> study group messages, shared notes, and questions you flag or report.</li>
             <li><strong>Profile photo</strong>, if you choose to upload one.</li>
             <li><strong>Basic technical data:</strong> device/browser type and IP address, collected automatically for security and to keep the service running (e.g. rate-limiting abuse).</li>
           </ul>
-          <p className="mt-1.5">We don&apos;t collect payment information — Loksewa Plus doesn&apos;t process payments at this time.</p>
+          <p className="mt-1.5">We don&apos;t collect payment information, Loksewa Plus doesn&apos;t process payments at this time.</p>
         </section>
 
         <section>
           <h2 className="font-headline text-lg font-semibold text-ink">2. How we use it</h2>
           <ul className="mt-1.5 list-disc space-y-1 pl-5">
             <li>To run your account, save your progress, and show you your own history and rank.</li>
-            <li>To send account-related email (password resets, verification) — we don&apos;t send marketing email.</li>
+            <li>To send account-related email (password resets, verification), we don&apos;t send marketing email.</li>
             <li>To keep the leaderboard, study groups, and live rooms working as shared, real-time features.</li>
             <li>To detect abuse (e.g. cheating patterns, spam, unusual import activity) and keep the question bank reliable.</li>
           </ul>
@@ -81,13 +81,13 @@ export default function PrivacyPage() {
 
         <section>
           <h2 className="font-headline text-lg font-semibold text-ink">3. Who we share it with</h2>
-          <p className="mt-1.5">We use a small number of infrastructure providers to run the service — they process data on our behalf, under their own security commitments:</p>
+          <p className="mt-1.5">We use a small number of infrastructure providers to run the service: they process data on our behalf, under their own security commitments.</p>
           <ul className="mt-1.5 list-disc space-y-1 pl-5">
-            <li><strong>Supabase</strong> — hosts our database, authentication, and file storage (profile photos).</li>
-            <li><strong>Vercel</strong> — hosts the website.</li>
-            <li><strong>Resend</strong> — delivers account emails (verification, password reset).</li>
-            <li><strong>Google</strong> (and, if you use it, Facebook) — only if you choose to sign in with them, to verify your identity.</li>
-            <li><strong>Google AdSense</strong> — serves ads on some pages; see Advertising below for how it uses cookies.</li>
+            <li><strong>Supabase</strong>: hosts our database, authentication, and file storage (profile photos).</li>
+            <li><strong>Vercel</strong>: hosts the website.</li>
+            <li><strong>Resend</strong>: delivers account emails (verification, password reset).</li>
+            <li><strong>Google</strong> (and, if you use it, Facebook), only if you choose to sign in with them, to verify your identity.</li>
+            <li><strong>Google AdSense</strong>: serves ads on some pages; see Advertising below for how it uses cookies.</li>
           </ul>
           <p className="mt-1.5">We don&apos;t share your data with anyone else, except where required by law.</p>
         </section>
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
           <ul className="mt-1.5 list-disc space-y-1 pl-5">
             <li>Edit your profile, change your password, or set up two-factor authentication from Settings.</li>
             <li>
-              Delete your account from Settings at any time — this permanently removes your profile, exam
+              Delete your account from Settings at any time. This permanently removes your profile, exam
               history, XP, and messages. This can&apos;t be undone.
             </li>
             <li>Email <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary-fg underline">sandeshjamkatel68@gmail.com</a> for any data request we haven&apos;t built a self-service option for yet.</li>

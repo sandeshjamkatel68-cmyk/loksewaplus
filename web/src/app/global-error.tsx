@@ -48,7 +48,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             Something went wrong
           </h1>
           <p style={{ marginTop: "0.5rem", maxWidth: "24rem", fontSize: "0.875rem", color: "#4a5568" }}>
-            This wasn&apos;t supposed to happen. Reloading usually fixes it — if it keeps happening, let us know.
+            This wasn&apos;t supposed to happen. Reloading usually fixes it. If it keeps happening, let us know.
           </p>
           <button
             onClick={() => reset()}

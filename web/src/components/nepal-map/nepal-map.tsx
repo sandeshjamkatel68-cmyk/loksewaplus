@@ -63,7 +63,7 @@ function PeakGlyph({ x, y, scale, active, delay }: { x: number; y: number; scale
       style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${delay}ms` }}
       filter="url(#peak-shadow)"
     >
-      {/* Shoulders — set back and lower, suggest a range rather than one summit */}
+      {/* Shoulders, set back and lower, suggest a range rather than one summit */}
       <path d={`M ${x - s * 1.6} ${y + h * 0.32} L ${x - s * 0.55} ${y - h * 0.5} L ${x + s * 0.15} ${y + h * 0.32} Z`} fill="#8a7866" opacity={0.7} />
       <path d={`M ${x + s * 1.6} ${y + h * 0.32} L ${x + s * 0.55} ${y - h * 0.55} L ${x - s * 0.15} ${y + h * 0.32} Z`} fill="#7c6a58" opacity={0.7} />
 

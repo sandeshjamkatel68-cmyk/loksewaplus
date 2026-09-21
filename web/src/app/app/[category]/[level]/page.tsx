@@ -72,7 +72,7 @@ export default function SubjectSelectionPage({
           href={`/app/${category}/${level}/syllabus`}
           className="lang-ne flex items-center gap-2 rounded-lg border border-secondary/30 bg-secondary/5 px-4 py-3 text-sm font-medium text-secondary-fg hover:bg-secondary/10"
         >
-          <ListTree className="size-4 shrink-0" /> पूर्ण पाठ्यक्रम हेर्नुहोस् — सबै अध्याय र उपविषय एकैचोटि
+          <ListTree className="size-4 shrink-0" /> पूर्ण पाठ्यक्रम हेर्नुहोस्, सबै अध्याय र उपविषय एकैचोटि
         </Link>
       )}
 
