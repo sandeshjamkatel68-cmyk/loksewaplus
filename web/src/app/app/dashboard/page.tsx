@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { StatCard } from "@/components/dashboard/stat-card";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -71,6 +70,15 @@ const CATEGORY_ICONS: Record<string, typeof Shield> = {
   bank: Landmark,
   "file-lock": FileLock2,
 };
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-3 font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+      {children}
+      <span className="h-px flex-1 border-t border-dashed border-border" />
+    </h2>
+  );
+}
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -169,6 +177,20 @@ export default function DashboardPage() {
           </p>
         </div>
 
+        <Card className="grid grid-cols-2 divide-x divide-y divide-dashed divide-border overflow-hidden p-0 sm:grid-cols-4 sm:divide-y-0">
+          {[
+            { label: t("dashboard.examsTaken"), value: stats?.examsTaken ?? "-" },
+            { label: t("dashboard.averageScore"), value: stats ? `${stats.averageScore}%` : "-" },
+            { label: "Global rank", value: stats ? `${stats.globalRank}` : "-" },
+            { label: "Total XP", value: stats?.totalXp ?? "-" },
+          ].map((s) => (
+            <div key={s.label} className="min-w-0 p-4 [&:nth-child(-n+2)]:border-t-0 [&:nth-child(odd)]:border-l-0">
+              <p className="truncate text-xs font-medium text-muted-foreground">{s.label}</p>
+              <p className="font-stat text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</p>
+            </div>
+          ))}
+        </Card>
+
         <ExamCountdownCard />
 
         {/* Live room banner, only shown when a room is actually live */}
@@ -219,7 +241,9 @@ export default function DashboardPage() {
           </Card>
         )}
 
-        {/* Quick actions */}
+        {/* Practice: exam categories */}
+        <section className="space-y-3">
+          <SectionLabel>Practice</SectionLabel>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {categories
             ?.filter((cat) => !profile?.preferred_category_ids || profile.preferred_category_ids.includes(cat.id))
@@ -234,6 +258,13 @@ export default function DashboardPage() {
               </Link>
             );
           })}
+        </div>
+        </section>
+
+        {/* Explore: tools */}
+        <section className="space-y-3">
+          <SectionLabel>Explore</SectionLabel>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {[
             { href: "/app/rooms", label: "Rooms", icon: Radio },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
@@ -266,18 +297,13 @@ export default function DashboardPage() {
             </Card>
           )}
         </div>
-
-        {/* Stats row */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard label={t("dashboard.examsTaken")} value={stats?.examsTaken ?? "-"} icon={<ClipboardList className="size-5" />} />
-          <StatCard label={t("dashboard.averageScore")} value={stats ? `${stats.averageScore}%` : "-"} icon={<Target className="size-5" />} />
-          <StatCard label="Global rank" value={stats ? `${stats.globalRank}` : "-"} icon={<Trophy className="size-5" />} />
-          <StatCard label="Total XP" value={stats?.totalXp ?? "-"} icon={<Zap className="size-5" />} />
-        </div>
+        </section>
 
         {/* Performance chart */}
+        <section className="space-y-3">
+          <SectionLabel>Your progress</SectionLabel>
         <Card>
-          <CardHeader>
+          <CardHeader className="sr-only">
             <CardTitle>Your progress</CardTitle>
           </CardHeader>
           <CardContent>
@@ -290,6 +316,7 @@ export default function DashboardPage() {
             )}
           </CardContent>
         </Card>
+        </section>
       </div>
 
       <div className="space-y-8">
