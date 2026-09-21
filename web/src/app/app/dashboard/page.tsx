@@ -142,35 +142,38 @@ export default function DashboardPage() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3 lg:gap-8">
       <div className="min-w-0 space-y-6 lg:col-span-2">
         {/* Greeting strip */}
-        <div>
-          <p className={`font-headline text-3xl font-semibold sm:text-4xl ${language === "ne" ? "lang-ne" : "lang-en"}`}>
-            {profileLoading ? (
-              <Loader2 className="inline size-6 animate-spin text-muted-foreground" />
-            ) : (
-              <>
-                {t("dashboard.greeting")}, {displayName}
-              </>
-            )}
-          </p>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            {t("dashboard.subtitle")}
-            {(profile?.streak_days ?? 0) > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-flag/10 px-2 py-0.5 text-xs font-semibold text-flag-fg">
-                <Flame className="size-3.5" /> {profile!.streak_days} day streak
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary-fg">
+        <div className="space-y-3">
+          <div>
+            <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
               {formatWeekday(todayBs.weekday, language)}, {formatBs(todayBs.bs, language)}
-            </span>
-            {earnedBadgeCount > 0 && (
-              <Link
-                href="/app/progress"
-                className="inline-flex items-center gap-1 rounded-full bg-correct/10 px-2 py-0.5 text-xs font-semibold text-correct-fg hover:bg-correct/20"
-              >
-                <Award className="size-3.5" /> {earnedBadgeCount} badge{earnedBadgeCount === 1 ? "" : "s"}
-              </Link>
-            )}
-          </p>
+            </p>
+            <p className={`mt-1 font-headline text-3xl font-semibold leading-tight sm:text-4xl ${language === "ne" ? "lang-ne" : "lang-en"}`}>
+              {profileLoading ? (
+                <Loader2 className="inline size-6 animate-spin text-muted-foreground" />
+              ) : (
+                <>
+                  {t("dashboard.greeting")}, {displayName}
+                </>
+              )}
+            </p>
+          </div>
+          {((profile?.streak_days ?? 0) > 0 || earnedBadgeCount > 0) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {(profile?.streak_days ?? 0) > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-flag/40 bg-flag/10 px-3 py-1 text-xs font-semibold text-flag-fg">
+                  <Flame className="size-3.5" /> {profile!.streak_days} day streak
+                </span>
+              )}
+              {earnedBadgeCount > 0 && (
+                <Link
+                  href="/app/progress"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold hover:bg-muted/40"
+                >
+                  <Award className="size-3.5" /> {earnedBadgeCount} badge{earnedBadgeCount === 1 ? "" : "s"}
+                </Link>
+              )}
+            </div>
+          )}
         </div>
 
         <ExamCountdownCard />
@@ -197,8 +200,8 @@ export default function DashboardPage() {
 
         {/* Continue where you left off, real, only shown if an in-progress attempt exists */}
         {continueAttempt && (
-          <Card className="border-none bg-secondary p-5 text-secondary-foreground">
-            <p className="text-xs font-semibold uppercase tracking-wide text-white/80">
+          <Card className="border-0 bg-ink p-5 text-paper">
+            <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-flag">
               Continue where you left off
             </p>
             <p className="mt-1 font-headline text-lg font-semibold">
@@ -208,14 +211,14 @@ export default function DashboardPage() {
             </p>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/25">
               <div
-                className="h-full rounded-full bg-white"
+                className="h-full rounded-full bg-flag"
                 style={{
                   width: `${continueAttempt.total > 0 ? (continueAttempt.answered / continueAttempt.total) * 100 : 0}%`,
                 }}
               />
             </div>
             <div className="mt-2 flex items-center justify-between text-sm">
-              <span>{continueAttempt.answered}/{continueAttempt.total}</span>
+              <span className="font-data text-paper/80">{continueAttempt.answered}/{continueAttempt.total} answered</span>
               <Button asChild variant="inverted" size="sm">
                 <Link href={`/app/play/${continueAttempt.attempt.set_id}`}>Resume</Link>
               </Button>
