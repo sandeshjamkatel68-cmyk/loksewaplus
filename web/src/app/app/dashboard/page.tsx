@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Award,
+  ScrollText,
   Building2,
   ClipboardCheck,
   Globe,
@@ -245,6 +246,18 @@ export default function DashboardPage() {
             </div>
           </Card>
         )}
+
+        {/* Syllabus: one box, opens the full official scheme */}
+        <Link href="/app/syllabus" className="block">
+          <Card className="flex items-center gap-4 border-flag/30 bg-flag/5 p-4 transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm sm:p-5">
+            <ScrollText className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Loksewa syllabus</p>
+              <p className="truncate text-xs text-muted-foreground">Kharidar exam scheme and topics, with practice</p>
+            </div>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+          </Card>
+        </Link>
 
         {/* Practice: exam categories */}
         <section className="space-y-3">
