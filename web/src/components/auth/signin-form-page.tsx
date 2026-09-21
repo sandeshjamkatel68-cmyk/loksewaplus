@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,9 +20,21 @@ function SignInForm() {
 
   // An already-authenticated user reopening the native app (which
   // enters directly on this page — see capacitor.config.ts) or hitting
-  // this URL on the web is bounced to the dashboard server-side, before
-  // this page ever renders — see the isAuthPage check in
-  // lib/supabase/middleware.ts. No client-side redirect needed here.
+  // this URL on the web is normally bounced to the dashboard
+  // server-side, before this page ever renders — see the isAuthPage
+  // check in lib/supabase/middleware.ts. That never runs, though, when
+  // this page is served from the service worker's cache while fully
+  // offline (no server involved at all) — the exact case a cold app
+  // reopen with no connection hits. This client-side fallback covers
+  // just that gap: getSession() reads the locally persisted session
+  // with no network call, so it works offline too.
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace(searchParams.get("redirect") || "/app/dashboard");
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const {
     register,
