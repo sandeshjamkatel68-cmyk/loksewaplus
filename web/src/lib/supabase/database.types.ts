@@ -72,6 +72,7 @@ export type Database = {
           last_active_date: string | null;
           onboarding_complete: boolean;
           preferred_category_ids: string[] | null;
+          daily_reminder_enabled: boolean;
           status: "active" | "suspended" | "deleted";
           created_at: string;
           updated_at: string;
@@ -351,6 +352,8 @@ export type Database = {
           wrong_count: number;
           last_wrong_at: string;
           mastered: boolean;
+          interval_days: number;
+          next_review_at: string;
         },
         "user_id" | "question_id",
         [

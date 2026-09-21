@@ -43,20 +43,26 @@ export default function MistakesPage() {
       {!isLoading && data && (
         <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
           <Card className="p-5 lg:sticky lg:top-20">
-            <p className="font-data text-4xl font-bold">{data.unmasteredCount}</p>
+            <p className="font-data text-4xl font-bold">{data.dueCount}</p>
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Unmastered mistakes
+              Due for review now
             </p>
-            {data.masteredCount > 0 && (
-              <p className="mt-2 text-sm text-correct-fg">{data.masteredCount} mastered so far</p>
-            )}
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {data.unmasteredCount} unmastered in total
+              {data.masteredCount > 0 && <span className="text-correct-fg"> · {data.masteredCount} mastered</span>}
+            </p>
             <Button
               className="mt-4 w-full"
               disabled={data.unmasteredCount === 0 || startMistakePractice.isPending}
               onClick={handlePractice}
             >
-              {startMistakePractice.isPending && <Loader2 className="size-4 animate-spin" />} Practice these now
+              {startMistakePractice.isPending && <Loader2 className="size-4 animate-spin" />}
+              {data.dueCount > 0 ? "Practice what's due" : "Practice ahead of schedule"}
             </Button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Mistakes you fix come back at growing intervals — 1, 2, 4 days and on — so a question only counts as
+              mastered once you&apos;ve actually retained it, not just gotten it right once.
+            </p>
             {error && <p className="mt-2 text-xs text-wrong-fg">{error}</p>}
           </Card>
 
@@ -78,7 +84,15 @@ export default function MistakesPage() {
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       <Badge variant="outline" className="capitalize">{r.question.difficulty}</Badge>
                       <Badge variant="outline">Missed {r.wrongCount}x</Badge>
-                      {r.mastered && <Badge variant="success">Mastered</Badge>}
+                      {r.mastered ? (
+                        <Badge variant="success">Mastered</Badge>
+                      ) : r.isDue ? (
+                        <Badge variant="warning">Due now</Badge>
+                      ) : (
+                        <Badge variant="outline">
+                          Review in {Math.max(1, Math.ceil((new Date(r.nextReviewAt).getTime() - Date.now()) / 86400000))}d
+                        </Badge>
+                      )}
                     </div>
                   </div>
                 </Card>
