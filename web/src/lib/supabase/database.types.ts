@@ -73,6 +73,8 @@ export type Database = {
           onboarding_complete: boolean;
           preferred_category_ids: string[] | null;
           daily_reminder_enabled: boolean;
+          target_exam_date: string | null;
+          target_exam_category_id: string | null;
           status: "active" | "suspended" | "deleted";
           created_at: string;
           updated_at: string;
@@ -825,6 +827,10 @@ export type Database = {
       };
     };
     Functions: {
+      get_study_plan_stats: {
+        Args: { p_category: string };
+        Returns: { total_sets: number; remaining_sets: number }[];
+      };
       get_leaderboard: {
         Args: { p_since?: string | null; p_category?: string | null; p_limit?: number };
         Returns: { user_id: string; display_name: string; points: number; rank: number; is_me: boolean }[];

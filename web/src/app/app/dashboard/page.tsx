@@ -45,6 +45,7 @@ import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
 import { DateConverterCard } from "@/components/dashboard/date-converter-card";
 import { useBadgeStats, BADGE_DEFS, currentTier } from "@/lib/badges";
+import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
 import { convertGregorianToBs, formatBs, formatWeekday } from "@/lib/calendar/convert";
 import {
   useContinueAttempt,
@@ -168,6 +169,8 @@ export default function DashboardPage() {
             )}
           </p>
         </div>
+
+        <ExamCountdownCard />
 
         {/* Live room banner — only shown when a room is actually live */}
         {liveRoom && (
