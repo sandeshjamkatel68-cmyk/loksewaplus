@@ -61,7 +61,7 @@ export default function TopicSelectionPage({
     const n = name.trim().toLowerCase();
     return n === "general" || (!!subjectNameLower && n === subjectNameLower);
   };
-  const isFlatSubject = !!topics && topics.every((t) => isPlaceholderTopic(t.name_en));
+  const isFlatSubject = !!topics && (topics.length === 1 || topics.every((t) => isPlaceholderTopic(t.name_en)));
   const { data: flatSets } = useSetsForSubject(
     !chapter && isFlatSubject ? chain?.subject.id : undefined,
   );
