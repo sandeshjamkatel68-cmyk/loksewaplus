@@ -22,7 +22,7 @@ const IS_PRETEST = (category: string, level: string) => category === "sangathit-
 // Rotates through the app's existing brand accents instead of a
 // fixed color per subject — subjects are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-secondary/10 text-secondary-fg", "bg-flag/10 text-flag-fg", "bg-correct/10 text-correct-fg"];
+const TINTS = ["bg-ink/5 text-ink"];
 
 export default function SubjectSelectionPage({
   params,
@@ -84,7 +84,7 @@ export default function SubjectSelectionPage({
         // All 10 chapters, always, in order — not dependent on the
         // subjects table being complete/correctly named/sorted. See
         // lib/pretest-syllabus.ts for why.
-        <div className="stagger grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {PRETEST_SYLLABUS.map((chapter) => {
             const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
             return (
@@ -110,7 +110,7 @@ export default function SubjectSelectionPage({
             <Card className="p-5 text-sm text-muted-foreground">No subjects published yet for this level.</Card>
           )}
 
-          <div className="stagger grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             {subjects?.map((subject, i) => {
               const count = subjectSetCounts?.get(subject.id) ?? 0;
               return (

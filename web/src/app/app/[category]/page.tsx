@@ -12,7 +12,7 @@ import { useCategoryBySlug, useLevelsForCategory } from "@/lib/queries/taxonomy"
 // Rotates through the app's existing brand accents instead of a
 // fixed color per level — levels are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-secondary/10 text-secondary-fg", "bg-flag/10 text-flag-fg", "bg-correct/10 text-correct-fg"];
+const TINTS = ["bg-ink/5 text-ink"];
 
 export default function LevelSelectionPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = use(params);
@@ -57,7 +57,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
         <Card className="p-5 text-sm text-muted-foreground">No levels published yet for this category.</Card>
       )}
 
-      <div className="stagger grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {levels?.map((level, i) => (
           <Link key={level.id} href={`/app/${category}/${level.slug}`}>
             <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">

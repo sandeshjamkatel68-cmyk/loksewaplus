@@ -73,6 +73,7 @@ export default function ImportWizardPage() {
   const [commitError, setCommitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const commitImport = useCommitImport();
+  const [asDraft, setAsDraft] = useState(true);
 
   const canGoNext =
     (step === 0 && !!parsed) ||
@@ -122,7 +123,7 @@ export default function ImportWizardPage() {
     try {
       const result = await commitImport.mutateAsync({
         filename: file.name,
-        rows: validation.valid,
+        rows: asDraft ? validation.valid.map((r) => ({ ...r, status: "draft" as const })) : validation.valid,
         totalRowCount: parsed?.rows.length ?? validation.valid.length,
         errorCount: validation.errors.length,
         onProgress: setProgress,
@@ -386,7 +387,7 @@ export default function ImportWizardPage() {
                   <Check className="size-4 text-correct-fg" />
                   <div>
                     <p className="text-sm font-semibold text-correct-fg">Import complete</p>
-                    <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported with their CSV status honored.</p>
+                    <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported{asDraft ? " as drafts. Find them under Questions, filter: draft." : " with their CSV status honored."}</p>
                   </div>
                 </Card>
                 <p className="mb-2 text-sm font-semibold">Taxonomy summary</p>
@@ -423,6 +424,12 @@ export default function ImportWizardPage() {
             <Button disabled={!canGoNext} onClick={() => (step === 1 ? goToValidate() : setStep((s) => s + 1))}>
               Next: {steps[step + 1]}
             </Button>
+          )}
+          {step === 2 && (
+            <label className="mr-auto ml-4 flex cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" checked={asDraft} onChange={(e) => setAsDraft(e.target.checked)} className="size-4" />
+              Save as drafts for review (ignore the CSV status column)
+            </label>
           )}
           {step === 2 && (
             <Button disabled={validating || !validation || validation.valid.length === 0 || commitImport.isPending} onClick={handleCommit}>

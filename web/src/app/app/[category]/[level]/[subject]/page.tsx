@@ -21,7 +21,7 @@ import { SetCard } from "@/components/exams/set-card";
 // Rotates through the app's existing brand accents instead of a
 // fixed color per topic — topics are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-secondary/10 text-secondary-fg", "bg-flag/10 text-flag-fg", "bg-correct/10 text-correct-fg"];
+const TINTS = ["bg-ink/5 text-ink"];
 
 export default function TopicSelectionPage({
   params,
@@ -102,7 +102,7 @@ export default function TopicSelectionPage({
       )}
 
       {chain && !chapter && topics && topics.length > 0 && !isFlatSubject && (
-        <div className="stagger grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {topics.map((t, i) => (
             <Link key={t.id} href={`/app/${category}/${level}/${subject}/${t.slug}`}>
               <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
@@ -113,8 +113,8 @@ export default function TopicSelectionPage({
                   {t.setCount === 0 && <Badge variant="outline" className="shrink-0 text-[10px]">Coming soon</Badge>}
                 </div>
                 <div className="flex-1">
-                  <h3 className="lang-ne line-clamp-2 font-headline text-base font-bold sm:text-lg">{t.name_ne}</h3>
-                  <p className="line-clamp-1 text-sm text-muted-foreground">{t.name_en}</p>
+                  <h3 className="lang-ne line-clamp-3 font-headline text-base font-bold sm:text-lg">{t.name_ne}</h3>
+                  <p className="line-clamp-2 text-sm text-muted-foreground">{t.name_en}</p>
                 </div>
                 {t.setCount > 0 && (
                   <p className="flex items-center gap-1 text-xs font-medium text-secondary-fg">
@@ -140,7 +140,7 @@ export default function TopicSelectionPage({
             यस अध्यायको पूर्ण पाठ्यक्रम हेर्नुहोस् →
           </Link>
 
-          <div className="stagger grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             {chapter.topics.map((t, i) => {
               const count = setCounts?.get(t.slug) ?? 0;
               const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];

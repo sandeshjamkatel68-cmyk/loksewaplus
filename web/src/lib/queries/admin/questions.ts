@@ -14,7 +14,7 @@ export function useAdminQuestions(filters: AdminQuestionFilters) {
     queryKey: ["admin-questions", filters],
     queryFn: async () => {
       const supabase = createClient();
-      let query = supabase.from("questions").select("*").order("created_at", { ascending: false }).limit(50);
+      let query = supabase.from("questions").select("*").order("created_at", { ascending: false }).limit(300);
 
       if (filters.status) query = query.eq("status", filters.status as "draft" | "in_review" | "published" | "retired");
       if (filters.difficulty) query = query.eq("difficulty", filters.difficulty as "easy" | "medium" | "hard");
