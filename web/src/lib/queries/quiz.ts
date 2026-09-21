@@ -81,7 +81,13 @@ export function useSetWithQuestions(setId: string) {
       if (setErr) throw setErr;
       if (sqErr) throw sqErr;
 
-      const questionIds = setQuestions.map((sq) => (sq.questions as { id: string }).id);
+      // Draft questions have no visible options (question_options_public
+      // only exposes published ones), so they would render as a bare
+      // question with nothing to pick. Leave them out until published.
+      const publishedQuestions = setQuestions.filter(
+        (sq) => (sq.questions as { status?: string } | null)?.status === "published",
+      );
+      const questionIds = publishedQuestions.map((sq) => (sq.questions as { id: string }).id);
       const { data: options, error: optErr } = await supabase
         .from("question_options_public")
         .select("*")
@@ -89,7 +95,7 @@ export function useSetWithQuestions(setId: string) {
         .order("sort_order");
       if (optErr) throw optErr;
 
-      const questions: RunnerQuestion[] = setQuestions.map((sq) => {
+      const questions: RunnerQuestion[] = publishedQuestions.map((sq) => {
         const q = sq.questions as {
           id: string;
           type: string;
@@ -176,8 +182,9 @@ export function useOrCreateAttempt(setId: string) {
           // from submit_attempt's loop entirely.
           const { data: setQuestions, error: sqErr } = await supabase
             .from("set_questions")
-            .select("question_id")
-            .eq("set_id", setId);
+            .select("question_id, questions!inner(status)")
+            .eq("set_id", setId)
+            .eq("questions.status", "published");
           if (sqErr) throw sqErr;
 
           const { error: seedErr } = await supabase.from("attempt_answers").insert(
