@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useAttemptHistory, useStudyConsistency } from "@/lib/queries/progress";
+import { BadgeGrid } from "@/components/progress/badge-grid";
 import { useT } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,8 @@ export default function ProgressPage() {
           </p>
         </Card>
       </div>
+
+      <BadgeGrid />
 
       <Card className="p-5">
         <h3 className="font-headline text-base font-semibold">Study Consistency (अध्ययन निरन्तरता)</h3>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
+  Award,
   Bookmark,
   ClipboardList,
   FileLock2,
@@ -43,6 +44,7 @@ import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
 import { DateConverterCard } from "@/components/dashboard/date-converter-card";
+import { useBadgeStats, BADGE_DEFS, currentTier } from "@/lib/badges";
 import { convertGregorianToBs, formatBs, formatWeekday } from "@/lib/calendar/convert";
 import {
   useContinueAttempt,
@@ -120,6 +122,11 @@ export default function DashboardPage() {
     return convertGregorianToBs(now.getFullYear(), now.getMonth() + 1, now.getDate());
   }, []);
 
+  const { data: badgeStats } = useBadgeStats();
+  const earnedBadgeCount = badgeStats
+    ? BADGE_DEFS.filter((def) => currentTier(def, badgeStats) > 0).length
+    : 0;
+
   return (
     <>
       {user && profile && !profile.onboarding_complete && (
@@ -151,6 +158,14 @@ export default function DashboardPage() {
             <span className="inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-xs font-semibold text-secondary-fg">
               {formatWeekday(todayBs.weekday, language)}, {formatBs(todayBs.bs, language)}
             </span>
+            {earnedBadgeCount > 0 && (
+              <Link
+                href="/app/progress"
+                className="inline-flex items-center gap-1 rounded-full bg-correct/10 px-2 py-0.5 text-xs font-semibold text-correct-fg hover:bg-correct/20"
+              >
+                <Award className="size-3.5" /> {earnedBadgeCount} badge{earnedBadgeCount === 1 ? "" : "s"}
+              </Link>
+            )}
           </p>
         </div>
 
