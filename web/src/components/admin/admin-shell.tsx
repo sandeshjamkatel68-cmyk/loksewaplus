@@ -9,22 +9,24 @@ import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useCurrentProfile } from "@/lib/queries/profile";
-import { useT } from "@/lib/i18n/language-context";
 
+// Staff-facing tool — always English, independent of the student-facing
+// EN/NE toggle (which is a per-browser localStorage value, so an admin
+// who also uses the student side, or ever flips the toggle once, would
+// otherwise see the whole admin panel switch to Nepali).
 const ADMIN_SHELL_STRINGS = {
-  brandName: { en: "Loksewa Plus", ne: "लोकसेवा प्लस" },
-  brandSubtitle: { en: "Admin Panel", ne: "प्रशासकीय प्यानल" },
-  newQuestion: { en: "New Question", ne: "नयाँ प्रश्न थप्नुहोस्" },
-  help: { en: "Help", ne: "मद्दत" },
-  logOut: { en: "Log out", ne: "बाहिरिनुहोस्" },
+  brandName: "Loksewa Plus",
+  brandSubtitle: "Admin Panel",
+  newQuestion: "New Question",
+  help: "Help",
+  logOut: "Log out",
 };
 
 export function AdminShell({ children, title }: { children: React.ReactNode; title: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { profile, user, signOut } = useCurrentProfile();
-  const { language } = useT();
-  const s = (key: keyof typeof ADMIN_SHELL_STRINGS) => ADMIN_SHELL_STRINGS[key][language];
+  const s = (key: keyof typeof ADMIN_SHELL_STRINGS) => ADMIN_SHELL_STRINGS[key];
   const initial = (profile?.first_name || user?.email || "A").charAt(0).toUpperCase();
   const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
 
@@ -48,7 +50,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
         </Button>
 
         <nav className="flex-1 space-y-1">
-          {adminNav.map(({ href, label, labelNe, icon: Icon }) => {
+          {adminNav.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || (href !== "/admin" && pathname.startsWith(href));
             return (
               <Link
@@ -59,7 +61,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
                   active ? "bg-white/10 text-paper" : "text-paper/70 hover:bg-white/5 hover:text-paper",
                 )}
               >
-                <Icon className="size-4" /> {language === "ne" ? labelNe : label}
+                <Icon className="size-4" /> {label}
               </Link>
             );
           })}

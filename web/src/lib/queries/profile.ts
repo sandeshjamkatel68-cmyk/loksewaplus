@@ -141,6 +141,21 @@ export function useUpdateCategoryPreferences() {
   });
 }
 
+export function useUpdateDailyReminder() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { userId: string; enabled: boolean }) => {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("profiles")
+        .update({ daily_reminder_enabled: input.enabled })
+        .eq("id", input.userId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY }),
+  });
+}
+
 export function useChangePassword() {
   return useMutation({
     mutationFn: async (newPassword: string) => {

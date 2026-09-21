@@ -9,10 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useChangePassword, useCurrentProfile, useUpdateProfile, useUploadAvatar } from "@/lib/queries/profile";
+import { useChangePassword, useCurrentProfile, useUpdateDailyReminder, useUpdateProfile, useUploadAvatar } from "@/lib/queries/profile";
 import { useMfaFactors, useUnenrollMfa } from "@/lib/queries/mfa";
 import { useTheme, type FontScale, type ThemeChoice } from "@/lib/theme-context";
-import { STAFF_ROLES } from "@/lib/auth/staff-roles";
 import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
 import { DownloadedSetsCard } from "@/components/settings/downloaded-sets-card";
 import { cn } from "@/lib/utils";
@@ -43,6 +42,7 @@ export default function SettingsPage() {
   const { profile, user, isLoading, signOut, refreshProfile } = useCurrentProfile();
   const { theme, setTheme, fontScale, setFontScale } = useTheme();
   const { uploadAvatar } = useUploadAvatar();
+  const updateDailyReminder = useUpdateDailyReminder();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -213,9 +213,6 @@ export default function SettingsPage() {
         <Row label="Edit profile" onClick={openEditDialog} />
         <Row label="Study focus" onClick={() => setFocusOpen(true)} />
         <Row label="Change password" onClick={() => { setPwError(null); setPwSuccess(false); setPwOpen(true); }} />
-        {profile?.role && STAFF_ROLES.has(profile.role) && (
-          <Row label="Linked devices" onClick={() => router.push("/app/settings/devices")} />
-        )}
         <div className="flex items-center justify-between border-b border-border px-4 py-3.5 last:border-0">
           <span className="text-sm font-medium">Two-factor authentication</span>
           {verifiedFactor ? (
@@ -241,12 +238,7 @@ export default function SettingsPage() {
             </button>
           )}
         </div>
-        <Row
-          label="Active sessions"
-          disabled
-          disabledHint="Coming soon. Supabase doesn't expose a way for a user to list their own active sessions across devices yet"
-          right={<Badge variant="outline">Coming soon</Badge>}
-        />
+        <Row label="Active sessions" onClick={() => router.push("/app/settings/devices")} />
       </Card>
 
       <Card className="overflow-hidden p-0">
@@ -293,12 +285,35 @@ export default function SettingsPage() {
             )}
           </div>
         </div>
-        <Row
-          label="Daily study reminder"
-          disabled
-          disabledHint="Coming soon. Needs push/email delivery infrastructure that isn't built yet"
-          right={<Badge variant="outline">Coming soon</Badge>}
-        />
+        <div className="flex items-center justify-between px-4 py-3.5">
+          <div>
+            <span className="text-sm font-medium">Daily study reminder</span>
+            <p className="text-xs text-muted-foreground">
+              An in-app notification if you haven&apos;t practiced yet today.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={profile?.daily_reminder_enabled ?? true}
+            disabled={!user || updateDailyReminder.isPending}
+            onClick={() =>
+              user &&
+              updateDailyReminder.mutate({ userId: user.id, enabled: !(profile?.daily_reminder_enabled ?? true) })
+            }
+            className={cn(
+              "relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50",
+              (profile?.daily_reminder_enabled ?? true) ? "bg-ink" : "bg-muted",
+            )}
+          >
+            <span
+              className={cn(
+                "absolute top-0.5 size-5 rounded-full bg-paper shadow transition-transform",
+                (profile?.daily_reminder_enabled ?? true) ? "translate-x-[22px]" : "translate-x-0.5",
+              )}
+            />
+          </button>
+        </div>
       </Card>
 
       <DownloadedSetsCard />

@@ -17,22 +17,22 @@ import {
   Stethoscope,
 } from "lucide-react";
 
-export type AdminNavItem = { href: string; label: string; labelNe: string; icon: LucideIcon };
+export type AdminNavItem = { href: string; label: string; icon: LucideIcon };
 
 export const adminNav: AdminNavItem[] = [
-  { href: "/admin", label: "Dashboard", labelNe: "ड्यासबोर्ड", icon: LayoutDashboard },
-  { href: "/admin/questions", label: "Questions", labelNe: "प्रश्नहरू", icon: BookOpen },
-  { href: "/admin/sets", label: "Sets", labelNe: "सेटहरू", icon: Layers },
-  { href: "/admin/notices", label: "Notices", labelNe: "सूचनाहरू", icon: Megaphone },
-  { href: "/admin/study-materials", label: "Study Materials", labelNe: "अध्ययन सामग्री", icon: Library },
-  { href: "/admin/nepal-facts", label: "Nepal Facts", labelNe: "नेपाल तथ्यहरू", icon: Map },
-  { href: "/admin/evaluation", label: "Evaluation", labelNe: "मूल्याङ्कन", icon: ClipboardCheck },
-  { href: "/admin/taxonomy", label: "Taxonomy", labelNe: "पाठ्यक्रम संरचना", icon: FolderTree },
-  { href: "/admin/content-health", label: "Content Health", labelNe: "सामग्री स्वास्थ्य", icon: Stethoscope },
-  { href: "/admin/rooms", label: "Live", labelNe: "प्रत्यक्ष", icon: Radio },
-  { href: "/admin/users", label: "Users", labelNe: "प्रयोगकर्ताहरू", icon: Users },
-  { href: "/admin/question-reports", label: "Question Reports", labelNe: "प्रश्न रिपोर्टहरू", icon: Flag },
-  { href: "/admin/contact", label: "Contact Messages", labelNe: "सम्पर्क सन्देशहरू", icon: Mail },
-  { href: "/admin/audit", label: "Audit Logs", labelNe: "लेखा परीक्षण लग", icon: ScrollText },
-  { href: "/admin/settings", label: "Settings", labelNe: "सेटिङहरू", icon: Settings },
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/questions", label: "Questions", icon: BookOpen },
+  { href: "/admin/sets", label: "Sets", icon: Layers },
+  { href: "/admin/notices", label: "Notices", icon: Megaphone },
+  { href: "/admin/study-materials", label: "Study Materials", icon: Library },
+  { href: "/admin/nepal-facts", label: "Nepal Facts", icon: Map },
+  { href: "/admin/evaluation", label: "Evaluation", icon: ClipboardCheck },
+  { href: "/admin/taxonomy", label: "Taxonomy", icon: FolderTree },
+  { href: "/admin/content-health", label: "Content Health", icon: Stethoscope },
+  { href: "/admin/rooms", label: "Live", icon: Radio },
+  { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/question-reports", label: "Question Reports", icon: Flag },
+  { href: "/admin/contact", label: "Contact Messages", icon: Mail },
+  { href: "/admin/audit", label: "Audit Logs", icon: ScrollText },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
