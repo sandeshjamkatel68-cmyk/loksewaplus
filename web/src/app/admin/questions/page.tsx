@@ -36,7 +36,9 @@ export default function AdminQuestionsPage() {
 
 function AdminQuestionsPageInner() {
   const searchParams = useSearchParams();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(() =>
+    typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("status") ?? ""),
+  );
   const [difficulty, setDifficulty] = useState("");
   const [search, setSearch] = useState(searchParams.get("search") ?? "");
 

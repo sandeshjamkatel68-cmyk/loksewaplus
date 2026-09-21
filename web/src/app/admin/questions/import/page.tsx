@@ -387,7 +387,7 @@ export default function ImportWizardPage() {
                   <Check className="size-4 text-correct-fg" />
                   <div>
                     <p className="text-sm font-semibold text-correct-fg">Import complete</p>
-                    <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported{asDraft ? " as drafts. Find them under Questions, filter: draft." : " with their CSV status honored."}</p>
+                    <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported{asDraft ? " as drafts. They are in Questions > Drafts (Sets only lists sets, and questions added to an existing set do not create a draft set)." : " with their CSV status honored."}</p>
                   </div>
                 </Card>
                 <p className="mb-2 text-sm font-semibold">Taxonomy summary</p>
@@ -438,7 +438,7 @@ export default function ImportWizardPage() {
           )}
           {step === 3 && commitResult && (
             <Button asChild>
-              <a href="/admin/questions">Go to review queue</a>
+              <a href={asDraft ? "/admin/questions?status=draft" : "/admin/questions"}>{asDraft ? "View draft questions" : "Go to review queue"}</a>
             </Button>
           )}
         </div>
