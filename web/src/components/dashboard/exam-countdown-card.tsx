@@ -44,9 +44,8 @@ export function ExamCountdownCard() {
 
   return (
     <>
-      <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-ink to-[#1b2b47] p-5 text-paper">
-        <div className="pointer-events-none absolute -right-8 -top-8 size-32 rounded-full bg-secondary/20 blur-2xl" aria-hidden="true" />
-        <div className="relative flex items-start justify-between gap-3">
+      <Card className="border-0 bg-ink p-5 text-paper">
+        <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10">
               <span className="font-stat text-2xl font-bold leading-none">
@@ -75,7 +74,7 @@ export function ExamCountdownCard() {
           </button>
         </div>
         {!overdue && plan && plan.remainingSets > 0 && (
-          <p className="relative mt-3 rounded-lg bg-white/10 px-3 py-2 text-xs font-medium">
+          <p className="mt-3 rounded-lg bg-white/10 px-3 py-2 text-xs font-medium">
             Finish about <span className="font-stat font-bold">{plan.setsPerDay}</span> set{plan.setsPerDay === 1 ? "" : "s"} a
             day to cover everything before your exam.{" "}
             <Link href="/app/categories" className="underline hover:no-underline">Start now →</Link>

@@ -34,9 +34,9 @@ const EMPTY_TITLE: Record<LeaderboardPeriod, string> = {
 };
 
 const PODIUM = {
-  1: { height: "h-32 sm:h-44", ring: "ring-flag", block: "from-flag/95 to-flag/50", text: "text-ink" },
-  2: { height: "h-24 sm:h-32", ring: "ring-slate-300", block: "from-slate-200/95 to-slate-400/40", text: "text-ink" },
-  3: { height: "h-20 sm:h-24", ring: "ring-amber-600", block: "from-amber-600/95 to-amber-700/40", text: "text-paper" },
+  1: { height: "h-32 sm:h-44", ring: "ring-flag", block: "bg-flag", text: "text-ink" },
+  2: { height: "h-24 sm:h-32", ring: "ring-slate-300", block: "bg-slate-300", text: "text-ink" },
+  3: { height: "h-20 sm:h-24", ring: "ring-amber-600", block: "bg-amber-600", text: "text-paper" },
 } as const;
 
 function PodiumSpot({ entry, online }: { entry: LeaderboardRow; online: boolean }) {
@@ -67,7 +67,7 @@ function PodiumSpot({ entry, online }: { entry: LeaderboardRow; online: boolean 
       <p className="mb-2 text-xs font-medium text-flag sm:text-base">{entry.xp.toLocaleString()} XP</p>
       <div
         className={cn(
-          "flex w-full items-start justify-center rounded-t-2xl bg-gradient-to-b pt-2 shadow-inner",
+          "flex w-full items-start justify-center rounded-t-2xl pt-2 shadow-inner",
           style.height,
           style.block,
         )}
@@ -112,7 +112,7 @@ function RankRow({
         </p>
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-secondary to-secondary/60"
+            className="h-full rounded-full bg-secondary"
             style={{ width: `${Math.max(4, Math.round((entry.xp / topXp) * 100))}%` }}
           />
         </div>
@@ -155,9 +155,8 @@ export default function LeaderboardPage() {
   const standing = (
     <>
     {me ? (
-      <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-secondary to-ink p-5 text-white">
-        <div className="pointer-events-none absolute -right-8 -top-8 size-36 rounded-full bg-white/10 blur-2xl" aria-hidden="true" />
-        <div className="relative flex items-center gap-4">
+      <Card className="border-0 bg-ink p-5 text-white">
+        <div className="flex items-center gap-4">
           <div className="flex size-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
             <span className="text-[10px] font-medium uppercase tracking-wider text-white/70">Your rank</span>
             <span className="font-stat text-3xl font-bold leading-none">{me.rank}</span>
@@ -176,7 +175,7 @@ export default function LeaderboardPage() {
             ) : null}
           </div>
         </div>
-        <Button asChild size="sm" className="relative mt-4 w-full bg-white text-ink hover:bg-white/90">
+        <Button asChild size="sm" className="mt-4 w-full bg-white text-ink hover:bg-white/90">
           <Link href="/app/categories">Earn more XP</Link>
         </Button>
       </Card>
@@ -298,10 +297,8 @@ export default function LeaderboardPage() {
           <div className="min-w-0 space-y-5">
             <div className="lg:hidden">{standing}</div>
 
-            <Card className="relative overflow-hidden border-0 bg-gradient-to-b from-ink via-ink to-[#1b2b47] px-4 pb-0 pt-12 text-paper sm:px-10">
-              <div className="pointer-events-none absolute left-1/2 top-0 size-72 -translate-x-1/2 rounded-full bg-flag/20 blur-3xl" aria-hidden="true" />
-              <div className="pointer-events-none absolute -left-10 bottom-10 size-40 rounded-full bg-secondary/30 blur-3xl" aria-hidden="true" />
-              <div className="relative mx-auto flex max-w-xl items-end justify-center gap-2 sm:gap-5">
+            <Card className="border-0 bg-ink px-4 pb-0 pt-12 text-paper sm:px-10">
+              <div className="mx-auto flex max-w-xl items-end justify-center gap-2 sm:gap-5">
                 {(top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3).map((entry) => (
                   <PodiumSpot key={entry.id} entry={entry} online={onlineIds.has(entry.id)} />
                 ))}
