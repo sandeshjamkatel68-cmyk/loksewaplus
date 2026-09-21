@@ -43,7 +43,6 @@ import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
-import { DateConverterCard } from "@/components/dashboard/date-converter-card";
 import { useBadgeStats, BADGE_DEFS, currentTier } from "@/lib/badges";
 import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
 import { convertGregorianToBs, formatBs, formatWeekday } from "@/lib/calendar/convert";
@@ -294,7 +293,6 @@ export default function DashboardPage() {
       </div>
 
       <div className="space-y-8">
-        <DateConverterCard />
 
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">

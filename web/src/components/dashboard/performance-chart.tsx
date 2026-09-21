@@ -6,7 +6,8 @@ export function PerformanceChart({ data }: { data: { day: string; score: number 
   const average = Math.round(data.reduce((sum, d) => sum + d.score, 0) / data.length);
 
   return (
-    <div className="h-48 w-full">
+    <div className="w-full">
+      <div className="h-48 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>
@@ -48,7 +49,8 @@ export function PerformanceChart({ data }: { data: { day: string; score: number 
           />
         </AreaChart>
       </ResponsiveContainer>
-      <p className="mt-1 text-right text-xs text-muted-foreground">Average: {average}%</p>
+      </div>
+      <p className="mt-2 text-right text-xs text-muted-foreground">Average: {average}%</p>
     </div>
   );
 }
