@@ -38,6 +38,7 @@ const PerformanceChart = dynamic(
 );
 import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { useLeaderboard } from "@/lib/queries/leaderboard";
 import { useCategories } from "@/lib/queries/taxonomy";
 import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
 import { NamePromptDialog, shouldAskForName } from "@/components/dashboard/name-prompt-dialog";
@@ -121,6 +122,7 @@ export default function DashboardPage() {
       setMistakePracticeError((e as Error).message);
     }
   }
+  const { data: leaderboard } = useLeaderboard("week", null);
   const { data: performance } = useRecentPerformance();
   const { data: continueAttempt } = useContinueAttempt();
   const { data: rooms } = useRoomsList();
@@ -157,7 +159,7 @@ export default function DashboardPage() {
       {user && profile && profile.onboarding_complete && (!profile.first_name?.trim() || profile.first_name.trim().toLowerCase() === "aspirant") && nameAsked && (
         <NamePromptDialog userId={user.id} onClose={() => setNameAsked(false)} />
       )}
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3 lg:gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-10 lg:grid-cols-3 lg:gap-8 lg:pb-16">
       <div className="min-w-0 space-y-6 lg:col-span-2">
         {/* Greeting strip */}
         <div className="space-y-3">
@@ -330,6 +332,39 @@ export default function DashboardPage() {
               <ChevronRight className="size-4 text-muted-foreground" />
             </Link>
           ))}
+        </Card>
+
+
+        {/* Web only: this week's top three */}
+        <Card className="hidden overflow-hidden p-0 lg:block">
+          <div className="flex items-center justify-between border-b border-dashed border-border px-5 py-3">
+            <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Top this week
+            </p>
+            <Link href="/app/leaderboard" className="text-xs font-medium text-secondary-fg hover:underline">
+              View all
+            </Link>
+          </div>
+          {leaderboard && leaderboard.rows.length > 0 ? (
+            <>
+              {leaderboard.rows.slice(0, 3).map((r) => (
+                <div key={r.id} className="flex items-center gap-3 border-b border-border/60 px-5 py-3 text-sm last:border-b-0">
+                  <span className="w-5 font-data font-semibold text-muted-foreground">{r.rank}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
+                  <span className="font-data text-xs text-muted-foreground">{r.xp} XP</span>
+                </div>
+              ))}
+              {leaderboard.me && !leaderboard.rows.slice(0, 3).some((r) => r.id === leaderboard.me!.id) && (
+                <div className="flex items-center gap-3 bg-ink/5 px-5 py-3 text-sm">
+                  <span className="w-5 font-data font-semibold">{leaderboard.me.rank}</span>
+                  <span className="min-w-0 flex-1 truncate font-semibold">You</span>
+                  <span className="font-data text-xs">{leaderboard.me.xp} XP</span>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="px-5 py-6 text-sm text-muted-foreground">No activity yet this week. Finish a set to get on the board.</p>
+          )}
         </Card>
 
         {/* Mistake bank */}
