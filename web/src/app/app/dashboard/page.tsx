@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Award,
   Bookmark,
-  ClipboardList,
   FileLock2,
   FileStack,
   Flame,
@@ -21,7 +20,6 @@ import {
   Shield,
   Target,
   Trophy,
-  Zap,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,7 +45,6 @@ import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
 import { convertGregorianToBs, formatBs, formatWeekday } from "@/lib/calendar/convert";
 import {
   useContinueAttempt,
-  useDashboardStats,
   useMistakeBankSummary,
   useRecentPerformance,
 } from "@/lib/queries/dashboard";
@@ -85,7 +82,6 @@ export default function DashboardPage() {
   const { t, language } = useT();
   const { profile, user, isLoading: profileLoading } = useCurrentProfile();
   const { data: categories } = useCategories();
-  const { data: stats } = useDashboardStats();
   const { data: mistakes } = useMistakeBankSummary();
   const startMistakePractice = useStartMistakePractice();
   const [mistakePracticeError, setMistakePracticeError] = useState<string | null>(null);
@@ -176,18 +172,6 @@ export default function DashboardPage() {
             )}
           </p>
         </div>
-
-        <Card className="grid grid-cols-2 divide-x divide-dashed divide-border overflow-hidden p-0">
-          {[
-            { label: "Global rank", value: stats ? `${stats.globalRank}` : "-" },
-            { label: "Total XP", value: stats?.totalXp ?? "-" },
-          ].map((s) => (
-            <div key={s.label} className="min-w-0 p-4">
-              <p className="truncate text-xs font-medium text-muted-foreground">{s.label}</p>
-              <p className="font-stat text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</p>
-            </div>
-          ))}
-        </Card>
 
         <ExamCountdownCard />
 
