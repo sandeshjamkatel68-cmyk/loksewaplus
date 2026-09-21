@@ -253,7 +253,7 @@ export default function DashboardPage() {
             <ScrollText className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">Loksewa syllabus</p>
-              <p className="truncate text-xs text-muted-foreground">Kharidar exam scheme and topics, with practice</p>
+              <p className="truncate text-xs text-muted-foreground">Kharidar, Nayab Subba, Section Officer and more</p>
             </div>
             <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
           </Card>
