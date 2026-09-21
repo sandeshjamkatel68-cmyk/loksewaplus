@@ -177,14 +177,12 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <Card className="grid grid-cols-2 divide-x divide-y divide-dashed divide-border overflow-hidden p-0 sm:grid-cols-4 sm:divide-y-0">
+        <Card className="grid grid-cols-2 divide-x divide-dashed divide-border overflow-hidden p-0">
           {[
-            { label: t("dashboard.examsTaken"), value: stats?.examsTaken ?? "-" },
-            { label: t("dashboard.averageScore"), value: stats ? `${stats.averageScore}%` : "-" },
             { label: "Global rank", value: stats ? `${stats.globalRank}` : "-" },
             { label: "Total XP", value: stats?.totalXp ?? "-" },
           ].map((s) => (
-            <div key={s.label} className="min-w-0 p-4 [&:nth-child(-n+2)]:border-t-0 [&:nth-child(odd)]:border-l-0">
+            <div key={s.label} className="min-w-0 p-4">
               <p className="truncate text-xs font-medium text-muted-foreground">{s.label}</p>
               <p className="font-stat text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</p>
             </div>
