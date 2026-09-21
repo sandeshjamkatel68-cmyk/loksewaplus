@@ -221,57 +221,49 @@ export default function DashboardPage() {
         )}
 
         {/* Quick actions */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {categories
             ?.filter((cat) => !profile?.preferred_category_ids || profile.preferred_category_ids.includes(cat.id))
             .map((cat) => {
             const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
             return (
               <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
-                <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                  <span className="flex size-12 items-center justify-center rounded-full bg-secondary/10 text-secondary-fg">
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="text-sm font-medium">{cat.name_en}</span>
+                <Card className="flex h-full items-center gap-2.5 p-3.5 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+                  <Icon className="size-4.5 shrink-0 text-ink" />
+                  <span className="text-sm font-medium leading-tight">{cat.name_en}</span>
                 </Card>
               </Link>
             );
           })}
           {[
-            { href: "/app/rooms", label: "Rooms", icon: Radio, tint: "bg-secondary/10 text-secondary-fg" },
-            { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark, tint: "bg-correct/10 text-correct-fg" },
-            { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy, tint: "bg-flag/10 text-flag-fg" },
-            { href: "/app/nepal-map", label: "Nepal Map", icon: Map, tint: "bg-flag/10 text-flag-fg" },
-            { href: "/app/past-papers", label: "Past Papers", icon: FileStack, tint: "bg-secondary/10 text-secondary-fg" },
-            { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper, tint: "bg-correct/10 text-correct-fg" },
-          ].map(({ href, label, icon: Icon, tint }) => (
+            { href: "/app/rooms", label: "Rooms", icon: Radio },
+            { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
+            { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
+            { href: "/app/nepal-map", label: "Nepal Map", icon: Map },
+            { href: "/app/past-papers", label: "Past Papers", icon: FileStack },
+            { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper },
+          ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="h-full">
-              <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                <span className={`flex size-12 items-center justify-center rounded-full ${tint}`}>
-                  <Icon className="size-5" />
-                </span>
-                <span className="text-sm font-medium">{label}</span>
+              <Card className="flex h-full items-center gap-2.5 p-3.5 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+                <Icon className="size-4.5 shrink-0 text-ink" />
+                <span className="text-sm font-medium leading-tight">{label}</span>
               </Card>
             </Link>
           ))}
           {dailyQuiz ? (
             <Link href={`/app/play/${dailyQuiz.id}`} className="h-full">
-              <Card className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
-                <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag-fg">
-                  <HelpCircle className="size-5" />
-                </span>
-                <span className="text-sm font-medium">Daily quiz</span>
+              <Card className="flex h-full items-center gap-2.5 p-3.5 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm">
+                <HelpCircle className="size-4.5 shrink-0 text-ink" />
+                <span className="text-sm font-medium leading-tight">Daily quiz</span>
               </Card>
             </Link>
           ) : (
             <Card
-              className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center opacity-50"
+              className="flex h-full items-center gap-2.5 p-3.5 opacity-50"
               title="No daily quiz has been published yet"
             >
-              <span className="flex size-12 items-center justify-center rounded-full bg-flag/10 text-flag-fg">
-                <HelpCircle className="size-5" />
-              </span>
-              <span className="text-sm font-medium">Daily quiz</span>
+              <HelpCircle className="size-4.5 shrink-0 text-ink" />
+              <span className="text-sm font-medium leading-tight">Daily quiz</span>
             </Card>
           )}
         </div>
