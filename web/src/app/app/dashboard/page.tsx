@@ -285,27 +285,9 @@ export default function DashboardPage() {
         </div>
         </section>
 
-        {/* Performance chart */}
-        <section className="space-y-3">
-          <SectionLabel>Your progress</SectionLabel>
-        <Card>
-          <CardHeader className="sr-only">
-            <CardTitle>Your progress</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {performance && performance.length >= 2 ? (
-              <PerformanceChart data={performance} />
-            ) : (
-              <p className="py-12 text-center text-sm text-muted-foreground">
-                Complete a few more exams to see your trend here.
-              </p>
-            )}
-          </CardContent>
-        </Card>
-        </section>
       </div>
 
-      <div className="space-y-8">
+      <div className="order-3 space-y-8 lg:order-1">
 
         {/* Web only: explore links live in the side column */}
         <Card className="hidden overflow-hidden p-0 lg:block">
@@ -415,6 +397,24 @@ export default function DashboardPage() {
           </Card>
         )}
       </div>
+    {/* Performance chart */}
+    <section className="order-2 min-w-0 space-y-3 lg:col-span-3">
+      <SectionLabel>Your progress</SectionLabel>
+    <Card>
+      <CardHeader className="sr-only">
+        <CardTitle>Your progress</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {performance && performance.length >= 2 ? (
+          <PerformanceChart data={performance} />
+        ) : (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            Complete a few more exams to see your trend here.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+    </section>
     </div>
     </>
   );
