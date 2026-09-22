@@ -11,6 +11,7 @@ export type FeaturedSyllabus = {
   pages: number;
   practiceHref: string;
   hasSummary?: boolean;
+  hasTyping?: boolean;
 };
 
 export const FEATURED_SYLLABI: FeaturedSyllabus[] = [
@@ -22,6 +23,7 @@ export const FEATURED_SYLLABI: FeaturedSyllabus[] = [
     pages: 13,
     practiceHref: "/app/loksewa",
     hasSummary: true,
+    hasTyping: true,
   },
   {
     slug: "nayab-subba",
@@ -30,6 +32,7 @@ export const FEATURED_SYLLABI: FeaturedSyllabus[] = [
     blurb: "Non-gazetted first class. Paper I, Paper II Contemporary Studies, Paper III.",
     pages: 23,
     practiceHref: "/app/loksewa",
+    hasTyping: true,
   },
   {
     slug: "section-officer",
@@ -38,6 +41,7 @@ export const FEATURED_SYLLABI: FeaturedSyllabus[] = [
     blurb: "Gazetted third class. Administrative Aptitude Test and three main papers.",
     pages: 49,
     practiceHref: "/app/loksewa",
+    hasTyping: true,
   },
 ];
 

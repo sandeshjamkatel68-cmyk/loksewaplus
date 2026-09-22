@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Award,
   ScrollText,
+  Keyboard,
   Building2,
   ClipboardCheck,
   Globe,
@@ -264,6 +265,18 @@ export default function DashboardPage() {
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">Loksewa syllabus</p>
               <p className="truncate text-xs text-muted-foreground">Kharidar, Nayab Subba, Section Officer and more</p>
+            </div>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+          </Card>
+        </Link>
+
+        {/* Typing test: Computer Skill Test practice */}
+        <Link href="/app/typing" className="block">
+          <Card className="flex items-center gap-4 border-flag/30 bg-flag/5 p-4 transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm sm:p-5">
+            <Keyboard className="size-8 shrink-0 text-foreground" strokeWidth={1.5} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Typing test</p>
+              <p className="truncate text-xs text-muted-foreground">Nepali and English, for the Computer Skill Test</p>
             </div>
             <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
           </Card>

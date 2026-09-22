@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Download, ListChecks } from "lucide-react";
+import { ChevronLeft, Download, Keyboard, ListChecks } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getFeaturedSyllabus } from "@/lib/syllabus-library";
 
@@ -34,6 +34,13 @@ export default async function SyllabusReaderPage({ params }: { params: Promise<{
             {s.hasSummary && (
               <Button asChild size="sm" variant="outlined">
                 <Link href={`/app/syllabus/${s.slug}/summary`}>Summary</Link>
+              </Button>
+            )}
+            {s.hasTyping && (
+              <Button asChild size="sm" variant="outlined">
+                <Link href="/app/typing">
+                  <Keyboard className="size-4" /> Typing test
+                </Link>
               </Button>
             )}
           </div>

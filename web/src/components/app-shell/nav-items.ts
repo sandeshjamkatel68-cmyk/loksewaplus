@@ -14,6 +14,7 @@ import {
   FileStack,
   Newspaper,
   ScrollText,
+  Keyboard,
 } from "lucide-react";
 
 export type NavItem = {
@@ -32,6 +33,7 @@ export const primaryNav: NavItem[] = [
 
 export const secondaryNav: NavItem[] = [
   { href: "/app/syllabus", labelKey: "nav.syllabus", labelEn: "Syllabus", icon: ScrollText },
+  { href: "/app/typing", labelKey: "nav.typing", labelEn: "Typing test", icon: Keyboard },
   { href: "/app/gorkhapatra-mcq-2083", labelKey: "nav.gorkhapatraMcq", labelEn: "Gorkhapatra MCQ", icon: Newspaper },
   { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Rooms", icon: Radio },
   { href: "/app/nepal-map", labelKey: "nav.nepalMap", labelEn: "Nepal Map", icon: Map },
