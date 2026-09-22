@@ -25,7 +25,7 @@ export function ExamCountdownCard() {
           onClick={() => setOpen(true)}
           className="flex w-full items-center gap-3 rounded-xl border border-dashed border-ink/25 bg-card px-4 py-3 text-left text-sm transition-colors hover:border-ink/50 hover:bg-muted/40"
         >
-          <CalendarClock className="size-5 shrink-0 text-ink" strokeWidth={1.5} />
+          <CalendarClock className="size-5 shrink-0 text-foreground" strokeWidth={1.5} />
           <span className="flex-1 whitespace-nowrap font-medium">Set your exam date</span>
           <span className="hidden text-xs font-semibold text-secondary-fg sm:inline">Set date →</span>
         </button>

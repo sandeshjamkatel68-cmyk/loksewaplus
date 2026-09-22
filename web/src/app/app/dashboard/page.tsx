@@ -91,7 +91,7 @@ function categoryIcon(cat: { icon: string | null; slug: string }) {
 // A small, fixed rotation of the app's own brand accents (never a rainbow
 // gradient) so tiles read as distinct posts at a glance instead of a wall
 // of identical ink icons.
-const TILE_ACCENTS = ["text-secondary-fg", "text-correct-fg", "text-flag-fg", "text-ink"];
+const TILE_ACCENTS = ["text-secondary-fg", "text-correct-fg", "text-flag-fg", "text-foreground"];
 function tileAccent(key: string) {
   let h = 0;
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
@@ -260,7 +260,7 @@ export default function DashboardPage() {
         {/* Syllabus: one box, opens the full official scheme */}
         <Link href="/app/syllabus" className="block">
           <Card className="flex items-center gap-4 border-flag/30 bg-flag/5 p-4 transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm sm:p-5">
-            <ScrollText className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
+            <ScrollText className="size-8 shrink-0 text-foreground" strokeWidth={1.5} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">Loksewa syllabus</p>
               <p className="truncate text-xs text-muted-foreground">Kharidar, Nayab Subba, Section Officer and more</p>
@@ -311,7 +311,7 @@ export default function DashboardPage() {
           {dailyQuiz ? (
             <Link href={`/app/play/${dailyQuiz.id}`} className="h-full">
               <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 border-flag/30 bg-flag/5 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm">
-                <HelpCircle className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
+                <HelpCircle className="size-8 shrink-0 text-foreground" strokeWidth={1.5} />
                 <span className="text-sm font-medium leading-snug">Daily quiz</span>
               </Card>
             </Link>
@@ -320,7 +320,7 @@ export default function DashboardPage() {
               className="flex aspect-square h-full flex-col items-center justify-center gap-3 p-3 text-center opacity-50"
               title="No daily quiz has been published yet"
             >
-              <HelpCircle className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
+              <HelpCircle className="size-8 shrink-0 text-foreground" strokeWidth={1.5} />
               <span className="text-sm font-medium leading-snug">Daily quiz</span>
             </Card>
           )}
@@ -350,7 +350,7 @@ export default function DashboardPage() {
               href={href}
               className="flex items-center gap-3 border-b border-border/60 px-5 py-3 text-sm font-medium last:border-b-0 hover:bg-flag/10"
             >
-              <Icon className="size-4.5 shrink-0 text-ink" strokeWidth={1.5} />
+              <Icon className="size-4.5 shrink-0 text-foreground" strokeWidth={1.5} />
               <span className="flex-1">{label}</span>
               <ChevronRight className="size-4 text-muted-foreground" />
             </Link>

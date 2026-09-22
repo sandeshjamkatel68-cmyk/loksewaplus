@@ -12,7 +12,7 @@ import { useCategoryBySlug, useLevelsForCategory } from "@/lib/queries/taxonomy"
 // Rotates through the app's existing brand accents instead of a
 // fixed color per level — levels are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-ink/5 text-ink"];
+const TINTS = ["bg-foreground/5 text-foreground"];
 
 export default function LevelSelectionPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = use(params);

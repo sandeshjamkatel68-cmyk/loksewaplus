@@ -50,7 +50,7 @@ export function SyllabusLibrary() {
           {FEATURED_SYLLABI.map((s) => (
             <Link key={s.slug} href={`/app/syllabus/${s.slug}`}>
               <Card className="flex h-full flex-col gap-2 border-flag/30 bg-flag/5 p-4 transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm">
-                <FileText className="size-6 text-ink" strokeWidth={1.5} />
+                <FileText className="size-6 text-foreground" strokeWidth={1.5} />
                 <p className="font-semibold">
                   {s.nameEn} <span className="lang-ne text-muted-foreground">({s.nameNe})</span>
                 </p>

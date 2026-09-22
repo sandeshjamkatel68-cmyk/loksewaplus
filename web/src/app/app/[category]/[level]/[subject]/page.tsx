@@ -21,7 +21,7 @@ import { SetCard } from "@/components/exams/set-card";
 // Rotates through the app's existing brand accents instead of a
 // fixed color per topic — topics are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-ink/5 text-ink"];
+const TINTS = ["bg-foreground/5 text-foreground"];
 
 export default function TopicSelectionPage({
   params,

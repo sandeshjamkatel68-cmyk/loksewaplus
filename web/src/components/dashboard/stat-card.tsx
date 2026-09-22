@@ -19,7 +19,7 @@ export function StatCard({
         <p className="font-stat text-3xl font-semibold tabular-nums">{value}</p>
       </div>
       {icon && (
-        <div className="hidden size-11 shrink-0 sm:flex items-center justify-center rounded-xl bg-ink/5 text-ink">
+        <div className="hidden size-11 shrink-0 sm:flex items-center justify-center rounded-xl bg-foreground/5 text-foreground">
           {icon}
         </div>
       )}

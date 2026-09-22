@@ -41,7 +41,7 @@ export function BadgeGrid() {
               <span
                 className={cn(
                   "flex size-11 items-center justify-center rounded-full border-2",
-                  earned ? "border-ink text-ink" : "border-dashed border-muted-foreground/40 text-muted-foreground/50",
+                  earned ? "border-foreground text-foreground" : "border-dashed border-muted-foreground/40 text-muted-foreground/50",
                 )}
               >
                 <Icon className="size-5" />

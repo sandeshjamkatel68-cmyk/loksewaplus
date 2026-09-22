@@ -52,7 +52,7 @@ export default function ExamsPage() {
           return (
             <Link key={cat.id} href={`/app/${cat.slug}`}>
               <Card className="flex items-center gap-4 p-4 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm sm:p-5">
-                <Icon className="size-7 shrink-0 text-ink" strokeWidth={1.5} />
+                <Icon className="size-7 shrink-0 text-foreground" strokeWidth={1.5} />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-headline text-base font-semibold leading-snug sm:text-lg">{cat.name_en}</h3>
                   <p className="lang-ne text-sm text-muted-foreground">{cat.name_ne}</p>

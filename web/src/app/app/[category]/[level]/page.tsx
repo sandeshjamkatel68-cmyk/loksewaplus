@@ -22,7 +22,7 @@ const IS_PRETEST = (category: string, level: string) => category === "sangathit-
 // Rotates through the app's existing brand accents instead of a
 // fixed color per subject — subjects are admin-authored free text,
 // there's no stable key to map a specific color to.
-const TINTS = ["bg-ink/5 text-ink"];
+const TINTS = ["bg-foreground/5 text-foreground"];
 
 export default function SubjectSelectionPage({
   params,
