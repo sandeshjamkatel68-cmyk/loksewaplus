@@ -88,6 +88,16 @@ function categoryIcon(cat: { icon: string | null; slug: string }) {
   return CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
 }
 
+// A small, fixed rotation of the app's own brand accents (never a rainbow
+// gradient) so tiles read as distinct posts at a glance instead of a wall
+// of identical ink icons.
+const TILE_ACCENTS = ["text-secondary-fg", "text-correct-fg", "text-flag-fg", "text-ink"];
+function tileAccent(key: string) {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return TILE_ACCENTS[h % TILE_ACCENTS.length];
+}
+
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-3 font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
@@ -270,7 +280,7 @@ export default function DashboardPage() {
             return (
               <Link key={cat.id} href={`/app/${cat.slug}`} className="h-full">
                 <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 border-flag/30 bg-flag/5 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm">
-                  <Icon className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
+                  <Icon className={`size-8 shrink-0 ${tileAccent(cat.id)}`} strokeWidth={1.5} />
                   <span className="text-sm font-medium leading-snug">{cat.name_en}</span>
                 </Card>
               </Link>
@@ -293,7 +303,7 @@ export default function DashboardPage() {
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="h-full">
               <Card className="flex aspect-square h-full flex-col items-center justify-center gap-3 border-flag/30 bg-flag/5 p-3 text-center transition-all hover:-translate-y-0.5 hover:border-flag/60 hover:shadow-sm">
-                <Icon className="size-8 shrink-0 text-ink" strokeWidth={1.5} />
+                <Icon className={`size-8 shrink-0 ${tileAccent(href)}`} strokeWidth={1.5} />
                 <span className="text-sm font-medium leading-snug">{label}</span>
               </Card>
             </Link>
