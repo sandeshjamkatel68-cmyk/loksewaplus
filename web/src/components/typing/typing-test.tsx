@@ -66,7 +66,10 @@ function buildPassage(lang: TypingLang, duration: Duration) {
 export function TypingTest() {
   const [lang, setLang] = useState<TypingLang>("ne");
   const [duration, setDuration] = useState<Duration>(300);
-  const [target, setTarget] = useState(() => buildPassage("ne", 300));
+  // Empty on first render (server and client agree on that, so there's
+  // no hydration mismatch) — the real, randomized passage is picked
+  // once on mount, client-side only, since it uses Math.random().
+  const [target, setTarget] = useState("");
   const [typed, setTyped] = useState("");
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
@@ -94,6 +97,14 @@ export function TypingTest() {
     },
     [lang, duration],
   );
+
+  // First passage, picked client-side only — see the note on `target`'s
+  // initial state above. Intentionally a one-time random pick on mount,
+  // not state synced from any external system.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTarget(buildPassage("ne", 300));
+  }, []);
 
   useEffect(() => {
     if (!startedAt || finishedAt) return;
@@ -292,7 +303,7 @@ export function TypingTest() {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onPaste={(e) => e.preventDefault()}
-          disabled={done}
+          disabled={done || !target}
           rows={3}
           autoFocus
           placeholder={lang === "ne" ? "यहाँ टाइप गर्नुहोस्..." : "Start typing here..."}
@@ -311,7 +322,7 @@ export function TypingTest() {
             {[
               result?.marks !== null && result?.marks !== undefined
                 ? { label: "Marks (/2.5)", value: result.marks.toFixed(2) }
-                : { label: "Net WPM", value: result?.netWpm ?? stats.netWpm },
+                : { label: "Gross WPM", value: result?.grossWpm ?? stats.grossWpm },
               { label: "Net WPM", value: result?.netWpm ?? stats.netWpm },
               { label: "Accuracy", value: `${result?.accuracy ?? stats.accuracy}%` },
               { label: "XP earned", value: submit.isPending ? "…" : (result?.xpAwarded ?? 0) },
