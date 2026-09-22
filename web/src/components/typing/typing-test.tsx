@@ -5,6 +5,7 @@ import { Award, ChevronDown, Keyboard, Laptop, MousePointerClick, RotateCcw, Tro
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ENGLISH_PASSAGES, NEPALI_PASSAGES, OFFICIAL_WORD_COUNT, buildWords } from "@/lib/typing-passages";
+import { graphemes } from "@/lib/typing-utils";
 import { useRecentTypingResults, useSubmitTypingResult, useTypingBest, type TypingLang } from "@/lib/queries/typing";
 
 const DURATIONS = [60, 180, 300] as const;
@@ -44,14 +45,19 @@ const SLAB: Record<TypingLang, { belowLabel: string; steps: [number, number][] }
   },
 };
 
-function liveStats(target: string, typed: string, elapsedMs: number) {
+// Live (client-only) stats for the in-progress "___ wpm" readout and the
+// unofficial practice rounds — grapheme-aware so Devanagari combining
+// marks don't throw the count off. The submitted, saved score always
+// comes back from the server (see submit_typing_result), never from
+// this function.
+function liveStats(targetG: string[], typedG: string[], elapsedMs: number) {
   let correct = 0;
-  for (let i = 0; i < typed.length; i++) if (typed[i] === target[i]) correct++;
-  const incorrect = typed.length - correct;
+  for (let i = 0; i < typedG.length; i++) if (typedG[i] === targetG[i]) correct++;
+  const incorrect = typedG.length - correct;
   const minutes = Math.max(elapsedMs, 1) / 60_000;
-  const grossWpm = Math.round(typed.length / 5 / minutes);
+  const grossWpm = Math.round(typedG.length / 5 / minutes);
   const netWpm = Math.max(0, Math.round(correct / 5 / minutes - incorrect / minutes));
-  const accuracy = typed.length > 0 ? Math.round((correct / typed.length) * 100) : 100;
+  const accuracy = typedG.length > 0 ? Math.round((correct / typedG.length) * 100) : 100;
   return { correct, incorrect, grossWpm, netWpm, accuracy };
 }
 
@@ -77,6 +83,8 @@ export function TypingTest() {
   const [focused, setFocused] = useState(false);
   const [showSlab, setShowSlab] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const caretRef = useRef<HTMLSpanElement>(null);
+  const scrollBoxRef = useRef<HTMLDivElement>(null);
   // A ref, not state — this only guards against double-submitting the
   // same run and never needs to trigger a render itself.
   const submittedRef = useRef(false);
@@ -119,8 +127,21 @@ export function TypingTest() {
   const done = !!finishedAt;
   const elapsedMs = startedAt ? (finishedAt ?? now ?? startedAt) - startedAt : 0;
   const secondsLeft = startedAt ? Math.max(0, Math.ceil(duration - elapsedMs / 1000)) : duration;
-  const stats = useMemo(() => liveStats(target, typed, elapsedMs), [target, typed, elapsedMs]);
   const isOfficial = duration === 300;
+
+  // Compared as visual characters (graphemes), not raw string units —
+  // see lib/typing-utils.ts. This is what both the highlighting below
+  // and the live "___ wpm" readout are based on.
+  const targetG = useMemo(() => graphemes(target), [target]);
+  const typedG = useMemo(() => graphemes(typed), [typed]);
+  const stats = useMemo(() => liveStats(targetG, typedG, elapsedMs), [targetG, typedG, elapsedMs]);
+
+  // Keeps the current line scrolled into view inside the fixed-height
+  // passage box, so the passage reads like a few lines flowing past
+  // rather than one long block taking up the whole page.
+  useEffect(() => {
+    caretRef.current?.scrollIntoView({ block: "center", behavior: typed ? "smooth" : "auto" });
+  }, [typedG.length, typed]);
 
   // Submit once, the moment the run finishes — scored by the server, not
   // by this component's own arithmetic (see lib/queries/typing.ts).
@@ -135,9 +156,10 @@ export function TypingTest() {
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     if (done) return;
     const value = e.target.value;
+    const valueLength = graphemes(value).length;
     if (!startedAt) setStartedAt(Date.now());
-    if (value.length <= target.length) setTyped(value);
-    if (value.length >= target.length) setFinishedAt(Date.now());
+    if (valueLength <= targetG.length) setTyped(value);
+    if (valueLength >= targetG.length) setFinishedAt(Date.now());
   }
 
   const result = submit.data;
@@ -268,21 +290,23 @@ export function TypingTest() {
         </div>
 
         <div className="relative">
-          <p
-            className={`select-none rounded-lg bg-muted/40 p-4 font-data text-lg leading-relaxed tracking-wide transition-[filter] ${lang === "ne" ? "lang-ne" : ""} ${!focused && !done ? "blur-[3px]" : ""}`}
-            aria-hidden
+          <div
+            ref={scrollBoxRef}
+            className={`h-[7.5rem] select-none overflow-hidden rounded-lg bg-muted/40 p-4 font-data text-lg leading-relaxed tracking-wide transition-[filter] ${!focused && !done ? "blur-[3px]" : ""}`}
           >
-            {target.split("").map((ch, i) => {
-              let cls = "text-muted-foreground";
-              if (i < typed.length) cls = typed[i] === ch ? "text-correct-fg" : "bg-wrong/20 text-wrong-fg";
-              else if (i === typed.length) cls = "animate-pulse bg-flag/50 text-foreground";
-              return (
-                <span key={i} className={cls}>
-                  {ch}
-                </span>
-              );
-            })}
-          </p>
+            <p className={lang === "ne" ? "lang-ne" : ""} aria-hidden>
+              {targetG.map((ch, i) => {
+                let cls = "text-muted-foreground";
+                if (i < typedG.length) cls = typedG[i] === ch ? "text-correct-fg" : "bg-wrong/40 text-wrong-fg";
+                else if (i === typedG.length) cls = "animate-pulse bg-flag/50 text-foreground";
+                return (
+                  <span key={i} ref={i === typedG.length ? caretRef : undefined} className={cls}>
+                    {ch}
+                  </span>
+                );
+              })}
+            </p>
+          </div>
 
           {!focused && !done && (
             <button
