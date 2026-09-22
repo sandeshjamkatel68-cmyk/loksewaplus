@@ -385,12 +385,32 @@ export type Database = {
         {
           id: string;
           user_id: string;
-          source: "attempt" | "streak" | "room_win" | "group_contribution" | "daily_bonus";
+          source: "attempt" | "streak" | "room_win" | "group_contribution" | "daily_bonus" | "typing_test";
           source_id: string | null;
           points: number;
           created_at: string;
         },
         "user_id" | "source" | "points"
+      >;
+      typing_results: Table<
+        {
+          id: string;
+          user_id: string;
+          lang: "en" | "ne";
+          duration_seconds: 60 | 180 | 300;
+          target_chars: number;
+          typed_chars: number;
+          correct_chars: number;
+          gross_wpm: number;
+          net_wpm: number;
+          accuracy: number;
+          xp_awarded: number;
+          marks: number | null;
+          correct_words: number | null;
+          total_words: number | null;
+          created_at: string;
+        },
+        never
       >;
       leaderboard_snapshots: Table<
         {
@@ -759,6 +779,16 @@ export type Database = {
       >;
     };
     Views: {
+      typing_best: {
+        Row: {
+          user_id: string;
+          lang: "en" | "ne";
+          net_wpm: number;
+          accuracy: number;
+          created_at: string;
+        };
+        Relationships: [];
+      };
       public_profiles: {
         Row: {
           id: string;
@@ -850,6 +880,20 @@ export type Database = {
       revoke_my_session: {
         Args: { target_session_id: string };
         Returns: void;
+      };
+      submit_typing_result: {
+        Args: { p_lang: string; p_duration_seconds: number; p_target: string; p_typed: string };
+        Returns: {
+          grossWpm: number;
+          netWpm: number;
+          accuracy: number;
+          correctChars: number;
+          incorrectChars: number;
+          xpAwarded: number;
+          marks: number | null;
+          correctWords: number;
+          totalWords: number;
+        };
       };
       submit_attempt: {
         Args: { p_attempt_id: string };

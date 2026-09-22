@@ -1,45 +1,96 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Keyboard, Laptop, RotateCcw } from "lucide-react";
+import { Award, ChevronDown, Keyboard, Laptop, MousePointerClick, RotateCcw, Trophy, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ENGLISH_PASSAGES, NEPALI_PASSAGES } from "@/lib/typing-passages";
+import { ENGLISH_PASSAGES, NEPALI_PASSAGES, OFFICIAL_WORD_COUNT, buildWords } from "@/lib/typing-passages";
+import { useRecentTypingResults, useSubmitTypingResult, useTypingBest, type TypingLang } from "@/lib/queries/typing";
 
-type Lang = "en" | "ne";
-const DURATIONS = [1, 3, 5] as const;
+const DURATIONS = [60, 180, 300] as const;
+type Duration = (typeof DURATIONS)[number];
 
-function buildText(pool: string[], minChars: number) {
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
-  let text = "";
-  let i = 0;
-  while (text.length < minChars) {
-    text += (text ? " " : "") + shuffled[i % shuffled.length];
-    i++;
-  }
-  return text;
+// Mirrors the slab in supabase/migrations/0063_typing_marks_slab.sql
+// exactly — shown here so a candidate can see how they're graded, not
+// used to compute the actual marks (the server always recomputes that).
+const SLAB: Record<TypingLang, { belowLabel: string; steps: [number, number][] }> = {
+  ne: {
+    belowLabel: "5",
+    steps: [
+      [5, 0.5],
+      [7.5, 0.75],
+      [10, 1.0],
+      [12.5, 1.25],
+      [15, 1.5],
+      [17.5, 1.75],
+      [20, 2.0],
+      [22.5, 2.25],
+      [25, 2.5],
+    ],
+  },
+  en: {
+    belowLabel: "6",
+    steps: [
+      [6, 0.5],
+      [9, 0.75],
+      [12, 1.0],
+      [15, 1.25],
+      [18, 1.5],
+      [21, 1.75],
+      [24, 2.0],
+      [27, 2.25],
+      [30, 2.5],
+    ],
+  },
+};
+
+function liveStats(target: string, typed: string, elapsedMs: number) {
+  let correct = 0;
+  for (let i = 0; i < typed.length; i++) if (typed[i] === target[i]) correct++;
+  const incorrect = typed.length - correct;
+  const minutes = Math.max(elapsedMs, 1) / 60_000;
+  const grossWpm = Math.round(typed.length / 5 / minutes);
+  const netWpm = Math.max(0, Math.round(correct / 5 / minutes - incorrect / minutes));
+  const accuracy = typed.length > 0 ? Math.round((correct / typed.length) * 100) : 100;
+  return { correct, incorrect, grossWpm, netWpm, accuracy };
+}
+
+function buildPassage(lang: TypingLang, duration: Duration) {
+  const pool = lang === "ne" ? NEPALI_PASSAGES : ENGLISH_PASSAGES;
+  // The 5-minute run uses the syllabus's own word count exactly (150
+  // Nepali / 200 English); shorter practice rounds scale down from it.
+  const words = Math.round(OFFICIAL_WORD_COUNT[lang] * (duration / 300));
+  return buildWords(pool, words);
 }
 
 export function TypingTest() {
-  const [lang, setLang] = useState<Lang>("ne");
-  const [duration, setDuration] = useState<(typeof DURATIONS)[number]>(1);
-  const [target, setTarget] = useState(() => buildText(NEPALI_PASSAGES, 220));
+  const [lang, setLang] = useState<TypingLang>("ne");
+  const [duration, setDuration] = useState<Duration>(300);
+  const [target, setTarget] = useState(() => buildPassage("ne", 300));
   const [typed, setTyped] = useState("");
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
   const [now, setNow] = useState<number | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [showSlab, setShowSlab] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  // A ref, not state — this only guards against double-submitting the
+  // same run and never needs to trigger a render itself.
+  const submittedRef = useRef(false);
+
+  const submit = useSubmitTypingResult();
+  const { data: best } = useTypingBest();
+  const { data: recent } = useRecentTypingResults();
 
   const reset = useCallback(
-    (nextLang: Lang = lang, nextDuration: typeof duration = duration) => {
-      const pool = nextLang === "ne" ? NEPALI_PASSAGES : ENGLISH_PASSAGES;
-      // Comfortably more characters than anyone types in the window, so
-      // the test always ends on the clock, never on running out of text.
-      setTarget(buildText(pool, nextDuration * 220));
+    (nextLang: TypingLang = lang, nextDuration: Duration = duration) => {
+      setTarget(buildPassage(nextLang, nextDuration));
       setTyped("");
       setStartedAt(null);
       setFinishedAt(null);
       setNow(null);
+      submittedRef.current = false;
+      requestAnimationFrame(() => inputRef.current?.focus());
     },
     [lang, duration],
   );
@@ -49,33 +100,26 @@ export function TypingTest() {
     const id = setInterval(() => {
       const t = Date.now();
       setNow(t);
-      if (t - startedAt >= duration * 60_000) {
-        setFinishedAt(t);
-      }
+      if (t - startedAt >= duration * 1000) setFinishedAt(t);
     }, 200);
     return () => clearInterval(id);
   }, [startedAt, finishedAt, duration]);
 
-  const secondsLeft = useMemo(() => {
-    if (!startedAt) return duration * 60;
-    const elapsed = ((finishedAt ?? now ?? startedAt) - startedAt) / 1000;
-    return Math.max(0, Math.ceil(duration * 60 - elapsed));
-  }, [startedAt, finishedAt, now, duration]);
-
-  const stats = useMemo(() => {
-    let correct = 0;
-    for (let i = 0; i < typed.length; i++) {
-      if (typed[i] === target[i]) correct++;
-    }
-    const incorrect = typed.length - correct;
-    const minutes = startedAt ? Math.max((finishedAt ?? now ?? startedAt) - startedAt, 1) / 60_000 : 0;
-    const grossWpm = minutes > 0 ? Math.round(typed.length / 5 / minutes) : 0;
-    const netWpm = minutes > 0 ? Math.max(0, Math.round(correct / 5 / minutes - incorrect / minutes)) : 0;
-    const accuracy = typed.length > 0 ? Math.round((correct / typed.length) * 100) : 100;
-    return { correct, incorrect, grossWpm, netWpm, accuracy };
-  }, [typed, target, startedAt, finishedAt, now]);
-
   const done = !!finishedAt;
+  const elapsedMs = startedAt ? (finishedAt ?? now ?? startedAt) - startedAt : 0;
+  const secondsLeft = startedAt ? Math.max(0, Math.ceil(duration - elapsedMs / 1000)) : duration;
+  const stats = useMemo(() => liveStats(target, typed, elapsedMs), [target, typed, elapsedMs]);
+  const isOfficial = duration === 300;
+
+  // Submit once, the moment the run finishes — scored by the server, not
+  // by this component's own arithmetic (see lib/queries/typing.ts).
+  useEffect(() => {
+    if (done && !submittedRef.current && startedAt) {
+      submittedRef.current = true;
+      submit.mutate({ lang, durationSeconds: duration, target, typed });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done, startedAt]);
 
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     if (done) return;
@@ -84,6 +128,10 @@ export function TypingTest() {
     if (value.length <= target.length) setTyped(value);
     if (value.length >= target.length) setFinishedAt(Date.now());
   }
+
+  const result = submit.data;
+  const bestForLang = best?.find((b) => b.lang === lang);
+  const isNewBest = !!result && (!bestForLang || result.netWpm >= bestForLang.net_wpm);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 pb-10">
@@ -94,7 +142,7 @@ export function TypingTest() {
         <h1 className="mt-1 font-headline text-3xl font-semibold sm:text-4xl">Typing test</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           The final-stage Computer Skill Test for Kharidar, Nayab Subba and Section Officer includes typing in
-          both Nepali (Unicode) and English. Practice both here.
+          both Nepali (Unicode) and English. Practice both here — your best scores are saved and earn XP.
         </p>
       </div>
 
@@ -102,14 +150,14 @@ export function TypingTest() {
         <Laptop className="mt-0.5 size-5 shrink-0 text-secondary-fg" strokeWidth={1.5} />
         <p className="text-secondary-fg">
           Practice this on a desktop or laptop keyboard, not a phone screen. For Nepali, turn on a Nepali Unicode
-          input method in your computer&rsquo;s keyboard settings first — that is what Lok Sewa Aayog&rsquo;s own test
-          centres use, not Preeti.
+          input method in your computer&rsquo;s keyboard settings first — that is what Lok Sewa Aayog&rsquo;s own
+          test centres use, not Preeti.
         </p>
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2">
-          {(["ne", "en"] as Lang[]).map((l) => (
+          {(["ne", "en"] as TypingLang[]).map((l) => (
             <button
               key={l}
               type="button"
@@ -120,7 +168,7 @@ export function TypingTest() {
               className={
                 lang === l
                   ? "rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-paper"
-                  : "rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium"
+                  : "rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium hover:border-ink/30"
               }
             >
               {l === "ne" ? "नेपाली" : "English"}
@@ -139,45 +187,111 @@ export function TypingTest() {
               className={
                 duration === d
                   ? "rounded-full bg-ink px-4 py-1.5 text-sm font-medium text-paper"
-                  : "rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium"
+                  : "rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium hover:border-ink/30"
               }
             >
-              {d} min
+              {d / 60} min{d === 300 ? " · Official" : ""}
             </button>
           ))}
         </div>
       </div>
 
-      <Card className="space-y-4 p-4 sm:p-6">
+      <details
+        open={showSlab}
+        onToggle={(e) => setShowSlab(e.currentTarget.open)}
+        className="rounded-lg border border-border bg-card"
+      >
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-2.5 text-xs font-medium text-muted-foreground [&::-webkit-details-marker]:hidden">
+          How the {isOfficial ? "5-minute Computer Skill Test" : "official test"} is marked, out of 2.5
+          <ChevronDown className="size-4 shrink-0 transition-transform [details[open]_&]:rotate-180" />
+        </summary>
+        <div className="space-y-1.5 border-t border-dashed border-border px-4 py-3 font-data text-xs">
+          <div className="flex justify-between text-muted-foreground">
+            <span>below {SLAB[lang].belowLabel} correct wpm</span>
+            <span>0 marks</span>
+          </div>
+          {SLAB[lang].steps.map(([from, marks], i) => {
+            const to = SLAB[lang].steps[i + 1]?.[0];
+            return (
+              <div key={from} className="flex justify-between">
+                <span>
+                  {from}
+                  {to ? `–${to}` : "+"} correct wpm
+                </span>
+                <span className="font-semibold">{marks.toFixed(2)} marks</span>
+              </div>
+            );
+          })}
+          <p className="pt-1 font-sans text-[11px] normal-case tracking-normal text-muted-foreground">
+            Correct words/minute = (total words typed − wrong words) / 5, from Kharidar&rsquo;s Computer Skill
+            Test syllabus.
+          </p>
+        </div>
+      </details>
+
+      {bestForLang && !startedAt && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Trophy className="size-3.5 text-flag-fg" />
+          Your best in {lang === "ne" ? "Nepali" : "English"}:{" "}
+          <span className="font-data font-semibold text-foreground">{bestForLang.net_wpm} WPM</span>
+          <span>·</span>
+          <span className="font-data">{bestForLang.accuracy}% accuracy</span>
+        </div>
+      )}
+
+      <Card className="relative space-y-4 overflow-hidden p-4 sm:p-6">
         <div className="flex items-center justify-between font-data text-sm">
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <Keyboard className="size-4" /> {done ? "Finished" : startedAt ? "Typing…" : "Start typing to begin"}
           </span>
-          <span className="text-lg font-semibold tabular-nums">
-            {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+          <span className="flex items-center gap-4">
+            {startedAt && !done && (
+              <span className="flex items-center gap-1 text-secondary-fg">
+                <Zap className="size-3.5" /> {stats.netWpm} wpm
+              </span>
+            )}
+            <span className="text-lg font-semibold tabular-nums">
+              {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+            </span>
           </span>
         </div>
 
-        <p
-          className={`select-none rounded-lg bg-muted/40 p-4 text-lg leading-relaxed ${lang === "ne" ? "lang-ne" : ""}`}
-          aria-hidden
-        >
-          {target.split("").map((ch, i) => {
-            let cls = "text-muted-foreground";
-            if (i < typed.length) cls = typed[i] === ch ? "text-correct-fg" : "bg-wrong/20 text-wrong-fg";
-            else if (i === typed.length) cls = "bg-flag/40 text-foreground";
-            return (
-              <span key={i} className={cls}>
-                {ch}
-              </span>
-            );
-          })}
-        </p>
+        <div className="relative">
+          <p
+            className={`select-none rounded-lg bg-muted/40 p-4 font-data text-lg leading-relaxed tracking-wide transition-[filter] ${lang === "ne" ? "lang-ne" : ""} ${!focused && !done ? "blur-[3px]" : ""}`}
+            aria-hidden
+          >
+            {target.split("").map((ch, i) => {
+              let cls = "text-muted-foreground";
+              if (i < typed.length) cls = typed[i] === ch ? "text-correct-fg" : "bg-wrong/20 text-wrong-fg";
+              else if (i === typed.length) cls = "animate-pulse bg-flag/50 text-foreground";
+              return (
+                <span key={i} className={cls}>
+                  {ch}
+                </span>
+              );
+            })}
+          </p>
+
+          {!focused && !done && (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.focus()}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg bg-background/40 text-sm font-medium text-foreground"
+            >
+              <MousePointerClick className="size-6" />
+              Click here, or start typing
+            </button>
+          )}
+        </div>
 
         <textarea
           ref={inputRef}
           value={typed}
           onChange={handleChange}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onPaste={(e) => e.preventDefault()}
           disabled={done}
           rows={3}
           autoFocus
@@ -187,28 +301,79 @@ export function TypingTest() {
       </Card>
 
       {done && (
-        <Card className="grid grid-cols-2 divide-x divide-dashed divide-border overflow-hidden p-0 sm:grid-cols-4">
-          {[
-            { label: "Net WPM", value: stats.netWpm },
-            { label: "Gross WPM", value: stats.grossWpm },
-            { label: "Accuracy", value: `${stats.accuracy}%` },
-            { label: "Errors", value: stats.incorrect },
-          ].map((s) => (
-            <div key={s.label} className="p-4">
-              <p className="text-xs font-medium text-muted-foreground">{s.label}</p>
-              <p className="font-stat text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</p>
+        <div className="space-y-4">
+          {isNewBest && result && (
+            <div className="flex items-center gap-2 rounded-lg border border-flag/40 bg-flag/10 px-4 py-2 text-sm font-medium text-flag-fg">
+              <Award className="size-4" /> New personal best in {lang === "ne" ? "Nepali" : "English"}
             </div>
-          ))}
-        </Card>
+          )}
+          <Card className="grid grid-cols-2 divide-x divide-dashed divide-border overflow-hidden p-0 sm:grid-cols-4">
+            {[
+              result?.marks !== null && result?.marks !== undefined
+                ? { label: "Marks (/2.5)", value: result.marks.toFixed(2) }
+                : { label: "Net WPM", value: result?.netWpm ?? stats.netWpm },
+              { label: "Net WPM", value: result?.netWpm ?? stats.netWpm },
+              { label: "Accuracy", value: `${result?.accuracy ?? stats.accuracy}%` },
+              { label: "XP earned", value: submit.isPending ? "…" : (result?.xpAwarded ?? 0) },
+            ].map((s, i) => (
+              <div key={s.label + i} className="p-4">
+                <p className="text-xs font-medium text-muted-foreground">{s.label}</p>
+                <p className="font-stat text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</p>
+              </div>
+            ))}
+          </Card>
+          {!isOfficial && (
+            <p className="text-xs text-muted-foreground">
+              Marks are only awarded on the 5-minute Official run, matching the syllabus&rsquo;s fixed word count
+              and duration.
+            </p>
+          )}
+          {result && result.xpAwarded === 0 && (
+            <p className="text-xs text-muted-foreground">
+              No XP this run — type at least 20 characters with 80% accuracy or better to earn XP (max 10
+              XP-earning runs a day).
+            </p>
+          )}
+        </div>
       )}
 
       <Button variant="outlined" onClick={() => reset()}>
         <RotateCcw className="size-4" /> {done ? "Try again" : "Restart"}
       </Button>
 
+      {recent && recent.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+            Recent runs
+          </h2>
+          <Card className="divide-y divide-border overflow-hidden p-0">
+            {recent.map((r) => (
+              <div key={r.id} className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm">
+                <span className="flex items-center gap-2">
+                  <span className="lang-ne text-xs text-muted-foreground">
+                    {r.lang === "ne" ? "नेपाली" : "English"}
+                  </span>
+                  <span className="font-data text-xs text-muted-foreground">{r.duration_seconds / 60}min</span>
+                </span>
+                <span className="font-data font-semibold">
+                  {r.marks !== null ? `${r.marks.toFixed(2)}/2.5` : `${r.net_wpm} wpm`}
+                </span>
+                <span className="font-data text-xs text-muted-foreground">{r.accuracy}%</span>
+                {r.xp_awarded > 0 && (
+                  <span className="flex items-center gap-1 font-data text-xs text-flag-fg">
+                    <Zap className="size-3" /> +{r.xp_awarded}
+                  </span>
+                )}
+              </div>
+            ))}
+          </Card>
+        </section>
+      )}
+
       <p className="text-xs text-muted-foreground">
-        Net WPM = correct words per minute minus errors. This is a practice tool built for exam prep — the exact
-        speed and accuracy cutoff used at your test centre is set by the notice for your post, so confirm it there.
+        The 5-minute run and marks slab come directly from the Kharidar syllabus&rsquo;s Computer Skill Test.
+        Nayab Subba and Section Officer use the same typing components — check your own notice for any
+        post-specific difference.
       </p>
     </div>
   );
