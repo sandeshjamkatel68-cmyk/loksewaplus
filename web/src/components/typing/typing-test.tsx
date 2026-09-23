@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Award, ChevronDown, Keyboard, Laptop, MousePointerClick, RotateCcw, Trophy, Zap } from "lucide-react";
+import { Award, ChevronDown, Keyboard, Laptop, Loader2, MousePointerClick, RotateCcw, Trophy, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ENGLISH_PASSAGES, NEPALI_PASSAGES, OFFICIAL_WORD_COUNT, buildWords } from "@/lib/typing-passages";
 import { graphemes } from "@/lib/typing-utils";
 import { useRecentTypingResults, useSubmitTypingResult, useTypingBest, type TypingLang } from "@/lib/queries/typing";
@@ -82,6 +83,7 @@ export function TypingTest() {
   const [now, setNow] = useState<number | null>(null);
   const [focused, setFocused] = useState(false);
   const [showSlab, setShowSlab] = useState(false);
+  const [resultOpen, setResultOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
   const scrollBoxRef = useRef<HTMLDivElement>(null);
@@ -100,6 +102,7 @@ export function TypingTest() {
       setStartedAt(null);
       setFinishedAt(null);
       setNow(null);
+      setResultOpen(false);
       submittedRef.current = false;
       requestAnimationFrame(() => inputRef.current?.focus());
     },
@@ -144,10 +147,14 @@ export function TypingTest() {
   }, [typedG.length, typed]);
 
   // Submit once, the moment the run finishes — scored by the server, not
-  // by this component's own arithmetic (see lib/queries/typing.ts).
+  // by this component's own arithmetic (see lib/queries/typing.ts). The
+  // results popup opens right away with a brief "grading" state rather
+  // than waiting for the response, so finishing always reads as one
+  // continuous moment instead of the page just going quiet.
   useEffect(() => {
     if (done && !submittedRef.current && startedAt) {
       submittedRef.current = true;
+      setResultOpen(true);
       submit.mutate({ lang, durationSeconds: duration, target, typed });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -335,46 +342,95 @@ export function TypingTest() {
         />
       </Card>
 
-      {done && (
-        <div className="space-y-4">
-          {isNewBest && result && (
-            <div className="flex items-center gap-2 rounded-lg border border-flag/40 bg-flag/10 px-4 py-2 text-sm font-medium text-flag-fg">
-              <Award className="size-4" /> New personal best in {lang === "ne" ? "Nepali" : "English"}
-            </div>
-          )}
-          <Card className="grid grid-cols-2 divide-x divide-dashed divide-border overflow-hidden p-0 sm:grid-cols-4">
-            {[
-              result?.marks !== null && result?.marks !== undefined
-                ? { label: "Marks (/2.5)", value: result.marks.toFixed(2) }
-                : { label: "Gross WPM", value: result?.grossWpm ?? stats.grossWpm },
-              { label: "Net WPM", value: result?.netWpm ?? stats.netWpm },
-              { label: "Accuracy", value: `${result?.accuracy ?? stats.accuracy}%` },
-              { label: "XP earned", value: submit.isPending ? "…" : (result?.xpAwarded ?? 0) },
-            ].map((s, i) => (
-              <div key={s.label + i} className="p-4">
-                <p className="text-xs font-medium text-muted-foreground">{s.label}</p>
-                <p className="font-stat text-2xl font-semibold tabular-nums sm:text-3xl">{s.value}</p>
-              </div>
-            ))}
-          </Card>
-          {!isOfficial && (
-            <p className="text-xs text-muted-foreground">
-              Marks are only awarded on the 5-minute Official run, matching the syllabus&rsquo;s fixed word count
-              and duration.
-            </p>
-          )}
-          {result && result.xpAwarded === 0 && (
-            <p className="text-xs text-muted-foreground">
-              No XP this run — type at least 20 characters with 80% accuracy or better to earn XP (max 10
-              XP-earning runs a day).
-            </p>
-          )}
-        </div>
-      )}
-
       <Button variant="outlined" onClick={() => reset()}>
         <RotateCcw className="size-4" /> {done ? "Try again" : "Restart"}
       </Button>
+
+      {/* Result popup — opens the moment a run ends, shows a brief
+          "grading" state while the server scores it, then reveals the
+          real numbers. Marks (the syllabus-graded number) lead on the
+          5-minute Official run since that's the one that actually
+          counts; XP is always shown alongside it, not buried in a grid. */}
+      <Dialog open={resultOpen} onOpenChange={setResultOpen}>
+        <DialogContent className="text-center sm:max-w-sm">
+          {submit.isPending || !result ? (
+            <div className="flex flex-col items-center gap-3 py-8">
+              <Loader2 className="size-8 animate-spin text-secondary-fg" />
+              <p className="text-sm text-muted-foreground">Grading your run…</p>
+            </div>
+          ) : (
+            <>
+              <DialogHeader className="items-center">
+                {isNewBest && (
+                  <span className="mb-1 flex items-center gap-1.5 rounded-full bg-flag/15 px-3 py-1 text-xs font-semibold text-flag-fg">
+                    <Award className="size-3.5" /> New personal best
+                  </span>
+                )}
+                <DialogTitle className="text-base font-medium text-muted-foreground">
+                  {isOfficial ? "Your marks" : "Run complete"}
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Your typing test result: {result.netWpm} net WPM, {result.accuracy}% accuracy
+                  {result.marks !== null ? `, ${result.marks.toFixed(2)} out of 2.5 marks` : ""}.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="py-2">
+                {result.marks !== null ? (
+                  <p className="font-stat text-6xl font-bold tabular-nums text-ink">
+                    {result.marks.toFixed(2)}
+                    <span className="text-2xl font-medium text-muted-foreground">/2.5</span>
+                  </p>
+                ) : (
+                  <p className="font-stat text-6xl font-bold tabular-nums text-ink">
+                    {result.netWpm}
+                    <span className="ml-1 text-xl font-medium text-muted-foreground">wpm</span>
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-3 divide-x divide-dashed divide-border overflow-hidden rounded-lg border border-border">
+                <div className="p-3">
+                  <p className="text-[11px] text-muted-foreground">Net WPM</p>
+                  <p className="font-stat text-lg font-semibold">{result.netWpm}</p>
+                </div>
+                <div className="p-3">
+                  <p className="text-[11px] text-muted-foreground">Accuracy</p>
+                  <p className="font-stat text-lg font-semibold">{result.accuracy}%</p>
+                </div>
+                <div className="bg-flag/10 p-3">
+                  <p className="flex items-center justify-center gap-0.5 text-[11px] text-flag-fg">
+                    <Zap className="size-3" /> XP earned
+                  </p>
+                  <p className="font-stat text-lg font-semibold text-flag-fg">{result.xpAwarded}</p>
+                </div>
+              </div>
+
+              {!isOfficial && (
+                <p className="text-xs text-muted-foreground">
+                  Marks are only awarded on the 5-minute Official run, matching the syllabus&rsquo;s fixed word
+                  count and duration.
+                </p>
+              )}
+              {result.xpAwarded === 0 && (
+                <p className="text-xs text-muted-foreground">
+                  No XP this run — type at least 20 characters with 80% accuracy or better (max 10 XP-earning
+                  runs a day).
+                </p>
+              )}
+
+              <Button
+                onClick={() => {
+                  setResultOpen(false);
+                  reset();
+                }}
+              >
+                <RotateCcw className="size-4" /> Try again
+              </Button>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {recent && recent.length > 0 && (
         <section className="space-y-3">

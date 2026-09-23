@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GraduationCap, Plus } from "lucide-react";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
@@ -38,26 +38,36 @@ const EXIT_DURATION_MS = 450;
  * one more thing to go stale.
  */
 export function AppSplash() {
-  // Always starts "hidden" so server and client render identically on
-  // first paint (a lazy useState initializer that reads
-  // window/sessionStorage here would make the client's first render
-  // disagree with the server's, which is a real hydration mismatch —
-  // caught via Next's dev-mode overlay, not just theoretical). The
-  // decision to show happens in an effect below, after hydration.
-  const [phase, setPhase] = useState<"hidden" | "visible" | "exiting">("hidden");
+  // Always starts "visible" — on both the server render and the
+  // client's first render, so there's no hydration mismatch (a lazy
+  // initializer reading sessionStorage would make server and client
+  // disagree). This is deliberate: it means the splash covers the
+  // real page from the very first paint on every load, cold or not.
+  // A repeat load (sessionStorage already has the flag) corrects
+  // itself a moment later, below, via useLayoutEffect specifically so
+  // that correction happens before the browser paints anything —
+  // otherwise the real (signin/dashboard) page would flash through
+  // underneath for a frame before this splash caught up and covered
+  // it, which read as two stacked loading screens instead of one.
+  const [phase, setPhase] = useState<"hidden" | "visible" | "exiting">("visible");
   const [minElapsed, setMinElapsed] = useState(false);
   const startedRef = useRef(false);
   const { isLoading: authLoading } = useCurrentProfile();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Strict Mode (dev) mounts every component twice; the ref (unlike
     // a plain guarded early-return) survives that so this body still
     // only ever runs once per real mount.
     if (startedRef.current) return;
-    if (window.sessionStorage.getItem(SESSION_KEY)) return;
     startedRef.current = true;
+    if (window.sessionStorage.getItem(SESSION_KEY)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: this is the pre-paint correction described above, not state synced from an external system.
+      setPhase("hidden");
+      return;
+    }
     window.sessionStorage.setItem(SESSION_KEY, "1");
-    setPhase("visible");
+    // Already "visible" from the initial state — nothing more to do
+    // here, the timers below take it from here.
   }, []);
 
   // One timer per phase, not several scheduled together off "visible":
