@@ -4,7 +4,7 @@ import { BrandMark } from "@/components/brand-mark";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-paper">
-      <header className="flex items-center justify-between px-4 py-4 sm:px-6">
+      <header className="flex items-center justify-between px-4 pb-4 pt-6 sm:px-6 sm:pt-8">
         <Link href="/" className="flex items-center gap-2">
           <BrandMark />
           <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
