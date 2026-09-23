@@ -15,7 +15,6 @@ import {
   ChevronRight,
   Bookmark,
   FileLock2,
-  FileStack,
   Flame,
   GraduationCap,
   HelpCircle,
@@ -49,7 +48,6 @@ import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
 import { useMarkNoticeRead, useUnreadNotices } from "@/lib/queries/notices";
 import { useBadgeStats, BADGE_DEFS, currentTier } from "@/lib/badges";
-import { ExamCountdownCard } from "@/components/dashboard/exam-countdown-card";
 import { convertGregorianToBs, formatBs, formatWeekday } from "@/lib/calendar/convert";
 import {
   useContinueAttempt,
@@ -208,8 +206,6 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <ExamCountdownCard />
-
         {/* Live room banner, only shown when a room is actually live */}
         {liveRoom && (
           <Card className="flex items-center justify-between border-ink bg-ink p-4 text-paper">
@@ -310,7 +306,6 @@ export default function DashboardPage() {
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map },
-            { href: "/app/past-papers", label: "Past Papers", icon: FileStack },
             { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="h-full">
@@ -352,7 +347,6 @@ export default function DashboardPage() {
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map },
-            { href: "/app/past-papers", label: "Past Papers", icon: FileStack },
             { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper },
             ...(dailyQuiz ? [{ href: `/app/play/${dailyQuiz.id}`, label: "Daily quiz", icon: HelpCircle }] : []),
           ].map(({ href, label, icon: Icon }) => (
