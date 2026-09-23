@@ -307,7 +307,6 @@ export default function DashboardPage() {
           <SectionLabel>Explore</SectionLabel>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {[
-            { href: "/app/rooms", label: "Rooms", icon: Radio },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map },
@@ -350,7 +349,6 @@ export default function DashboardPage() {
             Explore
           </p>
           {[
-            { href: "/app/rooms", label: "Rooms", icon: Radio },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map },

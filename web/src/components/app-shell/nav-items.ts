@@ -1,11 +1,9 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Home,
-  Radio,
   BarChart3,
   User,
   AlertTriangle,
-  Users,
   LineChart,
   Settings,
   Bookmark,
@@ -35,12 +33,10 @@ export const secondaryNav: NavItem[] = [
   { href: "/app/syllabus", labelKey: "nav.syllabus", labelEn: "Syllabus", icon: ScrollText },
   { href: "/app/typing", labelKey: "nav.typing", labelEn: "Typing test", icon: Keyboard },
   { href: "/app/gorkhapatra-mcq-2083", labelKey: "nav.gorkhapatraMcq", labelEn: "Gorkhapatra MCQ", icon: Newspaper },
-  { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Rooms", icon: Radio },
   { href: "/app/nepal-map", labelKey: "nav.nepalMap", labelEn: "Nepal Map", icon: Map },
   { href: "/app/past-papers", labelKey: "nav.pastPapers", labelEn: "Past Papers", icon: FileStack },
   { href: "/app/mistakes", labelKey: "nav.mistakes", labelEn: "Mistakes", icon: AlertTriangle },
   { href: "/app/bookmarks", labelKey: "nav.bookmarks", labelEn: "Bookmarks", icon: Bookmark },
-  { href: "/app/groups", labelKey: "nav.groups", labelEn: "Groups", icon: Users },
   { href: "/app/progress", labelKey: "nav.progress", labelEn: "Progress", icon: LineChart },
   { href: "/app/settings", labelKey: "nav.settings", labelEn: "Settings", icon: Settings },
 ];
