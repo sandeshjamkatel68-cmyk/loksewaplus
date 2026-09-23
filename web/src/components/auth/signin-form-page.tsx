@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import { GoogleIcon, FacebookIcon } from "@/components/auth/oauth-icons";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -75,10 +76,10 @@ function SignInForm() {
 
       <div className="mt-6 space-y-2.5">
         <Button variant="outlined" className="w-full" onClick={() => oauth("google")} type="button">
-          Continue with Google
+          <GoogleIcon className="size-4.5" /> Continue with Google
         </Button>
         <Button variant="outlined" className="w-full" onClick={() => oauth("facebook")} type="button">
-          Continue with Facebook
+          <FacebookIcon className="size-4.5" /> Continue with Facebook
         </Button>
       </div>
 

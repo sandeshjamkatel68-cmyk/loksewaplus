@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 import { startOAuth } from "@/lib/supabase/oauth";
 import { signUpSchema, type SignUpInput } from "@/lib/schemas/auth";
 import { useT } from "@/lib/i18n/language-context";
+import { GoogleIcon, FacebookIcon } from "@/components/auth/oauth-icons";
 
 export function SignUpFormPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -82,10 +83,10 @@ export function SignUpFormPage() {
 
       <div className="mt-6 space-y-2.5">
         <Button variant="outlined" className="w-full" onClick={() => oauth("google")} type="button">
-          Continue with Google
+          <GoogleIcon className="size-4.5" /> Continue with Google
         </Button>
         <Button variant="outlined" className="w-full" onClick={() => oauth("facebook")} type="button">
-          Continue with Facebook
+          <FacebookIcon className="size-4.5" /> Continue with Facebook
         </Button>
       </div>
 
