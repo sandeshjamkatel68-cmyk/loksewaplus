@@ -257,18 +257,21 @@ export default function LeaderboardPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-        <span>{windowNote}</span>
+      {/* One quiet line instead of a separate note + a separate "online"
+          row — the period tabs above already say what window this is. */}
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        {windowNote}
         {onlineIds.size > 0 && (
-          <span className="flex items-center gap-1.5">
-            <span className="relative flex size-2">
+          <>
+            <span aria-hidden>·</span>
+            <span className="relative flex size-1.5">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-correct opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-correct" />
+              <span className="relative inline-flex size-1.5 rounded-full bg-correct" />
             </span>
-            {onlineIds.size} aspirant{onlineIds.size === 1 ? "" : "s"} online now
-          </span>
+            {onlineIds.size} online
+          </>
         )}
-      </div>
+      </p>
 
       {isLoading && (
         <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
@@ -342,37 +345,42 @@ export default function LeaderboardPage() {
           <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
             <div className="hidden lg:block">{standing}</div>
 
-            <div className="grid grid-cols-3 gap-3 lg:grid-cols-1 xl:grid-cols-3">
-              {[
-                { icon: Users, label: "Ranked", value: rows.length >= 50 ? "50+" : String(rows.length), tint: "bg-secondary/10 text-secondary-fg" },
-                { icon: Medal, label: "Top score", value: rows[0].xp.toLocaleString(), tint: "bg-flag/15 text-flag-fg" },
-                { icon: Flame, label: "Online", value: String(onlineIds.size), tint: "bg-correct/10 text-correct-fg" },
-              ].map(({ icon: Icon, label, value, tint }) => (
-                <Card key={label} className="flex flex-col items-center gap-1 p-3 text-center lg:flex-row lg:gap-3 lg:text-left xl:flex-col xl:gap-1 xl:text-center">
-                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", tint)}>
-                    <Icon className="size-4.5 size-[18px]" />
-                  </span>
-                  <div>
-                    <p className="font-stat text-lg font-bold leading-tight">{value}</p>
-                    <p className="text-xs text-muted-foreground">{label}</p>
-                  </div>
-                </Card>
-              ))}
-            </div>
+            {/* Desktop only, below the fold on mobile anyway — a phone
+                screen doesn't have room to spare for "nice to know"
+                stats and tips once the actual rankings are showing. */}
+            <div className="hidden lg:block lg:space-y-4">
+              <div className="grid grid-cols-3 gap-3 lg:grid-cols-1 xl:grid-cols-3">
+                {[
+                  { icon: Users, label: "Ranked", value: rows.length >= 50 ? "50+" : String(rows.length), tint: "bg-secondary/10 text-secondary-fg" },
+                  { icon: Medal, label: "Top score", value: rows[0].xp.toLocaleString(), tint: "bg-flag/15 text-flag-fg" },
+                  { icon: Flame, label: "Online", value: String(onlineIds.size), tint: "bg-correct/10 text-correct-fg" },
+                ].map(({ icon: Icon, label, value, tint }) => (
+                  <Card key={label} className="flex flex-col items-center gap-1 p-3 text-center lg:flex-row lg:gap-3 lg:text-left xl:flex-col xl:gap-1 xl:text-center">
+                    <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", tint)}>
+                      <Icon className="size-4.5 size-[18px]" />
+                    </span>
+                    <div>
+                      <p className="font-stat text-lg font-bold leading-tight">{value}</p>
+                      <p className="text-xs text-muted-foreground">{label}</p>
+                    </div>
+                  </Card>
+                ))}
+              </div>
 
-            <Card className="space-y-2.5 p-5">
-              <p className="font-headline text-base font-semibold">How to climb</p>
-              {[
-                "Finish a set for the first time to earn XP.",
-                "Repeat attempts don't add XP, so try new sets.",
-                "Rushing through won't count. Take your time.",
-              ].map((tip) => (
-                <p key={tip} className="flex gap-2 text-sm text-muted-foreground">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-secondary" />
-                  {tip}
-                </p>
-              ))}
-            </Card>
+              <Card className="space-y-2.5 p-5">
+                <p className="font-headline text-base font-semibold">How to climb</p>
+                {[
+                  "Finish a set for the first time to earn XP.",
+                  "Repeat attempts don't add XP, so try new sets.",
+                  "Rushing through won't count. Take your time.",
+                ].map((tip) => (
+                  <p key={tip} className="flex gap-2 text-sm text-muted-foreground">
+                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-secondary" />
+                    {tip}
+                  </p>
+                ))}
+              </Card>
+            </div>
           </aside>
         </div>
       )}
