@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 
 export const metadata = {
   title: "Terms of Service",
@@ -11,9 +12,7 @@ export default function TermsPage() {
     <div className="min-h-screen bg-paper">
       <header className="border-b border-border px-4 py-4 sm:px-6">
         <Link href="/" className="flex w-fit items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-ink font-headline text-sm font-bold text-paper">
-            L+
-          </span>
+          <BrandMark />
           <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
         </Link>
       </header>

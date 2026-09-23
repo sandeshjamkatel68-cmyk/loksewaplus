@@ -18,6 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Reveal } from "@/components/landing/reveal";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { QuizDemoCard } from "@/components/landing/quiz-demo-card";
+import { BrandMark } from "@/components/brand-mark";
 
 const features = [
   {
@@ -78,9 +79,7 @@ export default async function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-border bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-ink font-headline text-sm font-bold text-paper">
-              L+
-            </span>
+            <BrandMark />
             <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
           </div>
           <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
@@ -269,7 +268,7 @@ export default async function LandingPage() {
           <div className="grid gap-8 sm:grid-cols-3">
             <div>
               <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-ink font-headline text-xs font-bold text-paper">L+</span>
+                <BrandMark size="sm" />
                 <span className="font-headline text-base font-semibold">लोकसेवा Plus</span>
               </div>
               <p className="mt-3 max-w-xs text-sm text-slate">

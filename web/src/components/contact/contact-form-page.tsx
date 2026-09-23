@@ -6,6 +6,7 @@ import { Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { BrandMark } from "@/components/brand-mark";
 
 export function ContactFormPage() {
   const [name, setName] = useState("");
@@ -39,7 +40,7 @@ export function ContactFormPage() {
       <header className="border-b border-border bg-paper/90 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-ink font-headline text-sm font-bold text-paper">L+</span>
+            <BrandMark />
             <span className="font-headline text-lg font-semibold">Loksewa Plus</span>
           </Link>
         </div>

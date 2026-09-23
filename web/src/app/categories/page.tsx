@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/brand-mark";
 
 export const metadata: Metadata = {
   title: "Loksewa Exam Categories - Free Practice Questions",
@@ -98,7 +99,7 @@ export default async function ExamsIndexPage() {
       <header className="border-b border-border bg-paper/90 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-ink font-headline text-sm font-bold text-paper">L+</span>
+            <BrandMark />
             <span className="font-headline text-lg font-semibold">Loksewa Plus</span>
           </Link>
           <Button asChild size="sm">

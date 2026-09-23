@@ -7,6 +7,7 @@ import { primaryNav, secondaryNav } from "./nav-items";
 import { cn } from "@/lib/utils";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BrandMark } from "@/components/brand-mark";
 
 export function DesktopSidebar() {
   const pathname = usePathname();
@@ -21,9 +22,7 @@ export function DesktopSidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-4 py-6 md:flex">
       <Link href="/app/dashboard" className="mb-8 flex items-center gap-2 px-2">
-        <span className="flex size-9 items-center justify-center rounded-lg bg-ink font-headline text-sm font-bold text-paper">
-          L+
-        </span>
+        <BrandMark />
         <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
       </Link>
 

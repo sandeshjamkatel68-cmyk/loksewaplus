@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { GraduationCap, Plus } from "lucide-react";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
 const SESSION_KEY = "loksewaplus:splash-shown";
@@ -31,6 +32,10 @@ const EXIT_DURATION_MS = 450;
  * slower load the real page would flash its still-loading shell
  * through the fade-out and then show its own spinner anyway — reading
  * as two stacked loading screens instead of one clean handoff.
+ *
+ * No app-version text anywhere on this screen, deliberately — it's a
+ * loading state, not a status report, and a version number here is
+ * one more thing to go stale.
  */
 export function AppSplash() {
   // Always starts "hidden" so server and client render identically on
@@ -95,18 +100,41 @@ export function AppSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink transition-opacity duration-[450ms] ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-ink transition-opacity duration-[450ms] ease-out ${
         phase === "exiting" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       aria-hidden="true"
     >
-      <div className="animate-splash-in flex flex-col items-center gap-4">
-        <span className="flex size-16 items-center justify-center rounded-2xl bg-secondary font-headline text-2xl font-bold text-white">
-          L+
-        </span>
-        <div className="flex flex-col items-center gap-0.5">
-          <p className="lang-ne text-xl font-semibold text-paper">लोकसेवा प्लस</p>
-          <p className="text-sm font-medium tracking-[0.2em] text-paper/60">LOKSEWA PLUS</p>
+      {/* Soft single-hue glow behind the icon, not a multicolor
+          gradient — same navy family as the background itself. */}
+      <div
+        className="pointer-events-none absolute size-[32rem] rounded-full bg-secondary/25 blur-[90px]"
+        aria-hidden
+      />
+
+      <div className="animate-splash-in relative flex flex-col items-center gap-6">
+        <div className="relative flex size-24 items-center justify-center rounded-[1.75rem] bg-white/[0.06] ring-1 ring-white/10">
+          <GraduationCap className="size-11 text-paper" strokeWidth={1.6} />
+          <span className="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-flag">
+            <Plus className="size-4 text-ink" strokeWidth={3} />
+          </span>
+        </div>
+
+        <div className="flex flex-col items-center gap-1.5">
+          <p className="text-2xl font-bold tracking-tight text-paper">
+            Loksewa <span className="text-flag">Plus</span>
+          </p>
+          <p className="lang-ne text-sm text-paper/60">लोकसेवा तयारीको डिजिटल साथी</p>
+        </div>
+
+        <div className="mt-2 flex items-center gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <span
+              key={i}
+              className="size-1.5 animate-bounce rounded-full bg-paper/50"
+              style={{ animationDelay: `${i * 150}ms` }}
+            />
+          ))}
         </div>
       </div>
     </div>
