@@ -174,8 +174,8 @@ export default function DashboardPage() {
         {/* Greeting strip */}
         <div className="space-y-3">
           <div>
-            <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-              {formatWeekday(todayBs.weekday, language)}, {formatBs(todayBs.bs, language)}
+            <p className="lang-ne text-sm font-semibold text-muted-foreground">
+              {formatWeekday(todayBs.weekday, "ne")}, {formatBs(todayBs.bs, "ne")}
             </p>
             <p className={`mt-1 font-headline text-3xl font-semibold leading-tight sm:text-4xl ${language === "ne" ? "lang-ne" : "lang-en"}`}>
               {profileLoading ? (

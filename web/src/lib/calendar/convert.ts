@@ -51,9 +51,14 @@ export function formatGregorian(g: { year: number; month: number; day: number })
   return `${g.day} ${GREGORIAN_MONTH_NAMES_EN[g.month - 1]} ${g.year}`;
 }
 
+export function toNepaliDigits(value: string | number): string {
+  return String(value).replace(/\d/g, (d) => "०१२३४५६७८९"[Number(d)]);
+}
+
 export function formatBs(b: BsDate, language: "en" | "ne" = "en"): string {
   const names = language === "ne" ? BS_MONTH_NAMES_NE : BS_MONTH_NAMES_EN;
-  return `${b.day} ${names[b.month - 1]} ${b.year}`;
+  const text = `${b.day} ${names[b.month - 1]} ${b.year}`;
+  return language === "ne" ? toNepaliDigits(text) : text;
 }
 
 export function formatWeekday(weekday: Weekday, language: "en" | "ne" = "en"): string {
