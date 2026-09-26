@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { Loader2, CheckCircle2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -52,7 +52,39 @@ export function ContactFormPage() {
           Found a bug, have a question, or want to suggest an exam category? Send it here. We read every message.
         </p>
 
-        <Card className="mt-8 p-6 sm:p-8">
+        {/* WhatsApp/call numbers, for anyone who'd rather message directly
+            about the site or a specific question than fill out the form. */}
+        <Card className="mt-6 flex flex-col gap-3 border-correct/30 bg-correct/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-correct/15 text-correct-fg">
+              <MessageCircle className="size-5" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold">Prefer WhatsApp?</p>
+              <p className="text-sm text-slate">For any question about the site or a specific exam question.</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="https://wa.me/9779814509194"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-correct/40 bg-surface px-3.5 py-2 text-sm font-medium text-correct-fg hover:bg-correct/10"
+            >
+              <MessageCircle className="size-4" /> 981-4509194
+            </a>
+            <a
+              href="https://wa.me/9779865502859"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-correct/40 bg-surface px-3.5 py-2 text-sm font-medium text-correct-fg hover:bg-correct/10"
+            >
+              <MessageCircle className="size-4" /> 986-5502859
+            </a>
+          </div>
+        </Card>
+
+        <Card className="mt-6 p-6 sm:p-8">
           {status === "sent" ? (
             <div className="flex flex-col items-center py-8 text-center">
               <CheckCircle2 className="size-10 text-correct-fg" />
