@@ -1,6 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
+// set_number is a text column, so Postgres orders it as text: "1", "10",
+// "11", "2", "3"... Once a topic has more than 9 sets that scrambles the
+// list ("Set 10" right after "Set 1"). Order it numerically instead.
+function bySetNumber(
+  a: { set_number: string | null; title_en: string },
+  b: { set_number: string | null; title_en: string },
+) {
+  const na = parseInt(a.set_number ?? "", 10);
+  const nb = parseInt(b.set_number ?? "", 10);
+  if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+  if (isNaN(na) !== isNaN(nb)) return isNaN(na) ? 1 : -1;
+  return a.title_en.localeCompare(b.title_en, undefined, { numeric: true });
+}
+
 export function useCategories() {
   return useQuery({
     queryKey: ["categories"],
@@ -354,7 +368,7 @@ export function useSetsForTopic(topicId: string | undefined) {
         .eq("status", "published")
         .order("set_number");
       if (error) throw error;
-      return data as unknown as Array<{
+      const sets = data as unknown as Array<{
         id: string;
         title_en: string;
         title_ne: string;
@@ -367,6 +381,7 @@ export function useSetsForTopic(topicId: string | undefined) {
         status: string;
         set_questions: { count: number }[];
       }>;
+      return sets.sort(bySetNumber);
     },
   });
 }
@@ -387,7 +402,7 @@ export function useSetsForSubject(subjectId: string | undefined) {
         .eq("status", "published")
         .order("set_number");
       if (error) throw error;
-      return data as unknown as Array<{
+      const sets = data as unknown as Array<{
         id: string;
         title_en: string;
         title_ne: string;
@@ -402,6 +417,7 @@ export function useSetsForSubject(subjectId: string | undefined) {
         topics: { name_en: string; name_ne: string; sort_order: number } | null;
         set_questions: { count: number }[];
       }>;
+      return sets.sort(bySetNumber);
     },
   });
 }
