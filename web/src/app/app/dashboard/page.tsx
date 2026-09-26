@@ -169,10 +169,10 @@ export default function DashboardPage() {
       {user && profile && profile.onboarding_complete && (!profile.first_name?.trim() || profile.first_name.trim().toLowerCase() === "aspirant") && nameAsked && (
         <NamePromptDialog userId={user.id} onClose={() => setNameAsked(false)} />
       )}
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-10 lg:grid-cols-3 lg:gap-8 lg:pb-16">
-      <div className="min-w-0 space-y-6 lg:col-span-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-10 lg:grid-cols-3 lg:gap-6 lg:pb-16">
+      <div className="min-w-0 space-y-6 lg:col-span-2 lg:space-y-4">
         {/* Greeting strip */}
-        <div className="space-y-3">
+        <div className="space-y-3 lg:space-y-2">
           <div>
             <p className="lang-ne text-sm font-semibold text-muted-foreground">
               {formatWeekday(todayBs.weekday, "ne")}, {formatBs(todayBs.bs, "ne")}
@@ -256,7 +256,7 @@ export default function DashboardPage() {
 
         {/* Syllabus: one box, opens the full official scheme */}
         <Link href="/app/syllabus" className="block">
-          <Card className="flex items-center gap-4 border-secondary/25 bg-secondary/5 p-4 transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-sm sm:p-5">
+          <Card className="flex items-center gap-4 border-secondary/25 bg-secondary/5 p-4 transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-sm sm:p-5 lg:p-3.5">
             <ScrollText className="size-8 shrink-0 text-secondary-fg" strokeWidth={1.5} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">Loksewa syllabus</p>
@@ -268,7 +268,7 @@ export default function DashboardPage() {
 
         {/* Typing test: Computer Skill Test practice */}
         <Link href="/app/typing" className="block">
-          <Card className="flex items-center gap-4 border-secondary/25 bg-secondary/5 p-4 transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-sm sm:p-5">
+          <Card className="flex items-center gap-4 border-secondary/25 bg-secondary/5 p-4 transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-sm sm:p-5 lg:p-3.5">
             <Keyboard className="size-8 shrink-0 text-secondary-fg" strokeWidth={1.5} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">Typing test</p>
