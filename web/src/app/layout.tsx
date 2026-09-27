@@ -55,8 +55,9 @@ const poppins = Poppins({
 const mukta = Mukta({
   variable: "--font-mukta",
   subsets: ["devanagari", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
   display: "swap",
+  preload: false,
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -68,7 +69,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 const SITE_URL = "https://www.loksewaplus.com";
 const SITE_DESCRIPTION =
-  "Prepare for Nepal's Loksewa exams in Nepali and English with a reviewed question bank, adaptive mistake-based practice, live quiz rooms, and study groups.";
+  "Prepare for Nepal's Loksewa exams in Nepali and English with a reviewed question bank, an official syllabus library, a typing test with Kharidar marks, and a community to ask and answer.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -162,8 +163,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  maximumScale: 5,
   viewportFit: "cover",
   themeColor: "#101b2d",
 };
@@ -177,11 +177,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8665269312728517"
-          crossOrigin="anonymous"
-        />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-V76HVJN7YV" strategy="afterInteractive" />

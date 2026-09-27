@@ -6,19 +6,20 @@ import {
   FileLock2,
   GraduationCap,
   Landmark,
-  Radio,
+  Keyboard,
   Shield,
   Sparkles,
   Trophy,
-  Users2,
+  MessageCircleQuestion,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { Reveal } from "@/components/landing/reveal";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { QuizDemoCard } from "@/components/landing/quiz-demo-card";
 import { BrandMark } from "@/components/brand-mark";
+import { AdSenseTag } from "@/components/public/adsense-tag";
 
 const features = [
   {
@@ -32,14 +33,14 @@ const features = [
     desc: "Your mistake bank turns every wrong answer into a targeted practice set.",
   },
   {
-    icon: Radio,
-    title: "Live quiz rooms",
-    desc: "Admin-hosted live rooms with real-time leaderboards, so you study with pressure, not alone.",
+    icon: Keyboard,
+    title: "Typing test with marks",
+    desc: "Nepali and English typing practice scored with the Kharidar marks slab.",
   },
   {
-    icon: Users2,
-    title: "Study groups",
-    desc: "Share notes, discuss questions, and keep each other accountable.",
+    icon: MessageCircleQuestion,
+    title: "Ask & Answer",
+    desc: "Ask anything about exams or the syllabus. Aspirants and our team answer, inside the app.",
   },
 ];
 
@@ -56,14 +57,14 @@ const structuredData = {
   name: "Loksewa Plus",
   url: "https://www.loksewaplus.com",
   description:
-    "Bilingual Loksewa exam preparation platform with a reviewed question bank, adaptive mistake-based practice, live quiz rooms, and study groups.",
+    "Bilingual Loksewa exam preparation platform with a reviewed question bank, an official syllabus library, a typing test with Kharidar marks, and a community to ask and answer.",
   sameAs: [],
 };
 
 export const revalidate = 3600;
 
 export default async function LandingPage() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const [{ data: stats }, { data: categories }] = await Promise.all([
     supabase.rpc("get_public_stats").maybeSingle(),
     supabase
@@ -76,6 +77,7 @@ export default async function LandingPage() {
   return (
     <div className="min-h-screen overflow-x-clip bg-paper text-ink" data-theme="light">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <AdSenseTag />
       <header className="sticky top-0 z-30 border-b border-border bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2">
@@ -85,6 +87,7 @@ export default async function LandingPage() {
           <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
             <Link href="#features" className="text-slate hover:text-ink">Features</Link>
             <Link href="#categories" className="text-slate hover:text-ink">Exams</Link>
+            <Link href="/syllabus" className="text-slate hover:text-ink">Syllabus</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
@@ -96,6 +99,7 @@ export default async function LandingPage() {
           </div>
         </div>
       </header>
+      <main>
 
       {/* Hero — background glow/wave are pure CSS+SVG (no image), h1
           text/markup unchanged from before so the LCP fix
@@ -127,16 +131,16 @@ export default async function LandingPage() {
                 <span className="text-flag-fg">English</span>.
               </h1>
               <p className="mt-3 text-sm text-slate sm:mt-4 sm:text-lg">
-                A trustworthy, reviewed question bank, practice that adapts to your mistakes, and live
-                quiz rooms: everything the guide books and Facebook groups never gave you.
+                A trustworthy, reviewed question bank, the official syllabus, a typing test and practice that
+                adapts to your mistakes: everything the guide books and Facebook groups never gave you.
               </p>
               <div className="mt-5 flex flex-wrap gap-3 sm:mt-7">
-                <Button asChild size="lg">
+                <Button asChild size="lg" className="w-full sm:w-auto">
                   <Link href="/signup">
                     Start preparing free <ArrowRight className="size-4" />
                   </Link>
                 </Button>
-                <Button asChild variant="outlined" size="lg">
+                <Button asChild variant="outlined" size="lg" className="w-full sm:w-auto">
                   <Link href="/categories">Browse exam categories</Link>
                 </Button>
               </div>
@@ -262,7 +266,7 @@ export default async function LandingPage() {
           </Button>
         </Reveal>
       </section>
-
+      </main>
       <footer className="border-t border-border py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-8 sm:grid-cols-3">
@@ -279,6 +283,7 @@ export default async function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Explore</p>
               <ul className="mt-3 space-y-2 text-sm">
                 <li><Link href="/categories" className="text-slate hover:text-ink">Exam categories</Link></li>
+                <li><Link href="/syllabus" className="text-slate hover:text-ink">Loksewa syllabus</Link></li>
                 <li><Link href="/signup" className="text-slate hover:text-ink">Create account</Link></li>
                 <li><Link href="/signin" className="text-slate hover:text-ink">Sign in</Link></li>
               </ul>
@@ -288,6 +293,7 @@ export default async function LandingPage() {
               <ul className="mt-3 space-y-2 text-sm">
                 <li><Link href="/terms" className="text-slate hover:text-ink">Terms of Service</Link></li>
                 <li><Link href="/privacy" className="text-slate hover:text-ink">Privacy Policy</Link></li>
+                <li><Link href="/about" className="text-slate hover:text-ink">About us</Link></li>
                 <li><Link href="/contact" className="text-slate hover:text-ink">Contact</Link></li>
               </ul>
             </div>

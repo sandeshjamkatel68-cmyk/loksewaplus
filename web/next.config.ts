@@ -17,15 +17,15 @@ const supabaseHost = supabaseUrl.replace(/^https?:\/\//, "");
 // loads (see layout.tsx) — needs its own script-src/connect-src entries.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://partner.googleadservices.com https://www.googletagservices.com https://adservice.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google",
   "style-src 'self' 'unsafe-inline'",
   // gorkhapatraonline.com serves the thumbnail images on the daily
   // Gorkhapatra news pull (web/src/lib/gorkhapatra-pull.ts) — without
   // this the browser silently drops those <img> requests.
-  `img-src 'self' data: https://${supabaseHost} https://gorkhapatraonline.com`,
+  `img-src 'self' data: https://${supabaseHost} https://gorkhapatraonline.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.google.com.np https://*.adtrafficquality.google`,
   "font-src 'self'",
-  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://www.googletagmanager.com https://*.google-analytics.com https://*.sentry.io`,
-  "frame-src 'none'",
+  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://www.googletagmanager.com https://*.google-analytics.com https://*.sentry.io https://pagead2.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com`,
+  "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

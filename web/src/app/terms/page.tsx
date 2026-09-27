@@ -33,8 +33,8 @@ export default function TermsPage() {
           <h2 className="font-headline text-lg font-semibold text-ink">1. What Loksewa Plus is</h2>
           <p className="mt-1.5">
             A bilingual (Nepali/English) practice platform for Loksewa and related civil-service exams:
-            a reviewed question bank, timed practice sets, a mistake-tracking system, live quiz rooms,
-            study groups, and leaderboards. Content is prepared and reviewed by our staff/reviewer team,
+            a reviewed question bank, timed practice sets, a mistake-tracking system, a typing test,
+            a community Q&A, and leaderboards. Content is prepared and reviewed by our staff/reviewer team,
             but we don&apos;t guarantee it matches any specific real exam paper, and it should not be treated
             as official guidance from any government body.
           </p>
@@ -72,9 +72,9 @@ export default function TermsPage() {
           <h2 className="font-headline text-lg font-semibold text-ink">4. Content</h2>
           <p className="mt-1.5">
             Questions, explanations, and other material we publish belong to Loksewa Plus or our licensed
-            sources. Anything you post yourself (group messages, notes, bookmarked notes) remains yours,
-            but you grant us the right to store and display it back to you and other members of a group
-            you&apos;ve joined, for as long as your account and that content exist.
+            sources. Anything you post yourself (questions and answers in Ask &amp; Answer, notes, bookmarks) remains yours,
+            but you grant us the right to store and display it to you and other signed-in users for as long as
+            your account and that content exist. We may hide or remove content that is abusive, misleading or off-topic.
           </p>
         </section>
 

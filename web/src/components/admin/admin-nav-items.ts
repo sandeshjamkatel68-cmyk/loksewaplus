@@ -15,6 +15,7 @@ import {
   Library,
   Map,
   Stethoscope,
+  MessageCircleQuestion,
 } from "lucide-react";
 
 export type AdminNavItem = { href: string; label: string; icon: LucideIcon };
@@ -32,6 +33,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/rooms", label: "Live", icon: Radio },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/question-reports", label: "Question Reports", icon: Flag },
+  { href: "/admin/community", label: "Ask & Answer", icon: MessageCircleQuestion },
   { href: "/admin/contact", label: "Contact Messages", icon: Mail },
   { href: "/admin/audit", label: "Audit Logs", icon: ScrollText },
   { href: "/admin/settings", label: "Settings", icon: Settings },

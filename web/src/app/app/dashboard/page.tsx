@@ -8,6 +8,7 @@ import {
   Award,
   ScrollText,
   Keyboard,
+  MessageCircleQuestion,
   Building2,
   ClipboardCheck,
   Globe,
@@ -278,6 +279,18 @@ export default function DashboardPage() {
           </Card>
         </Link>
 
+        {/* Ask & Answer: community questions, answered by peers and the team */}
+        <Link href="/app/community" className="block lg:hidden">
+          <Card className="flex items-center gap-4 border-secondary/25 bg-secondary/5 p-4 transition-all hover:-translate-y-0.5 hover:border-secondary/50 hover:shadow-sm sm:p-5 lg:p-3.5">
+            <MessageCircleQuestion className="size-8 shrink-0 text-secondary-fg" strokeWidth={1.5} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">Ask &amp; Answer</p>
+              <p className="truncate text-xs text-muted-foreground">Ask questions, get answers from peers and our team</p>
+            </div>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+          </Card>
+        </Link>
+
         {/* Practice: exam categories */}
         <section className="space-y-3">
           <SectionLabel>Practice</SectionLabel>
@@ -348,6 +361,7 @@ export default function DashboardPage() {
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map },
             { href: "/app/study-materials/61eaa61b-c158-4c85-9e18-6c6934017cbd", label: "Gorkhapatra Notes", icon: Newspaper },
+            { href: "/app/community", label: "Ask & Answer", icon: MessageCircleQuestion },
             ...(dailyQuiz ? [{ href: `/app/play/${dailyQuiz.id}`, label: "Daily quiz", icon: HelpCircle }] : []),
           ].map(({ href, label, icon: Icon }) => (
             <Link

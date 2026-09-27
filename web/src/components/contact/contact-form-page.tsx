@@ -89,7 +89,7 @@ export function ContactFormPage() {
             <div className="flex flex-col items-center py-8 text-center">
               <CheckCircle2 className="size-10 text-correct-fg" />
               <p className="mt-3 font-headline text-lg font-semibold">Message sent</p>
-              <p className="mt-1 text-sm text-slate">Thanks, we'll get back to you at {email}.</p>
+              <p className="mt-1 text-sm text-slate">Thanks, we&apos;ll get back to you at {email}.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -135,6 +135,13 @@ export function ContactFormPage() {
         </Card>
 
         <p className="mt-6 text-center text-sm text-slate">
+          Want a public answer other students can learn from?{" "}
+          <Link href="/app/community" className="text-secondary-fg underline">
+            Ask in Ask &amp; Answer
+          </Link>
+        </p>
+
+        <p className="mt-2 text-center text-sm text-slate">
           Prefer email? Write to{" "}
           <a href="mailto:sandeshjamkatel68@gmail.com" className="text-secondary-fg underline">
             sandeshjamkatel68@gmail.com

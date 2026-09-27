@@ -33,7 +33,7 @@ export default function PrivacyPage() {
           <ul className="mt-1.5 list-disc space-y-1 pl-5">
             <li><strong>Account info:</strong> name, email address, date of birth, and password (or, if you sign in with Google, the profile info Google shares with us, name, email, avatar).</li>
             <li><strong>Study activity:</strong> exam attempts, answers, scores, XP, streaks, bookmarks, and mistake history, this is the core of how the app tracks your progress.</li>
-            <li><strong>Content you create:</strong> study group messages, shared notes, and questions you flag or report.</li>
+            <li><strong>Content you create:</strong> questions and answers you post in Ask &amp; Answer, and questions you flag or report.</li>
             <li><strong>Profile photo</strong>, if you choose to upload one.</li>
             <li><strong>Basic technical data:</strong> device/browser type and IP address, collected automatically for security and to keep the service running (e.g. rate-limiting abuse).</li>
           </ul>
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           <ul className="mt-1.5 list-disc space-y-1 pl-5">
             <li>To run your account, save your progress, and show you your own history and rank.</li>
             <li>To send account-related email (password resets, verification), we don&apos;t send marketing email.</li>
-            <li>To keep the leaderboard, study groups, and live rooms working as shared, real-time features.</li>
+            <li>To keep the leaderboard and Ask &amp; Answer working as shared features.</li>
             <li>To detect abuse (e.g. cheating patterns, spam, unusual import activity) and keep the question bank reliable.</li>
           </ul>
           <p className="mt-1.5">We do not sell your data.</p>
@@ -92,11 +92,23 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-headline text-lg font-semibold text-ink">4. Study groups &amp; live rooms</h2>
+          <h2 className="font-headline text-lg font-semibold text-ink">4. Ask &amp; Answer and the leaderboard</h2>
           <p className="mt-1.5">
-            Messages you send in a study group are visible to other members of that group. Your name and
-            avatar are visible to anyone in a live quiz room or on the public leaderboard. Don&apos;t share
-            anything in these spaces you wouldn&apos;t want other users to see.
+            Questions and answers you post in Ask &amp; Answer are visible to other signed-in users, together
+            with your display name and avatar. Your display name and XP are also visible on the leaderboard.
+            Don&apos;t share anything in these spaces you wouldn&apos;t want other users to see.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-headline text-lg font-semibold text-ink">Cookies, analytics &amp; advertising</h2>
+          <p className="mt-1.5">
+            We use Google Analytics to understand how the site is used. We may also show ads served by Google
+            AdSense. Third-party vendors, including Google, use cookies to serve ads based on a user&apos;s prior
+            visits to this and other websites. Google&apos;s use of advertising cookies enables it and its partners
+            to serve ads based on your visit to this site and/or other sites on the Internet. You can opt out of
+            personalised advertising at{" "}
+            <a href="https://www.google.com/settings/ads" className="underline" rel="noreferrer">Google Ads Settings</a>.
           </p>
         </section>
 

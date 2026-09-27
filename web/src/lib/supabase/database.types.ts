@@ -623,6 +623,60 @@ export type Database = {
         },
         "kind" | "slug" | "name_en" | "name_ne"
       >;
+      community_questions: Table<
+        {
+          id: string;
+          author_id: string;
+          title: string;
+          body: string | null;
+          topic: "exam" | "question" | "syllabus" | "app" | "other";
+          status: "published" | "hidden";
+          author_is_staff: boolean;
+          answer_count: number;
+          official_answered: boolean;
+          accepted_answer_id: string | null;
+          created_at: string;
+          last_activity_at: string;
+        },
+        "title",
+        [
+          {
+            foreignKeyName: "community_questions_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
+      community_answers: Table<
+        {
+          id: string;
+          question_id: string;
+          author_id: string;
+          body: string;
+          is_official: boolean;
+          status: "published" | "hidden";
+          created_at: string;
+        },
+        "question_id" | "body",
+        [
+          {
+            foreignKeyName: "community_answers_question_id_fkey";
+            columns: ["question_id"];
+            isOneToOne: false;
+            referencedRelation: "community_questions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "community_answers_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ]
+      >;
       question_reports: Table<
         {
           id: string;
@@ -879,6 +933,10 @@ export type Database = {
       };
       revoke_my_session: {
         Args: { target_session_id: string };
+        Returns: void;
+      };
+      accept_community_answer: {
+        Args: { p_question_id: string; p_answer_id: string | null };
         Returns: void;
       };
       submit_typing_result: {

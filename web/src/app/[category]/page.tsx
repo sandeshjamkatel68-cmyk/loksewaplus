@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
+import { AdSenseTag } from "@/components/public/adsense-tag";
 
 type Params = { category: string };
 
 async function getCategory(slug: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data: category } = await supabase
     .from("categories")
     .select("id, name_en, name_ne, slug, description_en")
@@ -66,6 +67,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export const revalidate = 3600;
 
+// Pages are built on first visit, then served from cache and refreshed hourly.
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function CategoryPage({ params }: { params: Promise<Params> }) {
   const { category: slug } = await params;
   const data = await getCategory(slug);
@@ -84,6 +90,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <AdSenseTag />
       <header className="border-b border-border bg-paper/90 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2">

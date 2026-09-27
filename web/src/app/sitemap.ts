@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 
 const BASE_URL = "https://www.loksewaplus.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Only the truly public, unauthenticated pages — everything under
   // /app and /admin requires a session and isn't meant to be indexed.
-  const staticRoutes = ["", "/categories", "/signin", "/signup", "/forgot", "/terms", "/privacy", "/contact"];
+  const staticRoutes = ["", "/categories", "/syllabus", "/syllabus/kharidar", "/syllabus/nayab-subba", "/syllabus/section-officer", "/about", "/signup", "/terms", "/privacy", "/contact"];
 
   // Only categories/levels/subjects with at least one published,
   // non-empty set — the same categories_with_content/levels_with_content/
@@ -20,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Views aren't embeddable via PostgREST nested select the way real
   // FK-linked tables are, so the category/level/subject chain is
   // assembled from three flat queries instead of one nested one.
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const [{ data: categories }, { data: levels }, { data: subjects }] = await Promise.all([
     supabase.from("categories_with_content").select("id, slug, updated_at"),
     supabase.from("levels_with_content").select("id, slug, category_id"),

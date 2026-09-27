@@ -12,6 +12,7 @@ import {
   Newspaper,
   ScrollText,
   Keyboard,
+  MessageCircleQuestion,
 } from "lucide-react";
 
 export type NavItem = {
@@ -31,6 +32,7 @@ export const primaryNav: NavItem[] = [
 export const secondaryNav: NavItem[] = [
   { href: "/app/syllabus", labelKey: "nav.syllabus", labelEn: "Syllabus", icon: ScrollText },
   { href: "/app/typing", labelKey: "nav.typing", labelEn: "Typing test", icon: Keyboard },
+  { href: "/app/community", labelKey: "nav.community", labelEn: "Ask & Answer", icon: MessageCircleQuestion },
   { href: "/app/gorkhapatra-mcq-2083", labelKey: "nav.gorkhapatraMcq", labelEn: "Gorkhapatra MCQ", icon: Newspaper },
   { href: "/app/nepal-map", labelKey: "nav.nepalMap", labelEn: "Nepal Map", icon: Map },
   { href: "/app/mistakes", labelKey: "nav.mistakes", labelEn: "Mistakes", icon: AlertTriangle },

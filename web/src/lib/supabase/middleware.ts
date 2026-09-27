@@ -45,9 +45,13 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
+  // Anonymous visitors (every search-engine hit) carry no session cookie,
+  // so there is nothing to refresh or verify. Skipping the Supabase round
+  // trip for them keeps public pages fast and cacheable.
+  const hasSessionCookie = request.cookies.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = hasSessionCookie ? await supabase.auth.getUser() : { data: { user: null } };
 
   const { pathname } = request.nextUrl;
   const isAppRoute = pathname.startsWith("/app");

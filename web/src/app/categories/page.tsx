@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/brand-mark";
+import { AdSenseTag } from "@/components/public/adsense-tag";
 
 export const metadata: Metadata = {
   title: "Loksewa Exam Categories - Free Practice Questions",
@@ -49,7 +50,7 @@ const faqSchema = {
 };
 
 export default async function ExamsIndexPage() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   // categories_with_content/levels_with_content/subjects_with_content,
   // not the raw tables — a branch with no published questions
@@ -96,6 +97,7 @@ export default async function ExamsIndexPage() {
   return (
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <AdSenseTag />
       <header className="border-b border-border bg-paper/90 px-4 py-4 sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
@@ -159,7 +161,7 @@ export default async function ExamsIndexPage() {
         <Card className="mt-12 bg-ink p-8 text-center text-paper">
           <h2 className="font-headline text-2xl font-semibold">Want the full mock test experience?</h2>
           <p className="mt-2 text-paper/70">
-            Create a free account for timed sets, a personal mistake bank, live quiz rooms, and leaderboards.
+            Create a free account for timed sets, a personal mistake bank, a typing test, Ask &amp; Answer and leaderboards.
           </p>
           <Button asChild variant="inverted" size="lg" className="mt-5">
             <Link href="/signup">Create your free account</Link>
