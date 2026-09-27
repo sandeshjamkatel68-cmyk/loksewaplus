@@ -202,7 +202,13 @@ export function useSetCountsBySubjectForLevel(levelId: string | undefined) {
   });
 }
 
-/** Every topic under a subject, with how many published sets it has — including topics with 0 sets, so the full syllabus structure is browsable even before content exists. */
+/** Top-level topics under a subject, with how many published sets exist
+ *  under each — including topics with 0 sets, so the full syllabus
+ *  structure is browsable even before content exists. A topic that has
+ *  been split into syllabus sub-units (e.g. Kharidar's "1. Solar System
+ *  and Geography" -> "1.1/1.2/1.3") carries no sets of its own; its
+ *  count here is the sum of its children's, so the parent card still
+ *  shows a real total. */
 export function useTopicsForSubject(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["topics-for-subject", subjectId],
@@ -214,9 +220,9 @@ export function useTopicsForSubject(subjectId: string | undefined) {
       // whatever order Postgres happens to return them, which reshuffles
       // topics like a stray "General" between exam-year topics on every
       // load — name_en as a tiebreaker keeps that stable and sensible.
-      const { data: topics, error } = await supabase
+      const { data: allTopics, error } = await supabase
         .from("topics")
-        .select("id, name_en, name_ne, slug, sort_order")
+        .select("id, name_en, name_ne, slug, sort_order, parent_topic_id")
         .eq("subject_id", subjectId!)
         .order("sort_order")
         .order("name_en");
@@ -234,7 +240,49 @@ export function useTopicsForSubject(subjectId: string | undefined) {
         setCountByTopic.set(s.topic_id, (setCountByTopic.get(s.topic_id) ?? 0) + 1);
       }
 
-      return topics.map((t) => ({ ...t, setCount: setCountByTopic.get(t.id) ?? 0 }));
+      const topics = allTopics.filter((t) => !t.parent_topic_id);
+      return topics.map((t) => {
+        const children = allTopics.filter((c) => c.parent_topic_id === t.id);
+        const own = setCountByTopic.get(t.id) ?? 0;
+        const fromChildren = children.reduce((sum, c) => sum + (setCountByTopic.get(c.id) ?? 0), 0);
+        return { ...t, setCount: own + fromChildren, hasChildren: children.length > 0 };
+      });
+    },
+  });
+}
+
+/** Sub-units of a single topic (e.g. Kharidar's "1. Solar System and
+ *  Geography" -> its 1.1/1.2/1.3 children), each with its own set count.
+ *  Empty when the topic has no sub-units, which the topic page uses to
+ *  fall back to listing sets directly. */
+export function useChildTopics(topicId: string | undefined) {
+  return useQuery({
+    queryKey: ["child-topics", topicId],
+    enabled: !!topicId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data: children, error } = await supabase
+        .from("topics")
+        .select("id, name_en, name_ne, slug, sort_order")
+        .eq("parent_topic_id", topicId!)
+        .order("sort_order")
+        .order("name_en");
+      if (error) throw error;
+      if (children.length === 0) return children.map((c) => ({ ...c, setCount: 0 }));
+
+      const { data: sets } = await supabase
+        .from("question_sets")
+        .select("topic_id, set_questions(count)")
+        .in("topic_id", children.map((c) => c.id))
+        .eq("status", "published");
+
+      const setCountByTopic = new Map<string, number>();
+      for (const s of sets ?? []) {
+        if (!s.topic_id) continue;
+        setCountByTopic.set(s.topic_id, (setCountByTopic.get(s.topic_id) ?? 0) + 1);
+      }
+      return children.map((c) => ({ ...c, setCount: setCountByTopic.get(c.id) ?? 0 }));
     },
   });
 }
@@ -311,9 +359,15 @@ export function useTopicImagesForSubject(subjectId: string | undefined) {
   });
 }
 
-export function useTopicBySlugs(categorySlug: string, levelSlug: string, subjectSlug: string, topicSlug: string) {
+export function useTopicBySlugs(
+  categorySlug: string,
+  levelSlug: string,
+  subjectSlug: string,
+  topicSlug: string,
+  subtopicSlug?: string,
+) {
   return useQuery({
-    queryKey: ["topic-by-slugs", categorySlug, levelSlug, subjectSlug, topicSlug],
+    queryKey: ["topic-by-slugs", categorySlug, levelSlug, subjectSlug, topicSlug, subtopicSlug],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
@@ -349,7 +403,17 @@ export function useTopicBySlugs(categorySlug: string, levelSlug: string, subject
         .single();
       if (topicErr) throw topicErr;
 
-      return { category, level, subject, topic };
+      if (!subtopicSlug) return { category, level, subject, topic, subtopic: null };
+
+      const { data: subtopic, error: subtopicErr } = await supabase
+        .from("topics")
+        .select("id, name_en, name_ne")
+        .eq("parent_topic_id", topic.id)
+        .eq("slug", subtopicSlug)
+        .single();
+      if (subtopicErr) throw subtopicErr;
+
+      return { category, level, subject, topic, subtopic };
     },
   });
 }

@@ -135,6 +135,7 @@ export type Database = {
           slug: string;
           sort_order: number;
           image_url: string | null;
+          parent_topic_id: string | null;
           created_at: string;
           updated_at: string;
         },
