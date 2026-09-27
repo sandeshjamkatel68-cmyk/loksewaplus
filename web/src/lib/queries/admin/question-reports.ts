@@ -77,3 +77,15 @@ export function useUpdateQuestionReportStatus() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-question-reports"] }),
   });
 }
+
+export function useDeleteQuestionReport() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const supabase = createClient();
+      const { error } = await supabase.from("question_reports").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-question-reports"] }),
+  });
+}

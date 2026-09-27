@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Flag, Loader2 } from "lucide-react";
+import { Flag, Loader2, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useAdminQuestionReports, useUpdateQuestionReportStatus } from "@/lib/queries/admin/question-reports";
+import { useAdminQuestionReports, useDeleteQuestionReport, useUpdateQuestionReportStatus } from "@/lib/queries/admin/question-reports";
 
 const statusVariant: Record<string, "default" | "success" | "outline" | "danger"> = {
   open: "default",
@@ -28,6 +28,7 @@ const reasonLabel: Record<string, string> = {
 export default function AdminQuestionReportsPage() {
   const { data: reports, isLoading } = useAdminQuestionReports();
   const updateStatus = useUpdateQuestionReportStatus();
+  const deleteReport = useDeleteQuestionReport();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const openCount = reports?.filter((r) => r.status === "open").length ?? 0;
@@ -124,6 +125,16 @@ export default function AdminQuestionReportsPage() {
                       Dismiss & notify
                     </Button>
                   </>
+                )}
+                {isFinal && (
+                  <Button
+                    size="sm"
+                    variant="outlined"
+                    onClick={() => confirm("Remove this report from the queue?") && deleteReport.mutate(r.id)}
+                    disabled={deleteReport.isPending}
+                  >
+                    <Trash2 className="size-3.5" /> Delete
+                  </Button>
                 )}
               </div>
             </Card>
