@@ -1,41 +1,63 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
-export type AnalyticsData = {
+export type Insights = {
+  range: { from: string; to: string; days: number };
   totals: {
     users: number;
-    new_users: number;
-    logins: number;
-    active_users: number;
-    quizzes: number;
-    quizzes_completed: number;
-    avg_score: number | null;
-    active_now: number;
+    new_users: number; new_users_prev: number;
+    active_users: number; active_users_prev: number;
+    logins: number; logins_prev: number;
+    quizzes: number; quizzes_prev: number;
+    completed: number; completed_prev: number;
+    avg_score: number | null; avg_score_prev: number | null;
+    online_now: number;
+    dau_30: number;
+    mau_30: number;
   };
-  daily: { day: string; signups: number; active_users: number; quizzes: number }[];
+  daily: { day: string; signups: number; active_users: number; returning_users: number; quizzes: number; completed: number }[];
   hourly: { hour: number; logins: number }[];
-  top_sets: { title: string; plays: number; avg_score: number | null }[];
-  top_users: { name: string; email: string | null; quizzes: number }[];
+  cohorts: { week: string; size: number; d1_n: number; d1_r: number; d7_n: number; d7_r: number; d30_n: number; d30_r: number }[];
+  funnel: { signed_up: number; started_quiz: number; completed_quiz: number; came_back: number };
+  hard_questions: QuestionStat[];
+  skipped_questions: QuestionStat[];
+  set_health: {
+    id: string; title: string; plays: number; completion_pct: number;
+    avg_score: number | null; avg_minutes: number | null; avg_answered_before_quit: number | null;
+  }[];
+  platforms: { platform: string; logins: number; users: number }[];
+  browsers: { browser: string; users: number }[];
+  at_risk: { count: number; users: { id: string; email: string | null; name: string; last_active: string; quizzes: number }[] };
+  playing_now: { name: string; email: string | null; set_title: string | null; updated_at: string }[];
+  by_category: { name: string; plays: number; users: number }[];
+  by_subject: { name: string; plays: number }[];
+  never_played: { count: number; sets: { title: string; subject: string }[] };
+  features: {
+    typing_tests: number; typing_users: number;
+    community_questions: number; community_answers: number;
+    bookmarks: number; bookmark_users: number;
+  };
   recent_logins: { created_at: string; email: string | null; name: string }[];
   recent_quizzes: {
-    started_at: string;
-    status: string;
-    percentage: number | null;
-    email: string | null;
-    name: string;
-    set_title: string | null;
+    started_at: string; status: string; percentage: number | null;
+    email: string | null; name: string; set_title: string | null;
   }[];
+  top_users: { name: string; email: string | null; quizzes: number }[];
 };
 
-export function useAdminAnalytics(days: number) {
+export type QuestionStat = {
+  id: string; text: string; n: number; correct_pct: number; skip_pct: number; avg_secs: number | null;
+};
+
+export function useAdminInsights(from: string, to: string) {
   return useQuery({
-    queryKey: ["admin-analytics", days],
+    queryKey: ["admin-insights", from, to],
     staleTime: 60 * 1000,
     placeholderData: keepPreviousData,
     queryFn: async () => {
-      const { data, error } = await createClient().rpc("admin_analytics", { p_days: days });
+      const { data, error } = await createClient().rpc("admin_insights", { p_from: from, p_to: to });
       if (error) throw error;
-      return data as unknown as AnalyticsData;
+      return data as unknown as Insights;
     },
   });
 }

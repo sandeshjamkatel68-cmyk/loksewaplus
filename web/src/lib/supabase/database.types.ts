@@ -948,6 +948,10 @@ export type Database = {
         Args: { p_user_id: string };
         Returns: Json;
       };
+      admin_insights: {
+        Args: { p_from: string; p_to: string };
+        Returns: Json;
+      };
       admin_analytics: {
         Args: { p_days?: number };
         Returns: Json;
