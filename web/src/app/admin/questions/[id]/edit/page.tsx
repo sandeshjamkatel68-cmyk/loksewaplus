@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, ChevronLeft, Loader2, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -243,12 +243,23 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
 
   return (
     <AdminShell title="Edit question">
+      <button
+        type="button"
+        onClick={() => {
+          // Return to wherever the editor was opened from (filtered list,
+          // analytics, a set...) rather than always the questions root.
+          if (window.history.length > 1) router.back();
+          else router.push("/admin/questions");
+        }}
+        className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+      >
+        <ChevronLeft className="size-4" /> Back
+      </button>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Badge variant={status === "published" ? "success" : status === "retired" ? "danger" : "default"} className="capitalize">
           {status}
         </Badge>
         <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" onClick={() => router.push("/admin/questions")}>Back</Button>
           <Button variant="outlined" onClick={() => submit("draft")} disabled={updateQuestion.isPending}>
             {updateQuestion.isPending && <Loader2 className="size-4 animate-spin" />} Save draft
           </Button>
