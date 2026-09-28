@@ -1,26 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { writeAuditLog } from "./audit-log";
-
-export function useAdminUsers(search: string, roleFilter: string) {
-  return useQuery({
-    queryKey: ["admin-users", search, roleFilter],
-    queryFn: async () => {
-      const supabase = createClient();
-      let query = supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(50);
-
-      if (roleFilter && roleFilter !== "all") {
-        query = query.eq("role", roleFilter as "student" | "staff" | "reviewer" | "admin");
-      }
-      if (search) query = query.or(`email.ilike.%${search}%,first_name.ilike.%${search}%,last_name.ilike.%${search}%`);
-
-      const { data, error } = await query;
-      if (error) throw error;
-      return data;
-    },
-  });
-}
 
 export function useUpdateUserRole() {
   const { user } = useCurrentProfile();

@@ -3,6 +3,7 @@ import { MobileBottomNav } from "./mobile-bottom-nav";
 import { TopBar } from "./top-bar";
 import { OfflineBanner } from "./offline-banner";
 import { OfflineSyncBanner } from "./offline-sync-banner";
+import { LoginRecorder } from "./login-recorder";
 
 export function AppShell({
   children,
@@ -13,6 +14,7 @@ export function AppShell({
 }) {
   return (
     <div className="flex min-h-screen bg-background">
+      <LoginRecorder />
       <DesktopSidebar />
       <div className="flex min-w-0 flex-1 flex-col md:ml-64">
         <TopBar title={title} />

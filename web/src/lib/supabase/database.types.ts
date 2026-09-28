@@ -936,6 +936,22 @@ export type Database = {
         Args: { target_session_id: string };
         Returns: void;
       };
+      record_login: {
+        Args: { p_user_agent?: string | null };
+        Returns: void;
+      };
+      admin_users_list: {
+        Args: { p_search?: string; p_role?: string; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
+      admin_user_activity: {
+        Args: { p_user_id: string };
+        Returns: Json;
+      };
+      admin_analytics: {
+        Args: { p_days?: number };
+        Returns: Json;
+      };
       accept_community_answer: {
         Args: { p_question_id: string; p_answer_id: string | null };
         Returns: void;
