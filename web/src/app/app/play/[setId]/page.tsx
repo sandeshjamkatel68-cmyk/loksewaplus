@@ -257,9 +257,21 @@ export default function QuizRunnerPage({
         {/* Header */}
         <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl bg-ink px-3 py-2 text-paper sm:px-4 sm:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Link aria-label="Exit quiz" href="/app/categories" className="shrink-0 opacity-80 hover:opacity-100">
+            <button
+              type="button"
+              aria-label="Exit quiz"
+              onClick={() => {
+                // Land back on whatever set-picker page the user actually
+                // came from (e.g. Model Set 1's Topic Wise MCQ list), not
+                // a generic categories root — same back() + fallback
+                // pattern as the browsing tree's own BackLink.
+                if (typeof window !== "undefined" && window.history.length > 1) router.back();
+                else router.push("/app/categories");
+              }}
+              className="shrink-0 opacity-80 hover:opacity-100"
+            >
               <X className="size-5" />
-            </Link>
+            </button>
             <p className="min-w-0 flex-1 truncate text-sm font-semibold">
               {language === "ne" ? setData.set.title_ne : setData.set.title_en}
             </p>
