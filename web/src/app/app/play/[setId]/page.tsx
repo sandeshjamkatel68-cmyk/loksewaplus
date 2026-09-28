@@ -14,7 +14,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
 import { PassageQuestionBlock } from "@/components/quiz/passage-question";
+import { LetteredQuestionBlock } from "@/components/quiz/lettered-question";
 import { parsePassageQuestion } from "@/lib/parse-passage-question";
+import { parseLetteredQuestion } from "@/lib/parse-lettered-question";
 import { QuestionPalette } from "@/components/quiz/question-palette";
 import { ReportQuestionButton } from "@/components/report-question-button";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
@@ -289,6 +291,7 @@ export default function QuizRunnerPage({
             const questionText = language === "ne" ? question.questionNe : question.questionEn;
             const parsedMatch = parseMatchQuestion(questionText);
             const parsedPassage = parsedMatch ? null : parsePassageQuestion(questionText);
+            const parsedLettered = parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
             if (parsedMatch) {
               return (
                 <div className="mb-3 text-lg sm:mb-5">
@@ -300,6 +303,13 @@ export default function QuizRunnerPage({
               return (
                 <div className="mb-3 sm:mb-5">
                   <PassageQuestionBlock parsed={parsedPassage} langNe={language === "ne"} />
+                </div>
+              );
+            }
+            if (parsedLettered) {
+              return (
+                <div className="mb-3 sm:mb-5">
+                  <LetteredQuestionBlock parsed={parsedLettered} langNe={language === "ne"} />
                 </div>
               );
             }

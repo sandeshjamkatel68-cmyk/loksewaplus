@@ -9,11 +9,13 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
 import { PassageQuestionBlock } from "@/components/quiz/passage-question";
+import { LetteredQuestionBlock } from "@/components/quiz/lettered-question";
 import { ReportQuestionButton } from "@/components/report-question-button";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useAttemptReview, useToggleUserBookmark } from "@/lib/queries/quiz";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
 import { parsePassageQuestion } from "@/lib/parse-passage-question";
+import { parseLetteredQuestion } from "@/lib/parse-lettered-question";
 import { useBookmarkedQuestionIds } from "@/lib/queries/bookmarks";
 import { useT, type Language } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
@@ -149,6 +151,7 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
             const questionText = language === "ne" ? question.question_ne : question.question_en;
             const parsedMatch = parseMatchQuestion(questionText);
             const parsedPassage = parsedMatch ? null : parsePassageQuestion(questionText);
+            const parsedLettered = parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
             if (parsedMatch) {
               return (
                 <div className="mb-5 text-lg">
@@ -160,6 +163,13 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
               return (
                 <div className="mb-5">
                   <PassageQuestionBlock parsed={parsedPassage} langNe={language === "ne"} />
+                </div>
+              );
+            }
+            if (parsedLettered) {
+              return (
+                <div className="mb-5">
+                  <LetteredQuestionBlock parsed={parsedLettered} langNe={language === "ne"} />
                 </div>
               );
             }

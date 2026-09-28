@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
 import { PassageQuestionBlock } from "@/components/quiz/passage-question";
+import { LetteredQuestionBlock } from "@/components/quiz/lettered-question";
 import { QuestionPalette } from "@/components/quiz/question-palette";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { type Language } from "@/lib/i18n/language-context";
@@ -21,6 +22,7 @@ import { seededShuffle } from "@/lib/seeded-shuffle";
 import { useSwipe } from "@/lib/hooks/use-swipe";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
 import { parsePassageQuestion } from "@/lib/parse-passage-question";
+import { parseLetteredQuestion } from "@/lib/parse-lettered-question";
 import { createClient } from "@/lib/supabase/client";
 import { queueOfflineAttempt } from "@/lib/offline/sync";
 import type { OfflineAnswer, OfflineSet } from "@/lib/offline/types";
@@ -195,6 +197,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
               const questionText = language === "ne" ? question.questionNe : question.questionEn;
               const parsedMatch = parseMatchQuestion(questionText);
               const parsedPassage = parsedMatch ? null : parsePassageQuestion(questionText);
+              const parsedLettered = parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
               if (parsedMatch) {
                 return (
                   <div className="mb-3 text-lg sm:mb-5">
@@ -206,6 +209,13 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
                 return (
                   <div className="mb-3 sm:mb-5">
                     <PassageQuestionBlock parsed={parsedPassage} langNe={language === "ne"} />
+                  </div>
+                );
+              }
+              if (parsedLettered) {
+                return (
+                  <div className="mb-3 sm:mb-5">
+                    <LetteredQuestionBlock parsed={parsedLettered} langNe={language === "ne"} />
                   </div>
                 );
               }
