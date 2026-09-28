@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BookOpen, ChevronRight, FileQuestion } from "lucide-react";
-import { use } from "react";
+import { use, useEffect } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,7 @@ export default function TopicSetSelectionPage({
   params: Promise<{ category: string; level: string; subject: string; topic: string[] }>;
 }) {
   const { category, level, subject, topic: topicPath } = use(params);
+  const router = useRouter();
 
   const { data: chain, isLoading: chainLoading, isError: chainError } = useTopicChainBySlugs(
     category,
@@ -29,7 +31,16 @@ export default function TopicSetSelectionPage({
   const hasChildren = !!children && children.length > 0;
   const { data: sets, isLoading: setsLoading } = useSetsForTopic(!childrenLoading && !hasChildren ? current?.id : undefined);
 
-  const loading = chainLoading || childrenLoading || (!hasChildren && setsLoading);
+  // A leaf topic like "Model Set 1" holding exactly one set is really just
+  // a name for that set, not a real chooser — skip straight to the quiz
+  // instead of making the user land on a list of one card and tap Start
+  // again. A topic with 2+ sets still shows the picker as normal.
+  const singleSet = !hasChildren && sets && sets.length === 1 ? sets[0] : undefined;
+  useEffect(() => {
+    if (singleSet) router.replace(`/app/play/${singleSet.id}`);
+  }, [singleSet, router]);
+
+  const loading = chainLoading || childrenLoading || (!hasChildren && setsLoading) || !!singleSet;
   const basePath = `/app/${category}/${level}/${subject}`;
   const parentPath = topicPath.length > 1 ? `${basePath}/${topicPath.slice(0, -1).join("/")}` : basePath;
 
