@@ -9,42 +9,46 @@ import { Badge } from "@/components/ui/badge";
 import { SetCard } from "@/components/exams/set-card";
 import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { BackLink } from "@/components/exams/back-link";
-import { useChildTopics, useSetsForTopic, useTopicBySlugs } from "@/lib/queries/taxonomy";
+import { useChildTopics, useSetsForTopic, useTopicChainBySlugs } from "@/lib/queries/taxonomy";
 
 export default function TopicSetSelectionPage({
   params,
 }: {
-  params: Promise<{ category: string; level: string; subject: string; topic: string }>;
+  params: Promise<{ category: string; level: string; subject: string; topic: string[] }>;
 }) {
-  const { category, level, subject, topic } = use(params);
+  const { category, level, subject, topic: topicPath } = use(params);
 
-  const { data: chain, isLoading: chainLoading, isError: chainError } = useTopicBySlugs(
+  const { data: chain, isLoading: chainLoading, isError: chainError } = useTopicChainBySlugs(
     category,
     level,
     subject,
-    topic,
+    topicPath,
   );
-  const { data: children, isLoading: childrenLoading } = useChildTopics(chain?.topic.id);
+  const current = chain?.chain.at(-1);
+  const { data: children, isLoading: childrenLoading } = useChildTopics(current?.id);
   const hasChildren = !!children && children.length > 0;
-  const { data: sets, isLoading: setsLoading } = useSetsForTopic(!childrenLoading && !hasChildren ? chain?.topic.id : undefined);
+  const { data: sets, isLoading: setsLoading } = useSetsForTopic(!childrenLoading && !hasChildren ? current?.id : undefined);
 
   const loading = chainLoading || childrenLoading || (!hasChildren && setsLoading);
+  const basePath = `/app/${category}/${level}/${subject}`;
+  const parentPath = topicPath.length > 1 ? `${basePath}/${topicPath.slice(0, -1).join("/")}` : basePath;
 
   return (
     <div className="space-y-5">
       <div>
-        <BackLink fallbackHref={`/app/${category}/${level}/${subject}`} />
-        {chain && (
+        <BackLink fallbackHref={parentPath} />
+        {chain && current && (
           <>
             <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
-              {chain.category.name_en} &gt; {chain.subject.name_en} &gt; {chain.topic.name_en}
+              {chain.category.name_en} &gt; {chain.subject.name_en}
+              {chain.chain.slice(0, -1).map((t) => (
+                <span key={t.id}> &gt; {t.name_en}</span>
+              ))}
             </p>
             {/* Real syllabus topic text, not a UI label — Nepali stays
                 primary/large regardless of the site's EN/NE toggle. */}
-            <h1 className="lang-ne font-headline text-2xl font-semibold sm:text-3xl">
-              {chain.topic.name_ne}
-            </h1>
-            <p className="text-sm text-muted-foreground">{chain.topic.name_en}</p>
+            <h1 className="lang-ne font-headline text-2xl font-semibold sm:text-3xl">{current.name_ne}</h1>
+            <p className="text-sm text-muted-foreground">{current.name_en}</p>
           </>
         )}
       </div>
@@ -58,7 +62,7 @@ export default function TopicSetSelectionPage({
       {!loading && hasChildren && (
         <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {children.map((c) => (
-            <Link key={c.id} href={`/app/${category}/${level}/${subject}/${topic}/${c.slug}`}>
+            <Link key={c.id} href={`${basePath}/${[...topicPath, c.slug].join("/")}`}>
               <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
                 <div className="flex items-start justify-between gap-2">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-foreground/5 text-foreground">
