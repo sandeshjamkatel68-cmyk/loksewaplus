@@ -8,10 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
+import { PassageQuestionBlock } from "@/components/quiz/passage-question";
 import { ReportQuestionButton } from "@/components/report-question-button";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useAttemptReview, useToggleUserBookmark } from "@/lib/queries/quiz";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
+import { parsePassageQuestion } from "@/lib/parse-passage-question";
 import { useBookmarkedQuestionIds } from "@/lib/queries/bookmarks";
 import { useT, type Language } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
@@ -146,11 +148,22 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
           {(() => {
             const questionText = language === "ne" ? question.question_ne : question.question_en;
             const parsedMatch = parseMatchQuestion(questionText);
-            return parsedMatch ? (
-              <div className="mb-5 text-lg">
-                <MatchQuestionTable parsed={parsedMatch} langNe={language === "ne"} />
-              </div>
-            ) : (
+            const parsedPassage = parsedMatch ? null : parsePassageQuestion(questionText);
+            if (parsedMatch) {
+              return (
+                <div className="mb-5 text-lg">
+                  <MatchQuestionTable parsed={parsedMatch} langNe={language === "ne"} />
+                </div>
+              );
+            }
+            if (parsedPassage) {
+              return (
+                <div className="mb-5">
+                  <PassageQuestionBlock parsed={parsedPassage} langNe={language === "ne"} />
+                </div>
+              );
+            }
+            return (
               <h2 className={cn("mb-5 whitespace-pre-line text-lg font-semibold", language === "ne" && "lang-ne")}>
                 {questionText}
               </h2>

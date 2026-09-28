@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
+import { PassageQuestionBlock } from "@/components/quiz/passage-question";
 import { QuestionPalette } from "@/components/quiz/question-palette";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { type Language } from "@/lib/i18n/language-context";
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { seededShuffle } from "@/lib/seeded-shuffle";
 import { useSwipe } from "@/lib/hooks/use-swipe";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
+import { parsePassageQuestion } from "@/lib/parse-passage-question";
 import { createClient } from "@/lib/supabase/client";
 import { queueOfflineAttempt } from "@/lib/offline/sync";
 import type { OfflineAnswer, OfflineSet } from "@/lib/offline/types";
@@ -192,11 +194,22 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
             {(() => {
               const questionText = language === "ne" ? question.questionNe : question.questionEn;
               const parsedMatch = parseMatchQuestion(questionText);
-              return parsedMatch ? (
-                <div className="mb-3 text-lg sm:mb-5">
-                  <MatchQuestionTable parsed={parsedMatch} langNe={language === "ne"} />
-                </div>
-              ) : (
+              const parsedPassage = parsedMatch ? null : parsePassageQuestion(questionText);
+              if (parsedMatch) {
+                return (
+                  <div className="mb-3 text-lg sm:mb-5">
+                    <MatchQuestionTable parsed={parsedMatch} langNe={language === "ne"} />
+                  </div>
+                );
+              }
+              if (parsedPassage) {
+                return (
+                  <div className="mb-3 sm:mb-5">
+                    <PassageQuestionBlock parsed={parsedPassage} langNe={language === "ne"} />
+                  </div>
+                );
+              }
+              return (
                 <h2 className={cn("mb-3 whitespace-pre-line text-lg font-semibold sm:mb-5", language === "ne" && "lang-ne")}>
                   {questionText}
                 </h2>
