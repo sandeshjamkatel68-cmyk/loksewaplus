@@ -38,8 +38,9 @@ const statusVariant: Record<string, "success" | "warning" | "default" | "danger"
 function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; subjectId: string; excludeIds: string[] }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [allSubjects, setAllSubjects] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const { data: results, isLoading } = useQuestionBankForSubject(subjectId, search, excludeIds);
+  const { data: results, isLoading } = useQuestionBankForSubject(subjectId, search, excludeIds, allSubjects ? "all" : "subject");
   const addQuestions = useAddQuestionsToSet(setId);
 
   function toggle(id: string) {
@@ -76,10 +77,14 @@ function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; su
           <DialogTitle>Add questions to this set</DialogTitle>
         </DialogHeader>
         <Input
-          placeholder="Search this subject's question bank (English)..."
+          placeholder={allSubjects ? "Search every question you've ever added..." : "Search this subject's question bank..."}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        <label className="mt-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <Checkbox checked={allSubjects} onCheckedChange={(v) => setAllSubjects(!!v)} />
+          Search all subjects, not just this set&apos;s
+        </label>
         {!isLoading && results && results.length > 0 && (
           <label className="mt-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Checkbox checked={selected.size === results.length} onCheckedChange={toggleAll} />
@@ -94,7 +99,9 @@ function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; su
           )}
           {!isLoading && results?.length === 0 && (
             <p className="py-3 text-center text-sm text-muted-foreground">
-              No matching questions in this subject's bank.
+              {allSubjects
+                ? "No matching questions anywhere in the bank."
+                : "No matching questions tagged to this subject. Try \"Search all subjects\" above."}
             </p>
           )}
           {results?.map((q, i) => (

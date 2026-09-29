@@ -88,36 +88,51 @@ export function useAdminSet(setId: string | undefined) {
   });
 }
 
-/** Question bank rows for the "add to set" search, scoped to one subject via its topics. */
-export function useQuestionBankForSubject(subjectId: string | undefined, search: string, excludeIds: string[]) {
+/** Question bank rows for the "add to set" search. `scope: "subject"`
+ *  restricts to questions tagged (via question_topics) under the
+ *  current set's own subject — the original, narrow behavior. `scope:
+ *  "all"` searches the entire question bank regardless of subject/topic
+ *  tagging, for reusing a question authored anywhere else (e.g. across
+ *  different Model Sets or subjects) — the admin can only find it there
+ *  when they widen the search, since the default stays scoped so a
+ *  normal search isn't flooded with unrelated subjects. */
+export function useQuestionBankForSubject(
+  subjectId: string | undefined,
+  search: string,
+  excludeIds: string[],
+  scope: "subject" | "all" = "subject",
+) {
   return useQuery({
-    queryKey: ["question-bank-for-subject", subjectId, search],
-    enabled: !!subjectId,
+    queryKey: ["question-bank-for-subject", subjectId, search, scope],
+    enabled: scope === "all" ? true : !!subjectId,
     queryFn: async () => {
       const supabase = createClient();
 
-      const { data: topics, error: topicErr } = await supabase
-        .from("topics")
-        .select("id")
-        .eq("subject_id", subjectId!);
-      if (topicErr) throw topicErr;
-      if (!topics.length) return [];
+      let questionIds: string[] | null = null;
+      if (scope === "subject") {
+        const { data: topics, error: topicErr } = await supabase
+          .from("topics")
+          .select("id")
+          .eq("subject_id", subjectId!);
+        if (topicErr) throw topicErr;
+        if (!topics.length) return [];
 
-      const { data: tags, error: tagErr } = await supabase
-        .from("question_topics")
-        .select("question_id")
-        .in("topic_id", topics.map((t) => t.id));
-      if (tagErr) throw tagErr;
-      const questionIds = [...new Set((tags ?? []).map((t) => t.question_id))];
-      if (!questionIds.length) return [];
+        const { data: tags, error: tagErr } = await supabase
+          .from("question_topics")
+          .select("question_id")
+          .in("topic_id", topics.map((t) => t.id));
+        if (tagErr) throw tagErr;
+        questionIds = [...new Set((tags ?? []).map((t) => t.question_id))];
+        if (!questionIds.length) return [];
+      }
 
       let query = supabase
         .from("questions")
         .select("id, question_en, question_ne, type, marks, status")
-        .in("id", questionIds)
         .order("created_at", { ascending: false })
         .limit(200);
-      if (search) query = query.ilike("question_en", `%${search}%`);
+      if (questionIds) query = query.in("id", questionIds);
+      if (search) query = query.or(`question_en.ilike.%${search}%,question_ne.ilike.%${search}%`);
 
       const { data, error } = await query;
       if (error) throw error;
