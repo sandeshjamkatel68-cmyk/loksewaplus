@@ -38,26 +38,19 @@ const statusVariant: Record<string, "success" | "warning" | "default" | "danger"
 
 const ANY = "__any__";
 
-function AddQuestionDialog({
-  setId,
-  initialCategoryId,
-  initialSubjectId,
-  excludeIds,
-}: {
-  setId: string;
-  initialCategoryId?: string;
-  initialSubjectId?: string;
-  excludeIds: string[];
-}) {
+function AddQuestionDialog({ setId, excludeIds }: { setId: string; excludeIds: string[] }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  // Defaults to this set's own category/subject (the common case — most
-  // questions get added from the same exam) but every level can be
-  // widened to "Any" independently, since a question authored under a
-  // different subject entirely (e.g. reused across Model Sets) still
-  // needs to be findable here.
-  const [filterCategoryId, setFilterCategoryId] = useState(initialCategoryId ?? ANY);
-  const [filterSubjectId, setFilterSubjectId] = useState(initialSubjectId ?? ANY);
+  // Defaults to "Any" at every level — search the WHOLE bank, every
+  // status (draft/in_review/published), including questions already
+  // placed in other sets. Pre-scoping this to the current set's own
+  // subject/topic (the old behavior) hid exactly the questions an
+  // admin most needs to find here: ones authored or imported under a
+  // different subject/topic than this set's own, or not tagged to any
+  // topic at all. The Category/Subject/Topic selects still let an
+  // admin narrow down on purpose, but never start narrowed.
+  const [filterCategoryId, setFilterCategoryId] = useState(ANY);
+  const [filterSubjectId, setFilterSubjectId] = useState(ANY);
   const [filterTopicId, setFilterTopicId] = useState(ANY);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -360,12 +353,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold">Questions ({data.questions.length}) · {data.set.total_marks} marks</p>
             {subjectId && (
-              <AddQuestionDialog
-                setId={setId}
-                initialCategoryId={categoryId}
-                initialSubjectId={subjectId}
-                excludeIds={data.questions.map((q) => q.question_id)}
-              />
+              <AddQuestionDialog setId={setId} excludeIds={data.questions.map((q) => q.question_id)} />
             )}
           </div>
           {data.questions.length === 0 && (
