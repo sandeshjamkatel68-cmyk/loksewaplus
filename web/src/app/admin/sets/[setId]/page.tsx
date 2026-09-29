@@ -38,6 +38,17 @@ const statusVariant: Record<string, "success" | "warning" | "default" | "danger"
 
 const ANY = "__any__";
 
+function timeAgo(iso: string) {
+  const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
 function AddQuestionDialog({ setId, excludeIds }: { setId: string; excludeIds: string[] }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -52,6 +63,7 @@ function AddQuestionDialog({ setId, excludeIds }: { setId: string; excludeIds: s
   const [filterCategoryId, setFilterCategoryId] = useState(ANY);
   const [filterSubjectId, setFilterSubjectId] = useState(ANY);
   const [filterTopicId, setFilterTopicId] = useState(ANY);
+  const [filterStatus, setFilterStatus] = useState(ANY);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const { data: categories } = useAdminCategories();
@@ -63,6 +75,7 @@ function AddQuestionDialog({ setId, excludeIds }: { setId: string; excludeIds: s
       categoryId: filterCategoryId !== ANY ? filterCategoryId : undefined,
       subjectId: filterSubjectId !== ANY ? filterSubjectId : undefined,
       topicId: filterTopicId !== ANY ? filterTopicId : undefined,
+      status: filterStatus !== ANY ? filterStatus : undefined,
     },
     search,
     excludeIds,
@@ -144,6 +157,19 @@ function AddQuestionDialog({ setId, excludeIds }: { setId: string; excludeIds: s
             </SelectContent>
           </Select>
         </div>
+        <div className="mt-2 flex items-center gap-2">
+          <Select value={filterStatus} onValueChange={setFilterStatus}>
+            <SelectTrigger className="h-9 w-40 text-xs"><SelectValue placeholder="Status" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>Any status</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="in_review">In review</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+              <SelectItem value="retired">Retired</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">Sorted newest upload first</p>
+        </div>
         {!isLoading && results && results.length > 0 && (
           <label className="mt-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Checkbox checked={selected.size === results.length} onCheckedChange={toggleAll} />
@@ -173,7 +199,7 @@ function AddQuestionDialog({ setId, excludeIds }: { setId: string; excludeIds: s
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{q.question_en || q.question_ne}</p>
                 <p className="text-xs capitalize text-muted-foreground">
-                  {q.type.replace("_", " ")} · {q.status}
+                  {q.type.replace("_", " ")} · {q.status} · {timeAgo(q.created_at)}
                 </p>
               </div>
               <Badge variant="outline" className="shrink-0">{q.marks} mk</Badge>

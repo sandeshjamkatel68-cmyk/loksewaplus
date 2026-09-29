@@ -88,7 +88,7 @@ export function useAdminSet(setId: string | undefined) {
   });
 }
 
-export type QuestionBankFilter = { categoryId?: string; subjectId?: string; topicId?: string };
+export type QuestionBankFilter = { categoryId?: string; subjectId?: string; topicId?: string; status?: string };
 
 /** Question bank rows for the "add to set" search, scoped by whichever
  *  of category/subject/topic the admin picks (each optional, narrowing
@@ -101,7 +101,7 @@ export type QuestionBankFilter = { categoryId?: string; subjectId?: string; topi
  *  or reuse here. */
 export function useQuestionBankSearch(filter: QuestionBankFilter, search: string, excludeIds: string[]) {
   return useQuery({
-    queryKey: ["question-bank-search", filter.categoryId, filter.subjectId, filter.topicId, search],
+    queryKey: ["question-bank-search", filter.categoryId, filter.subjectId, filter.topicId, filter.status, search],
     queryFn: async () => {
       const supabase = createClient();
 
@@ -164,10 +164,11 @@ export function useQuestionBankSearch(filter: QuestionBankFilter, search: string
 
       let query = supabase
         .from("questions")
-        .select("id, question_en, question_ne, type, marks, status")
+        .select("id, question_en, question_ne, type, marks, status, created_at")
         .order("created_at", { ascending: false })
         .limit(200);
       if (questionIds) query = query.in("id", questionIds);
+      if (filter.status) query = query.eq("status", filter.status as "draft" | "in_review" | "published" | "retired");
       if (search) query = query.or(`question_en.ilike.%${search}%,question_ne.ilike.%${search}%`);
 
       const { data, error } = await query;
