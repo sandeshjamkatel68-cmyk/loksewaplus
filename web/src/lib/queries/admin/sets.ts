@@ -88,39 +88,75 @@ export function useAdminSet(setId: string | undefined) {
   });
 }
 
-/** Question bank rows for the "add to set" search. `scope: "subject"`
- *  restricts to questions tagged (via question_topics) under the
- *  current set's own subject — the original, narrow behavior. `scope:
- *  "all"` searches the entire question bank regardless of subject/topic
- *  tagging, for reusing a question authored anywhere else (e.g. across
- *  different Model Sets or subjects) — the admin can only find it there
- *  when they widen the search, since the default stays scoped so a
- *  normal search isn't flooded with unrelated subjects. */
-export function useQuestionBankForSubject(
-  subjectId: string | undefined,
-  search: string,
-  excludeIds: string[],
-  scope: "subject" | "all" = "subject",
-) {
+export type QuestionBankFilter = { categoryId?: string; subjectId?: string; topicId?: string };
+
+/** Question bank rows for the "add to set" search, scoped by whichever
+ *  of category/subject/topic the admin picks (each optional, narrowing
+ *  left to right) — no filter at all searches the entire bank. A topic
+ *  filter includes its whole subtree (topics can nest arbitrarily, e.g.
+ *  Section Officer's Model Sets live under Topic Wise MCQ), so picking
+ *  a parent topic still finds questions tagged to its children. This
+ *  replaces the old "only this set's own subject" restriction, which
+ *  made a question authored under any other subject impossible to find
+ *  or reuse here. */
+export function useQuestionBankSearch(filter: QuestionBankFilter, search: string, excludeIds: string[]) {
   return useQuery({
-    queryKey: ["question-bank-for-subject", subjectId, search, scope],
-    enabled: scope === "all" ? true : !!subjectId,
+    queryKey: ["question-bank-search", filter.categoryId, filter.subjectId, filter.topicId, search],
     queryFn: async () => {
       const supabase = createClient();
 
       let questionIds: string[] | null = null;
-      if (scope === "subject") {
-        const { data: topics, error: topicErr } = await supabase
+
+      if (filter.topicId || filter.subjectId || filter.categoryId) {
+        let subjectIds: string[];
+        if (filter.subjectId) {
+          subjectIds = [filter.subjectId];
+        } else {
+          const { data: levelRows, error: levelErr } = await supabase
+            .from("levels")
+            .select("id")
+            .eq("category_id", filter.categoryId!);
+          if (levelErr) throw levelErr;
+          const levelIds = (levelRows ?? []).map((l) => l.id);
+          if (!levelIds.length) return [];
+          const { data: subjectRows, error: subjErr } = await supabase
+            .from("subjects")
+            .select("id")
+            .in("level_id", levelIds);
+          if (subjErr) throw subjErr;
+          subjectIds = (subjectRows ?? []).map((s) => s.id);
+        }
+        if (!subjectIds.length) return [];
+
+        const { data: allTopics, error: topicErr } = await supabase
           .from("topics")
-          .select("id")
-          .eq("subject_id", subjectId!);
+          .select("id, parent_topic_id")
+          .in("subject_id", subjectIds);
         if (topicErr) throw topicErr;
-        if (!topics.length) return [];
+
+        let topicIds = (allTopics ?? []).map((t) => t.id);
+        if (filter.topicId) {
+          // Walk down from the chosen topic to include every descendant.
+          const childrenOf = new Map<string, string[]>();
+          for (const t of allTopics ?? []) {
+            const key = t.parent_topic_id ?? "__root__";
+            (childrenOf.get(key) ?? childrenOf.set(key, []).get(key)!).push(t.id);
+          }
+          const subtree: string[] = [];
+          const stack = [filter.topicId];
+          while (stack.length) {
+            const id = stack.pop()!;
+            subtree.push(id);
+            stack.push(...(childrenOf.get(id) ?? []));
+          }
+          topicIds = subtree;
+        }
+        if (!topicIds.length) return [];
 
         const { data: tags, error: tagErr } = await supabase
           .from("question_topics")
           .select("question_id")
-          .in("topic_id", topics.map((t) => t.id));
+          .in("topic_id", topicIds);
         if (tagErr) throw tagErr;
         questionIds = [...new Set((tags ?? []).map((t) => t.question_id))];
         if (!questionIds.length) return [];

@@ -13,6 +13,7 @@ import {
   guessMapping,
   parseImportFile,
   useCommitImport,
+  usePublishImportedQuestions,
   validateRows,
   validateTaxonomyAgainstDb,
   type ImportField,
@@ -69,10 +70,13 @@ export default function ImportWizardPage() {
   const [commitResult, setCommitResult] = useState<{
     successCount: number;
     created: { categories: string[]; levels: string[]; subjects: string[]; topics: string[]; sets: { titleEn: string; setNumber: string }[] };
+    createdQuestionIds: string[];
   } | null>(null);
   const [commitError, setCommitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const commitImport = useCommitImport();
+  const publishImported = usePublishImportedQuestions();
+  const [publishResult, setPublishResult] = useState<string | null>(null);
   const [asDraft, setAsDraft] = useState(true);
 
   const canGoNext =
@@ -137,6 +141,7 @@ export default function ImportWizardPage() {
           topics: string[];
           sets: { titleEn: string; setNumber: string }[];
         },
+        createdQuestionIds: result.createdQuestionIds,
       });
       setStep(3);
     } catch (e) {
@@ -205,15 +210,22 @@ export default function ImportWizardPage() {
                 Download the template file
               </a>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
-                <span className="font-semibold">topic_path</span> controls what students see: it must be exactly{" "}
+                <span className="font-semibold">topic_path</span> controls what students see: it must be{" "}
                 <span className="font-data">Category &gt; Subject &gt; Topic</span>, whatever you put in the first
                 segment becomes the category name in the app, so use your real category name, not the template&apos;s
                 example text.
               </p>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
-                <span className="font-semibold">set_number</span> only needs to be unique within one Topic, not the
-                whole Subject, two different topics under the same subject can each have their own &quot;Set 1&quot;.
-                Rows land in the same set only when both <span className="font-data">topic_path</span> and{" "}
+                Add more <span className="font-data">&gt; Segment</span>s to nest deeper, e.g.{" "}
+                <span className="font-data">Loksewa &gt; Section Officer &gt; Topic Wise MCQ &gt; Model Set 3</span>{" "}
+                puts &quot;Model Set 3&quot; as a sub-topic under &quot;Topic Wise MCQ&quot; — matching how a real
+                syllabus nests, instead of forcing every set into one flat topic under the subject.
+              </p>
+              <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
+                <span className="font-semibold">set_number</span> only needs to be unique within the exact topic
+                path (including its nesting), not the whole Subject — two different topics under the same subject
+                can each have their own &quot;Set 1&quot;. Rows land in the same set only when both{" "}
+                <span className="font-data">topic_path</span> (character-for-character, every segment) and{" "}
                 <span className="font-data">set_number</span> match exactly.
               </p>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
@@ -231,9 +243,11 @@ export default function ImportWizardPage() {
                 The <span className="font-semibold">Category</span> and <span className="font-semibold">Subject</span>{" "}
                 segments of <span className="font-data">topic_path</span> must match an existing one{" "}
                 <span className="font-semibold">exactly</span> (case-insensitive, but otherwise character-for-character).
-                The Validate step now blocks rows that don&apos;t, instead of silently creating a duplicate. Copy the
-                exact names from the admin Taxonomy page rather than retyping them. <span className="font-semibold">Topic</span>{" "}
-                is still auto-created if it&apos;s new, since sub-topics are legitimately added over time.
+                The Validate step now blocks rows that don&apos;t, instead of silently creating a duplicate — and
+                suggests the closest existing name if you mistyped one. Copy the exact names from the admin
+                Taxonomy page rather than retyping them. Every segment from{" "}
+                <span className="font-semibold">Topic</span> onward is still auto-created if new, since sub-topics
+                are legitimately added over time.
               </p>
               {parseError && <p className="mt-2 text-xs text-wrong-fg">{parseError}</p>}
               {file && parsed && (
@@ -383,13 +397,33 @@ export default function ImportWizardPage() {
             )}
             {commitResult && (
               <>
-                <Card className="mb-4 flex items-center gap-2 border-correct/30 bg-correct/5 p-4">
-                  <Check className="size-4 text-correct-fg" />
-                  <div>
+                <Card className="mb-4 flex flex-wrap items-center gap-3 border-correct/30 bg-correct/5 p-4">
+                  <Check className="size-4 shrink-0 text-correct-fg" />
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-correct-fg">Import complete</p>
                     <p className="text-xs text-muted-foreground">{commitResult.successCount} questions imported{asDraft ? " as drafts. They are in Questions > Drafts (Sets only lists sets, and questions added to an existing set do not create a draft set)." : " with their CSV status honored."}</p>
                   </div>
+                  {asDraft && (
+                    <Button
+                      size="sm"
+                      disabled={publishImported.isPending}
+                      onClick={async () => {
+                        setPublishResult(null);
+                        try {
+                          const r = await publishImported.mutateAsync(commitResult.createdQuestionIds);
+                          setPublishResult(`Published ${r.publishedCount} of the ${commitResult.successCount} imported questions.`);
+                        } catch (e) {
+                          setPublishResult(`Couldn't publish: ${(e as Error).message}`);
+                        }
+                      }}
+                    >
+                      {publishImported.isPending && <Loader2 className="size-4 animate-spin" />} Publish these {commitResult.successCount} now
+                    </Button>
+                  )}
                 </Card>
+                {publishResult && (
+                  <p className="mb-4 -mt-2 text-xs text-correct-fg">{publishResult} Remember the sets themselves still need publishing from Sets.</p>
+                )}
                 <p className="mb-2 text-sm font-semibold">Taxonomy summary</p>
                 <p className="text-sm text-muted-foreground">
                   Created {commitResult.created.categories.length} categories, {commitResult.created.levels.length} levels,{" "}

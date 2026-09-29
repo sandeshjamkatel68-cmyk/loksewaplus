@@ -108,7 +108,12 @@ export type MappedQuestion = {
   negativeMarks: number;
   category: string;
   subject: string;
-  topic: string;
+  /** Everything after Category > Subject in topic_path, one entry per
+   *  nested level (e.g. ["Topic Wise MCQ", "Model Set 3"]) — matches
+   *  the topics table's own arbitrary-depth nesting (parent_topic_id),
+   *  so a CSV can land exactly where a syllabus subtree needs it
+   *  instead of being forced into one flat topic under the subject. */
+  topicPath: string[];
   source: string;
   yearAsked: number | null;
   imageUrl: string;
@@ -174,15 +179,18 @@ export function validateRows(
       fail("primary_language", `"${get("primary_language")}" must be en or ne`);
     }
 
-    // Category > Subject > Topic — no separate Level segment. Every
-    // category gets one hidden "General" level under the hood so the
-    // rest of the schema (which still models Category > Level >
-    // Subject) doesn't need touching, but nobody authoring a CSV or
-    // browsing the app ever sees or picks a level.
+    // Category > Subject > Topic[ > SubTopic > ...] — no separate Level
+    // segment (every category gets one hidden "General" level under the
+    // hood, never shown to a CSV author or a browsing student). Anything
+    // past the second ">" nests as real sub-topics, one per segment, the
+    // same arbitrary-depth structure the app already uses for deep
+    // syllabus trees (e.g. Section Officer > English Language
+    // Competence Test > Topic Wise MCQ > Model Set 3 is a 2-segment
+    // topic path under that subject).
     const topicPathRaw = get("topic_path");
     const topicParts = topicPathRaw.split(">").map((p) => p.trim()).filter(Boolean);
-    if (topicPathRaw && topicParts.length !== 3) {
-      fail("topic_path", `Expected "Category > Subject > Topic", got ${topicParts.length} segment(s)`);
+    if (topicPathRaw && topicParts.length < 3) {
+      fail("topic_path", `Expected "Category > Subject > Topic" (or deeper, e.g. "Category > Subject > Topic > Sub-topic"), got ${topicParts.length} segment(s)`);
     }
 
     let options: { label: "A" | "B" | "C" | "D" | "E"; textEn: string; textNe: string }[] = [];
@@ -258,7 +266,7 @@ export function validateRows(
         negativeMarks,
         category: topicParts[0],
         subject: topicParts[1],
-        topic: topicParts[2],
+        topicPath: topicParts.slice(2),
         source: get("source"),
         yearAsked,
         imageUrl: get("image_url"),
@@ -314,25 +322,69 @@ export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise
   for (const row of rows) {
     const category = catByLowerName.get(row.category.toLowerCase());
     if (!category) {
+      const suggestion = closestMatch(row.category, categoryNames);
       errors.push({
         row: row.rowNumber,
         field: "topic_path",
-        message: `Category "${row.category}" doesn't exist. This would silently create a new duplicate category instead of landing in the right one. Existing categories: ${categoryNames.join(", ")}.`,
+        message:
+          `Category "${row.category}" doesn't exist. This would silently create a new duplicate category instead of landing in the right one.` +
+          (suggestion ? ` Did you mean "${suggestion}"?` : "") +
+          ` Existing categories: ${categoryNames.join(", ")}.`,
       });
       continue;
     }
     const subjectKey = `${category.id}:${row.subject.toLowerCase()}`;
     if (!validSubjectKeys.has(subjectKey)) {
-      const existing = (subjectsByCategoryId.get(category.id) ?? []).sort().join(", ") || "(none yet)";
+      const existingList = (subjectsByCategoryId.get(category.id) ?? []).sort();
+      const suggestion = closestMatch(row.subject, existingList);
       errors.push({
         row: row.rowNumber,
         field: "topic_path",
-        message: `Subject "${row.subject}" doesn't exist under "${category.name_en}". This would silently create a new duplicate subject instead of landing in the right one. Existing subjects there: ${existing}.`,
+        message:
+          `Subject "${row.subject}" doesn't exist under "${category.name_en}". This would silently create a new duplicate subject instead of landing in the right one.` +
+          (suggestion ? ` Did you mean "${suggestion}"?` : "") +
+          ` Existing subjects there: ${existingList.join(", ") || "(none yet)"}.`,
       });
     }
   }
 
   return errors;
+}
+
+/** Classic edit-distance, used only to surface a "did you mean...?"
+ *  suggestion on a taxonomy mismatch — a mistyped or stale category/
+ *  subject name is the overwhelmingly common case, not a genuinely new
+ *  one, so pointing at the nearest existing name saves a trip to the
+ *  Taxonomy page to copy-paste the exact spelling. */
+function levenshtein(a: string, b: string): number {
+  const dp: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+function closestMatch(target: string, candidates: string[]): string | null {
+  if (candidates.length === 0) return null;
+  const t = target.toLowerCase();
+  let best = candidates[0];
+  let bestDist = levenshtein(t, best.toLowerCase());
+  for (const c of candidates.slice(1)) {
+    const d = levenshtein(t, c.toLowerCase());
+    if (d < bestDist) {
+      best = c;
+      bestDist = d;
+    }
+  }
+  // Only surface it as a real suggestion when it's close enough to be
+  // plausibly the same word — otherwise "did you mean X" for a totally
+  // unrelated name is more confusing than helpful.
+  return bestDist <= Math.max(3, Math.ceil(target.length * 0.4)) ? best : null;
 }
 
 export function errorsToCsv(errors: ValidationError[]): string {
@@ -357,7 +409,7 @@ function makeTaxonomyResolver() {
   const cache = new Map<string, string>();
   const created: TaxonomyCreated = { categories: [], levels: [], subjects: [], topics: [] };
 
-  async function resolve(categoryName: string, subjectName: string, topicName: string) {
+  async function resolve(categoryName: string, subjectName: string, topicPath: string[]) {
     const supabase = createClient();
 
     // Category is never auto-created here — validateTaxonomyAgainstDb
@@ -415,24 +467,38 @@ function makeTaxonomyResolver() {
       },
     );
 
-    const topicId = await findOrCreate(
-      cache,
-      `topic:${subjectId}:${topicName}`,
-      async () => {
-        const { data } = await supabase.from("topics").select("id").eq("subject_id", subjectId).ilike("name_en", topicName).maybeSingle();
-        return data?.id ?? null;
-      },
-      async () => {
-        const { data, error } = await supabase
-          .from("topics")
-          .insert({ subject_id: subjectId, name_en: topicName, name_ne: topicName, slug: slugify(topicName) })
-          .select("id")
-          .single();
-        if (error) throw error;
-        created.topics.push(topicName);
-        return data.id;
-      },
-    );
+    // Walk the topic path one segment at a time, nesting each under the
+    // previous one (parent_topic_id) — same arbitrary-depth structure
+    // as the rest of the taxonomy, so "Topic Wise MCQ > Model Set 3"
+    // creates/reuses "Topic Wise MCQ" then nests "Model Set 3" under it,
+    // instead of one flat topic per row like the old 3-segment-only
+    // importer did.
+    let parentTopicId: string | null = null;
+    let topicId = "";
+    for (const topicName of topicPath) {
+      const cacheKey = `topic:${subjectId}:${parentTopicId ?? "root"}:${topicName.toLowerCase()}`;
+      topicId = await findOrCreate(
+        cache,
+        cacheKey,
+        async () => {
+          let q = supabase.from("topics").select("id").eq("subject_id", subjectId).ilike("name_en", topicName);
+          q = parentTopicId ? q.eq("parent_topic_id", parentTopicId) : q.is("parent_topic_id", null);
+          const { data } = await q.maybeSingle();
+          return data?.id ?? null;
+        },
+        async () => {
+          const { data, error } = await supabase
+            .from("topics")
+            .insert({ subject_id: subjectId, parent_topic_id: parentTopicId, name_en: topicName, name_ne: topicName, slug: slugify(topicName) })
+            .select("id")
+            .single();
+          if (error) throw error;
+          created.topics.push(topicName);
+          return data.id;
+        },
+      );
+      parentTopicId = topicId;
+    }
 
     return { categoryId, levelId, subjectId, topicId };
   }
@@ -627,11 +693,12 @@ export function useCommitImport() {
       const touchedSetIds = new Set<string>();
 
       let successCount = 0;
+      const createdQuestionIds: string[] = [];
       for (const row of input.rows) {
         const { categoryId, levelId, subjectId, topicId } = await taxonomy.resolve(
           row.category,
           row.subject,
-          row.topic,
+          row.topicPath,
         );
 
         const { data: question, error: qErr } = await supabase
@@ -696,7 +763,7 @@ export function useCommitImport() {
             subjectId,
             subjectName: row.subject,
             topicId,
-            topicName: row.topic,
+            topicName: row.topicPath[row.topicPath.length - 1],
             setNumber,
             titleEn: row.setTitleEn,
             titleNe: row.setTitleNe,
@@ -708,6 +775,7 @@ export function useCommitImport() {
           touchedSetIds.add(setId);
         }
 
+        createdQuestionIds.push(question.id);
         successCount += 1;
         input.onProgress?.({ done: successCount, total: input.rows.length });
       }
@@ -747,7 +815,46 @@ export function useCommitImport() {
         after: { filename: input.filename, success_count: successCount, error_count: input.errorCount },
       });
 
-      return { job, successCount, created: { ...taxonomy.created, sets: sets.created } };
+      return { job, successCount, created: { ...taxonomy.created, sets: sets.created }, createdQuestionIds };
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-sets"] });
+    },
+  });
+}
+
+/** Bulk-publishes questions this import run just created (skipping any
+ *  the admin retired/edited to draft in between) — closes the loop the
+ *  importer otherwise leaves open: a CSV imported "as draft for review"
+ *  or whose own status column said published-but-was-forced-to-draft
+ *  used to require publishing every question by hand afterward. Does
+ *  NOT publish the sets themselves (still a deliberate separate step
+ *  from Sets), only the underlying questions. */
+export function usePublishImportedQuestions() {
+  const { user } = useCurrentProfile();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (questionIds: string[]) => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("questions")
+        .update({ status: "published" })
+        .in("id", questionIds)
+        .eq("status", "draft")
+        .select("id");
+      if (error) throw error;
+      if (user && data.length > 0) {
+        await writeAuditLog({
+          actorId: user.id,
+          action: "bulk_publish_imported_questions",
+          entityType: "import_job",
+          entityId: null,
+          after: { published_count: data.length },
+        });
+      }
+      return { publishedCount: data.length };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-questions"] });

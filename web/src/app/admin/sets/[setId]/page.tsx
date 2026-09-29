@@ -17,12 +17,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useAdminTopics, useCreateLevel } from "@/lib/queries/admin/taxonomy";
 import {
   useAddQuestionsToSet,
   useAdminSet,
   useDeleteSet,
-  useQuestionBankForSubject,
+  useQuestionBankSearch,
   useRemoveQuestionFromSet,
   useReorderSetQuestions,
   useSetStatus,
@@ -35,12 +36,44 @@ const statusVariant: Record<string, "success" | "warning" | "default" | "danger"
   archived: "danger",
 };
 
-function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; subjectId: string; excludeIds: string[] }) {
+const ANY = "__any__";
+
+function AddQuestionDialog({
+  setId,
+  initialCategoryId,
+  initialSubjectId,
+  excludeIds,
+}: {
+  setId: string;
+  initialCategoryId?: string;
+  initialSubjectId?: string;
+  excludeIds: string[];
+}) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [allSubjects, setAllSubjects] = useState(false);
+  // Defaults to this set's own category/subject (the common case — most
+  // questions get added from the same exam) but every level can be
+  // widened to "Any" independently, since a question authored under a
+  // different subject entirely (e.g. reused across Model Sets) still
+  // needs to be findable here.
+  const [filterCategoryId, setFilterCategoryId] = useState(initialCategoryId ?? ANY);
+  const [filterSubjectId, setFilterSubjectId] = useState(initialSubjectId ?? ANY);
+  const [filterTopicId, setFilterTopicId] = useState(ANY);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const { data: results, isLoading } = useQuestionBankForSubject(subjectId, search, excludeIds, allSubjects ? "all" : "subject");
+
+  const { data: categories } = useAdminCategories();
+  const { data: subjects } = useAdminSubjectsByCategory(filterCategoryId !== ANY ? filterCategoryId : undefined);
+  const { data: topics } = useAdminTopics(filterSubjectId !== ANY ? filterSubjectId : undefined);
+
+  const { data: results, isLoading } = useQuestionBankSearch(
+    {
+      categoryId: filterCategoryId !== ANY ? filterCategoryId : undefined,
+      subjectId: filterSubjectId !== ANY ? filterSubjectId : undefined,
+      topicId: filterTopicId !== ANY ? filterTopicId : undefined,
+    },
+    search,
+    excludeIds,
+  );
   const addQuestions = useAddQuestionsToSet(setId);
 
   function toggle(id: string) {
@@ -77,14 +110,47 @@ function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; su
           <DialogTitle>Add questions to this set</DialogTitle>
         </DialogHeader>
         <Input
-          placeholder={allSubjects ? "Search every question you've ever added..." : "Search this subject's question bank..."}
+          placeholder="Search question text (English or Nepali)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <label className="mt-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-          <Checkbox checked={allSubjects} onCheckedChange={(v) => setAllSubjects(!!v)} />
-          Search all subjects, not just this set&apos;s
-        </label>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          <Select
+            value={filterCategoryId}
+            onValueChange={(v) => {
+              setFilterCategoryId(v);
+              setFilterSubjectId(ANY);
+              setFilterTopicId(ANY);
+            }}
+          >
+            <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Category" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>Any category</SelectItem>
+              {categories?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name_en}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select
+            value={filterSubjectId}
+            onValueChange={(v) => {
+              setFilterSubjectId(v);
+              setFilterTopicId(ANY);
+            }}
+            disabled={filterCategoryId === ANY}
+          >
+            <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Subject" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>Any subject</SelectItem>
+              {subjects?.map((s) => <SelectItem key={s.id} value={s.id}>{s.name_en}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={filterTopicId} onValueChange={setFilterTopicId} disabled={filterSubjectId === ANY}>
+            <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Topic" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>Any topic</SelectItem>
+              {topics?.map((t) => <SelectItem key={t.id} value={t.id}>{t.name_en}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
         {!isLoading && results && results.length > 0 && (
           <label className="mt-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Checkbox checked={selected.size === results.length} onCheckedChange={toggleAll} />
@@ -99,9 +165,9 @@ function AddQuestionDialog({ setId, subjectId, excludeIds }: { setId: string; su
           )}
           {!isLoading && results?.length === 0 && (
             <p className="py-3 text-center text-sm text-muted-foreground">
-              {allSubjects
+              {filterCategoryId === ANY
                 ? "No matching questions anywhere in the bank."
-                : "No matching questions tagged to this subject. Try \"Search all subjects\" above."}
+                : "No matching questions in this filter. Try widening Category/Subject/Topic to \"Any\"."}
             </p>
           )}
           {results?.map((q, i) => (
@@ -294,7 +360,12 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold">Questions ({data.questions.length}) · {data.set.total_marks} marks</p>
             {subjectId && (
-              <AddQuestionDialog setId={setId} subjectId={subjectId} excludeIds={data.questions.map((q) => q.question_id)} />
+              <AddQuestionDialog
+                setId={setId}
+                initialCategoryId={categoryId}
+                initialSubjectId={subjectId}
+                excludeIds={data.questions.map((q) => q.question_id)}
+              />
             )}
           </div>
           {data.questions.length === 0 && (
