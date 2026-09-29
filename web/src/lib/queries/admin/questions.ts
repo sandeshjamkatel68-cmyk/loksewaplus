@@ -342,6 +342,42 @@ export function usePublishQuestion() {
   });
 }
 
+/** Bulk-publish version of usePublishQuestion — for the Questions
+ *  list's "select shown, publish N" bar, so a batch of drafts/in-review
+ *  rows (a CSV import, or several hand-entered ones like the New
+ *  Question form's in_review default) doesn't need publishing one at
+ *  a time. Publishing a row whose bilingual text is incomplete still
+ *  fails at the database (check_publish_parity) — that row simply
+ *  isn't in the returned ids, the rest still go through. */
+export function useBulkPublishQuestions() {
+  const { user } = useCurrentProfile();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (questionIds: string[]) => {
+      const supabase = createClient();
+      const results = await Promise.allSettled(
+        questionIds.map((id) => supabase.from("questions").update({ status: "published" }).eq("id", id).select("id").single()),
+      );
+      const publishedIds: string[] = [];
+      for (const r of results) {
+        if (r.status === "fulfilled" && !r.value.error && r.value.data) publishedIds.push(r.value.data.id);
+      }
+      if (user && publishedIds.length > 0) {
+        await writeAuditLog({
+          actorId: user.id,
+          action: "bulk_publish_questions",
+          entityType: "question",
+          entityId: null,
+          after: { published_count: publishedIds.length, question_ids: publishedIds },
+        });
+      }
+      return { publishedCount: publishedIds.length, failedCount: questionIds.length - publishedIds.length };
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-questions"] }),
+  });
+}
+
 export function useRetireQuestion() {
   const { user } = useCurrentProfile();
   const queryClient = useQueryClient();

@@ -17,7 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAdminQuestions, usePublishQuestion, useRetireQuestion } from "@/lib/queries/admin/questions";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useAdminQuestions, useBulkPublishQuestions, usePublishQuestion, useRetireQuestion } from "@/lib/queries/admin/questions";
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   published: "success",
@@ -45,6 +46,22 @@ function AdminQuestionsPageInner() {
   const { data: questions, isLoading } = useAdminQuestions({ status, difficulty, search });
   const publish = usePublishQuestion();
   const retire = useRetireQuestion();
+  const bulkPublish = useBulkPublishQuestions();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkResult, setBulkResult] = useState<string | null>(null);
+
+  const unpublished = (questions ?? []).filter((q) => q.status !== "published");
+  function toggleAll() {
+    setSelected((prev) => (prev.size === unpublished.length ? new Set() : new Set(unpublished.map((q) => q.id))));
+  }
+  function toggleOne(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   return (
     <AdminShell title="Questions">
@@ -119,11 +136,41 @@ function AdminQuestionsPageInner() {
         </Card>
       )}
 
+      {selected.size > 0 && (
+        <Card className="mb-4 flex flex-wrap items-center justify-between gap-3 border-secondary/30 bg-secondary/5 p-3">
+          <p className="text-sm">{selected.size} selected</p>
+          <Button
+            size="sm"
+            disabled={bulkPublish.isPending}
+            onClick={async () => {
+              setBulkResult(null);
+              const r = await bulkPublish.mutateAsync([...selected]);
+              setBulkResult(
+                r.failedCount > 0
+                  ? `Published ${r.publishedCount}, ${r.failedCount} failed (usually missing Nepali text or options).`
+                  : `Published ${r.publishedCount}.`,
+              );
+              setSelected(new Set());
+            }}
+          >
+            {bulkPublish.isPending && <Loader2 className="size-4 animate-spin" />} Publish selected
+          </Button>
+        </Card>
+      )}
+      {bulkResult && <p className="mb-4 -mt-2 text-xs text-muted-foreground">{bulkResult}</p>}
+
       {!isLoading && questions && questions.length > 0 && (
         <Card className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  <Checkbox
+                    checked={unpublished.length > 0 && selected.size === unpublished.length}
+                    onCheckedChange={toggleAll}
+                    aria-label="Select all unpublished rows shown"
+                  />
+                </TableHead>
                 <TableHead className="w-14">S.N.</TableHead>
                 <TableHead>Question</TableHead>
                 <TableHead>Difficulty</TableHead>
@@ -135,6 +182,11 @@ function AdminQuestionsPageInner() {
             <TableBody>
               {questions.map((q, i) => (
                 <TableRow key={q.id}>
+                  <TableCell>
+                    {q.status !== "published" && (
+                      <Checkbox checked={selected.has(q.id)} onCheckedChange={() => toggleOne(q.id)} aria-label="Select row" />
+                    )}
+                  </TableCell>
                   <TableCell className="font-data text-sm text-muted-foreground">{i + 1}</TableCell>
                   <TableCell>
                     <p className="max-w-sm truncate font-medium">{q.question_en || q.question_ne}</p>
