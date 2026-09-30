@@ -437,16 +437,17 @@ export function useRemoveQuestionFromSet(setId: string) {
   });
 }
 
-/** Randomizes this set's stored question order once, server-side — a
- *  one-time admin action distinct from the per-attempt seeded shuffle
- *  (shuffle_questions), which already varies order per student without
- *  touching the underlying rows. This exists for CSV-imported sets
- *  that always play back in the exact sequence they were typed in
- *  whenever shuffle_questions is off, or just to freshen the stored
- *  order. Option order is never touched — see the removal of option
- *  shuffling in the quiz player: some options (e.g. "Both A and C",
- *  "All of the above") reference other options by position, so
- *  shuffling them can make an option nonsensical or wrong. */
+/** Randomizes this set's stored question order once, server-side.
+ *  Also turns off shuffle_questions (the per-attempt seeded shuffle) —
+ *  a set with it still on would ignore this exact order and re-scramble
+ *  it differently for every student/attempt anyway, making Shuffle and
+ *  Unshuffle look like they do nothing on the student side. Turning it
+ *  off makes this stored order the actual, deterministic order every
+ *  student sees, which is the whole point of hand-arranging it. Option
+ *  order is never touched — see the removal of option shuffling in the
+ *  quiz player: some options (e.g. "Both A and C", "All of the above")
+ *  reference other options by position, so shuffling them can make an
+ *  option nonsensical or wrong. */
 export function useShuffleSetQuestions(setId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -481,7 +482,7 @@ export function useShuffleSetQuestions(setId: string) {
 
       const { error: saveErr } = await supabase
         .from("question_sets")
-        .update({ pre_shuffle_question_order: previousOrder })
+        .update({ pre_shuffle_question_order: previousOrder, shuffle_questions: false })
         .eq("id", setId);
       if (saveErr) throw saveErr;
     },
@@ -492,7 +493,9 @@ export function useShuffleSetQuestions(setId: string) {
 /** Restores the question order captured by the last Shuffle — the
  *  admin's own "bring it back to how it was" undo. Only available
  *  right after a shuffle (pre_shuffle_question_order is cleared once
- *  used, so it can't be replayed twice or after a manual reorder). */
+ *  used, so it can't be replayed twice or after a manual reorder). Also
+ *  keeps shuffle_questions off, same reasoning as the shuffle action
+ *  itself — the restored order needs to actually reach students. */
 export function useUnshuffleSetQuestions(setId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -519,7 +522,7 @@ export function useUnshuffleSetQuestions(setId: string) {
 
       const { error: clearErr } = await supabase
         .from("question_sets")
-        .update({ pre_shuffle_question_order: null })
+        .update({ pre_shuffle_question_order: null, shuffle_questions: false })
         .eq("id", setId);
       if (clearErr) throw clearErr;
     },
@@ -527,6 +530,9 @@ export function useUnshuffleSetQuestions(setId: string) {
   });
 }
 
+/** Manual up/down-arrow reordering. Also turns off shuffle_questions,
+ *  same reasoning as Shuffle/Unshuffle — a hand-picked order is
+ *  pointless if the player re-scrambles it per attempt anyway. */
 export function useReorderSetQuestions(setId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -540,6 +546,28 @@ export function useReorderSetQuestions(setId: string) {
           .eq("question_id", orderedQuestionIds[i]);
         if (error) throw error;
       }
+      const { error: flagErr } = await supabase
+        .from("question_sets")
+        .update({ shuffle_questions: false })
+        .eq("id", setId);
+      if (flagErr) throw flagErr;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-set", setId] }),
+  });
+}
+
+/** Explicit toggle for shuffle_questions itself, shown next to the
+ *  Shuffle/Unshuffle buttons — Shuffle/Unshuffle/manual-reorder all
+ *  turn this off automatically (a hand-arranged order needs it off to
+ *  actually reach students), but an admin who wants a set to go back to
+ *  randomizing per attempt/student needs a way to turn it back on. */
+export function useSetShuffleQuestionsFlag(setId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (shuffle: boolean) => {
+      const supabase = createClient();
+      const { error } = await supabase.from("question_sets").update({ shuffle_questions: shuffle }).eq("id", setId);
+      if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-set", setId] }),
   });

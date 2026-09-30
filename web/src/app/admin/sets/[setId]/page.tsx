@@ -23,6 +23,7 @@ import {
   useAddQuestionsToSet,
   useAdminSet,
   useDeleteSet,
+  useSetShuffleQuestionsFlag,
   useShuffleSetQuestions,
   useUnshuffleSetQuestions,
   useQuestionBankSearch,
@@ -287,6 +288,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const deleteSet = useDeleteSet();
   const shuffleQuestions = useShuffleSetQuestions(setId);
   const unshuffleQuestions = useUnshuffleSetQuestions(setId);
+  const setShuffleFlag = useSetShuffleQuestionsFlag(setId);
   const removeQuestion = useRemoveQuestionFromSet(setId);
   const reorder = useReorderSetQuestions(setId);
 
@@ -400,12 +402,21 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
 
       <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_360px]">
         <Card className="min-w-0 p-5">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-1 flex items-center justify-between">
             <p className="text-sm font-semibold">Questions ({data.questions.length}) · {data.set.total_marks} marks</p>
             {subjectId && (
               <AddQuestionDialog setId={setId} excludeIds={data.questions.map((q) => q.question_id)} />
             )}
           </div>
+          <label className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
+            <Checkbox
+              checked={data.set.shuffle_questions}
+              onCheckedChange={(v) => setShuffleFlag.mutate(!!v)}
+              disabled={setShuffleFlag.isPending}
+            />
+            Randomize question order per student/attempt
+            {!data.set.shuffle_questions && " — off, so the order below is exactly what every student sees"}
+          </label>
           {data.questions.length === 0 && (
             <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
               No questions yet. Add some from this subject's bank, or import a CSV with matching topic_path and set_number.
