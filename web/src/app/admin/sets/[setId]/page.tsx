@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Loader2, Plus, Shuffle, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2, Plus, RotateCcw, Shuffle, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,7 @@ import {
   useAdminSet,
   useDeleteSet,
   useShuffleSetQuestions,
+  useUnshuffleSetQuestions,
   useQuestionBankSearch,
   useRemoveQuestionFromSet,
   useReorderSetQuestions,
@@ -285,6 +286,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const setStatus = useSetStatus(setId);
   const deleteSet = useDeleteSet();
   const shuffleQuestions = useShuffleSetQuestions(setId);
+  const unshuffleQuestions = useUnshuffleSetQuestions(setId);
   const removeQuestion = useRemoveQuestionFromSet(setId);
   const reorder = useReorderSetQuestions(setId);
 
@@ -372,6 +374,17 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
           >
             <Shuffle className="size-4" /> Shuffle questions
           </Button>
+          {!!data.set.pre_shuffle_question_order?.length && (
+            <Button
+              size="sm"
+              variant="outlined"
+              disabled={unshuffleQuestions.isPending}
+              onClick={() => unshuffleQuestions.mutate()}
+              title="Restores the question order from right before the last shuffle."
+            >
+              <RotateCcw className="size-4" /> Unshuffle
+            </Button>
+          )}
           {data.set.status !== "archived" && (
             <Button size="sm" variant="outlined" onClick={() => setStatus.mutate("archived")} disabled={setStatus.isPending}>
               Archive

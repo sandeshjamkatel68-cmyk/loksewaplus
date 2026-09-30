@@ -227,6 +227,7 @@ export type Database = {
           access: SetAccess;
           shuffle_questions: boolean;
           shuffle_options: boolean;
+          pre_shuffle_question_order: string[] | null;
           show_answer_mode: "immediate" | "after_submit";
           status: SetStatus;
           published_at: string | null;

@@ -455,10 +455,16 @@ export function useShuffleSetQuestions(setId: string) {
       const { data, error } = await supabase
         .from("set_questions")
         .select("question_id")
-        .eq("set_id", setId);
+        .eq("set_id", setId)
+        .order("sort_order");
       if (error) throw error;
 
-      const ids = data.map((r) => r.question_id);
+      // Snapshot the order as it stands right now, before shuffling, so
+      // "Unshuffle" can restore exactly this — one level of undo,
+      // overwritten by the next shuffle.
+      const previousOrder = data.map((r) => r.question_id);
+
+      const ids = [...previousOrder];
       for (let i = ids.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [ids[i], ids[j]] = [ids[j], ids[i]];
@@ -472,6 +478,50 @@ export function useShuffleSetQuestions(setId: string) {
           .eq("question_id", ids[i]);
         if (updErr) throw updErr;
       }
+
+      const { error: saveErr } = await supabase
+        .from("question_sets")
+        .update({ pre_shuffle_question_order: previousOrder })
+        .eq("id", setId);
+      if (saveErr) throw saveErr;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-set", setId] }),
+  });
+}
+
+/** Restores the question order captured by the last Shuffle — the
+ *  admin's own "bring it back to how it was" undo. Only available
+ *  right after a shuffle (pre_shuffle_question_order is cleared once
+ *  used, so it can't be replayed twice or after a manual reorder). */
+export function useUnshuffleSetQuestions(setId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const supabase = createClient();
+      const { data: set, error: setErr } = await supabase
+        .from("question_sets")
+        .select("pre_shuffle_question_order")
+        .eq("id", setId)
+        .single();
+      if (setErr) throw setErr;
+
+      const previousOrder = set.pre_shuffle_question_order;
+      if (!previousOrder || previousOrder.length === 0) return;
+
+      for (let i = 0; i < previousOrder.length; i += 1) {
+        const { error: updErr } = await supabase
+          .from("set_questions")
+          .update({ sort_order: i + 1 })
+          .eq("set_id", setId)
+          .eq("question_id", previousOrder[i]);
+        if (updErr) throw updErr;
+      }
+
+      const { error: clearErr } = await supabase
+        .from("question_sets")
+        .update({ pre_shuffle_question_order: null })
+        .eq("id", setId);
+      if (clearErr) throw clearErr;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-set", setId] }),
   });
