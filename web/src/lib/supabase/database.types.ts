@@ -752,19 +752,26 @@ export type Database = {
       live_classes: Table<
         {
           id: string;
-          title: string;
-          description: string | null;
+          title_en: string;
+          title_ne: string;
+          description_en: string | null;
+          description_ne: string | null;
           instructor: string | null;
           starts_at: string;
           duration_minutes: number;
           join_url: string | null;
-          level_id: string | null;
+          category_id: string | null;
           access: "free" | "premium";
           status: "scheduled" | "live" | "ended" | "cancelled";
+          recording_url: string | null;
           created_at: string;
           updated_at: string;
         },
-        "title" | "starts_at"
+        "title_en" | "title_ne" | "starts_at"
+      >;
+      live_class_joins: Table<
+        { live_class_id: string; user_id: string; joined_at: string },
+        "live_class_id" | "user_id"
       >;
       notifications: Table<
         {

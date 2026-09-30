@@ -17,6 +17,7 @@ import {
   Stethoscope,
   MessageCircleQuestion,
   BarChart3,
+  Video,
 } from "lucide-react";
 
 export type AdminNavItem = { href: string; label: string; icon: LucideIcon };
@@ -33,6 +34,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/taxonomy", label: "Taxonomy", icon: FolderTree },
   { href: "/admin/content-health", label: "Content Health", icon: Stethoscope },
   { href: "/admin/rooms", label: "Live", icon: Radio },
+  { href: "/admin/live-classes", label: "Live Classes", icon: Video },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/question-reports", label: "Question Reports", icon: Flag },
   { href: "/admin/community", label: "Ask & Answer", icon: MessageCircleQuestion },

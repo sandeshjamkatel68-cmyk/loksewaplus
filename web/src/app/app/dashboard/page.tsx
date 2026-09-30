@@ -43,6 +43,7 @@ import { useCurrentProfile } from "@/lib/queries/profile";
 import { useLeaderboard } from "@/lib/queries/leaderboard";
 import { useCategories } from "@/lib/queries/taxonomy";
 import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
+import { LiveClassTeaser } from "@/components/dashboard/live-class-teaser";
 import { NamePromptDialog, shouldAskForName } from "@/components/dashboard/name-prompt-dialog";
 import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
@@ -226,6 +227,9 @@ export default function DashboardPage() {
             </Button>
           </Card>
         )}
+
+        {/* Live class teaser, only shown when one's scheduled/live */}
+        <LiveClassTeaser />
 
         {/* Continue where you left off, real, only shown if an in-progress attempt exists */}
         {continueAttempt && (
