@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Loader2, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2, Plus, Shuffle, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ import {
   useAddQuestionsToSet,
   useAdminSet,
   useDeleteSet,
+  useShuffleSetQuestions,
   useQuestionBankSearch,
   useRemoveQuestionFromSet,
   useReorderSetQuestions,
@@ -283,6 +284,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const updateSet = useUpdateSet(setId);
   const setStatus = useSetStatus(setId);
   const deleteSet = useDeleteSet();
+  const shuffleQuestions = useShuffleSetQuestions(setId);
   const removeQuestion = useRemoveQuestionFromSet(setId);
   const reorder = useReorderSetQuestions(setId);
 
@@ -361,6 +363,15 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
               Unpublish
             </Button>
           )}
+          <Button
+            size="sm"
+            variant="outlined"
+            disabled={shuffleQuestions.isPending || data.questions.length < 2}
+            onClick={() => shuffleQuestions.mutate()}
+            title="Randomizes the stored question order. Option order is never shuffled."
+          >
+            <Shuffle className="size-4" /> Shuffle questions
+          </Button>
           {data.set.status !== "archived" && (
             <Button size="sm" variant="outlined" onClick={() => setStatus.mutate("archived")} disabled={setStatus.isPending}>
               Archive

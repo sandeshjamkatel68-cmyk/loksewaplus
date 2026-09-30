@@ -437,6 +437,46 @@ export function useRemoveQuestionFromSet(setId: string) {
   });
 }
 
+/** Randomizes this set's stored question order once, server-side — a
+ *  one-time admin action distinct from the per-attempt seeded shuffle
+ *  (shuffle_questions), which already varies order per student without
+ *  touching the underlying rows. This exists for CSV-imported sets
+ *  that always play back in the exact sequence they were typed in
+ *  whenever shuffle_questions is off, or just to freshen the stored
+ *  order. Option order is never touched — see the removal of option
+ *  shuffling in the quiz player: some options (e.g. "Both A and C",
+ *  "All of the above") reference other options by position, so
+ *  shuffling them can make an option nonsensical or wrong. */
+export function useShuffleSetQuestions(setId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("set_questions")
+        .select("question_id")
+        .eq("set_id", setId);
+      if (error) throw error;
+
+      const ids = data.map((r) => r.question_id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+
+      for (let i = 0; i < ids.length; i += 1) {
+        const { error: updErr } = await supabase
+          .from("set_questions")
+          .update({ sort_order: i + 1 })
+          .eq("set_id", setId)
+          .eq("question_id", ids[i]);
+        if (updErr) throw updErr;
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-set", setId] }),
+  });
+}
+
 export function useReorderSetQuestions(setId: string) {
   const queryClient = useQueryClient();
   return useMutation({

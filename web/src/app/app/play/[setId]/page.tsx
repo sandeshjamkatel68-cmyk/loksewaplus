@@ -78,17 +78,17 @@ export default function QuizRunnerPage({
   // sequence they were typed in, which both looks scripted and makes
   // memorized answer-position patterns possible.
   const attemptId = attemptData?.attempt.id;
+  // Option order is never shuffled, even when a set has shuffle_options
+  // set — some options reference each other by position ("Both A and
+  // C", "All of the above"), so randomizing their order can make an
+  // option nonsensical or silently wrong. Only question order varies
+  // per attempt.
   const questions = useMemo(() => {
     const raw = setData?.questions ?? [];
     if (!attemptId) return raw;
-    const withShuffledOptions = setData?.set.shuffle_options
-      ? raw.map((q) => ({ ...q, options: seededShuffle(q.options, `${attemptId}:${q.id}:options`) }))
-      : raw;
-    return setData?.set.shuffle_questions
-      ? seededShuffle(withShuffledOptions, `${attemptId}:questions`)
-      : withShuffledOptions;
+    return setData?.set.shuffle_questions ? seededShuffle(raw, `${attemptId}:questions`) : raw;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setData?.questions, attemptId, setData?.set.shuffle_questions, setData?.set.shuffle_options]);
+  }, [setData?.questions, attemptId, setData?.set.shuffle_questions]);
   const total = questions.length;
   const question = questions[current - 1];
   const swipe = useSwipe(

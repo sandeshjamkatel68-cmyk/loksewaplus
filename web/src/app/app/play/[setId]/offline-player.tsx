@@ -43,12 +43,12 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
   const [startedAtRef] = useState(() => new Date().toISOString());
   const [localId] = useState(() => crypto.randomUUID());
 
+  // Option order is never shuffled — see the online player for why
+  // (some options reference each other by position, e.g. "Both A and
+  // C", "All of the above").
   const questions = useMemo(() => {
     const raw = offlineSet.questions;
-    const withShuffledOptions = offlineSet.shuffleOptions
-      ? raw.map((q) => ({ ...q, options: seededShuffle(q.options, `${localId}:${q.id}:options`) }))
-      : raw;
-    return offlineSet.shuffleQuestions ? seededShuffle(withShuffledOptions, `${localId}:questions`) : withShuffledOptions;
+    return offlineSet.shuffleQuestions ? seededShuffle(raw, `${localId}:questions`) : raw;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offlineSet.id]);
   const total = questions.length;
