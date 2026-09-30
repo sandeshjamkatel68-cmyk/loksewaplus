@@ -14,6 +14,8 @@ export type LiveClass = {
   access: "free" | "premium";
   status: "scheduled" | "live" | "ended" | "cancelled";
   recording_url: string | null;
+  thumbnail_url: string | null;
+  category_id: string | null;
   categories: { name_en: string; name_ne: string } | null;
 };
 
@@ -62,7 +64,10 @@ export function useRecordLiveClassJoin() {
       if (!auth.user) return;
       await supabase
         .from("live_class_joins")
-        .upsert({ live_class_id: liveClassId, user_id: auth.user.id }, { onConflict: "live_class_id,user_id", ignoreDuplicates: true });
+        .upsert(
+          { live_class_id: liveClassId, user_id: auth.user.id, user_agent: navigator.userAgent },
+          { onConflict: "live_class_id,user_id", ignoreDuplicates: true },
+        );
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["live-classes"] }),
   });

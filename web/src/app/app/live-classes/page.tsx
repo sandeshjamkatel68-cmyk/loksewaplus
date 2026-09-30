@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Video } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { Search, Video } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useT } from "@/lib/i18n/language-context";
+import { useCategories } from "@/lib/queries/taxonomy";
 import { useLiveClasses, useRecordLiveClassJoin, type LiveClass } from "@/lib/queries/live-classes";
 import { cn } from "@/lib/utils";
+
+const ANY_CATEGORY = "__any__";
 
 function dateLabel(iso: string) {
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
@@ -31,6 +37,16 @@ function ClassRow({ liveClass, now, language }: { liveClass: LiveClass; now: num
       <div className="w-16 shrink-0 font-data text-xs text-muted-foreground sm:w-20">
         <p>{dateLabel(liveClass.starts_at)}</p>
         <p>{timeLabel(liveClass.starts_at)}</p>
+      </div>
+
+      <div className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-muted">
+        {liveClass.thumbnail_url ? (
+          <Image src={liveClass.thumbnail_url} alt="" fill sizes="44px" className="object-cover" unoptimized />
+        ) : (
+          <div className="flex size-full items-center justify-center text-muted-foreground">
+            <Video className="size-4" />
+          </div>
+        )}
       </div>
 
       <div className="min-w-0 flex-1">
@@ -73,16 +89,52 @@ function ClassRow({ liveClass, now, language }: { liveClass: LiveClass; now: num
 export default function LiveClassesPage() {
   const { language } = useT();
   const { data: liveClasses, isLoading } = useLiveClasses();
+  const { data: categories } = useCategories();
   const [now, setNow] = useState(() => Date.now());
+  const [search, setSearch] = useState("");
+  const [categoryId, setCategoryId] = useState(ANY_CATEGORY);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(id);
   }, []);
 
+  const filtered = useMemo(() => {
+    if (!liveClasses) return [];
+    const q = search.trim().toLowerCase();
+    return liveClasses.filter((c) => {
+      if (categoryId !== ANY_CATEGORY && c.category_id !== categoryId) return false;
+      if (!q) return true;
+      return (
+        c.title_en.toLowerCase().includes(q) ||
+        c.title_ne.toLowerCase().includes(q) ||
+        (c.instructor ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [liveClasses, search, categoryId]);
+
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Live Classes</h1>
+
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search by title or instructor/channel..."
+            className="pl-9"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <Select value={categoryId} onValueChange={setCategoryId}>
+          <SelectTrigger className="sm:w-48"><SelectValue placeholder="Category" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY_CATEGORY}>All categories</SelectItem>
+            {categories?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name_en}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
 
       {isLoading && <p className="py-10 text-center text-sm text-muted-foreground">Loading...</p>}
 
@@ -90,9 +142,13 @@ export default function LiveClassesPage() {
         <EmptyState icon={Video} title="No live classes scheduled" hint="Check back later." />
       )}
 
-      {!isLoading && liveClasses && liveClasses.length > 0 && (
+      {!isLoading && liveClasses && liveClasses.length > 0 && filtered.length === 0 && (
+        <p className="py-10 text-center text-sm text-muted-foreground">No classes match your search.</p>
+      )}
+
+      {filtered.length > 0 && (
         <Card className="p-0">
-          {liveClasses.map((c) => (
+          {filtered.map((c) => (
             <ClassRow key={c.id} liveClass={c} now={now} language={language} />
           ))}
         </Card>

@@ -764,13 +764,14 @@ export type Database = {
           access: "free" | "premium";
           status: "scheduled" | "live" | "ended" | "cancelled";
           recording_url: string | null;
+          thumbnail_url: string | null;
           created_at: string;
           updated_at: string;
         },
         "title_en" | "title_ne" | "starts_at"
       >;
       live_class_joins: Table<
-        { live_class_id: string; user_id: string; joined_at: string },
+        { live_class_id: string; user_id: string; joined_at: string; user_agent: string | null },
         "live_class_id" | "user_id"
       >;
       notifications: Table<

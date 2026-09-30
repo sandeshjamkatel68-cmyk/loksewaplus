@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Loader2, Plus, Trash2, Users, Video } from "lucide-react";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { ImagePlus, Loader2, Plus, Trash2, Users, Video } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAdminCategories } from "@/lib/queries/admin/taxonomy";
+import { classifyPlatform } from "@/lib/classify-platform";
 import {
   type LiveClassInput,
   useAdminLiveClassAttendance,
@@ -24,6 +26,7 @@ import {
   useCreateLiveClass,
   useDeleteLiveClass,
   useUpdateLiveClass,
+  useUploadLiveClassThumbnail,
 } from "@/lib/queries/admin/live-classes";
 
 type LiveClass = ReturnType<typeof useAdminLiveClasses>["data"] extends (infer T)[] | undefined ? T : never;
@@ -56,6 +59,98 @@ function toLocalInputValue(iso: string): string {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function resolveAttendeeName(p: { first_name: string | null; last_name: string | null; email: string | null } | null) {
+  const name = [p?.first_name, p?.last_name].filter(Boolean).join(" ");
+  if (name) return name;
+  if (p?.email) return p.email.split("@")[0];
+  return "Unknown";
+}
+
+function AttendanceDialog({ liveClass, trigger }: { liveClass: LiveClass; trigger: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const { data: attendees, isLoading } = useAdminLiveClassAttendance(open ? liveClass.id : undefined);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Who joined — {liveClass.title_en}</DialogTitle>
+        </DialogHeader>
+        <p className="text-xs text-muted-foreground">
+          This is who clicked <span className="font-medium">Join</span> on our site and when — not real in-meeting
+          duration. Exact join/leave time per person is tracked by Google Meet itself (your Workspace premium plan's
+          own attendance report), not something we can see once they leave our tab.
+        </p>
+        {isLoading && (
+          <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> Loading...
+          </div>
+        )}
+        {!isLoading && attendees && attendees.length === 0 && (
+          <p className="py-8 text-center text-sm text-muted-foreground">Nobody has clicked Join yet.</p>
+        )}
+        {!isLoading && attendees && attendees.length > 0 && (
+          <div className="max-h-96 space-y-2 overflow-y-auto">
+            {attendees.map((a) => {
+              const platform = classifyPlatform(a.user_agent);
+              return (
+                <div key={a.user_id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-2.5 text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{resolveAttendeeName(a.profiles)}</p>
+                    <p className="truncate text-xs text-muted-foreground">{a.profiles?.email}</p>
+                  </div>
+                  <div className="shrink-0 text-right text-xs text-muted-foreground">
+                    <p>{new Date(a.joined_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</p>
+                    {platform && <p>{platform}</p>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ThumbnailUploader({ liveClass }: { liveClass: LiveClass }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const upload = useUploadLiveClassThumbnail();
+
+  return (
+    <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+      {liveClass.thumbnail_url ? (
+        <Image src={liveClass.thumbnail_url} alt="" fill sizes="64px" className="object-cover" unoptimized />
+      ) : (
+        <div className="flex size-full items-center justify-center text-muted-foreground">
+          <Video className="size-5" />
+        </div>
+      )}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) upload.mutate({ liveClassId: liveClass.id, file });
+          e.target.value = "";
+        }}
+      />
+      <button
+        type="button"
+        title="Set thumbnail"
+        onClick={() => inputRef.current?.click()}
+        className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition-opacity hover:bg-black/50 hover:opacity-100"
+        disabled={upload.isPending}
+      >
+        {upload.isPending ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
+      </button>
+    </div>
+  );
 }
 
 function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; trigger: React.ReactNode }) {
@@ -126,6 +221,16 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
             the Join URL below. Students click Join here and it opens the real Meet call in a new tab.
           </p>
 
+          {liveClass && (
+            <div className="flex items-center gap-3">
+              <ThumbnailUploader liveClass={liveClass} />
+              <p className="text-xs text-muted-foreground">
+                Hover the thumbnail and click to upload an image. Shown next to the title in the student list and
+                on the dashboard. Save the class first to add one to a brand new class.
+              </p>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <Input placeholder="Title (English)" value={form.titleEn} onChange={(e) => setForm((f) => ({ ...f, titleEn: e.target.value }))} />
             <Input placeholder="शीर्षक (नेपाली)" className="lang-ne" value={form.titleNe} onChange={(e) => setForm((f) => ({ ...f, titleNe: e.target.value }))} />
@@ -135,7 +240,11 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
             <Textarea placeholder="विवरण (नेपाली, वैकल्पिक)" className="lang-ne" value={form.descriptionNe} onChange={(e) => setForm((f) => ({ ...f, descriptionNe: e.target.value }))} />
           </div>
 
-          <Input placeholder="Instructor name (optional)" value={form.instructor} onChange={(e) => setForm((f) => ({ ...f, instructor: e.target.value }))} />
+          <Input
+            placeholder="Instructor / channel name (optional)"
+            value={form.instructor}
+            onChange={(e) => setForm((f) => ({ ...f, instructor: e.target.value }))}
+          />
           <Input
             placeholder="Google Meet join link — https://meet.google.com/..."
             value={form.joinUrl}
@@ -224,13 +333,17 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
   );
 }
 
-function AttendanceCount({ liveClassId }: { liveClassId: string }) {
-  const { data: count } = useAdminLiveClassAttendance(liveClassId);
-  if (count === undefined) return null;
+function AttendanceCount({ liveClass }: { liveClass: LiveClass }) {
+  const { data: attendees } = useAdminLiveClassAttendance(liveClass.id);
   return (
-    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-      <Users className="size-3.5" /> {count} joined
-    </span>
+    <AttendanceDialog
+      liveClass={liveClass}
+      trigger={
+        <button type="button" className="inline-flex items-center gap-1 text-xs text-secondary-fg hover:underline">
+          <Users className="size-3.5" /> {attendees === undefined ? "…" : attendees.length} joined
+        </button>
+      }
+    />
   );
 }
 
@@ -270,27 +383,30 @@ export default function AdminLiveClassesPage() {
       <div className="space-y-3">
         {liveClasses?.map((c) => (
           <Card key={c.id} className="flex items-start justify-between gap-3 p-4">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-medium">{c.title_en}</p>
-                <Badge variant={statusVariant[c.status]} className="capitalize">{c.status}</Badge>
-                {c.access === "premium" && <Badge variant="warning">Premium</Badge>}
-                {c.categories && <Badge variant="outline">{c.categories.name_en}</Badge>}
-              </div>
-              <p className="lang-ne mt-0.5 text-sm text-muted-foreground">{c.title_ne}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {new Date(c.starts_at).toLocaleString()} · {c.duration_minutes} min
-                {c.instructor && ` · ${c.instructor}`}
-              </p>
-              <div className="mt-1.5 flex items-center gap-3">
-                {c.join_url ? (
-                  <a href={c.join_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-secondary-fg hover:underline">
-                    <Video className="size-3.5" /> Open Meet link
-                  </a>
-                ) : (
-                  <span className="text-xs text-wrong-fg">No Meet link set yet</span>
-                )}
-                <AttendanceCount liveClassId={c.id} />
+            <div className="flex min-w-0 flex-1 gap-3">
+              <ThumbnailUploader liveClass={c} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-medium">{c.title_en}</p>
+                  <Badge variant={statusVariant[c.status]} className="capitalize">{c.status}</Badge>
+                  {c.access === "premium" && <Badge variant="warning">Premium</Badge>}
+                  {c.categories && <Badge variant="outline">{c.categories.name_en}</Badge>}
+                </div>
+                <p className="lang-ne mt-0.5 text-sm text-muted-foreground">{c.title_ne}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {new Date(c.starts_at).toLocaleString()} · {c.duration_minutes} min
+                  {c.instructor && ` · ${c.instructor}`}
+                </p>
+                <div className="mt-1.5 flex items-center gap-3">
+                  {c.join_url ? (
+                    <a href={c.join_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-secondary-fg hover:underline">
+                      <Video className="size-3.5" /> Open Meet link
+                    </a>
+                  ) : (
+                    <span className="text-xs text-wrong-fg">No Meet link set yet</span>
+                  )}
+                  <AttendanceCount liveClass={c} />
+                </div>
               </div>
             </div>
             <div className="flex shrink-0 gap-2">
