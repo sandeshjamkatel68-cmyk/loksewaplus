@@ -72,6 +72,7 @@ export default function ImportWizardPage() {
     created: { categories: string[]; levels: string[]; subjects: string[]; topics: string[]; sets: { titleEn: string; setNumber: string }[] };
     createdQuestionIds: string[];
     fuzzyTopicMatches: { typed: string; matchedTo: string }[];
+    collapsedSegments: { typed: string; landedOn: string }[];
   } | null>(null);
   const [commitError, setCommitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -144,6 +145,7 @@ export default function ImportWizardPage() {
         },
         createdQuestionIds: result.createdQuestionIds,
         fuzzyTopicMatches: result.fuzzyTopicMatches,
+        collapsedSegments: result.collapsedSegments,
       });
       setStep(3);
     } catch (e) {
@@ -447,6 +449,20 @@ export default function ImportWizardPage() {
                       Your CSV spelled these slightly differently from an existing topic — rows landed on the
                       existing one instead of a near-duplicate. If any of these were meant to be genuinely new
                       topics, rename them in Taxonomy and move the affected sets.
+                    </p>
+                  </Card>
+                )}
+                {commitResult.collapsedSegments.length > 0 && (
+                  <Card className="mb-4 border-flag/30 bg-flag/5 p-3 text-xs text-flag-fg">
+                    <p className="font-semibold">Extra topic_path segment(s) ignored — landed on the existing topic instead:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {commitResult.collapsedSegments.map((c, i) => (
+                        <li key={i}>&quot;{c.typed}&quot; → landed on &quot;{c.landedOn}&quot;</li>
+                      ))}
+                    </ul>
+                    <p className="mt-1 text-muted-foreground">
+                      A topic that already has sets directly on it never gets a nested child topic — the extra segment(s) typed
+                      after it were skipped and these rows landed on the existing topic instead, alongside its existing sets.
                     </p>
                   </Card>
                 )}

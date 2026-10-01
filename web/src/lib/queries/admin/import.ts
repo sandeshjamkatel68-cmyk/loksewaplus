@@ -193,32 +193,11 @@ export function validateRows(
       fail("topic_path", `Expected "Category > Subject > Topic" (or deeper, e.g. "Category > Subject > Topic > Sub-topic"), got ${topicParts.length} segment(s)`);
     }
 
-    // Catches a specific, very common mistake: pasting the set's own
-    // title as one extra topic_path segment (e.g.
-    // "...> Previous Year MCQ > Officer MCQ Federal Level Exam 2075"
-    // when the set titled "Officer MCQ Federal Level Exam 2075" should
-    // land directly ON "Previous Year MCQ", not in a new topic nested
-    // under it). That creates a brand-new, permanently empty-looking
-    // topic one level too deep and splits the set away from its real
-    // siblings — exactly what happened in production at least twice.
-    // A topic segment that's (near-)identical to this row's own
-    // set_title_en is essentially never a real, separate syllabus
-    // sub-topic in this app's content, so this blocks rather than warns.
-    if (topicParts.length >= 4) {
-      const lastSegment = topicParts[topicParts.length - 1];
-      const setTitle = get("set_title_en");
-      const normalize = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "");
-      if (setTitle && normalize(lastSegment) === normalize(setTitle)) {
-        fail(
-          "topic_path",
-          `The last segment of topic_path ("${lastSegment}") is the same as set_title_en ("${setTitle}") — ` +
-            `this almost always means the set's own title got typed as an extra topic_path segment by mistake, ` +
-            `which creates a new empty-looking topic instead of landing the set on "${topicParts[topicParts.length - 2]}" ` +
-            `alongside its real siblings. Remove the last segment from topic_path (stop at "${topicParts[topicParts.length - 2]}") ` +
-            `and keep set_title_en as is.`,
-        );
-      }
-    }
+    // A row whose topic_path would nest a new topic under one that
+    // already holds sets directly is never rejected — the commit-time
+    // resolver (makeTaxonomyResolver) auto-collapses that extra segment
+    // onto the existing topic instead, and reports it on the
+    // import-complete screen. See that function for why.
 
     let options: { label: "A" | "B" | "C" | "D" | "E"; textEn: string; textNe: string }[] = [];
     let correctLabels: ("A" | "B" | "C" | "D" | "E")[] = [];
@@ -339,10 +318,13 @@ export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise
   // category in practice — the hidden "General" level convention).
   const subjectsByCategoryId = new Map<string, string[]>();
   const validSubjectKeys = new Set<string>();
+  const subjectIdByKey = new Map<string, string>();
   for (const s of subjects) {
     const categoryId = categoryIdByLevelId.get(s.level_id);
     if (!categoryId) continue;
-    validSubjectKeys.add(`${categoryId}:${s.name_en.toLowerCase()}`);
+    const key = `${categoryId}:${s.name_en.toLowerCase()}`;
+    validSubjectKeys.add(key);
+    subjectIdByKey.set(key, s.id);
     (subjectsByCategoryId.get(categoryId) ?? subjectsByCategoryId.set(categoryId, []).get(categoryId)!).push(s.name_en);
   }
 
@@ -361,7 +343,8 @@ export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise
       continue;
     }
     const subjectKey = `${category.id}:${row.subject.toLowerCase()}`;
-    if (!validSubjectKeys.has(subjectKey)) {
+    const subjectId = subjectIdByKey.get(subjectKey);
+    if (!subjectId) {
       const existingList = (subjectsByCategoryId.get(category.id) ?? []).sort();
       const suggestion = closestMatch(row.subject, existingList);
       errors.push({
@@ -372,6 +355,7 @@ export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise
           (suggestion ? ` Did you mean "${suggestion}"?` : "") +
           ` Existing subjects there: ${existingList.join(", ") || "(none yet)"}.`,
       });
+      continue;
     }
   }
 
@@ -431,12 +415,14 @@ function slugify(name: string): string {
 
 type TaxonomyCreated = { categories: string[]; levels: string[]; subjects: string[]; topics: string[] };
 type FuzzyTopicMatch = { typed: string; matchedTo: string };
+type CollapsedTopicSegment = { typed: string; landedOn: string };
 
 /** Finds each taxonomy node by name (case-insensitive), creating it (and its ancestors) if missing. Cache keyed by "level:name" scopes lookups within one import run. */
 function makeTaxonomyResolver() {
   const cache = new Map<string, string>();
   const created: TaxonomyCreated = { categories: [], levels: [], subjects: [], topics: [] };
   const fuzzyTopicMatches: FuzzyTopicMatch[] = [];
+  const collapsedSegments: CollapsedTopicSegment[] = [];
 
   async function resolve(categoryName: string, subjectName: string, topicPath: string[]) {
     const supabase = createClient();
@@ -503,8 +489,31 @@ function makeTaxonomyResolver() {
     // instead of one flat topic per row like the old 3-segment-only
     // importer did.
     let parentTopicId: string | null = null;
+    let parentTopicName = "";
     let topicId = "";
-    for (const topicName of topicPath) {
+    for (let i = 0; i < topicPath.length; i++) {
+      const topicName = topicPath[i];
+
+      // Never let a set-holding topic also gain a child topic: if the
+      // parent we're about to nest under already has sets directly on
+      // it, stop here and land on that parent instead of creating or
+      // descending into a new child -- whatever the rest of the path
+      // says, however it's worded. This is a silent, automatic fix, not
+      // a validation error: an extra topic_path segment splitting a
+      // topic's sets across a stray near-empty child is what actually
+      // happened in production every time this came up, so there's no
+      // real case where creating that child was the right call.
+      if (parentTopicId) {
+        const { count } = await supabase
+          .from("question_sets")
+          .select("*", { count: "exact", head: true })
+          .eq("topic_id", parentTopicId);
+        if (count && count > 0) {
+          collapsedSegments.push({ typed: topicPath.slice(i).join(" > "), landedOn: parentTopicName });
+          break;
+        }
+      }
+
       const cacheKey = `topic:${subjectId}:${parentTopicId ?? "root"}:${topicName.toLowerCase()}`;
       topicId = await findOrCreate(
         cache,
@@ -543,12 +552,13 @@ function makeTaxonomyResolver() {
         },
       );
       parentTopicId = topicId;
+      parentTopicName = topicName;
     }
 
     return { categoryId, levelId, subjectId, topicId };
   }
 
-  return { resolve, created, fuzzyTopicMatches };
+  return { resolve, created, fuzzyTopicMatches, collapsedSegments };
 }
 
 type SetCreated = { titleEn: string; setNumber: string }[];
@@ -845,7 +855,7 @@ export function useCommitImport() {
           row_count: input.totalRowCount,
           success_count: successCount,
           error_count: input.errorCount,
-          created_taxonomy: { ...taxonomy.created, sets: sets.created, fuzzyTopicMatches: taxonomy.fuzzyTopicMatches },
+          created_taxonomy: { ...taxonomy.created, sets: sets.created, fuzzyTopicMatches: taxonomy.fuzzyTopicMatches, collapsedSegments: taxonomy.collapsedSegments },
           status: "complete",
         })
         .select()
@@ -866,6 +876,7 @@ export function useCommitImport() {
         created: { ...taxonomy.created, sets: sets.created },
         createdQuestionIds,
         fuzzyTopicMatches: taxonomy.fuzzyTopicMatches,
+        collapsedSegments: taxonomy.collapsedSegments,
       };
     },
     onSuccess: () => {
