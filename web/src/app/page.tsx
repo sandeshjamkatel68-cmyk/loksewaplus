@@ -8,7 +8,6 @@ import {
   Landmark,
   Keyboard,
   Shield,
-  Sparkles,
   Trophy,
   MessageCircleQuestion,
 } from "lucide-react";
@@ -123,8 +122,8 @@ export default async function LandingPage() {
           <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-20">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-flag/40 bg-flag/15 px-2.5 py-1 text-xs font-semibold text-flag-fg shadow-sm">
-                <Sparkles className="size-3" />
-                Bureaucratic Excellence
+                <Landmark className="size-3" />
+                Built from the official Lok Sewa Aayog syllabus
               </span>
               <h1 className="mt-3 font-headline text-3xl font-semibold leading-tight sm:mt-4 sm:text-4xl md:text-5xl">
                 Prepare for Loksewa with confidence, in <span className="text-secondary-fg">नेपाली</span> and{" "}
@@ -147,19 +146,19 @@ export default async function LandingPage() {
               <div className="font-stat mt-5 flex gap-6 text-xs text-slate sm:mt-8 sm:gap-8 sm:text-sm">
                 <div>
                   <span className="text-xl font-bold text-ink sm:text-2xl">
-                    <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" />
+                    <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={150} />
                   </span>
                   <br />Questions
                 </div>
                 <div>
                   <span className="text-xl font-bold text-ink sm:text-2xl">
-                    <AnimatedCounter value={stats?.total_users ?? 0} />
+                    <AnimatedCounter value={stats?.total_users ?? 0} delay={350} />
                   </span>
                   <br />Aspirants
                 </div>
                 <div>
                   <span className="text-xl font-bold text-ink sm:text-2xl">
-                    <AnimatedCounter value={stats?.total_categories ?? 0} />
+                    <AnimatedCounter value={stats?.total_categories ?? 0} delay={550} />
                   </span>
                   <br />Exam categories
                 </div>
