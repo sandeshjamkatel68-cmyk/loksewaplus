@@ -156,7 +156,13 @@ function AddQuestionDialog({ setId, excludeIds }: { setId: string; excludeIds: s
             <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Topic" /></SelectTrigger>
             <SelectContent>
               <SelectItem value={ANY}>Any topic</SelectItem>
-              {topics?.map((t) => <SelectItem key={t.id} value={t.id}>{t.name_en}</SelectItem>)}
+              {topics?.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {"  ".repeat(t.depth)}
+                  {t.depth > 0 ? "↳ " : ""}
+                  {t.name_en}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -478,7 +484,13 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
                 onChange={(e) => setTopicId(e.target.value || undefined)}
               >
                 <option value="">Topic (optional)...</option>
-                {topics?.map((t) => <option key={t.id} value={t.id}>{t.name_en}</option>)}
+                {topics?.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {"  ".repeat(t.depth)}
+                    {t.depth > 0 ? "↳ " : ""}
+                    {t.name_en}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

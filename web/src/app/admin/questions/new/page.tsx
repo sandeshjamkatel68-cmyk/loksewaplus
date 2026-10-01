@@ -554,7 +554,13 @@ export default function NewQuestionPage() {
                   onChange={(e) => setTopicId(e.target.value || undefined)}
                 >
                   <option value="">Topic...</option>
-                  {topics?.map((t) => <option key={t.id} value={t.id}>{t.name_en}</option>)}
+                  {topics?.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {"  ".repeat(t.depth)}
+                      {t.depth > 0 ? "↳ " : ""}
+                      {t.name_en}
+                    </option>
+                  ))}
                 </select>
               </div>
               {selectedTopic && (

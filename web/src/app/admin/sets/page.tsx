@@ -74,7 +74,13 @@ export default function AdminSetsPage() {
           onChange={(e) => setTopicId(e.target.value || undefined)}
         >
           <option value="">All topics</option>
-          {topics?.map((t) => <option key={t.id} value={t.id}>{t.name_en}</option>)}
+          {topics?.map((t) => (
+            <option key={t.id} value={t.id}>
+              {"  ".repeat(t.depth)}
+              {t.depth > 0 ? "↳ " : ""}
+              {t.name_en}
+            </option>
+          ))}
         </select>
         {["", "draft", "published", "archived"].map((s) => (
           <Button key={s || "all"} variant={status === s ? "primary" : "outlined"} size="sm" onClick={() => setStatus(s)}>

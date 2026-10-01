@@ -71,6 +71,7 @@ export default function ImportWizardPage() {
     successCount: number;
     created: { categories: string[]; levels: string[]; subjects: string[]; topics: string[]; sets: { titleEn: string; setNumber: string }[] };
     createdQuestionIds: string[];
+    fuzzyTopicMatches: { typed: string; matchedTo: string }[];
   } | null>(null);
   const [commitError, setCommitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -142,6 +143,7 @@ export default function ImportWizardPage() {
           sets: { titleEn: string; setNumber: string }[];
         },
         createdQuestionIds: result.createdQuestionIds,
+        fuzzyTopicMatches: result.fuzzyTopicMatches,
       });
       setStep(3);
     } catch (e) {
@@ -423,6 +425,21 @@ export default function ImportWizardPage() {
                 </Card>
                 {publishResult && (
                   <p className="mb-4 -mt-2 text-xs text-correct-fg">{publishResult} Remember the sets themselves still need publishing from Sets.</p>
+                )}
+                {commitResult.fuzzyTopicMatches.length > 0 && (
+                  <Card className="mb-4 border-flag/30 bg-flag/5 p-3 text-xs text-flag-fg">
+                    <p className="font-semibold">Matched to an existing topic instead of creating a new one:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {commitResult.fuzzyTopicMatches.map((m, i) => (
+                        <li key={i}>&quot;{m.typed}&quot; → &quot;{m.matchedTo}&quot;</li>
+                      ))}
+                    </ul>
+                    <p className="mt-1 text-muted-foreground">
+                      Your CSV spelled these slightly differently from an existing topic — rows landed on the
+                      existing one instead of a near-duplicate. If any of these were meant to be genuinely new
+                      topics, rename them in Taxonomy and move the affected sets.
+                    </p>
+                  </Card>
                 )}
                 <p className="mb-2 text-sm font-semibold">Taxonomy summary</p>
                 <p className="text-sm text-muted-foreground">

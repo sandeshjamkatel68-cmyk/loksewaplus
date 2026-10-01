@@ -76,6 +76,15 @@ export function useAdminSubjectsByCategory(categoryId: string | undefined) {
   });
 }
 
+/** All topics for a subject, scoped correctly (every row genuinely
+ *  belongs to this subject) but returned in **depth-first hierarchical
+ *  order with a `depth`** instead of flat sort_order — a subject like
+ *  Section Officer nests General Awareness / Aptitude Test / English
+ *  Language Competence Test and each of their own sub-units under one
+ *  subject_id, so a flat alphabetical-ish list mixes branches together
+ *  and reads as "everything, not just this section." Depth lets the
+ *  dropdown indent each row under its real parent so the hierarchy is
+ *  visible instead of implied. */
 export function useAdminTopics(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["admin-topics", subjectId],
@@ -86,7 +95,8 @@ export function useAdminTopics(subjectId: string | undefined) {
         .from("topics")
         .select("*")
         .eq("subject_id", subjectId!)
-        .order("sort_order");
+        .order("sort_order")
+        .order("name_en");
       if (error) throw error;
 
       const { data: tags } = await supabase
@@ -97,7 +107,22 @@ export function useAdminTopics(subjectId: string | undefined) {
       const counts = new Map<string, number>();
       for (const t of tags ?? []) counts.set(t.topic_id, (counts.get(t.topic_id) ?? 0) + 1);
 
-      return topics.map((t) => ({ ...t, questionCount: counts.get(t.id) ?? 0 }));
+      const childrenOf = new Map<string, typeof topics>();
+      for (const t of topics) {
+        const key = t.parent_topic_id ?? "__root__";
+        (childrenOf.get(key) ?? childrenOf.set(key, []).get(key)!).push(t);
+      }
+
+      const ordered: Array<(typeof topics)[number] & { questionCount: number; depth: number }> = [];
+      function visit(parentKey: string, depth: number) {
+        for (const t of childrenOf.get(parentKey) ?? []) {
+          ordered.push({ ...t, questionCount: counts.get(t.id) ?? 0, depth });
+          visit(t.id, depth + 1);
+        }
+      }
+      visit("__root__", 0);
+
+      return ordered;
     },
   });
 }

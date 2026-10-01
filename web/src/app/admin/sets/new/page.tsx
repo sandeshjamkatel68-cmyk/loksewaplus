@@ -116,7 +116,13 @@ export default function NewSetPage() {
               onChange={(e) => setTopicId(e.target.value || undefined)}
             >
               <option value="">Topic (optional)...</option>
-              {topics?.map((t) => <option key={t.id} value={t.id}>{t.name_en}</option>)}
+              {topics?.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {"  ".repeat(t.depth)}
+                  {t.depth > 0 ? "↳ " : ""}
+                  {t.name_en}
+                </option>
+              ))}
             </select>
           </div>
           <p className="mt-1.5 text-xs text-muted-foreground">

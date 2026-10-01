@@ -403,11 +403,13 @@ function slugify(name: string): string {
 }
 
 type TaxonomyCreated = { categories: string[]; levels: string[]; subjects: string[]; topics: string[] };
+type FuzzyTopicMatch = { typed: string; matchedTo: string };
 
 /** Finds each taxonomy node by name (case-insensitive), creating it (and its ancestors) if missing. Cache keyed by "level:name" scopes lookups within one import run. */
 function makeTaxonomyResolver() {
   const cache = new Map<string, string>();
   const created: TaxonomyCreated = { categories: [], levels: [], subjects: [], topics: [] };
+  const fuzzyTopicMatches: FuzzyTopicMatch[] = [];
 
   async function resolve(categoryName: string, subjectName: string, topicPath: string[]) {
     const supabase = createClient();
@@ -481,10 +483,26 @@ function makeTaxonomyResolver() {
         cache,
         cacheKey,
         async () => {
-          let q = supabase.from("topics").select("id").eq("subject_id", subjectId).ilike("name_en", topicName);
-          q = parentTopicId ? q.eq("parent_topic_id", parentTopicId) : q.is("parent_topic_id", null);
-          const { data } = await q.maybeSingle();
-          return data?.id ?? null;
+          // Exact (case-insensitive) match first. Falling short of that,
+          // check this topic's actual siblings (same subject + same
+          // parent) for a close spelling/wording match and reuse it
+          // instead of silently spawning a near-duplicate — this is
+          // exactly how "Previous Year MCQ" and a later "previous year"
+          // ended up as two different topics with sets split across
+          // them. Only a genuinely new name (no close sibling) creates
+          // a new topic, same as before.
+          let siblingsQuery = supabase.from("topics").select("id, name_en").eq("subject_id", subjectId);
+          siblingsQuery = parentTopicId ? siblingsQuery.eq("parent_topic_id", parentTopicId) : siblingsQuery.is("parent_topic_id", null);
+          const { data: siblings } = await siblingsQuery;
+          if (!siblings || siblings.length === 0) return null;
+
+          const exact = siblings.find((sib) => sib.name_en.toLowerCase() === topicName.toLowerCase());
+          if (exact) return exact.id;
+
+          const matchName = closestMatch(topicName, siblings.map((sib) => sib.name_en));
+          const reused = matchName ? siblings.find((sib) => sib.name_en === matchName) : undefined;
+          if (reused) fuzzyTopicMatches.push({ typed: topicName, matchedTo: reused.name_en });
+          return reused?.id ?? null;
         },
         async () => {
           const { data, error } = await supabase
@@ -503,7 +521,7 @@ function makeTaxonomyResolver() {
     return { categoryId, levelId, subjectId, topicId };
   }
 
-  return { resolve, created };
+  return { resolve, created, fuzzyTopicMatches };
 }
 
 type SetCreated = { titleEn: string; setNumber: string }[];
@@ -800,7 +818,7 @@ export function useCommitImport() {
           row_count: input.totalRowCount,
           success_count: successCount,
           error_count: input.errorCount,
-          created_taxonomy: { ...taxonomy.created, sets: sets.created },
+          created_taxonomy: { ...taxonomy.created, sets: sets.created, fuzzyTopicMatches: taxonomy.fuzzyTopicMatches },
           status: "complete",
         })
         .select()
@@ -815,7 +833,13 @@ export function useCommitImport() {
         after: { filename: input.filename, success_count: successCount, error_count: input.errorCount },
       });
 
-      return { job, successCount, created: { ...taxonomy.created, sets: sets.created }, createdQuestionIds };
+      return {
+        job,
+        successCount,
+        created: { ...taxonomy.created, sets: sets.created },
+        createdQuestionIds,
+        fuzzyTopicMatches: taxonomy.fuzzyTopicMatches,
+      };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-questions"] });
