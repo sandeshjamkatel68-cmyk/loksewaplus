@@ -29,18 +29,28 @@ export default function TopicSetSelectionPage({
   const current = chain?.chain.at(-1);
   const { data: children, isLoading: childrenLoading } = useChildTopics(current?.id);
   const hasChildren = !!children && children.length > 0;
-  const { data: sets, isLoading: setsLoading } = useSetsForTopic(!childrenLoading && !hasChildren ? current?.id : undefined);
+  // Always fetched once the topic itself is known — a topic can
+  // legitimately hold its own sets AND have sub-topics at the same
+  // time (e.g. CSV content landing directly on "Previous Year MCQ"
+  // while it also happens to have a sub-topic). Previously this only
+  // fetched sets when the topic had zero children, so any sub-topic —
+  // even an accidental, empty one from a CSV typo — silently hid every
+  // real set directly on its parent. Showing both unconditionally
+  // means a stray topic can, at worst, show up as one harmless extra
+  // "Coming soon" card next to the real sets, never hide them.
+  const { data: sets, isLoading: setsLoading } = useSetsForTopic(current?.id);
 
-  // A leaf topic like "Model Set 1" holding exactly one set is really just
-  // a name for that set, not a real chooser — skip straight to the quiz
-  // instead of making the user land on a list of one card and tap Start
-  // again. A topic with 2+ sets still shows the picker as normal.
+  // A pure leaf topic (no sub-topics at all) holding exactly one set is
+  // really just a name for that set, not a real chooser — skip straight
+  // to the quiz instead of making the user land on a list of one card
+  // and tap Start again. Anything with children, or 2+ sets, still
+  // shows the normal picker.
   const singleSet = !hasChildren && sets && sets.length === 1 ? sets[0] : undefined;
   useEffect(() => {
     if (singleSet) router.replace(`/app/play/${singleSet.id}`);
   }, [singleSet, router]);
 
-  const loading = chainLoading || childrenLoading || (!hasChildren && setsLoading) || !!singleSet;
+  const loading = chainLoading || childrenLoading || setsLoading || !!singleSet;
   const basePath = `/app/${category}/${level}/${subject}`;
   const parentPath = topicPath.length > 1 ? `${basePath}/${topicPath.slice(0, -1).join("/")}` : basePath;
 
@@ -97,15 +107,20 @@ export default function TopicSetSelectionPage({
         </div>
       )}
 
-      {!loading && !hasChildren && (
-        <>
-          {sets && sets.length === 0 && (
-            <EmptyState icon={FileQuestion} title="No sets here yet" hint="New sets are added regularly. Check back soon." />
-          )}
+      {!loading && sets && sets.length > 0 && (
+        <div>
+          {/* Only labeled when sub-topics are also showing above — a pure
+              leaf topic (the common case) doesn't need a redundant
+              "Sets" heading above its own set grid. */}
+          {hasChildren && <p className="mb-3 text-sm font-semibold text-muted-foreground">Sets</p>}
           <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {sets?.map((set) => <SetCard key={set.id} set={set} />)}
+            {sets.map((set) => <SetCard key={set.id} set={set} />)}
           </div>
-        </>
+        </div>
+      )}
+
+      {!loading && !hasChildren && sets && sets.length === 0 && (
+        <EmptyState icon={FileQuestion} title="No sets here yet" hint="New sets are added regularly. Check back soon." />
       )}
     </div>
   );
