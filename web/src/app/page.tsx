@@ -278,23 +278,30 @@ export default async function LandingPage() {
                 Bilingual Loksewa exam preparation, built for real exam pressure.
               </p>
             </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Explore</p>
-              <ul className="mt-3 space-y-2 text-sm">
-                <li><Link href="/categories" className="text-slate hover:text-ink">Exam categories</Link></li>
-                <li><Link href="/syllabus" className="text-slate hover:text-ink">Loksewa syllabus</Link></li>
-                <li><Link href="/signup" className="text-slate hover:text-ink">Create account</Link></li>
-                <li><Link href="/signin" className="text-slate hover:text-ink">Sign in</Link></li>
-              </ul>
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Legal</p>
-              <ul className="mt-3 space-y-2 text-sm">
-                <li><Link href="/terms" className="text-slate hover:text-ink">Terms of Service</Link></li>
-                <li><Link href="/privacy" className="text-slate hover:text-ink">Privacy Policy</Link></li>
-                <li><Link href="/about" className="text-slate hover:text-ink">About us</Link></li>
-                <li><Link href="/contact" className="text-slate hover:text-ink">Contact</Link></li>
-              </ul>
+            {/* Explore + Legal sit side by side even on mobile (sm:contents
+                drops this wrapper from the layout at sm+, so each becomes
+                its own direct column in the 3-col grid above, unchanged
+                from before) — two full-height stacked lists made the
+                footer scroll on much longer than it needed to. */}
+            <div className="grid grid-cols-2 gap-4 sm:contents">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Explore</p>
+                <ul className="mt-3 space-y-2 text-sm">
+                  <li><Link href="/categories" className="text-slate hover:text-ink">Exam categories</Link></li>
+                  <li><Link href="/syllabus" className="text-slate hover:text-ink">Loksewa syllabus</Link></li>
+                  <li><Link href="/signup" className="text-slate hover:text-ink">Create account</Link></li>
+                  <li><Link href="/signin" className="text-slate hover:text-ink">Sign in</Link></li>
+                </ul>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Legal</p>
+                <ul className="mt-3 space-y-2 text-sm">
+                  <li><Link href="/terms" className="text-slate hover:text-ink">Terms of Service</Link></li>
+                  <li><Link href="/privacy" className="text-slate hover:text-ink">Privacy Policy</Link></li>
+                  <li><Link href="/about" className="text-slate hover:text-ink">About us</Link></li>
+                  <li><Link href="/contact" className="text-slate hover:text-ink">Contact</Link></li>
+                </ul>
+              </div>
             </div>
           </div>
           <div className="mt-10 border-t border-border pt-6 text-center text-sm text-slate">
