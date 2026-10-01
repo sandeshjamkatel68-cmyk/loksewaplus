@@ -223,6 +223,15 @@ export default function ImportWizardPage() {
                 puts &quot;Model Set 3&quot; as a sub-topic under &quot;Topic Wise MCQ&quot; — matching how a real
                 syllabus nests, instead of forcing every set into one flat topic under the subject.
               </p>
+              <p className="mt-2 max-w-sm text-center text-xs text-wrong-fg">
+                Adding another set to a topic that <span className="font-semibold">already has sets on it</span>{" "}
+                (like a 7th &quot;Previous Year MCQ&quot; set)? Keep <span className="font-data">topic_path</span>{" "}
+                <span className="font-semibold">exactly the same</span> as the existing rows and just bump{" "}
+                <span className="font-data">set_number</span>. Do NOT add the new set&apos;s own title as an extra
+                segment — that creates a brand-new, empty-looking topic instead, splitting it away from its
+                siblings. The Validate step now blocks a row whose last segment matches its own{" "}
+                <span className="font-data">set_title_en</span>, since that&apos;s exactly how this mistake happens.
+              </p>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
                 <span className="font-semibold">set_number</span> only needs to be unique within the exact topic
                 path (including its nesting), not the whole Subject — two different topics under the same subject
