@@ -78,21 +78,21 @@ export default async function LandingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <AdSenseTag />
       <header className="sticky top-0 z-30 border-b border-border bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <BrandMark />
-            <span className="font-headline text-lg font-semibold">लोकसेवा Plus</span>
+            <span className="truncate font-headline text-base font-semibold sm:text-lg">लोकसेवा Plus</span>
           </div>
           <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
             <Link href="#features" className="text-slate hover:text-ink">Features</Link>
             <Link href="#categories" className="text-slate hover:text-ink">Exams</Link>
             <Link href="/syllabus" className="text-slate hover:text-ink">Syllabus</Link>
           </nav>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Button asChild variant="ghost" size="sm" className="px-2.5 sm:px-4">
               <Link href="/signin">Sign in</Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="px-3 sm:px-4">
               <Link href="/signup">Get started</Link>
             </Button>
           </div>
@@ -118,22 +118,22 @@ export default async function LandingPage() {
           />
         </div>
 
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-24">
-          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-20">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-24">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-flag/40 bg-flag/15 px-2.5 py-1 text-xs font-semibold text-flag-fg shadow-sm">
-                <Landmark className="size-3" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-flag/40 bg-flag/15 px-3 py-1.5 text-[11px] font-semibold leading-snug text-flag-fg shadow-sm sm:text-xs">
+                <Landmark className="size-3 shrink-0" />
                 Built from the official Lok Sewa Aayog syllabus
               </span>
-              <h1 className="mt-3 font-headline text-3xl font-semibold leading-tight sm:mt-4 sm:text-4xl md:text-5xl">
+              <h1 className="mt-5 font-headline text-[1.75rem] font-semibold leading-[1.2] sm:mt-4 sm:text-4xl sm:leading-tight md:text-5xl">
                 Prepare for Loksewa with confidence, in <span className="text-secondary-fg">नेपाली</span> and{" "}
                 <span className="text-flag-fg">English</span>.
               </h1>
-              <p className="mt-3 text-sm text-slate sm:mt-4 sm:text-lg">
+              <p className="mt-4 text-[15px] leading-relaxed text-slate sm:mt-4 sm:text-lg">
                 A trustworthy, reviewed question bank, the official syllabus, a typing test and practice that
                 adapts to your mistakes: everything the guide books and Facebook groups never gave you.
               </p>
-              <div className="mt-5 flex flex-wrap gap-3 sm:mt-7">
+              <div className="mt-7 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap">
                 <Button asChild size="lg" className="w-full sm:w-auto">
                   <Link href="/signup">
                     Start preparing free <ArrowRight className="size-4" />
@@ -143,7 +143,7 @@ export default async function LandingPage() {
                   <Link href="/categories">Browse exam categories</Link>
                 </Button>
               </div>
-              <div className="font-stat mt-5 flex gap-6 text-xs text-slate sm:mt-8 sm:gap-8 sm:text-sm">
+              <div className="font-stat mt-8 flex justify-between gap-4 text-xs text-slate sm:mt-8 sm:justify-start sm:gap-8 sm:text-sm">
                 <div>
                   <span className="text-xl font-bold text-ink sm:text-2xl">
                     <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={150} />
