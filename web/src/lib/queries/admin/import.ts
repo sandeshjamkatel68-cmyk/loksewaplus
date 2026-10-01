@@ -193,6 +193,33 @@ export function validateRows(
       fail("topic_path", `Expected "Category > Subject > Topic" (or deeper, e.g. "Category > Subject > Topic > Sub-topic"), got ${topicParts.length} segment(s)`);
     }
 
+    // Catches a specific, very common mistake: pasting the set's own
+    // title as one extra topic_path segment (e.g.
+    // "...> Previous Year MCQ > Officer MCQ Federal Level Exam 2075"
+    // when the set titled "Officer MCQ Federal Level Exam 2075" should
+    // land directly ON "Previous Year MCQ", not in a new topic nested
+    // under it). That creates a brand-new, permanently empty-looking
+    // topic one level too deep and splits the set away from its real
+    // siblings — exactly what happened in production at least twice.
+    // A topic segment that's (near-)identical to this row's own
+    // set_title_en is essentially never a real, separate syllabus
+    // sub-topic in this app's content, so this blocks rather than warns.
+    if (topicParts.length >= 4) {
+      const lastSegment = topicParts[topicParts.length - 1];
+      const setTitle = get("set_title_en");
+      const normalize = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, "");
+      if (setTitle && normalize(lastSegment) === normalize(setTitle)) {
+        fail(
+          "topic_path",
+          `The last segment of topic_path ("${lastSegment}") is the same as set_title_en ("${setTitle}") — ` +
+            `this almost always means the set's own title got typed as an extra topic_path segment by mistake, ` +
+            `which creates a new empty-looking topic instead of landing the set on "${topicParts[topicParts.length - 2]}" ` +
+            `alongside its real siblings. Remove the last segment from topic_path (stop at "${topicParts[topicParts.length - 2]}") ` +
+            `and keep set_title_en as is.`,
+        );
+      }
+    }
+
     let options: { label: "A" | "B" | "C" | "D" | "E"; textEn: string; textNe: string }[] = [];
     let correctLabels: ("A" | "B" | "C" | "D" | "E")[] = [];
     let correctText = "";
