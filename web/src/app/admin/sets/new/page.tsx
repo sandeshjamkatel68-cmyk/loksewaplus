@@ -7,7 +7,8 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useAdminTopics, useCreateLevel } from "@/lib/queries/admin/taxonomy";
+import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useCreateLevel } from "@/lib/queries/admin/taxonomy";
+import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
 import { useCreateSet } from "@/lib/queries/admin/sets";
 
 export default function NewSetPage() {
@@ -30,7 +31,6 @@ export default function NewSetPage() {
   const { data: categories } = useAdminCategories();
   const { data: levels } = useAdminLevels(categoryId);
   const { data: subjects } = useAdminSubjectsByCategory(categoryId);
-  const { data: topics } = useAdminTopics(subjectId);
   const createSet = useCreateSet();
   const createLevel = useCreateLevel();
 
@@ -109,21 +109,14 @@ export default function NewSetPage() {
               <option value="">Subject...</option>
               {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
             </select>
-            <select
-              className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
-              value={topicId ?? ""}
+            <CascadingTopicSelect
+              subjectId={subjectId}
+              value={topicId}
+              onChange={setTopicId}
               disabled={!subjectId}
-              onChange={(e) => setTopicId(e.target.value || undefined)}
-            >
-              <option value="">Topic (optional)...</option>
-              {topics?.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {"  ".repeat(t.depth)}
-                  {t.depth > 0 ? "↳ " : ""}
-                  {t.name_en}
-                </option>
-              ))}
-            </select>
+              firstPlaceholder="Topic (optional)..."
+              className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+            />
           </div>
           <p className="mt-1.5 text-xs text-muted-foreground">
             Topic is optional, set it to group this set with other sets under the same topic (e.g. "Set 1", "Set 2" per topic instead of per subject).

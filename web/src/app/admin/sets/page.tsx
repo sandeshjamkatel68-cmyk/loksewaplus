@@ -15,8 +15,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAdminCategories, useAdminSubjectsByCategory, useAdminTopics } from "@/lib/queries/admin/taxonomy";
+import { useAdminCategories, useAdminSubjectsByCategory } from "@/lib/queries/admin/taxonomy";
 import { useAdminSets } from "@/lib/queries/admin/sets";
+import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   published: "success",
@@ -32,7 +33,6 @@ export default function AdminSetsPage() {
 
   const { data: categories } = useAdminCategories();
   const { data: subjects } = useAdminSubjectsByCategory(categoryId);
-  const { data: topics } = useAdminTopics(subjectId);
   const { data: sets, isLoading } = useAdminSets({ categoryId, subjectId, topicId, status: status || undefined });
 
   return (
@@ -67,21 +67,15 @@ export default function AdminSetsPage() {
           <option value="">All subjects</option>
           {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
         </select>
-        <select
-          className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
-          value={topicId ?? ""}
+        <CascadingTopicSelect
+          subjectId={subjectId}
+          value={topicId}
+          onChange={setTopicId}
           disabled={!subjectId}
-          onChange={(e) => setTopicId(e.target.value || undefined)}
-        >
-          <option value="">All topics</option>
-          {topics?.map((t) => (
-            <option key={t.id} value={t.id}>
-              {"  ".repeat(t.depth)}
-              {t.depth > 0 ? "↳ " : ""}
-              {t.name_en}
-            </option>
-          ))}
-        </select>
+          firstPlaceholder="All topics"
+          className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+          wrapClassName="flex flex-wrap gap-2"
+        />
         {["", "draft", "published", "archived"].map((s) => (
           <Button key={s || "all"} variant={status === s ? "primary" : "outlined"} size="sm" onClick={() => setStatus(s)}>
             {s || "All statuses"}

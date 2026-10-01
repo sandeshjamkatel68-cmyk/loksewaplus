@@ -16,6 +16,7 @@ import {
   useAdminTopics,
   useCreateLevel,
 } from "@/lib/queries/admin/taxonomy";
+import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
 import { useCreateQuestion } from "@/lib/queries/admin/questions";
 
 const LABELS = ["A", "B", "C", "D"] as const;
@@ -547,21 +548,14 @@ export default function NewQuestionPage() {
                   <option value="">Subject...</option>
                   {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
                 </select>
-                <select
-                  className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
-                  value={topicId ?? ""}
+                <CascadingTopicSelect
+                  subjectId={subjectId}
+                  value={topicId}
+                  onChange={setTopicId}
                   disabled={!subjectId}
-                  onChange={(e) => setTopicId(e.target.value || undefined)}
-                >
-                  <option value="">Topic...</option>
-                  {topics?.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {"  ".repeat(t.depth)}
-                      {t.depth > 0 ? "↳ " : ""}
-                      {t.name_en}
-                    </option>
-                  ))}
-                </select>
+                  firstPlaceholder="Topic..."
+                  className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+                />
               </div>
               {selectedTopic && (
                 <div className="mt-2">

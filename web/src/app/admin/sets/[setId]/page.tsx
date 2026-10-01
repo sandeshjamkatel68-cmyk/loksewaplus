@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAdminCategories, useAdminLevels, useAdminSubjectsByCategory, useAdminTopics, useCreateLevel } from "@/lib/queries/admin/taxonomy";
+import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
 import {
   useAddQuestionsToSet,
   useAdminSet,
@@ -240,7 +241,6 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const [topicId, setTopicId] = useState<string | undefined>();
   const { data: levels } = useAdminLevels(categoryId);
   const { data: subjects } = useAdminSubjectsByCategory(categoryId);
-  const { data: topics } = useAdminTopics(subjectId);
   const createLevel = useCreateLevel();
 
   const [titleEn, setTitleEn] = useState("");
@@ -477,21 +477,14 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
                 <option value="">Subject...</option>
                 {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
               </select>
-              <select
-                className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
-                value={topicId ?? ""}
+              <CascadingTopicSelect
+                subjectId={subjectId}
+                value={topicId}
+                onChange={setTopicId}
                 disabled={!subjectId}
-                onChange={(e) => setTopicId(e.target.value || undefined)}
-              >
-                <option value="">Topic (optional)...</option>
-                {topics?.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {"  ".repeat(t.depth)}
-                    {t.depth > 0 ? "↳ " : ""}
-                    {t.name_en}
-                  </option>
-                ))}
-              </select>
+                firstPlaceholder="Topic (optional)..."
+                className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
+              />
             </div>
           </div>
           <div>
