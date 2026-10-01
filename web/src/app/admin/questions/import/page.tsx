@@ -73,6 +73,7 @@ export default function ImportWizardPage() {
     createdQuestionIds: string[];
     fuzzyTopicMatches: { typed: string; matchedTo: string }[];
     collapsedSegments: { typed: string; landedOn: string }[];
+    skippedDuplicates: { row: number; text: string }[];
   } | null>(null);
   const [commitError, setCommitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -146,6 +147,7 @@ export default function ImportWizardPage() {
         createdQuestionIds: result.createdQuestionIds,
         fuzzyTopicMatches: result.fuzzyTopicMatches,
         collapsedSegments: result.collapsedSegments,
+        skippedDuplicates: result.skippedDuplicates,
       });
       setStep(3);
     } catch (e) {
@@ -463,6 +465,23 @@ export default function ImportWizardPage() {
                     <p className="mt-1 text-muted-foreground">
                       A topic that already has sets directly on it never gets a nested child topic — the extra segment(s) typed
                       after it were skipped and these rows landed on the existing topic instead, alongside its existing sets.
+                    </p>
+                  </Card>
+                )}
+                {commitResult.skippedDuplicates.length > 0 && (
+                  <Card className="mb-4 border-flag/30 bg-flag/5 p-3 text-xs text-flag-fg">
+                    <p className="font-semibold">
+                      {commitResult.skippedDuplicates.length} row{commitResult.skippedDuplicates.length === 1 ? "" : "s"} skipped
+                      — already in that set:
+                    </p>
+                    <ul className="mt-1 space-y-0.5">
+                      {commitResult.skippedDuplicates.map((d, i) => (
+                        <li key={i}>Row {d.row}: &quot;{d.text}&quot;</li>
+                      ))}
+                    </ul>
+                    <p className="mt-1 text-muted-foreground">
+                      These rows matched a question already in their target set by text, so nothing was re-created.
+                      Safe to re-upload the same file — duplicates are skipped, not piled up.
                     </p>
                   </Card>
                 )}

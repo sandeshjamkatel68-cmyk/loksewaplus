@@ -747,7 +747,32 @@ export function useCommitImport() {
       const autoChunker = makeAutoSetChunker();
       const touchedSetIds = new Set<string>();
 
+      // Re-uploading the same CSV is a completely normal, common action —
+      // retrying after fixing one bad row, or just re-running the same
+      // file by habit — and must be a safe no-op, never a duplicate-bomb.
+      // This is what let one set balloon to 135 questions in production:
+      // the same file was imported five separate times and every run
+      // blindly inserted another copy of every question. Cached per set
+      // (fetched once, updated locally as rows are added within this same
+      // run) so a large CSV targeting one set doesn't re-fetch it every row.
+      const normalizeQuestionText = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
+      const existingTextsBySet = new Map<string, Set<string>>();
+      async function textsAlreadyInSet(setId: string): Promise<Set<string>> {
+        const cached = existingTextsBySet.get(setId);
+        if (cached) return cached;
+        const { data } = await supabase
+          .from("set_questions")
+          .select("questions(question_en)")
+          .eq("set_id", setId);
+        const texts = new Set(
+          (data ?? []).map((r) => normalizeQuestionText((r.questions as unknown as { question_en: string }).question_en)),
+        );
+        existingTextsBySet.set(setId, texts);
+        return texts;
+      }
+
       let successCount = 0;
+      const skippedDuplicates: { row: number; text: string }[] = [];
       const createdQuestionIds: string[] = [];
       for (const row of input.rows) {
         const { categoryId, levelId, subjectId, topicId } = await taxonomy.resolve(
@@ -755,6 +780,32 @@ export function useCommitImport() {
           row.subject,
           row.topicPath,
         );
+
+        // Set membership is resolved before creating the question, not
+        // after, specifically so the duplicate check below can run before
+        // ever inserting a row.
+        const setNumber = row.setNumber || (await autoChunker.nextSetNumber(topicId));
+        const { id: setId, sortOrder } = await sets.resolve({
+          categoryId,
+          levelId,
+          subjectId,
+          subjectName: row.subject,
+          topicId,
+          topicName: row.topicPath[row.topicPath.length - 1],
+          setNumber,
+          titleEn: row.setTitleEn,
+          titleNe: row.setTitleNe,
+        });
+        touchedSetIds.add(setId);
+
+        const normalizedBody = normalizeQuestionText(row.questionEn);
+        const existingTexts = await textsAlreadyInSet(setId);
+        if (existingTexts.has(normalizedBody)) {
+          skippedDuplicates.push({ row: row.rowNumber, text: row.questionEn.slice(0, 80) });
+          successCount += 1;
+          input.onProgress?.({ done: successCount, total: input.rows.length });
+          continue;
+        }
 
         const { data: question, error: qErr } = await supabase
           .from("questions")
@@ -777,6 +828,7 @@ export function useCommitImport() {
           .select()
           .single();
         if (qErr) throw qErr;
+        existingTexts.add(normalizedBody);
 
         if (row.type === "mcq_single" || row.type === "mcq_multi" || row.type === "true_false") {
           const { error: optErr } = await supabase.from("question_options").insert(
@@ -807,28 +859,10 @@ export function useCommitImport() {
         const { error: topicErr } = await supabase.from("question_topics").insert({ question_id: question.id, topic_id: topicId });
         if (topicErr) throw topicErr;
 
-        // A blank set_number auto-fills into chunks of 20 questions per
-        // topic instead of leaving the question set-less — an explicit
-        // set_number in the row always wins.
-        const setNumber = row.setNumber || (await autoChunker.nextSetNumber(topicId));
-        {
-          const { id: setId, sortOrder } = await sets.resolve({
-            categoryId,
-            levelId,
-            subjectId,
-            subjectName: row.subject,
-            topicId,
-            topicName: row.topicPath[row.topicPath.length - 1],
-            setNumber,
-            titleEn: row.setTitleEn,
-            titleNe: row.setTitleNe,
-          });
-          const { error: setQErr } = await supabase
-            .from("set_questions")
-            .insert({ set_id: setId, question_id: question.id, sort_order: sortOrder });
-          if (setQErr) throw setQErr;
-          touchedSetIds.add(setId);
-        }
+        const { error: setQErr } = await supabase
+          .from("set_questions")
+          .insert({ set_id: setId, question_id: question.id, sort_order: sortOrder });
+        if (setQErr) throw setQErr;
 
         createdQuestionIds.push(question.id);
         successCount += 1;
@@ -877,6 +911,7 @@ export function useCommitImport() {
         createdQuestionIds,
         fuzzyTopicMatches: taxonomy.fuzzyTopicMatches,
         collapsedSegments: taxonomy.collapsedSegments,
+        skippedDuplicates,
       };
     },
     onSuccess: () => {
