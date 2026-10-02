@@ -190,11 +190,17 @@ export function useCreateSubject() {
 export function useCreateTopic() {
   const { user, queryClient } = useTaxonomyMutations();
   return useMutation({
-    mutationFn: async (input: { subjectId: string; nameEn: string; nameNe: string; slug: string }) => {
+    mutationFn: async (input: { subjectId: string; nameEn: string; nameNe: string; slug: string; parentTopicId?: string }) => {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("topics")
-        .insert({ subject_id: input.subjectId, name_en: input.nameEn, name_ne: input.nameNe, slug: input.slug })
+        .insert({
+          subject_id: input.subjectId,
+          name_en: input.nameEn,
+          name_ne: input.nameNe,
+          slug: input.slug,
+          parent_topic_id: input.parentTopicId ?? null,
+        })
         .select()
         .single();
       if (error) throw error;

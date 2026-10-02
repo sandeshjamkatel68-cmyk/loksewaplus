@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AlertTriangle, Camera, FolderTree, Loader2, Plus } from "lucide-react";
+import { AlertTriangle, Camera, ChevronLeft, ChevronRight, FolderTree, Loader2, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -133,7 +133,6 @@ export default function TaxonomyPage() {
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();
-  const [topicId, setTopicId] = useState<string | undefined>();
   const [mergeTarget, setMergeTarget] = useState<string | undefined>();
 
   const { data: categories, isLoading: catLoading } = useAdminCategories();
@@ -147,8 +146,21 @@ export default function TaxonomyPage() {
   const createTopic = useCreateTopic();
   const mergeTopic = useMergeTopic();
 
-  const selectedTopic = topics?.find((t) => t.id === topicId);
-  const mergeCandidates = topics?.filter((t) => t.id !== topicId) ?? [];
+  // Topics can nest arbitrarily deep (a topic's own sub-topics, and
+  // theirs, and so on), so this column behaves like a tiny file browser
+  // instead of a flat list: topicStack is the drill-down path, its last
+  // entry is the folder currently open. Root-level topics (no parent)
+  // show when the stack is empty.
+  type TopicRow = NonNullable<typeof topics>[number];
+  const [topicStack, setTopicStack] = useState<TopicRow[]>([]);
+  const openTopic = topicStack.at(-1);
+  const visibleTopics =
+    topics?.filter((t) => (t.parent_topic_id ?? null) === (openTopic?.id ?? null)) ?? [];
+  const childCountOf = (id: string) => topics?.filter((t) => t.parent_topic_id === id).length ?? 0;
+
+  const selectedTopic = openTopic;
+  const mergeCandidates =
+    topics?.filter((t) => t.id !== selectedTopic?.id && (t.parent_topic_id ?? null) === (selectedTopic?.parent_topic_id ?? null)) ?? [];
 
   const columns = [
     {
@@ -161,7 +173,7 @@ export default function TaxonomyPage() {
         setCategoryId(id);
         setLevelId(undefined);
         setSubjectId(undefined);
-        setTopicId(undefined);
+        setTopicStack([]);
       },
       imageTable: "categories" as const,
       add: (
@@ -180,7 +192,7 @@ export default function TaxonomyPage() {
       onSelect: (id: string) => {
         setLevelId(id);
         setSubjectId(undefined);
-        setTopicId(undefined);
+        setTopicStack([]);
       },
       add: categoryId && (
         <AddNodeDialog
@@ -197,7 +209,7 @@ export default function TaxonomyPage() {
       emptyHint: levelId ? "No subjects yet. Add one for this level." : "Select a level first.",
       onSelect: (id: string) => {
         setSubjectId(id);
-        setTopicId(undefined);
+        setTopicStack([]);
       },
       imageTable: "subjects" as const,
       imageParentId: levelId,
@@ -211,16 +223,43 @@ export default function TaxonomyPage() {
     {
       title: "Topics",
       loading: topicLoading,
-      items: topics ?? [],
-      selectedId: topicId,
-      emptyHint: subjectId ? "No topics yet. Add one for this subject." : "Select a subject first.",
-      onSelect: (id: string) => setTopicId(id),
+      items: visibleTopics,
+      selectedId: undefined,
+      emptyHint: !subjectId
+        ? "Select a subject first."
+        : openTopic
+          ? "No sub-topics yet. Add one, or use this topic directly for sets."
+          : "No topics yet. Add one for this subject.",
+      onSelect: (id: string) => {
+        const item = visibleTopics.find((t) => t.id === id);
+        if (item) setTopicStack((prev) => [...prev, item]);
+      },
       imageTable: "topics" as const,
       imageParentId: subjectId,
+      childBadge: (id: string) => childCountOf(id),
+      header: subjectId && (
+        <div className="mb-2 flex items-center gap-1 px-1 text-xs text-muted-foreground">
+          {topicStack.length > 0 && (
+            <button
+              onClick={() => setTopicStack((prev) => prev.slice(0, -1))}
+              className="flex items-center gap-0.5 rounded px-1 py-0.5 hover:bg-foreground/5 hover:text-foreground"
+            >
+              <ChevronLeft className="size-3.5" /> Back
+            </button>
+          )}
+          <span className="truncate">
+            {topicStack.length === 0
+              ? "Root"
+              : topicStack.map((t) => t.name_en).join(" > ")}
+          </span>
+        </div>
+      ),
       add: subjectId && (
         <AddNodeDialog
-          label="topic"
-          onCreate={(en, ne) => createTopic.mutateAsync({ subjectId, nameEn: en, nameNe: ne, slug: slugify(en) })}
+          label={openTopic ? `sub-topic of "${openTopic.name_en}"` : "topic"}
+          onCreate={(en, ne) =>
+            createTopic.mutateAsync({ subjectId, nameEn: en, nameNe: ne, slug: slugify(en), parentTopicId: openTopic?.id })
+          }
         />
       ),
     },
@@ -240,6 +279,7 @@ export default function TaxonomyPage() {
               <p className="text-xs font-semibold uppercase text-muted-foreground">{col.title}</p>
               {col.add}
             </div>
+            {"header" in col && col.header}
             {col.loading && (
               <div className="flex justify-center py-4">
                 <Loader2 className="size-4 animate-spin text-muted-foreground" />
@@ -264,7 +304,14 @@ export default function TaxonomyPage() {
                       <p className="font-medium">{item.name_en}</p>
                       <p className="lang-ne text-xs text-muted-foreground">{item.name_ne}</p>
                     </div>
-                    {"questionCount" in item && <Badge variant="outline">{item.questionCount}</Badge>}
+                    <div className="flex items-center gap-1.5">
+                      {"questionCount" in item && <Badge variant="outline">{item.questionCount}</Badge>}
+                      {"childBadge" in col && col.childBadge?.(item.id)! > 0 && (
+                        <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+                          {col.childBadge?.(item.id)} <ChevronRight className="size-3" />
+                        </span>
+                      )}
+                    </div>
                   </button>
                   {"imageTable" in col && col.imageTable && (col.imageTable === "categories" || col.imageParentId) && (
                     <ImageUploadButton
@@ -310,7 +357,7 @@ export default function TaxonomyPage() {
                   if (!mergeTarget || !subjectId) return;
                   mergeTopic.mutate(
                     { sourceTopicId: selectedTopic.id, targetTopicId: mergeTarget, subjectId },
-                    { onSuccess: () => { setTopicId(undefined); setMergeTarget(undefined); } },
+                    { onSuccess: () => { setTopicStack((prev) => prev.slice(0, -1)); setMergeTarget(undefined); } },
                   );
                 }}
               >
