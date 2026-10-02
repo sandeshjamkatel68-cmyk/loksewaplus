@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AlertTriangle, Camera, ChevronLeft, ChevronRight, FolderTree, Loader2, Plus } from "lucide-react";
+import { AlertTriangle, Camera, ChevronLeft, ChevronRight, FolderTree, Loader2, Plus, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,10 @@ import {
   useCreateLevel,
   useCreateSubject,
   useCreateTopic,
+  useDeleteCategory,
+  useDeleteLevel,
+  useDeleteSubject,
+  useDeleteTopic,
   useMergeTopic,
   useUploadTaxonomyImage,
 } from "@/lib/queries/admin/taxonomy";
@@ -75,6 +79,67 @@ function AddNodeDialog({
             {busy && <Loader2 className="size-4 animate-spin" />} Create
           </Button>
         </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DeleteNodeDialog({
+  label,
+  name,
+  onDelete,
+}: {
+  label: string;
+  name: string;
+  onDelete: () => Promise<unknown>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm() {
+    setBusy(true);
+    setError(null);
+    try {
+      await onDelete();
+      setOpen(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (!o) setError(null);
+      }}
+    >
+      <DialogTrigger asChild>
+        <button
+          aria-label="Delete"
+          onClick={(e) => e.stopPropagation()}
+          className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:border-wrong/30 hover:text-wrong-fg"
+        >
+          <Trash2 className="size-3.5" />
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete {label}?</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground">
+          Permanently delete &quot;{name}&quot;. This can&apos;t be undone.
+        </p>
+        {error && (
+          <p className="rounded-lg border border-wrong/30 bg-wrong/5 px-3 py-2 text-sm text-wrong-fg">{error}</p>
+        )}
+        <Button variant="destructive" className="w-full" onClick={confirm} disabled={busy}>
+          {busy && <Loader2 className="size-4 animate-spin" />} Delete
+        </Button>
       </DialogContent>
     </Dialog>
   );
@@ -145,6 +210,10 @@ export default function TaxonomyPage() {
   const createSubject = useCreateSubject();
   const createTopic = useCreateTopic();
   const mergeTopic = useMergeTopic();
+  const deleteCategory = useDeleteCategory();
+  const deleteLevel = useDeleteLevel();
+  const deleteSubject = useDeleteSubject();
+  const deleteTopic = useDeleteTopic();
 
   // Topics can nest arbitrarily deep (a topic's own sub-topics, and
   // theirs, and so on), so this column behaves like a tiny file browser
@@ -165,6 +234,7 @@ export default function TaxonomyPage() {
   const columns = [
     {
       title: "Categories",
+      singular: "category",
       loading: catLoading,
       items: categories ?? [],
       selectedId: categoryId,
@@ -182,9 +252,19 @@ export default function TaxonomyPage() {
           onCreate={(en, ne) => createCategory.mutateAsync({ nameEn: en, nameNe: ne, slug: slugify(en) })}
         />
       ),
+      onDelete: (item: { id: string; name_en: string }) =>
+        deleteCategory.mutateAsync({ categoryId: item.id, nameEn: item.name_en }).then(() => {
+          if (item.id === categoryId) {
+            setCategoryId(undefined);
+            setLevelId(undefined);
+            setSubjectId(undefined);
+            setTopicStack([]);
+          }
+        }),
     },
     {
       title: "Levels",
+      singular: "level",
       loading: levelLoading,
       items: levels ?? [],
       selectedId: levelId,
@@ -200,9 +280,18 @@ export default function TaxonomyPage() {
           onCreate={(en, ne) => createLevel.mutateAsync({ categoryId, nameEn: en, nameNe: ne, slug: slugify(en) })}
         />
       ),
+      onDelete: (item: { id: string; name_en: string }) =>
+        deleteLevel.mutateAsync({ levelId: item.id, categoryId: categoryId!, nameEn: item.name_en }).then(() => {
+          if (item.id === levelId) {
+            setLevelId(undefined);
+            setSubjectId(undefined);
+            setTopicStack([]);
+          }
+        }),
     },
     {
       title: "Subjects",
+      singular: "subject",
       loading: subjectLoading,
       items: subjects ?? [],
       selectedId: subjectId,
@@ -219,9 +308,17 @@ export default function TaxonomyPage() {
           onCreate={(en, ne) => createSubject.mutateAsync({ levelId, nameEn: en, nameNe: ne, slug: slugify(en) })}
         />
       ),
+      onDelete: (item: { id: string; name_en: string }) =>
+        deleteSubject.mutateAsync({ subjectId: item.id, levelId: levelId!, nameEn: item.name_en }).then(() => {
+          if (item.id === subjectId) {
+            setSubjectId(undefined);
+            setTopicStack([]);
+          }
+        }),
     },
     {
       title: "Topics",
+      singular: "topic",
       loading: topicLoading,
       items: visibleTopics,
       selectedId: undefined,
@@ -262,6 +359,8 @@ export default function TaxonomyPage() {
           }
         />
       ),
+      onDelete: (item: { id: string; name_en: string }) =>
+        deleteTopic.mutateAsync({ topicId: item.id, subjectId: subjectId!, nameEn: item.name_en }),
     },
   ];
 
@@ -321,6 +420,13 @@ export default function TaxonomyPage() {
                       imageUrl={"image_url" in item ? (item.image_url as string | null) : null}
                     />
                   )}
+                  {"onDelete" in col && (
+                    <DeleteNodeDialog
+                      label={col.singular}
+                      name={item.name_en}
+                      onDelete={() => col.onDelete(item)}
+                    />
+                  )}
                 </div>
               ))}
             </div>
@@ -335,7 +441,18 @@ export default function TaxonomyPage() {
               <h3 className="font-headline text-lg font-semibold">{selectedTopic.name_en}</h3>
               <p className="lang-ne text-sm text-muted-foreground">{selectedTopic.name_ne}</p>
             </div>
-            <Badge variant="outline">{selectedTopic.questionCount} QUESTIONS</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline">{selectedTopic.questionCount} QUESTIONS</Badge>
+              <DeleteNodeDialog
+                label="topic"
+                name={selectedTopic.name_en}
+                onDelete={() =>
+                  deleteTopic
+                    .mutateAsync({ topicId: selectedTopic.id, subjectId: subjectId!, nameEn: selectedTopic.name_en })
+                    .then(() => setTopicStack((prev) => prev.slice(0, -1)))
+                }
+              />
+            </div>
           </div>
 
           <div className="mt-5 border-t border-border pt-5">

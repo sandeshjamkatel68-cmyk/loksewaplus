@@ -300,3 +300,168 @@ export function useMergeTopic() {
     onSuccess: (_data, vars) => queryClient.invalidateQueries({ queryKey: ["admin-topics", vars.subjectId] }),
   });
 }
+
+/** Every delete below blocks (throws, doesn't cascade) if real content
+ *  — a set, or a question merely tagged to a topic in scope but not
+ *  yet in a set — would be orphaned by the DB's own cascade/set-null
+ *  behavior on these FKs. A node is only ever removed once it's
+ *  genuinely empty, the same check done by hand before every taxonomy
+ *  cleanup earlier in this project's history, now built into the UI
+ *  instead of a one-off script each time. */
+
+async function topicAndDescendantIds(supabase: ReturnType<typeof createClient>, topicId: string): Promise<string[]> {
+  const ids = [topicId];
+  let frontier = [topicId];
+  while (frontier.length > 0) {
+    const { data: children, error } = await supabase.from("topics").select("id").in("parent_topic_id", frontier);
+    if (error) throw error;
+    frontier = (children ?? []).map((c) => c.id);
+    ids.push(...frontier);
+  }
+  return ids;
+}
+
+async function assertNoTaggedQuestions(supabase: ReturnType<typeof createClient>, topicIds: string[], label: string) {
+  if (topicIds.length === 0) return;
+  const { count, error } = await supabase
+    .from("question_topics")
+    .select("*", { count: "exact", head: true })
+    .in("topic_id", topicIds);
+  if (error) throw error;
+  if (count && count > 0) {
+    throw new Error(`Can't delete — ${count} question(s) are still tagged to ${label}. Move or untag them first.`);
+  }
+}
+
+export function useDeleteTopic() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { topicId: string; subjectId: string; nameEn: string }) => {
+      const supabase = createClient();
+      const ids = await topicAndDescendantIds(supabase, input.topicId);
+
+      const { count: setCount, error: setErr } = await supabase
+        .from("question_sets")
+        .select("*", { count: "exact", head: true })
+        .in("topic_id", ids);
+      if (setErr) throw setErr;
+      if (setCount && setCount > 0) {
+        throw new Error(`Can't delete — ${setCount} set(s) are still under "${input.nameEn}" or its sub-topics. Move or delete them first.`);
+      }
+      await assertNoTaggedQuestions(supabase, ids, `"${input.nameEn}" or its sub-topics`);
+
+      const { error } = await supabase.from("topics").delete().eq("id", input.topicId);
+      if (error) throw error;
+
+      if (user) {
+        await writeAuditLog({ actorId: user.id, action: "delete_topic", entityType: "topic", entityId: input.topicId, before: { name_en: input.nameEn } });
+      }
+    },
+    onSuccess: (_data, vars) => queryClient.invalidateQueries({ queryKey: ["admin-topics", vars.subjectId] }),
+  });
+}
+
+export function useDeleteSubject() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { subjectId: string; levelId: string; nameEn: string }) => {
+      const supabase = createClient();
+
+      const { count: setCount, error: setErr } = await supabase
+        .from("question_sets")
+        .select("*", { count: "exact", head: true })
+        .eq("subject_id", input.subjectId);
+      if (setErr) throw setErr;
+      if (setCount && setCount > 0) {
+        throw new Error(`Can't delete — ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
+      }
+
+      const { data: topics, error: topicsErr } = await supabase.from("topics").select("id").eq("subject_id", input.subjectId);
+      if (topicsErr) throw topicsErr;
+      await assertNoTaggedQuestions(supabase, (topics ?? []).map((t) => t.id), `a topic under "${input.nameEn}"`);
+
+      const { error } = await supabase.from("subjects").delete().eq("id", input.subjectId);
+      if (error) throw error;
+
+      if (user) {
+        await writeAuditLog({ actorId: user.id, action: "delete_subject", entityType: "subject", entityId: input.subjectId, before: { name_en: input.nameEn } });
+      }
+    },
+    onSuccess: (_data, vars) => queryClient.invalidateQueries({ queryKey: ["admin-subjects", vars.levelId] }),
+  });
+}
+
+export function useDeleteLevel() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { levelId: string; categoryId: string; nameEn: string }) => {
+      const supabase = createClient();
+
+      const { count: setCount, error: setErr } = await supabase
+        .from("question_sets")
+        .select("*", { count: "exact", head: true })
+        .eq("level_id", input.levelId);
+      if (setErr) throw setErr;
+      if (setCount && setCount > 0) {
+        throw new Error(`Can't delete — ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
+      }
+
+      const { data: subjects, error: subjErr } = await supabase.from("subjects").select("id").eq("level_id", input.levelId);
+      if (subjErr) throw subjErr;
+      const subjectIds = (subjects ?? []).map((s) => s.id);
+      if (subjectIds.length > 0) {
+        const { data: topics, error: topicsErr } = await supabase.from("topics").select("id").in("subject_id", subjectIds);
+        if (topicsErr) throw topicsErr;
+        await assertNoTaggedQuestions(supabase, (topics ?? []).map((t) => t.id), `a topic under "${input.nameEn}"`);
+      }
+
+      const { error } = await supabase.from("levels").delete().eq("id", input.levelId);
+      if (error) throw error;
+
+      if (user) {
+        await writeAuditLog({ actorId: user.id, action: "delete_level", entityType: "level", entityId: input.levelId, before: { name_en: input.nameEn } });
+      }
+    },
+    onSuccess: (_data, vars) => queryClient.invalidateQueries({ queryKey: ["admin-levels", vars.categoryId] }),
+  });
+}
+
+export function useDeleteCategory() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { categoryId: string; nameEn: string }) => {
+      const supabase = createClient();
+
+      const { count: setCount, error: setErr } = await supabase
+        .from("question_sets")
+        .select("*", { count: "exact", head: true })
+        .eq("category_id", input.categoryId);
+      if (setErr) throw setErr;
+      if (setCount && setCount > 0) {
+        throw new Error(`Can't delete — ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
+      }
+
+      const { data: levels, error: levelsErr } = await supabase.from("levels").select("id").eq("category_id", input.categoryId);
+      if (levelsErr) throw levelsErr;
+      const levelIds = (levels ?? []).map((l) => l.id);
+      if (levelIds.length > 0) {
+        const { data: subjects, error: subjErr } = await supabase.from("subjects").select("id").in("level_id", levelIds);
+        if (subjErr) throw subjErr;
+        const subjectIds = (subjects ?? []).map((s) => s.id);
+        if (subjectIds.length > 0) {
+          const { data: topics, error: topicsErr } = await supabase.from("topics").select("id").in("subject_id", subjectIds);
+          if (topicsErr) throw topicsErr;
+          await assertNoTaggedQuestions(supabase, (topics ?? []).map((t) => t.id), `a topic under "${input.nameEn}"`);
+        }
+      }
+
+      const { error } = await supabase.from("categories").delete().eq("id", input.categoryId);
+      if (error) throw error;
+
+      if (user) {
+        await writeAuditLog({ actorId: user.id, action: "delete_category", entityType: "category", entityId: input.categoryId, before: { name_en: input.nameEn } });
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-categories"] }),
+  });
+}
