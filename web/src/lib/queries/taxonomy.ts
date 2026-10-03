@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
+import { naturalCompare } from "@/lib/utils";
 
 // set_number is a text column, so Postgres orders it as text: "1", "10",
 // "11", "2", "3"... Once a topic has more than 9 sets that scrambles the
@@ -270,11 +271,14 @@ function useSubjectTopicTree(subjectId: string | undefined) {
 export function useTopicsForSubject(subjectId: string | undefined) {
   const { data, isLoading, isError } = useSubjectTopicTree(subjectId);
   const result = data
-    ? data.childrenOf.get("__root__")?.map((t) => ({
-        ...t,
-        setCount: data.subtreeCount(t.id),
-        hasChildren: (data.childrenOf.get(t.id)?.length ?? 0) > 0,
-      })) ?? []
+    ? data.childrenOf
+        .get("__root__")
+        ?.map((t) => ({
+          ...t,
+          setCount: data.subtreeCount(t.id),
+          hasChildren: (data.childrenOf.get(t.id)?.length ?? 0) > 0,
+        }))
+        .sort((a, b) => naturalCompare(a.name_en, b.name_en)) ?? []
     : undefined;
   return { data: result, isLoading, isError };
 }
@@ -335,11 +339,13 @@ export function useChildTopics(topicId: string | undefined) {
       }
 
       const children = childrenOf.get(topicId!) ?? [];
-      return children.map((c) => ({
-        ...c,
-        setCount: subtreeCount(c.id),
-        hasChildren: (childrenOf.get(c.id)?.length ?? 0) > 0,
-      }));
+      return children
+        .map((c) => ({
+          ...c,
+          setCount: subtreeCount(c.id),
+          hasChildren: (childrenOf.get(c.id)?.length ?? 0) > 0,
+        }))
+        .sort((a, b) => naturalCompare(a.name_en, b.name_en));
     },
   });
 }

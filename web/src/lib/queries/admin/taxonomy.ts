@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { naturalCompare } from "@/lib/utils";
 import { writeAuditLog } from "./audit-log";
 
 export function useAdminCategories() {
@@ -112,6 +113,7 @@ export function useAdminTopics(subjectId: string | undefined) {
         const key = t.parent_topic_id ?? "__root__";
         (childrenOf.get(key) ?? childrenOf.set(key, []).get(key)!).push(t);
       }
+      for (const siblings of childrenOf.values()) siblings.sort((a, b) => naturalCompare(a.name_en, b.name_en));
 
       const ordered: Array<(typeof topics)[number] & { questionCount: number; depth: number }> = [];
       function visit(parentKey: string, depth: number) {
