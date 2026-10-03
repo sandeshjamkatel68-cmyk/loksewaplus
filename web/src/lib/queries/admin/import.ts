@@ -576,6 +576,14 @@ type SetCreated = { titleEn: string; setNumber: string }[];
 function makeSetResolver() {
   const cache = new Map<string, { id: string; nextSortOrder: number }>();
   const created: SetCreated = [];
+  // One entry per pre-existing set this run touches (never for a set
+  // created by this same run) — the CSV's set_number is the only thing
+  // that decides where a row lands, so a stale/copy-pasted number
+  // silently piles new questions onto an unrelated set instead of
+  // erroring. Surfaced non-blockingly after commit so that mistake is
+  // visible immediately instead of discovered days later as a bloated
+  // set — see this file's git history for exactly that happening twice.
+  const appendedExisting = new Map<string, { titleEn: string; previousCount: number }>();
 
   async function resolve(input: {
     categoryId: string;
@@ -598,7 +606,7 @@ function makeSetResolver() {
 
     const { data: existing } = await supabase
       .from("question_sets")
-      .select("id, set_questions(sort_order)")
+      .select("id, title_en, set_questions(sort_order)")
       .eq("topic_id", input.topicId)
       .eq("set_number", input.setNumber)
       .maybeSingle();
@@ -610,6 +618,9 @@ function makeSetResolver() {
       setId = existing.id;
       const orders = (existing.set_questions as { sort_order: number }[] | null) ?? [];
       maxSortOrder = orders.reduce((max, o) => Math.max(max, o.sort_order), 0);
+      if (maxSortOrder > 0) {
+        appendedExisting.set(setId, { titleEn: existing.title_en, previousCount: orders.length });
+      }
     } else {
       const titleEn = input.titleEn || `${input.topicName} Set ${input.setNumber}`;
       const titleNe = input.titleNe || `${input.topicName} सेट ${input.setNumber}`;
@@ -639,7 +650,7 @@ function makeSetResolver() {
     return { id: setId, sortOrder: maxSortOrder + 1 };
   }
 
-  return { resolve, created };
+  return { resolve, created, appendedExisting };
 }
 
 const AUTO_SET_CHUNK_SIZE = 20;
@@ -774,6 +785,7 @@ export function useCommitImport() {
       let successCount = 0;
       const skippedDuplicates: { row: number; text: string }[] = [];
       const createdQuestionIds: string[] = [];
+      const insertedCountBySet = new Map<string, number>();
       for (const row of input.rows) {
         const { categoryId, levelId, subjectId, topicId } = await taxonomy.resolve(
           row.category,
@@ -865,6 +877,7 @@ export function useCommitImport() {
         if (setQErr) throw setQErr;
 
         createdQuestionIds.push(question.id);
+        insertedCountBySet.set(setId, (insertedCountBySet.get(setId) ?? 0) + 1);
         successCount += 1;
         input.onProgress?.({ done: successCount, total: input.rows.length });
       }
@@ -879,6 +892,12 @@ export function useCommitImport() {
           0,
         );
         await supabase.from("question_sets").update({ total_marks: total }).eq("id", setId);
+      }
+
+      const appendedToExisting: { titleEn: string; previousCount: number; addedCount: number }[] = [];
+      for (const [setId, { titleEn, previousCount }] of sets.appendedExisting) {
+        const addedCount = insertedCountBySet.get(setId) ?? 0;
+        if (addedCount > 0) appendedToExisting.push({ titleEn, previousCount, addedCount });
       }
 
       const { data: job, error: jobErr } = await supabase
@@ -912,6 +931,7 @@ export function useCommitImport() {
         fuzzyTopicMatches: taxonomy.fuzzyTopicMatches,
         collapsedSegments: taxonomy.collapsedSegments,
         skippedDuplicates,
+        appendedToExisting,
       };
     },
     onSuccess: () => {

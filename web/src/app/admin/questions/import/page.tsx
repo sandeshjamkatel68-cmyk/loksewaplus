@@ -74,6 +74,7 @@ export default function ImportWizardPage() {
     fuzzyTopicMatches: { typed: string; matchedTo: string }[];
     collapsedSegments: { typed: string; landedOn: string }[];
     skippedDuplicates: { row: number; text: string }[];
+    appendedToExisting: { titleEn: string; previousCount: number; addedCount: number }[];
   } | null>(null);
   const [commitError, setCommitError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -148,6 +149,7 @@ export default function ImportWizardPage() {
         fuzzyTopicMatches: result.fuzzyTopicMatches,
         collapsedSegments: result.collapsedSegments,
         skippedDuplicates: result.skippedDuplicates,
+        appendedToExisting: result.appendedToExisting,
       });
       setStep(3);
     } catch (e) {
@@ -482,6 +484,24 @@ export default function ImportWizardPage() {
                     <p className="mt-1 text-muted-foreground">
                       These rows matched a question already in their target set by text, so nothing was re-created.
                       Safe to re-upload the same file — duplicates are skipped, not piled up.
+                    </p>
+                  </Card>
+                )}
+                {commitResult.appendedToExisting.length > 0 && (
+                  <Card className="mb-4 border-flag/30 bg-flag/5 p-3 text-xs text-flag-fg">
+                    <p className="font-semibold">Rows landed on a set that already had questions in it:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {commitResult.appendedToExisting.map((a, i) => (
+                        <li key={i}>
+                          &quot;{a.titleEn}&quot; — had {a.previousCount}, this upload added {a.addedCount} more (now{" "}
+                          {a.previousCount + a.addedCount}).
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-1 text-muted-foreground">
+                      If this set wasn&apos;t supposed to grow — e.g. the set_number column still said an old
+                      number like &quot;1&quot; after copying this CSV from an earlier one — check it in Sets and
+                      split out the rows that don&apos;t belong before students see it.
                     </p>
                   </Card>
                 )}
