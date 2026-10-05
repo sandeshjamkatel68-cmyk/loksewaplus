@@ -1,11 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Flame, Trophy } from "lucide-react";
+import {
+  CheckCircle2,
+  Flame,
+  GraduationCap,
+  MessageCircleQuestion,
+  Radio,
+  ThumbsUp,
+  Video,
+  XCircle,
+} from "lucide-react";
 
-// Four curated (not live-data) recreations of real screens, used purely
-// as marketing mockups inside the phone frame below. Kept intentionally
+// Curated (not live-data) recreations of real screens, used purely as
+// marketing mockups inside the phone frame below. Kept intentionally
 // simple/static — this is a showcase, not a second copy of the app.
+
+function LoadingMock() {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 bg-ink p-3.5">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-paper/10">
+        <GraduationCap className="size-6 text-paper" />
+      </span>
+      <p className="font-headline text-[13px] font-semibold text-paper">लोकसेवा Plus</p>
+      <span className="mt-1 size-4 animate-spin rounded-full border-2 border-paper/25 border-t-paper" />
+    </div>
+  );
+}
 
 function DashboardMock() {
   return (
@@ -76,38 +97,84 @@ function QuizMock() {
   );
 }
 
-const LEADERBOARD = [
-  { name: "आकाश श्रेष्ठ", score: 2840 },
-  { name: "सपना राई", score: 2715 },
-  { name: "सन्देश जाम्काटेल", score: 2690 },
-  { name: "प्रतिक थापा", score: 2410 },
-  { name: "निशा गुरुङ", score: 2355 },
-];
-const MEDAL_COLORS = ["bg-amber-400", "bg-slate-300", "bg-amber-700"];
+function FinalAnswerMock() {
+  return (
+    <div className="flex h-full flex-col items-center bg-paper p-3.5 text-center">
+      <p className="text-[9px] text-slate">Set Submitted</p>
+      <div className="relative mt-2 flex size-16 items-center justify-center rounded-full border-4 border-correct">
+        <span className="font-stat text-[14px] font-bold text-ink">84%</span>
+      </div>
+      <span className="mt-2 rounded-full bg-correct/15 px-2.5 py-1 text-[9px] font-semibold text-correct-fg">
+        Passed
+      </span>
+      <div className="mt-3 grid w-full grid-cols-3 gap-1.5">
+        {[
+          ["17", "सही", "text-correct-fg"],
+          ["2", "गलत", "text-wrong-fg"],
+          ["1", "छुटेको", "text-slate"],
+        ].map(([value, label, color]) => (
+          <div key={label} className="rounded-lg border border-border bg-surface p-2">
+            <p className={`font-stat text-[12px] font-bold ${color}`}>{value}</p>
+            <p className="lang-ne text-[7px] text-slate">{label}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 w-full rounded-lg bg-ink py-2 text-[9px] font-semibold text-paper">उत्तरहरू हेर्नुहोस्</div>
+    </div>
+  );
+}
 
-function LeaderboardMock() {
+const MISTAKES = [
+  { q: "संघीय संसदको तल्लो सदन कुन हो?", topic: "Constitution" },
+  { q: "नेपालको सबैभन्दा अग्लो हिमाल कुन हो?", topic: "Geography" },
+  { q: "'परिश्रम' शब्दको विलोम शब्द कुन हो?", topic: "Nepali Grammar" },
+];
+
+function MistakeBankMock() {
   return (
     <div className="flex h-full flex-col bg-paper p-3.5">
-      <div className="flex items-center gap-1.5">
-        <Trophy className="size-3.5 text-flag-fg" />
-        <p className="text-[11px] font-semibold text-ink">यस हप्ताको लिडरबोर्ड</p>
+      <p className="text-[11px] font-semibold text-ink">मिस्टेक बैंक</p>
+      <div className="mt-2.5 space-y-1.5">
+        {MISTAKES.map((m) => (
+          <div key={m.q} className="rounded-lg border border-wrong/20 bg-wrong/5 p-2">
+            <div className="flex items-start gap-1.5">
+              <XCircle className="mt-0.5 size-3 shrink-0 text-wrong-fg" />
+              <p className="lang-ne text-[9px] leading-snug text-ink">{m.q}</p>
+            </div>
+            <p className="mt-1 text-[7px] text-slate">{m.topic}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-auto w-full rounded-lg bg-secondary py-2 text-center text-[9px] font-semibold text-white">
+        फेरि अभ्यास गर्नुहोस्
+      </div>
+    </div>
+  );
+}
+
+function LiveClassesMock() {
+  return (
+    <div className="flex h-full flex-col bg-paper p-3.5">
+      <p className="text-[11px] font-semibold text-ink">लाइभ कक्षाहरू</p>
+      <div className="mt-2.5 rounded-xl bg-ink p-2.5 text-paper">
+        <span className="flex items-center gap-1 text-[8px] font-semibold text-flag">
+          <Radio className="size-2.5" /> LIVE NOW
+        </span>
+        <p className="mt-1 text-[10px] font-semibold">Constitution Deep Dive</p>
+        <p className="text-[8px] text-paper/60">with Ram Sharma</p>
+        <div className="mt-2 rounded-md bg-paper py-1.5 text-center text-[8px] font-semibold text-ink">Join now</div>
       </div>
       <div className="mt-2.5 space-y-1.5">
-        {LEADERBOARD.map((row, i) => (
-          <div
-            key={row.name}
-            className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${i === 2 ? "bg-secondary/10" : ""}`}
-          >
-            <span
-              className={`flex size-4 shrink-0 items-center justify-center rounded-full text-[7px] font-bold text-white ${
-                MEDAL_COLORS[i] ?? "bg-border text-slate"
-              }`}
-            >
-              {i + 1}
-            </span>
-            <span className="size-5 shrink-0 rounded-full bg-secondary/20" />
-            <span className="lang-ne flex-1 truncate text-[9px] font-medium text-ink">{row.name}</span>
-            <span className="font-data text-[9px] text-slate">{row.score}</span>
+        {[
+          ["Economics Revision", "Tomorrow · 6 PM"],
+          ["Mock Interview Tips", "Fri · 5 PM"],
+        ].map(([title, time]) => (
+          <div key={title} className="flex items-center gap-2 rounded-lg border border-border p-2">
+            <Video className="size-3.5 shrink-0 text-secondary-fg" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[9px] font-medium text-ink">{title}</p>
+              <p className="text-[7px] text-slate">{time}</p>
+            </div>
           </div>
         ))}
       </div>
@@ -115,26 +182,32 @@ function LeaderboardMock() {
   );
 }
 
-function ProgressMock() {
-  const bars = [40, 65, 50, 80, 45, 90, 70];
+const QNA = [
+  { q: "टाइपिङ टेस्टमा मार्क्स कसरी गणना हुन्छ?", replies: 4 },
+  { q: "खरिदार र नासुको पाठ्यक्रम फरक छ?", replies: 7 },
+];
+
+function CommunityQnaMock() {
   return (
     <div className="flex h-full flex-col bg-paper p-3.5">
-      <p className="text-[11px] font-semibold text-ink">तपाईंको प्रगति</p>
-      <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-        {[
-          ["82%", "शुद्धता"],
-          ["1,240", "प्रश्न"],
-          ["14", "दिन"],
-        ].map(([value, label]) => (
-          <div key={label} className="rounded-lg border border-border bg-surface p-2 text-center">
-            <p className="font-stat text-[12px] font-bold text-ink">{value}</p>
-            <p className="lang-ne text-[7px] text-slate">{label}</p>
-          </div>
-        ))}
+      <div className="flex items-center gap-1.5">
+        <MessageCircleQuestion className="size-3.5 text-secondary-fg" />
+        <p className="text-[11px] font-semibold text-ink">Ask &amp; Answer</p>
       </div>
-      <div className="mt-3 flex h-16 items-end gap-1.5">
-        {bars.map((h, i) => (
-          <div key={i} className="flex-1 rounded-t-sm bg-secondary/60" style={{ height: `${h}%` }} />
+      <div className="mt-2.5 space-y-2">
+        {QNA.map((item) => (
+          <div key={item.q} className="rounded-lg border border-border p-2">
+            <div className="flex items-center gap-1.5">
+              <span className="size-4 shrink-0 rounded-full bg-secondary/20" />
+              <p className="lang-ne flex-1 text-[9px] leading-snug text-ink">{item.q}</p>
+            </div>
+            <div className="mt-1.5 flex items-center gap-3 text-[7px] text-slate">
+              <span className="flex items-center gap-0.5">
+                <ThumbsUp className="size-2.5" /> 12
+              </span>
+              <span>{item.replies} जवाफहरू</span>
+            </div>
+          </div>
         ))}
       </div>
     </div>
@@ -142,10 +215,13 @@ function ProgressMock() {
 }
 
 const SCREENS = [
+  { eyebrow: "सुरु हुँदै", heading: "Opens in an instant", caption: "A fast, native-feeling start every time you open the app.", Mock: LoadingMock },
   { eyebrow: "ड्यासबोर्ड", heading: "Everything at a glance", caption: "Your streak, XP, and every exam category — one home screen.", Mock: DashboardMock },
   { eyebrow: "अभ्यास", heading: "Practice that feels real", caption: "Bilingual questions with instant feedback, styled like the real exam.", Mock: QuizMock },
-  { eyebrow: "लिडरबोर्ड", heading: "See where you stand", caption: "Compete with other aspirants every week, not just against a syllabus.", Mock: LeaderboardMock },
-  { eyebrow: "प्रगति", heading: "Progress you can see", caption: "Accuracy, streaks, and weekly activity tracked automatically.", Mock: ProgressMock },
+  { eyebrow: "नतिजा", heading: "Know your score instantly", caption: "Correct, wrong, and skipped — broken down the moment you submit.", Mock: FinalAnswerMock },
+  { eyebrow: "मिस्टेक बैंक", heading: "Every wrong answer, remembered", caption: "Mistakes automatically become their own targeted practice set.", Mock: MistakeBankMock },
+  { eyebrow: "लाइभ कक्षा", heading: "Live classes, not just PDFs", caption: "Join real sessions with real teachers, not a static guidebook.", Mock: LiveClassesMock },
+  { eyebrow: "प्रश्नोत्तर", heading: "Ask anything, anytime", caption: "Stuck on a concept? Ask the community and our team directly.", Mock: CommunityQnaMock },
 ];
 
 function PhoneFrame({ children }: { children: React.ReactNode }) {
@@ -194,7 +270,7 @@ export function PhoneShowcase() {
   const current = SCREENS[active];
 
   return (
-    <section ref={sectionRef} style={{ height: `${SCREENS.length * 70}vh` }} className="relative bg-surface">
+    <section ref={sectionRef} style={{ height: `${SCREENS.length * 55}vh` }} className="relative bg-surface">
       <div className="sticky top-14 flex min-h-[calc(100vh-3.5rem)] items-center overflow-hidden py-10 sm:top-16 sm:min-h-[calc(100vh-4rem)]">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
           <div className="order-2 text-center lg:order-1 lg:text-left">
