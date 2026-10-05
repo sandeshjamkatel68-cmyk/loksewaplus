@@ -17,6 +17,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { Reveal } from "@/components/landing/reveal";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { QuizDemoCard } from "@/components/landing/quiz-demo-card";
+import { PhoneShowcase } from "@/components/landing/phone-showcase";
 import { BrandMark } from "@/components/brand-mark";
 import { AdSenseTag } from "@/components/public/adsense-tag";
 
@@ -177,6 +178,8 @@ export default async function LandingPage() {
           <path d="M0,32 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" style={{ fill: "var(--surface)" }} />
         </svg>
       </section>
+
+      <PhoneShowcase />
 
       <section id="features" className="border-y border-border bg-surface py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
