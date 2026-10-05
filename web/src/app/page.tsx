@@ -18,6 +18,7 @@ import { Reveal } from "@/components/landing/reveal";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { QuizDemoCard } from "@/components/landing/quiz-demo-card";
 import { PhoneShowcase } from "@/components/landing/phone-showcase";
+import { PlayStoreButton } from "@/components/landing/play-store-button";
 import { BrandMark } from "@/components/brand-mark";
 import { AdSenseTag } from "@/components/public/adsense-tag";
 
@@ -144,6 +145,9 @@ export default async function LandingPage() {
                   <Link href="/categories">Browse exam categories</Link>
                 </Button>
               </div>
+              <div className="mt-4">
+                <PlayStoreButton />
+              </div>
               <div className="font-stat mt-8 flex justify-between gap-4 text-xs text-slate sm:mt-8 sm:justify-start sm:gap-8 sm:text-sm">
                 <div>
                   <span className="text-xl font-bold text-ink sm:text-2xl">
@@ -263,9 +267,12 @@ export default async function LandingPage() {
         <Reveal className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
           <h2 className="font-headline text-3xl font-semibold">Ready to start your preparation?</h2>
           <p className="mt-3 text-paper/70">Join the early aspirants preparing for excellence.</p>
-          <Button asChild variant="inverted" size="lg" className="mt-6">
-            <Link href="/signup">Create your free account</Link>
-          </Button>
+          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <Button asChild variant="inverted" size="lg">
+              <Link href="/signup">Create your free account</Link>
+            </Button>
+            <PlayStoreButton />
+          </div>
         </Reveal>
       </section>
       </main>
@@ -280,6 +287,7 @@ export default async function LandingPage() {
               <p className="mt-3 max-w-xs text-sm text-slate">
                 Bilingual Loksewa exam preparation, built for real exam pressure.
               </p>
+              <PlayStoreButton className="mt-4" />
             </div>
             {/* Explore + Legal sit side by side even on mobile (sm:contents
                 drops this wrapper from the layout at sm+, so each becomes
