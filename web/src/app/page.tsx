@@ -145,7 +145,7 @@ export default async function LandingPage() {
                   <Link href="/categories">Browse exam categories</Link>
                 </Button>
               </div>
-              <div className="mt-4">
+              <div className="mt-4 flex justify-center sm:justify-start">
                 <PlayStoreButton />
               </div>
               <div className="font-stat mt-8 flex justify-between gap-4 text-xs text-slate sm:mt-8 sm:justify-start sm:gap-8 sm:text-sm">

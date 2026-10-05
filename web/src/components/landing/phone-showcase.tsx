@@ -223,7 +223,10 @@ export function PhoneShowcase() {
               {SCREENS.map(({ Mock, eyebrow }, i) => (
                 <div
                   key={eyebrow}
-                  className="absolute inset-0 transition-opacity duration-500"
+                  // top- clears the notch (an absolutely-positioned
+                  // sibling one level up) instead of inset-0, which would
+                  // sit the screen content's top:0 behind it, not below it.
+                  className="absolute inset-x-0 bottom-0 top-5 transition-opacity duration-500 sm:top-6"
                   style={{ opacity: active === i ? 1 : 0, pointerEvents: active === i ? "auto" : "none" }}
                 >
                   <Mock />
