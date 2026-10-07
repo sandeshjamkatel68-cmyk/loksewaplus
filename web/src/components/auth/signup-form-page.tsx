@@ -118,7 +118,7 @@ export function SignUpFormPage() {
         </div>
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email Address</label>
-          <Input id="email" type="email" placeholder="ram.sharma@example.com" {...register("email")} />
+          <Input id="email" type="email" {...register("email")} />
           {errors.email && <p className="mt-1 text-xs text-wrong-fg">{errors.email.message}</p>}
         </div>
         <div>

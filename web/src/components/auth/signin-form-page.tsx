@@ -110,7 +110,7 @@ function SignInForm() {
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
           <label htmlFor="identifier" className="mb-1.5 block text-sm font-medium">Email or Phone Number</label>
-          <Input id="identifier" placeholder="ram.sharma@example.com or 98XXXXXXXX" {...register("identifier")} />
+          <Input id="identifier" placeholder="98XXXXXXXX" {...register("identifier")} />
           {errors.identifier && <p className="mt-1 text-xs text-wrong-fg">{errors.identifier.message}</p>}
         </div>
         <div>
