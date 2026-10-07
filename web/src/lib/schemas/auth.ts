@@ -38,8 +38,16 @@ export const signUpSchema = z
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
+const PHONE_RE = /^9\d{9}$/;
+
 export const signInSchema = z.object({
-  email: z.email("Enter a valid email address"),
+  identifier: z
+    .string()
+    .trim()
+    .min(1, "Enter your email or phone number")
+    .refine((v) => z.email().safeParse(v).success || PHONE_RE.test(v), {
+      message: "Enter a valid email address or 10-digit phone number",
+    }),
   password: z.string().min(1, "Password is required"),
 });
 

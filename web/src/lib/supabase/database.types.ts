@@ -921,6 +921,10 @@ export type Database = {
       };
     };
     Functions: {
+      lookup_email_by_phone: {
+        Args: { p_phone: string };
+        Returns: string;
+      };
       get_study_plan_stats: {
         Args: { p_category: string };
         Returns: { total_sets: number; remaining_sets: number }[];

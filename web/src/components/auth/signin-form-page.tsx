@@ -46,7 +46,24 @@ function SignInForm() {
   async function onSubmit(values: SignInInput) {
     setServerError(null);
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword(values);
+
+    // A phone number isn't a real auth identifier (no phone/OTP
+    // provider configured) — resolve it to the account's email first,
+    // the same way the form would work if someone just typed the
+    // email directly.
+    let email = values.identifier;
+    if (/^9\d{9}$/.test(values.identifier)) {
+      const { data: resolvedEmail, error: lookupError } = await supabase.rpc("lookup_email_by_phone", {
+        p_phone: values.identifier,
+      });
+      if (lookupError || !resolvedEmail) {
+        setServerError("No account found with that phone number.");
+        return;
+      }
+      email = resolvedEmail;
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password: values.password });
     if (error) {
       setServerError(error.message);
       return;
@@ -92,9 +109,9 @@ function SignInForm() {
 
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email Address</label>
-          <Input id="email" type="email" placeholder="ram.sharma@example.com" {...register("email")} />
-          {errors.email && <p className="mt-1 text-xs text-wrong-fg">{errors.email.message}</p>}
+          <label htmlFor="identifier" className="mb-1.5 block text-sm font-medium">Email or Phone Number</label>
+          <Input id="identifier" placeholder="ram.sharma@example.com or 98XXXXXXXX" {...register("identifier")} />
+          {errors.identifier && <p className="mt-1 text-xs text-wrong-fg">{errors.identifier.message}</p>}
         </div>
         <div>
           <div className="mb-1.5 flex items-center justify-between">
