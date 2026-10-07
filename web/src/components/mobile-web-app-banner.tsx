@@ -44,7 +44,7 @@ export function MobileWebAppBanner() {
   // top-of-document strip still gets seen immediately on open, then
   // scrolls away normally with the rest of the page.
   return (
-    <div className="relative z-50 flex items-center gap-2.5 bg-ink px-3 py-2 text-paper">
+    <div className="relative z-50 flex items-center gap-2.5 bg-ink px-3 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-paper">
       <svg viewBox="0 0 24 24" className="size-6 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M4 3.5v17a1 1 0 0 0 1.53.85l13.75-8.5a1 1 0 0 0 0-1.7L5.53 2.65A1 1 0 0 0 4 3.5Z" fill="url(#mwab-psg)" />
         <defs>

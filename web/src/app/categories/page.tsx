@@ -98,7 +98,7 @@ export default async function ExamsIndexPage() {
     <div className="min-h-screen bg-paper text-ink" data-theme="light">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <AdSenseTag />
-      <header className="border-b border-border bg-paper/90 px-4 py-4 sm:px-6">
+      <header className="border-b border-border bg-paper/90 px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-6">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <BrandMark />

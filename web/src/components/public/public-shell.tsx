@@ -12,7 +12,7 @@ const NAV = [
 
 export function PublicHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-paper/95 px-4 py-3 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-border bg-paper/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur sm:px-6">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2">
           <BrandMark />
