@@ -29,7 +29,7 @@ function SheetContent({
       <DialogPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed z-50 flex flex-col gap-4 overflow-y-auto border-border bg-card p-5",
+          "fixed z-50 flex flex-col gap-4 overflow-x-hidden overflow-y-auto border-border bg-card p-5",
           sideClasses[side],
           className,
         )}

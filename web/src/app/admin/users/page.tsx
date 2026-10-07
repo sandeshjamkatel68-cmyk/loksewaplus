@@ -251,13 +251,13 @@ function AdminUsersPageInner() {
                 <SheetTitle>User Profile</SheetTitle>
               </SheetHeader>
               <div className="flex items-center gap-3">
-                <Avatar className="size-14"><AvatarFallback className="text-lg">{(user.first_name || user.email || "?").charAt(0).toUpperCase()}</AvatarFallback></Avatar>
-                <div>
-                  <p className="font-semibold">{resolveUserName(user)}</p>
-                  <p className="text-sm text-muted-foreground">{user.email}</p>
-                  {user.phone && <p className="font-data text-sm text-muted-foreground">{user.phone}</p>}
+                <Avatar className="size-14 shrink-0"><AvatarFallback className="text-lg">{(user.first_name || user.email || "?").charAt(0).toUpperCase()}</AvatarFallback></Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{resolveUserName(user)}</p>
+                  <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+                  {user.phone && <p className="truncate font-data text-sm text-muted-foreground">{user.phone}</p>}
                 </div>
-                <Badge variant={roleVariant[user.role]} className="ml-auto uppercase">{user.role}</Badge>
+                <Badge variant={roleVariant[user.role]} className="ml-auto shrink-0 uppercase">{user.role}</Badge>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
