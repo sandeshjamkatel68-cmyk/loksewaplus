@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { useCategories } from "@/lib/queries/taxonomy";
 import { useUpdateMajorMinor } from "@/lib/queries/profile";
+import { useT } from "@/lib/i18n/language-context";
 
 const CATEGORY_ICONS: Record<string, typeof Shield> = {
   shield: Shield,
@@ -28,6 +29,7 @@ const CATEGORY_ICONS: Record<string, typeof Shield> = {
 export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose: () => void }) {
   const { data: categories } = useCategories();
   const updateMajorMinor = useUpdateMajorMinor();
+  const { t, language } = useT();
   const [step, setStep] = useState<"major" | "minor">("major");
   const [major, setMajor] = useState<string | null>(null);
   const [minors, setMinors] = useState<Set<string>>(new Set());
@@ -51,12 +53,14 @@ export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose:
         {step === "major" && (
           <>
             <DialogHeader>
-              <DialogTitle>What&apos;s your main focus?</DialogTitle>
-              <DialogDescription>Pick the exam category you&apos;re preparing for the most.</DialogDescription>
+              <DialogTitle>{t("majorMinor.majorTitle")}</DialogTitle>
+              <DialogDescription>{t("majorMinor.majorDescription")}</DialogDescription>
             </DialogHeader>
             <div className="max-h-80 space-y-1 overflow-y-auto">
               {categories.map((cat) => {
                 const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
+                const primary = language === "ne" ? cat.name_ne : cat.name_en;
+                const secondary = language === "ne" ? cat.name_en : cat.name_ne;
                 return (
                   <button
                     key={cat.id}
@@ -65,15 +69,20 @@ export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose:
                       major === cat.id ? "border-secondary bg-secondary/5" : "border-border hover:bg-muted"
                     }`}
                   >
-                    <Icon className="size-4 text-secondary-fg" />
-                    <span className="text-sm font-medium">{cat.name_en}</span>
+                    <Icon className="size-4 shrink-0 text-secondary-fg" />
+                    <span className="min-w-0">
+                      <span className={`block text-sm font-medium ${language === "ne" ? "lang-ne" : ""}`}>{primary}</span>
+                      {secondary && secondary !== primary && (
+                        <span className="block text-xs text-muted-foreground">{secondary}</span>
+                      )}
+                    </span>
                   </button>
                 );
               })}
             </div>
             <div className="flex justify-end pt-2">
               <Button size="sm" disabled={!major} onClick={() => setStep("minor")}>
-                Continue
+                {t("majorMinor.continue")}
               </Button>
             </div>
           </>
@@ -81,10 +90,8 @@ export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose:
         {step === "minor" && (
           <>
             <DialogHeader>
-              <DialogTitle>Preparing for anything else?</DialogTitle>
-              <DialogDescription>
-                Pick any other categories you&apos;re also preparing for. Optional — skip if it&apos;s just your main focus.
-              </DialogDescription>
+              <DialogTitle>{t("majorMinor.minorTitle")}</DialogTitle>
+              <DialogDescription>{t("majorMinor.minorDescription")}</DialogDescription>
             </DialogHeader>
             <div className="max-h-80 space-y-1 overflow-y-auto">
               {categories
@@ -92,6 +99,8 @@ export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose:
                 .map((cat) => {
                   const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
                   const checked = minors.has(cat.id);
+                  const primary = language === "ne" ? cat.name_ne : cat.name_en;
+                  const secondary = language === "ne" ? cat.name_en : cat.name_ne;
                   return (
                     <button
                       key={cat.id}
@@ -100,18 +109,23 @@ export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose:
                         checked ? "border-secondary bg-secondary/5" : "border-border hover:bg-muted"
                       }`}
                     >
-                      <Icon className="size-4 text-secondary-fg" />
-                      <span className="text-sm font-medium">{cat.name_en}</span>
+                      <Icon className="size-4 shrink-0 text-secondary-fg" />
+                      <span className="min-w-0">
+                        <span className={`block text-sm font-medium ${language === "ne" ? "lang-ne" : ""}`}>{primary}</span>
+                        {secondary && secondary !== primary && (
+                          <span className="block text-xs text-muted-foreground">{secondary}</span>
+                        )}
+                      </span>
                     </button>
                   );
                 })}
             </div>
             <div className="flex items-center justify-between gap-3 pt-2">
               <Button variant="ghost" size="sm" onClick={() => finish([])} disabled={updateMajorMinor.isPending}>
-                Skip
+                {t("majorMinor.skip")}
               </Button>
               <Button size="sm" onClick={() => finish(Array.from(minors))} disabled={updateMajorMinor.isPending}>
-                {updateMajorMinor.isPending && <Loader2 className="size-3.5 animate-spin" />} Finish
+                {updateMajorMinor.isPending && <Loader2 className="size-3.5 animate-spin" />} {t("majorMinor.finish")}
               </Button>
             </div>
           </>

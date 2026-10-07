@@ -38,5 +38,12 @@
   "result.correct": "सही",
   "result.wrong": "गलत",
   "result.unattempted": "प्रयास नगरिएको",
-  "result.bookmarked": "बुकमार्क गरिएको"
+  "result.bookmarked": "बुकमार्क गरिएको",
+  "majorMinor.majorTitle": "तपाईंको मुख्य लक्ष्य के हो?",
+  "majorMinor.majorDescription": "तपाईं सबैभन्दा बढी तयारी गर्दै गरेको परीक्षा श्रेणी छान्नुहोस्।",
+  "majorMinor.continue": "अगाडि बढ्नुहोस्",
+  "majorMinor.minorTitle": "अरू केही तयारी गर्दै हुनुहुन्छ?",
+  "majorMinor.minorDescription": "तपाईं तयारी गर्दै गरेका अन्य श्रेणीहरू पनि छान्नुहोस्। ऐच्छिक — यदि यो तपाईंको मुख्य लक्ष्य मात्र हो भने छोड्नुहोस्।",
+  "majorMinor.skip": "छोड्नुहोस्",
+  "majorMinor.finish": "पूरा गर्नुहोस्"
 }

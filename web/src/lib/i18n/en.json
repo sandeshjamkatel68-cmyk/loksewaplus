@@ -38,5 +38,12 @@
   "result.correct": "Correct",
   "result.wrong": "Wrong",
   "result.unattempted": "Unattempted",
-  "result.bookmarked": "Bookmarked"
+  "result.bookmarked": "Bookmarked",
+  "majorMinor.majorTitle": "What's your main focus?",
+  "majorMinor.majorDescription": "Pick the exam category you're preparing for the most.",
+  "majorMinor.continue": "Continue",
+  "majorMinor.minorTitle": "Preparing for anything else?",
+  "majorMinor.minorDescription": "Pick any other categories you're also preparing for. Optional — skip if it's just your main focus.",
+  "majorMinor.skip": "Skip",
+  "majorMinor.finish": "Finish"
 }
