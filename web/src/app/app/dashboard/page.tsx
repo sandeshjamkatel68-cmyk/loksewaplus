@@ -45,6 +45,7 @@ import { useCategories } from "@/lib/queries/taxonomy";
 import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
 import { LiveClassTeaser } from "@/components/dashboard/live-class-teaser";
 import { NamePromptDialog, shouldAskForName } from "@/components/dashboard/name-prompt-dialog";
+import { PhonePromptDialog, shouldAskForPhone } from "@/components/dashboard/phone-prompt-dialog";
 import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
@@ -149,8 +150,10 @@ export default function DashboardPage() {
     : "";
 
   const [nameAsked, setNameAsked] = useState(false);
+  const [phoneAsked, setPhoneAsked] = useState(false);
   useEffect(() => {
     setNameAsked(shouldAskForName());
+    setPhoneAsked(shouldAskForPhone());
   }, []);
 
   const todayBs = useMemo(() => {
@@ -171,6 +174,11 @@ export default function DashboardPage() {
       {user && profile && profile.onboarding_complete && (!profile.first_name?.trim() || profile.first_name.trim().toLowerCase() === "aspirant") && nameAsked && (
         <NamePromptDialog userId={user.id} onClose={() => setNameAsked(false)} />
       )}
+      {user && profile && profile.onboarding_complete &&
+        profile.first_name?.trim() && profile.first_name.trim().toLowerCase() !== "aspirant" &&
+        !profile.phone && phoneAsked && (
+          <PhonePromptDialog userId={user.id} onClose={() => setPhoneAsked(false)} />
+        )}
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-10 lg:grid-cols-3 lg:gap-6 lg:pb-16">
       <div className="min-w-0 space-y-6 lg:col-span-2 lg:space-y-4">
         {/* Greeting strip */}

@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 import { startOAuth } from "@/lib/supabase/oauth";
 import { signUpSchema, type SignUpInput } from "@/lib/schemas/auth";
 import { useT } from "@/lib/i18n/language-context";
-import { GoogleIcon, FacebookIcon } from "@/components/auth/oauth-icons";
+import { GoogleIcon } from "@/components/auth/oauth-icons";
 
 export function SignUpFormPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -39,6 +39,7 @@ export function SignUpFormPage() {
           first_name: values.firstName,
           last_name: values.lastName,
           dob: values.dob,
+          phone: values.phone,
           preferred_language: language,
         },
         emailRedirectTo: `${window.location.origin}/auth/callback`,
@@ -52,7 +53,7 @@ export function SignUpFormPage() {
     setSubmittedEmail(values.email);
   }
 
-  async function oauth(provider: "google" | "facebook") {
+  async function oauth(provider: "google") {
     setServerError(null);
     const errorMessage = await startOAuth(provider);
     if (errorMessage) setServerError(errorMessage);
@@ -84,9 +85,6 @@ export function SignUpFormPage() {
       <div className="mt-6 space-y-2.5">
         <Button variant="outlined" className="w-full" onClick={() => oauth("google")} type="button">
           <GoogleIcon className="size-4.5" /> Continue with Google
-        </Button>
-        <Button variant="outlined" className="w-full" onClick={() => oauth("facebook")} type="button">
-          <FacebookIcon className="size-4.5" /> Continue with Facebook
         </Button>
       </div>
 
@@ -122,6 +120,11 @@ export function SignUpFormPage() {
           <label htmlFor="email" className="mb-1.5 block text-sm font-medium">Email Address</label>
           <Input id="email" type="email" placeholder="ram.sharma@example.com" {...register("email")} />
           {errors.email && <p className="mt-1 text-xs text-wrong-fg">{errors.email.message}</p>}
+        </div>
+        <div>
+          <label htmlFor="phone" className="mb-1.5 block text-sm font-medium">Mobile Number</label>
+          <Input id="phone" type="tel" inputMode="numeric" placeholder="98XXXXXXXX" maxLength={10} {...register("phone")} />
+          {errors.phone && <p className="mt-1 text-xs text-wrong-fg">{errors.phone.message}</p>}
         </div>
         <div>
           <label htmlFor="password" className="mb-1.5 block text-sm font-medium">Password</label>

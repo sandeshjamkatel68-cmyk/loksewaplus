@@ -85,7 +85,7 @@ export default function PrivacyPage() {
             <li><strong>Supabase</strong>: hosts our database, authentication, and file storage (profile photos).</li>
             <li><strong>Vercel</strong>: hosts the website.</li>
             <li><strong>Resend</strong>: delivers account emails (verification, password reset).</li>
-            <li><strong>Google</strong> (and, if you use it, Facebook), only if you choose to sign in with them, to verify your identity.</li>
+            <li><strong>Google</strong>, only if you choose to sign in with it, to verify your identity.</li>
             <li><strong>Google AdSense</strong>: serves ads on some pages; see Advertising below for how it uses cookies.</li>
           </ul>
           <p className="mt-1.5">We don&apos;t share your data with anyone else, except where required by law.</p>

@@ -23,6 +23,10 @@ export const signUpSchema = z
       .refine((v) => !Number.isNaN(Date.parse(v)), "Enter a valid date")
       .refine((v) => new Date(v) <= thirteenYearsAgo(), "You must be at least 13 years old"),
     email: z.email("Enter a valid email address"),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^9\d{9}$/, "Enter a valid 10-digit mobile number (e.g. 98XXXXXXXX)"),
     password: passwordSchema,
     confirmPassword: z.string(),
     acceptTerms: z.literal(true, { error: "You must accept the Terms and Privacy Policy" }),

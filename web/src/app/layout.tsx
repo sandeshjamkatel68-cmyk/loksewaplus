@@ -10,6 +10,7 @@ import { NativeOAuthListener } from "@/components/native-oauth-listener";
 import { NativeBackButton } from "@/components/native-back-button";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { ChatWidget } from "@/components/public/chat-widget";
+import { MobileWebAppBanner } from "@/components/mobile-web-app-banner";
 
 // Runs before hydration so a stored "dark"/"system"+OS-dark choice
 // doesn't flash light first. Light stays the default with no script at
@@ -197,6 +198,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <NativeBackButton />
               <ServiceWorkerRegister />
               <ChatWidget />
+              <MobileWebAppBanner />
               {children}
             </LanguageProvider>
           </QueryClientProvider>

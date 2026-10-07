@@ -124,6 +124,18 @@ export function useUpdateProfile() {
   });
 }
 
+export function useUpdatePhone() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { userId: string; phone: string }) => {
+      const supabase = createClient();
+      const { error } = await supabase.from("profiles").update({ phone: input.phone }).eq("id", input.userId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY }),
+  });
+}
+
 /** `categoryIds: null` means "no preference" — dashboard shows every
  *  category, same as before this feature existed. */
 export function useUpdateCategoryPreferences() {

@@ -67,6 +67,7 @@ export type AdminUserRow = {
   email: string | null;
   first_name: string | null;
   last_name: string | null;
+  phone: string | null;
   role: "student" | "staff" | "reviewer" | "admin";
   status: string;
   xp: number;

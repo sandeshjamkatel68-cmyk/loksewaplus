@@ -5,15 +5,15 @@ import { createClient } from "@/lib/supabase/client";
 const NATIVE_REDIRECT = "com.loksewaplus.app://auth-callback";
 
 /**
- * Google/Facebook refuse to complete OAuth inside an embedded WebView
- * (an anti-phishing policy, not something we can configure around),
- * which is exactly what the Capacitor app renders in. On native, this
- * opens the OAuth URL in the system browser (a trusted Chrome Custom
- * Tab) instead of navigating the in-app WebView there directly; the
+ * Google refuses to complete OAuth inside an embedded WebView (an
+ * anti-phishing policy, not something we can configure around), which
+ * is exactly what the Capacitor app renders in. On native, this opens
+ * the OAuth URL in the system browser (a trusted Chrome Custom Tab)
+ * instead of navigating the in-app WebView there directly; the
  * hand-back is caught by NativeOAuthListener via a deep link. On web,
  * behavior is unchanged — supabase-js's own automatic redirect.
  */
-export async function startOAuth(provider: "google" | "facebook"): Promise<string | null> {
+export async function startOAuth(provider: "google"): Promise<string | null> {
   const supabase = createClient();
 
   if (Capacitor.isNativePlatform()) {

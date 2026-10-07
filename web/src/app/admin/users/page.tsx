@@ -92,10 +92,10 @@ function AdminUsersPageInner() {
     setExporting(true);
     try {
       const all = await fetchAllAdminUsers(search, roleFilter);
-      const header = ["Name", "Email", "Role", "Status", "XP", "Joined", "Last login", "Logins", "Quizzes taken", "Last quiz"];
+      const header = ["Name", "Email", "Phone", "Role", "Status", "XP", "Joined", "Last login", "Logins", "Quizzes taken", "Last quiz"];
       const lines = [header.join(",")].concat(
         all.map((u) =>
-          [resolveUserName(u), u.email, u.role, u.status, u.xp, u.created_at, u.last_login_at, u.login_count, u.quizzes_taken, u.last_quiz_at]
+          [resolveUserName(u), u.email, u.phone, u.role, u.status, u.xp, u.created_at, u.last_login_at, u.login_count, u.quizzes_taken, u.last_quiz_at]
             .map(csvCell)
             .join(","),
         ),
@@ -127,7 +127,7 @@ function AdminUsersPageInner() {
 
       <Card className="mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_200px_200px]">
         <Input
-          placeholder="Name or email..."
+          placeholder="Name, email, or phone..."
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -178,6 +178,7 @@ function AdminUsersPageInner() {
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase text-muted-foreground">
                 <th className="p-3">User</th>
+                <th className="hidden p-3 lg:table-cell">Phone</th>
                 <th className="p-3">Role</th>
                 <th className="p-3">Status</th>
                 <th className="hidden p-3 md:table-cell">Joined</th>
@@ -202,6 +203,7 @@ function AdminUsersPageInner() {
                       <p className="text-xs text-muted-foreground">{u.email}</p>
                     </div>
                   </td>
+                  <td className="hidden p-3 font-data text-muted-foreground lg:table-cell">{u.phone || "—"}</td>
                   <td className="p-3"><Badge variant={roleVariant[u.role]} className="uppercase">{u.role}</Badge></td>
                   <td className="p-3 capitalize text-muted-foreground">{u.status}</td>
                   <td className="hidden p-3 text-muted-foreground md:table-cell">{timeAgo(u.created_at)}</td>
@@ -253,6 +255,7 @@ function AdminUsersPageInner() {
                 <div>
                   <p className="font-semibold">{resolveUserName(user)}</p>
                   <p className="text-sm text-muted-foreground">{user.email}</p>
+                  {user.phone && <p className="font-data text-sm text-muted-foreground">{user.phone}</p>}
                 </div>
                 <Badge variant={roleVariant[user.role]} className="ml-auto uppercase">{user.role}</Badge>
               </div>
