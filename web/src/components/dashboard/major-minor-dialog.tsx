@@ -15,12 +15,15 @@ const CATEGORY_ICONS: Record<string, typeof Shield> = {
 };
 
 /**
- * A separate onboarding question from CategoryPreferencesDialog (which
- * is purely a dashboard display filter): this asks once for a single
- * "major" category and any number of "minor" ones, purely as a signal
- * surfaced in admin analytics — what students are actually preparing
- * for, not what shows on their own dashboard. Two steps in one forced
- * (non-dismissible) dialog; minor is skippable.
+ * The forced first-run onboarding question (replaces the old
+ * category-preferences-only ask): pick one "major" category, then any
+ * number of "minor" ones. Drives both an admin analytics signal
+ * (major_category_id/minor_category_ids) and the dashboard's own
+ * display filter (preferred_category_ids) — see useUpdateMajorMinor.
+ * Two steps in one forced (non-dismissible) dialog; minor is skippable.
+ * CategoryPreferencesDialog still exists separately for Settings, where
+ * a user can later change just their displayed categories without
+ * touching their recorded major/minor answer.
  */
 export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose: () => void }) {
   const { data: categories } = useCategories();

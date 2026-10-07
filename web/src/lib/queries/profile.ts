@@ -153,18 +153,26 @@ export function useUpdateCategoryPreferences() {
   });
 }
 
-/** Asked once, separate from preferred_category_ids (a changeable
- *  display filter) — major/minor is a one-time signal surfaced in
- *  admin analytics as a distribution of what students are actually
- *  preparing for. */
+/** Asked once, as the forced onboarding step (replacing the old
+ *  category-preferences-only ask) — also drives preferred_category_ids
+ *  (the dashboard's display filter) so picking a major/minor actually
+ *  changes what the student sees, not just an admin analytics signal. */
 export function useUpdateMajorMinor() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { userId: string; majorCategoryId: string | null; minorCategoryIds: string[] }) => {
       const supabase = createClient();
+      const preferredCategoryIds = input.majorCategoryId
+        ? [input.majorCategoryId, ...input.minorCategoryIds]
+        : null;
       const { error } = await supabase
         .from("profiles")
-        .update({ major_category_id: input.majorCategoryId, minor_category_ids: input.minorCategoryIds })
+        .update({
+          major_category_id: input.majorCategoryId,
+          minor_category_ids: input.minorCategoryIds,
+          preferred_category_ids: preferredCategoryIds,
+          onboarding_complete: true,
+        })
         .eq("id", input.userId);
       if (error) throw error;
     },

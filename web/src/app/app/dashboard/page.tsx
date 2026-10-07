@@ -42,7 +42,6 @@ import { useT } from "@/lib/i18n/language-context";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useLeaderboard } from "@/lib/queries/leaderboard";
 import { useCategories } from "@/lib/queries/taxonomy";
-import { CategoryPreferencesDialog } from "@/components/dashboard/category-preferences-dialog";
 import { LiveClassTeaser } from "@/components/dashboard/live-class-teaser";
 import { NamePromptDialog, shouldAskForName } from "@/components/dashboard/name-prompt-dialog";
 import { PhonePromptDialog, shouldAskForPhone } from "@/components/dashboard/phone-prompt-dialog";
@@ -169,17 +168,21 @@ export default function DashboardPage() {
 
   return (
     <>
-      {user && profile && !profile.onboarding_complete && (
-        <CategoryPreferencesDialog userId={user.id} forceChoice />
-      )}
-      {user && profile && profile.onboarding_complete && !profile.major_category_id && (
+      {/* MajorMinorDialog is now the sole forced onboarding step — it
+          sets onboarding_complete itself, and also drives
+          preferred_category_ids, so a separate "which categories do
+          you want to see" ask right before it would just be the same
+          question twice. Gating on major_category_id alone (not
+          onboarding_complete) also correctly re-asks it for anyone who
+          finished the old onboarding before this field existed. */}
+      {user && profile && !profile.major_category_id && (
         <MajorMinorDialog userId={user.id} onClose={() => {}} />
       )}
-      {user && profile && profile.onboarding_complete && profile.major_category_id &&
+      {user && profile && profile.major_category_id &&
         (!profile.first_name?.trim() || profile.first_name.trim().toLowerCase() === "aspirant") && nameAsked && (
         <NamePromptDialog userId={user.id} onClose={() => setNameAsked(false)} />
       )}
-      {user && profile && profile.onboarding_complete && profile.major_category_id &&
+      {user && profile && profile.major_category_id &&
         profile.first_name?.trim() && profile.first_name.trim().toLowerCase() !== "aspirant" &&
         !profile.phone && phoneAsked && (
           <PhonePromptDialog userId={user.id} onClose={() => setPhoneAsked(false)} />
