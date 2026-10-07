@@ -4,15 +4,17 @@ import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 const QUESTION = "नेपालको संविधान (२०७२) मा कति भाग, धारा र अनुसूची रहेका छन्?";
+// Nepal's 2072 BS constitution: 35 parts, 308 articles, 9 schedules —
+// option A is the factually correct one.
 const OPTIONS = [
-  { label: "३५ भाग, ३०८ धारा, ९ अनुसूची", correct: false },
+  { label: "३५ भाग, ३०८ धारा, ९ अनुसूची", correct: true },
   { label: "३४ भाग, ३०५ धारा, ८ अनुसूची", correct: false },
-  { label: "३५ भाग, ३०५ धारा, ९ अनुसूची", correct: true },
+  { label: "३५ भाग, ३०५ धारा, ९ अनुसूची", correct: false },
   { label: "३६ भाग, ३०८ धारा, ९ अनुसूची", correct: false },
 ];
 
-// Loops through: highlight A -> B -> C (correct, holds longer with a
-// check) -> D -> reset. Purely decorative, gives the "Live" badge on
+// Loops through: highlight A (correct, holds longer with a check) -> B
+// -> C -> D -> reset. Purely decorative, gives the "Live" badge on
 // this card something to actually back up. No layout-affecting DOM
 // changes (only class/icon swaps), so it can't introduce CLS.
 export function QuizDemoCard() {
@@ -21,7 +23,7 @@ export function QuizDemoCard() {
   useEffect(() => {
     let step = 0;
     const order = [0, 1, 2, 3, -1];
-    const holdMs = [900, 900, 2200, 900, 1400];
+    const holdMs = order.map((i) => (i === -1 ? 1400 : OPTIONS[i].correct ? 2200 : 900));
     let timer: ReturnType<typeof setTimeout>;
     function advance() {
       setActiveIndex(order[step]);
