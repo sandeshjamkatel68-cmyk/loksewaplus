@@ -20,7 +20,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { useAdminInsights, type Insights } from "@/lib/queries/admin/analytics";
+import { useAdminInsights, useAdminMajorMinorStats, type Insights } from "@/lib/queries/admin/analytics";
 import { cn } from "@/lib/utils";
 
 const PRESETS = [7, 30, 90] as const;
@@ -161,6 +161,7 @@ export default function AdminAnalyticsPage() {
   const from = preset === "custom" ? customFrom : daysAgo(preset - 1);
   const to = preset === "custom" ? customTo : daysAgo(0);
   const { data, isLoading, isError, isFetching } = useAdminInsights(from, to);
+  const { data: majorMinor } = useAdminMajorMinorStats();
   const t = data?.totals;
   const days = data?.range.days ?? 0;
 
@@ -495,6 +496,24 @@ export default function AdminAnalyticsPage() {
             </ChartCard>
             <ChartCard title="Plays by subject">
               <HBar rows={(data?.by_subject ?? []).map((c) => ({ label: c.name, value: c.plays }))} color="var(--color-secondary)" />
+            </ChartCard>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <ChartCard
+              title="Major focus"
+              hint={`What students picked as their main category · ${majorMinor?.total_answered ?? 0} answered`}
+            >
+              <HBar
+                rows={(majorMinor?.major ?? []).map((c) => ({ label: c.name_en, value: c.count }))}
+                color="var(--color-sindoor)"
+              />
+            </ChartCard>
+            <ChartCard title="Minor focus" hint="Other categories students are also preparing for">
+              <HBar
+                rows={(majorMinor?.minor ?? []).map((c) => ({ label: c.name_en, value: c.count }))}
+                color="var(--color-secondary)"
+              />
             </ChartCard>
           </div>
 

@@ -45,6 +45,24 @@ export type Insights = {
   top_users: { name: string; email: string | null; quizzes: number }[];
 };
 
+export type MajorMinorStats = {
+  total_answered: number;
+  major: { id: string; name_en: string; count: number }[];
+  minor: { id: string; name_en: string; count: number }[];
+};
+
+export function useAdminMajorMinorStats() {
+  return useQuery({
+    queryKey: ["admin-major-minor-stats"],
+    staleTime: 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await createClient().rpc("admin_major_minor_stats");
+      if (error) throw error;
+      return data as unknown as MajorMinorStats;
+    },
+  });
+}
+
 export type QuestionStat = {
   id: string; text: string; n: number; correct_pct: number; skip_pct: number; avg_secs: number | null;
 };

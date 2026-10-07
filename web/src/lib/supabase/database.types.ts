@@ -72,6 +72,8 @@ export type Database = {
           last_active_date: string | null;
           onboarding_complete: boolean;
           preferred_category_ids: string[] | null;
+          major_category_id: string | null;
+          minor_category_ids: string[];
           daily_reminder_enabled: boolean;
           target_exam_date: string | null;
           target_exam_category_id: string | null;
@@ -921,6 +923,10 @@ export type Database = {
       };
     };
     Functions: {
+      admin_major_minor_stats: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
       lookup_email_by_phone: {
         Args: { p_phone: string };
         Returns: string;

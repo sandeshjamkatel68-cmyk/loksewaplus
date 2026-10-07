@@ -46,6 +46,7 @@ import { CategoryPreferencesDialog } from "@/components/dashboard/category-prefe
 import { LiveClassTeaser } from "@/components/dashboard/live-class-teaser";
 import { NamePromptDialog, shouldAskForName } from "@/components/dashboard/name-prompt-dialog";
 import { PhonePromptDialog, shouldAskForPhone } from "@/components/dashboard/phone-prompt-dialog";
+import { MajorMinorDialog } from "@/components/dashboard/major-minor-dialog";
 import { useRoomsList } from "@/lib/queries/rooms";
 import { useStartMistakePractice } from "@/lib/queries/mistakes";
 import { useTodaysDailyQuiz } from "@/lib/queries/daily-quiz";
@@ -171,10 +172,14 @@ export default function DashboardPage() {
       {user && profile && !profile.onboarding_complete && (
         <CategoryPreferencesDialog userId={user.id} forceChoice />
       )}
-      {user && profile && profile.onboarding_complete && (!profile.first_name?.trim() || profile.first_name.trim().toLowerCase() === "aspirant") && nameAsked && (
+      {user && profile && profile.onboarding_complete && !profile.major_category_id && (
+        <MajorMinorDialog userId={user.id} onClose={() => {}} />
+      )}
+      {user && profile && profile.onboarding_complete && profile.major_category_id &&
+        (!profile.first_name?.trim() || profile.first_name.trim().toLowerCase() === "aspirant") && nameAsked && (
         <NamePromptDialog userId={user.id} onClose={() => setNameAsked(false)} />
       )}
-      {user && profile && profile.onboarding_complete &&
+      {user && profile && profile.onboarding_complete && profile.major_category_id &&
         profile.first_name?.trim() && profile.first_name.trim().toLowerCase() !== "aspirant" &&
         !profile.phone && phoneAsked && (
           <PhonePromptDialog userId={user.id} onClose={() => setPhoneAsked(false)} />

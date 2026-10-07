@@ -153,6 +153,25 @@ export function useUpdateCategoryPreferences() {
   });
 }
 
+/** Asked once, separate from preferred_category_ids (a changeable
+ *  display filter) — major/minor is a one-time signal surfaced in
+ *  admin analytics as a distribution of what students are actually
+ *  preparing for. */
+export function useUpdateMajorMinor() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { userId: string; majorCategoryId: string | null; minorCategoryIds: string[] }) => {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("profiles")
+        .update({ major_category_id: input.majorCategoryId, minor_category_ids: input.minorCategoryIds })
+        .eq("id", input.userId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY }),
+  });
+}
+
 export function useUpdateDailyReminder() {
   const queryClient = useQueryClient();
   return useMutation({
