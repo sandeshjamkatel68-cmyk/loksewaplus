@@ -68,9 +68,17 @@ export type StudentFocusRow = {
   email: string | null;
   first_name: string | null;
   last_name: string | null;
+  phone: string | null;
+  role: "student" | "staff" | "reviewer" | "admin";
+  status: string;
+  xp: number;
   created_at: string;
   major_name: string | null;
   minor_names: string[];
+  last_login_at: string | null;
+  login_count: number;
+  quizzes_taken: number;
+  last_quiz_at: string | null;
 };
 
 export function useAdminStudentFocusList(search: string, pageSize: number, page: number) {
