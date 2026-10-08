@@ -63,6 +63,32 @@ export function useAdminMajorMinorStats() {
   });
 }
 
+export type StudentFocusRow = {
+  id: string;
+  email: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  created_at: string;
+  major_name: string | null;
+  minor_names: string[];
+};
+
+export function useAdminStudentFocusList(search: string, pageSize: number, page: number) {
+  return useQuery({
+    queryKey: ["admin-student-focus", search, pageSize, page],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await createClient().rpc("admin_student_focus_list", {
+        p_search: search,
+        p_limit: pageSize,
+        p_offset: page * pageSize,
+      });
+      if (error) throw error;
+      return data as unknown as { total: number; rows: StudentFocusRow[] };
+    },
+  });
+}
+
 export type QuestionStat = {
   id: string; text: string; n: number; correct_pct: number; skip_pct: number; avg_secs: number | null;
 };

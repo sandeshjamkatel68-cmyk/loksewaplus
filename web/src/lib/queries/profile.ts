@@ -154,23 +154,20 @@ export function useUpdateCategoryPreferences() {
 }
 
 /** Asked once, as the forced onboarding step (replacing the old
- *  category-preferences-only ask) — also drives preferred_category_ids
- *  (the dashboard's display filter) so picking a major/minor actually
- *  changes what the student sees, not just an admin analytics signal. */
+ *  category-preferences-only ask) — a pure signal for admin reporting
+ *  (see /admin/student-focus). Deliberately does NOT touch
+ *  preferred_category_ids: picking a major/minor never restricts what
+ *  a student can browse, it's purely "what are they telling us". */
 export function useUpdateMajorMinor() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: { userId: string; majorCategoryId: string | null; minorCategoryIds: string[] }) => {
       const supabase = createClient();
-      const preferredCategoryIds = input.majorCategoryId
-        ? [input.majorCategoryId, ...input.minorCategoryIds]
-        : null;
       const { error } = await supabase
         .from("profiles")
         .update({
           major_category_id: input.majorCategoryId,
           minor_category_ids: input.minorCategoryIds,
-          preferred_category_ids: preferredCategoryIds,
           onboarding_complete: true,
         })
         .eq("id", input.userId);

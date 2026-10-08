@@ -927,6 +927,10 @@ export type Database = {
         Args: Record<string, never>;
         Returns: Json;
       };
+      admin_student_focus_list: {
+        Args: { p_search?: string; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
       lookup_email_by_phone: {
         Args: { p_phone: string };
         Returns: string;

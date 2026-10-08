@@ -18,6 +18,7 @@ import {
   MessageCircleQuestion,
   BarChart3,
   Video,
+  Target,
 } from "lucide-react";
 
 export type AdminNavItem = { href: string; label: string; icon: LucideIcon };
@@ -25,6 +26,7 @@ export type AdminNavItem = { href: string; label: string; icon: LucideIcon };
 export const adminNav: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/admin/student-focus", label: "Student Focus", icon: Target },
   { href: "/admin/questions", label: "Questions", icon: BookOpen },
   { href: "/admin/sets", label: "Sets", icon: Layers },
   { href: "/admin/notices", label: "Notices", icon: Megaphone },
