@@ -11,11 +11,17 @@ import { useTopicDocuments, useUnlockTopicDocument, type TopicDocument } from "@
 function DocumentViewer({ title, url, onClose }: { title: string; url: string; onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex h-[90dvh] w-[calc(100%-2rem)] max-w-4xl flex-col p-0 sm:h-[85dvh]">
-        <div className="flex items-center justify-between border-b border-border p-3">
+      <DialogContent
+        showClose={false}
+        className="!inset-0 !top-0 !left-0 !h-dvh !w-screen !max-w-none !max-h-none !translate-x-0 !translate-y-0 !rounded-none !p-0 flex flex-col"
+      >
+        <div className="flex items-center justify-between border-b border-border bg-card p-3">
           <p className="truncate pr-2 text-sm font-semibold">{title}</p>
-          <button onClick={onClose} className="shrink-0 text-muted-foreground hover:text-foreground">
-            <X className="size-4" />
+          <button
+            onClick={onClose}
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-background text-foreground hover:bg-muted"
+          >
+            <X className="size-5" strokeWidth={2.5} />
           </button>
         </div>
         <iframe src={url} title={title} className="min-h-0 flex-1 w-full" />
