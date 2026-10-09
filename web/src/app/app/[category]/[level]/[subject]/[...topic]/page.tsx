@@ -91,7 +91,7 @@ export default function TopicSetSelectionPage({
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-foreground/5 text-foreground">
                     <BookOpen className="size-5" />
                   </span>
-                  {c.setCount === 0 && <Badge variant="outline" className="shrink-0 text-[10px]">Coming soon</Badge>}
+                  {c.setCount === 0 && !c.hasDocuments && <Badge variant="outline" className="shrink-0 text-[10px]">Coming soon</Badge>}
                 </div>
                 <div className="flex-1">
                   <h3 className="lang-ne line-clamp-3 font-headline text-base font-bold sm:text-lg">{c.name_ne}</h3>

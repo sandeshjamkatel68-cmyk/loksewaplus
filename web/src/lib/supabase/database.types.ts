@@ -961,6 +961,10 @@ export type Database = {
         Args: { p_file_path: string };
         Returns: boolean;
       };
+      topics_with_documents: {
+        Args: { p_subject_id: string };
+        Returns: string[];
+      };
       admin_major_minor_stats: {
         Args: Record<string, never>;
         Returns: Json;

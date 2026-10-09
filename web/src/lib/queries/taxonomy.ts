@@ -243,6 +243,13 @@ function useSubjectTopicTree(subjectId: string | undefined) {
         ownSetCount.set(s.topic_id, (ownSetCount.get(s.topic_id) ?? 0) + 1);
       }
 
+      // A topic with a PDF document but no question sets isn't "coming
+      // soon" — it just has reading material instead of a quiz. Students
+      // can't SELECT topic_documents directly (staff-only RLS), so this
+      // goes through a security-definer RPC that returns only topic_ids.
+      const { data: docTopicIds } = await supabase.rpc("topics_with_documents", { p_subject_id: subjectId! });
+      const ownHasDocument = new Set(docTopicIds ?? []);
+
       const childrenOf = new Map<string, TopicRow[]>();
       for (const t of topics as TopicRow[]) {
         const key = t.parent_topic_id ?? "__root__";
@@ -259,7 +266,16 @@ function useSubjectTopicTree(subjectId: string | undefined) {
         return total;
       }
 
-      return { topics: topics as TopicRow[], childrenOf, subtreeCount };
+      const subtreeHasDocumentCache = new Map<string, boolean>();
+      function subtreeHasDocument(topicId: string): boolean {
+        if (subtreeHasDocumentCache.has(topicId)) return subtreeHasDocumentCache.get(topicId)!;
+        const result =
+          ownHasDocument.has(topicId) || (childrenOf.get(topicId) ?? []).some((child) => subtreeHasDocument(child.id));
+        subtreeHasDocumentCache.set(topicId, result);
+        return result;
+      }
+
+      return { topics: topics as TopicRow[], childrenOf, subtreeCount, subtreeHasDocument };
     },
   });
 }
@@ -276,6 +292,7 @@ export function useTopicsForSubject(subjectId: string | undefined) {
         ?.map((t) => ({
           ...t,
           setCount: data.subtreeCount(t.id),
+          hasDocuments: data.subtreeHasDocument(t.id),
           hasChildren: (data.childrenOf.get(t.id)?.length ?? 0) > 0,
         }))
         .sort((a, b) => naturalCompare(a.name_en, b.name_en)) ?? []
@@ -322,6 +339,11 @@ export function useChildTopics(topicId: string | undefined) {
         ownSetCount.set(s.topic_id, (ownSetCount.get(s.topic_id) ?? 0) + 1);
       }
 
+      // A topic with a PDF document but no question sets isn't "coming
+      // soon" — see the matching comment in useSubjectTopicTree above.
+      const { data: docTopicIds } = await supabase.rpc("topics_with_documents", { p_subject_id: topic.subject_id });
+      const ownHasDocument = new Set(docTopicIds ?? []);
+
       const childrenOf = new Map<string, TopicRow[]>();
       for (const t of allTopics as TopicRow[]) {
         const key = t.parent_topic_id ?? "__root__";
@@ -338,11 +360,20 @@ export function useChildTopics(topicId: string | undefined) {
         return total;
       }
 
+      const subtreeHasDocumentCache = new Map<string, boolean>();
+      function subtreeHasDocument(id: string): boolean {
+        if (subtreeHasDocumentCache.has(id)) return subtreeHasDocumentCache.get(id)!;
+        const result = ownHasDocument.has(id) || (childrenOf.get(id) ?? []).some((child) => subtreeHasDocument(child.id));
+        subtreeHasDocumentCache.set(id, result);
+        return result;
+      }
+
       const children = childrenOf.get(topicId!) ?? [];
       return children
         .map((c) => ({
           ...c,
           setCount: subtreeCount(c.id),
+          hasDocuments: subtreeHasDocument(c.id),
           hasChildren: (childrenOf.get(c.id)?.length ?? 0) > 0,
         }))
         .sort((a, b) => naturalCompare(a.name_en, b.name_en));
