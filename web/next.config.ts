@@ -25,7 +25,11 @@ const csp = [
   `img-src 'self' data: https://${supabaseHost} https://gorkhapatraonline.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.google.com.np https://*.adtrafficquality.google`,
   "font-src 'self'",
   `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://www.googletagmanager.com https://*.google-analytics.com https://*.sentry.io https://pagead2.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com`,
-  "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com",
+  // Supabase Storage signed URLs are embedded directly in an <iframe>
+  // to display PIN-unlocked topic PDFs (src/components/exams/topic-documents.tsx) — without
+  // this origin here, CSP silently blocks the iframe and it just shows
+  // a broken-document icon with no console error explaining why.
+  `frame-src https://${supabaseHost} https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com`,
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
