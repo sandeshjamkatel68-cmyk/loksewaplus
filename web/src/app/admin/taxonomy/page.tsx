@@ -204,30 +204,26 @@ function ImageUploadButton({
  *  separate from question sets — each optionally PIN-gated. Lives in
  *  the selected-topic detail panel since that's already the natural
  *  "I'm managing this specific topic" context. */
-function DocumentsPanel({ topicId }: { topicId: string }) {
+function DocumentsPanel({ topicId, topicNameEn, topicNameNe }: { topicId: string; topicNameEn: string; topicNameNe: string }) {
   const { data: docs, isLoading } = useAdminTopicDocuments(topicId);
   const upload = useUploadTopicDocument();
   const setPin = useSetTopicDocumentPin();
   const del = useDeleteTopicDocument();
 
   const [open, setOpen] = useState(false);
-  const [titleEn, setTitleEn] = useState("");
-  const [titleNe, setTitleNe] = useState("");
   const [pin, setPin2] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {
-    if (!file || !titleEn.trim() || !titleNe.trim()) return;
+    if (!file) return;
     if (pin && !/^\d{4}$/.test(pin)) {
       setError("PIN must be exactly 4 digits.");
       return;
     }
     setError(null);
     try {
-      await upload.mutateAsync({ topicId, titleEn: titleEn.trim(), titleNe: titleNe.trim(), file, pin: pin || null });
-      setTitleEn("");
-      setTitleNe("");
+      await upload.mutateAsync({ topicId, titleEn: topicNameEn, titleNe: topicNameNe, file, pin: pin || null });
       setPin2("");
       setFile(null);
       setOpen(false);
@@ -261,8 +257,10 @@ function DocumentsPanel({ topicId }: { topicId: string }) {
               <DialogTitle>New document</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              <Input placeholder="Title (English)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
-              <Input placeholder="शीर्षक (नेपाली)" className="lang-ne" value={titleNe} onChange={(e) => setTitleNe(e.target.value)} />
+              <div className="rounded-lg border border-border bg-muted/30 px-3 py-2">
+                <p className="text-sm font-medium">{topicNameEn}</p>
+                <p className="lang-ne text-xs text-muted-foreground">{topicNameNe}</p>
+              </div>
               <input
                 type="file"
                 accept="application/pdf"
@@ -277,7 +275,7 @@ function DocumentsPanel({ topicId }: { topicId: string }) {
                 onChange={(e) => setPin2(e.target.value.replace(/\D/g, "").slice(0, 4))}
               />
               {error && <p className="text-xs text-wrong-fg">{error}</p>}
-              <Button className="w-full" onClick={submit} disabled={upload.isPending || !file || !titleEn.trim() || !titleNe.trim()}>
+              <Button className="w-full" onClick={submit} disabled={upload.isPending || !file}>
                 {upload.isPending && <Loader2 className="size-4 animate-spin" />} Upload
               </Button>
             </div>
@@ -587,7 +585,7 @@ export default function TaxonomyPage() {
             </div>
           </div>
 
-          <DocumentsPanel topicId={selectedTopic.id} />
+          <DocumentsPanel topicId={selectedTopic.id} topicNameEn={selectedTopic.name_en} topicNameNe={selectedTopic.name_ne} />
 
           <div className="mt-5 border-t border-border pt-5">
             <p className="mb-1 text-sm font-semibold">Merge this topic</p>
