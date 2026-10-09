@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { naturalCompare } from "@/lib/utils";
 
@@ -517,6 +517,49 @@ export function useSetsForTopic(topicId: string | undefined) {
         set_questions: { count: number }[];
       }>;
       return sets.sort(bySetNumber);
+    },
+  });
+}
+
+export type TopicDocument = { id: string; title_en: string; title_ne: string; has_pin: boolean };
+
+/** A topic can also hold PDF documents (e.g. a syllabus-section
+ *  scan), shown alongside its sub-topics/sets — never the set_questions
+ *  path, since these aren't quizzes. */
+export function useTopicDocuments(topicId: string | undefined) {
+  return useQuery({
+    queryKey: ["topic-documents", topicId],
+    enabled: !!topicId,
+    staleTime: 60 * 1000,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("list_topic_documents", { p_topic_id: topicId! });
+      if (error) throw error;
+      return data as unknown as TopicDocument[];
+    },
+  });
+}
+
+/** Verifies the PIN (or passes through if the doc has none), records
+ *  the unlock, and returns a signed URL ready to render — students
+ *  can't SELECT topic_documents directly (staff-only RLS), so
+ *  unlock_topic_document returns file_path itself (only on success);
+ *  the signed-URL call right after only succeeds because the storage
+ *  RLS policy sees the unlock row this same RPC just inserted. */
+export function useUnlockTopicDocument() {
+  return useMutation({
+    mutationFn: async (input: { documentId: string; pin: string | null }) => {
+      const supabase = createClient();
+      const { data: filePath, error } = await supabase.rpc("unlock_topic_document", {
+        p_document_id: input.documentId,
+        p_pin: input.pin,
+      });
+      if (error) throw error;
+      if (!filePath) throw new Error("Incorrect PIN.");
+
+      const { data, error: signError } = await supabase.storage.from("topic-documents").createSignedUrl(filePath, 3600);
+      if (signError) throw signError;
+      return data.signedUrl;
     },
   });
 }

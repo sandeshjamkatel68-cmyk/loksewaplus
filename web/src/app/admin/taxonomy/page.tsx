@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AlertTriangle, Camera, ChevronLeft, ChevronRight, FolderTree, Loader2, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Camera, ChevronLeft, ChevronRight, FileText, FolderTree, KeyRound, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +31,12 @@ import {
   useMergeTopic,
   useUploadTaxonomyImage,
 } from "@/lib/queries/admin/taxonomy";
+import {
+  useAdminTopicDocuments,
+  useDeleteTopicDocument,
+  useSetTopicDocumentPin,
+  useUploadTopicDocument,
+} from "@/lib/queries/admin/topic-documents";
 
 function slugify(s: string) {
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -191,6 +197,132 @@ function ImageUploadButton({
         )}
       </button>
     </>
+  );
+}
+
+/** A topic can hold PDF documents (e.g. a scanned syllabus section),
+ *  separate from question sets — each optionally PIN-gated. Lives in
+ *  the selected-topic detail panel since that's already the natural
+ *  "I'm managing this specific topic" context. */
+function DocumentsPanel({ topicId }: { topicId: string }) {
+  const { data: docs, isLoading } = useAdminTopicDocuments(topicId);
+  const upload = useUploadTopicDocument();
+  const setPin = useSetTopicDocumentPin();
+  const del = useDeleteTopicDocument();
+
+  const [open, setOpen] = useState(false);
+  const [titleEn, setTitleEn] = useState("");
+  const [titleNe, setTitleNe] = useState("");
+  const [pin, setPin2] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    if (!file || !titleEn.trim() || !titleNe.trim()) return;
+    if (pin && !/^\d{4}$/.test(pin)) {
+      setError("PIN must be exactly 4 digits.");
+      return;
+    }
+    setError(null);
+    try {
+      await upload.mutateAsync({ topicId, titleEn: titleEn.trim(), titleNe: titleNe.trim(), file, pin: pin || null });
+      setTitleEn("");
+      setTitleNe("");
+      setPin2("");
+      setFile(null);
+      setOpen(false);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  function resetPin(documentId: string) {
+    const next = window.prompt("New 4-digit PIN (leave blank to remove the PIN):");
+    if (next === null) return;
+    if (next !== "" && !/^\d{4}$/.test(next)) {
+      window.alert("PIN must be exactly 4 digits.");
+      return;
+    }
+    setPin.mutate({ documentId, topicId, pin: next || null });
+  }
+
+  return (
+    <div className="mt-5 border-t border-border pt-5">
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-sm font-semibold">Documents (PDF)</p>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <button className="flex items-center gap-1 text-xs font-medium text-secondary-fg hover:underline">
+              <Upload className="size-3.5" /> Add document
+            </button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>New document</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <Input placeholder="Title (English)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+              <Input placeholder="शीर्षक (नेपाली)" className="lang-ne" value={titleNe} onChange={(e) => setTitleNe(e.target.value)} />
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                className="w-full text-sm"
+              />
+              <Input
+                placeholder="4-digit PIN (optional)"
+                inputMode="numeric"
+                maxLength={4}
+                value={pin}
+                onChange={(e) => setPin2(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              />
+              {error && <p className="text-xs text-wrong-fg">{error}</p>}
+              <Button className="w-full" onClick={submit} disabled={upload.isPending || !file || !titleEn.trim() || !titleNe.trim()}>
+                {upload.isPending && <Loader2 className="size-4 animate-spin" />} Upload
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {isLoading && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+      {!isLoading && (!docs || docs.length === 0) && (
+        <p className="text-xs text-muted-foreground">No documents yet.</p>
+      )}
+      <div className="space-y-1.5">
+        {docs?.map((d) => (
+          <div key={d.id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
+            <FileText className="size-4 shrink-0 text-muted-foreground" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{d.title_en}</p>
+              <p className="lang-ne truncate text-xs text-muted-foreground">{d.title_ne}</p>
+            </div>
+            {d.pin_hash && (
+              <Badge variant="outline" className="shrink-0 gap-1">
+                <KeyRound className="size-3" /> PIN
+              </Badge>
+            )}
+            <button
+              onClick={() => resetPin(d.id)}
+              className="shrink-0 rounded-md border border-border p-1.5 text-muted-foreground hover:text-foreground"
+              title={d.pin_hash ? "Reset or remove PIN" : "Set a PIN"}
+            >
+              <KeyRound className="size-3.5" />
+            </button>
+            <button
+              onClick={() => {
+                if (window.confirm(`Delete "${d.title_en}"? This can't be undone.`)) {
+                  del.mutate({ documentId: d.id, topicId, filePath: d.file_path, titleEn: d.title_en });
+                }
+              }}
+              className="shrink-0 rounded-md border border-border p-1.5 text-muted-foreground hover:text-wrong-fg"
+            >
+              <Trash2 className="size-3.5" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -454,6 +586,8 @@ export default function TaxonomyPage() {
               />
             </div>
           </div>
+
+          <DocumentsPanel topicId={selectedTopic.id} />
 
           <div className="mt-5 border-t border-border pt-5">
             <p className="mb-1 text-sm font-semibold">Merge this topic</p>

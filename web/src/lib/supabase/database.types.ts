@@ -40,6 +40,28 @@ type Table<Row extends object, InsertOnly extends keyof Row = never, R extends R
 export type Database = {
   public: {
     Tables: {
+      topic_documents: Table<
+        {
+          id: string;
+          topic_id: string;
+          title_en: string;
+          title_ne: string;
+          file_path: string;
+          pin_hash: string | null;
+          status: "draft" | "published";
+          created_at: string;
+          updated_at: string;
+        },
+        "topic_id" | "title_en" | "title_ne" | "file_path"
+      >;
+      topic_document_unlocks: Table<
+        {
+          document_id: string;
+          user_id: string;
+          unlocked_at: string;
+        },
+        "document_id" | "user_id"
+      >;
       institutions: Table<
         {
           id: string;
@@ -923,6 +945,22 @@ export type Database = {
       };
     };
     Functions: {
+      list_topic_documents: {
+        Args: { p_topic_id: string };
+        Returns: Json;
+      };
+      unlock_topic_document: {
+        Args: { p_document_id: string; p_pin?: string | null };
+        Returns: string | null;
+      };
+      admin_set_topic_document_pin: {
+        Args: { p_document_id: string; p_pin: string | null };
+        Returns: undefined;
+      };
+      has_unlocked_topic_document: {
+        Args: { p_file_path: string };
+        Returns: boolean;
+      };
       admin_major_minor_stats: {
         Args: Record<string, never>;
         Returns: Json;

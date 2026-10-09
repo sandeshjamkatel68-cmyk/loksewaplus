@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { SetCard } from "@/components/exams/set-card";
 import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { BackLink } from "@/components/exams/back-link";
-import { useChildTopics, useSetsForTopic, useTopicChainBySlugs } from "@/lib/queries/taxonomy";
+import { TopicDocuments } from "@/components/exams/topic-documents";
+import { useChildTopics, useSetsForTopic, useTopicChainBySlugs, useTopicDocuments } from "@/lib/queries/taxonomy";
 
 export default function TopicSetSelectionPage({
   params,
@@ -39,6 +40,7 @@ export default function TopicSetSelectionPage({
   // means a stray topic can, at worst, show up as one harmless extra
   // "Coming soon" card next to the real sets, never hide them.
   const { data: sets, isLoading: setsLoading } = useSetsForTopic(current?.id);
+  const { data: documents } = useTopicDocuments(current?.id);
 
   // A pure leaf topic (no sub-topics at all) holding exactly one set is
   // really just a name for that set, not a real chooser — skip straight
@@ -119,7 +121,9 @@ export default function TopicSetSelectionPage({
         </div>
       )}
 
-      {!loading && !hasChildren && sets && sets.length === 0 && (
+      {!loading && <TopicDocuments topicId={current?.id} />}
+
+      {!loading && !hasChildren && sets && sets.length === 0 && (!documents || documents.length === 0) && (
         <EmptyState icon={FileQuestion} title="No sets here yet" hint="New sets are added regularly. Check back soon." />
       )}
     </div>
