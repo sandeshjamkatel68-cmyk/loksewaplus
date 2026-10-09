@@ -261,12 +261,18 @@ function DocumentsPanel({ topicId, topicNameEn, topicNameNe }: { topicId: string
                 <p className="text-sm font-medium">{topicNameEn}</p>
                 <p className="lang-ne text-xs text-muted-foreground">{topicNameNe}</p>
               </div>
-              <input
-                type="file"
-                accept="application/pdf"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="w-full text-sm"
-              />
+              <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border px-3 py-2 text-sm hover:bg-muted/50">
+                <span className={file ? "truncate font-medium" : "text-muted-foreground"}>
+                  {file ? file.name : "Choose a PDF file..."}
+                </span>
+                <span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-medium">Browse</span>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                  className="hidden"
+                />
+              </label>
               <Input
                 placeholder="4-digit PIN (optional)"
                 inputMode="numeric"
