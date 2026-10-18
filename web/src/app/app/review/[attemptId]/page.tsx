@@ -276,9 +276,6 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
                   question.explanation_en ||
                   question.explanation_ne}
               </p>
-              {question.source && (
-                <p className="mt-2 font-data text-xs text-muted-foreground">REF: {question.source}</p>
-              )}
             </div>
           )}
 
