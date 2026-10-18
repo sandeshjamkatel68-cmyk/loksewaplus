@@ -266,7 +266,16 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
               <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <Info className="size-3.5" /> Explanation
               </p>
-              <p className="text-sm">{language === "ne" ? question.explanation_ne : question.explanation_en}</p>
+              {/* Falls back to whichever language actually has text — a
+                  CSV import can legitimately fill in only one language's
+                  explanation (e.g. Nepali-only for reasoning questions),
+                  and the toggle's language shouldn't make that silently
+                  disappear. */}
+              <p className="text-sm">
+                {(language === "ne" ? question.explanation_ne : question.explanation_en) ||
+                  question.explanation_en ||
+                  question.explanation_ne}
+              </p>
               {question.source && (
                 <p className="mt-2 font-data text-xs text-muted-foreground">REF: {question.source}</p>
               )}

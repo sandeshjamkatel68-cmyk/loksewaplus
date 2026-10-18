@@ -175,7 +175,9 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                   Explanation
                 </p>
                 <p className="text-sm">
-                  {language === "ne" ? liveQuestion.explanation_ne : liveQuestion.explanation_en}
+                  {(language === "ne" ? liveQuestion.explanation_ne : liveQuestion.explanation_en) ||
+                    liveQuestion.explanation_en ||
+                    liveQuestion.explanation_ne}
                 </p>
               </div>
             )}
