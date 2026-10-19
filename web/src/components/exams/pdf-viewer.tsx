@@ -6,16 +6,26 @@ import { Loader2, Minus, Plus } from "lucide-react";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
-// Self-hosted worker (same origin, bundled by Next) instead of a CDN
-// URL — a cross-origin worker script would be silently blocked by this
-// app's production CSP (no worker-src set, so it falls back to
-// default-src 'self'), and more importantly this is the actual fix for
-// the real bug: an <iframe src="<pdf-url>"> only renders a PDF because
-// the DESKTOP browser happens to have a built-in PDF viewer plugin —
-// mobile Chrome/Safari don't reliably have one, so the iframe showed
-// blank/broken there. react-pdf renders every page itself (via pdf.js,
-// to <canvas>), so it works identically on every device.
-pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+// Deliberately NOT setting GlobalWorkerOptions.workerSrc. pdf.js's own
+// Worker-construction code (PDFWorker#initialize) wraps `new Worker()`
+// in a try/catch and falls back to running entirely on the main
+// thread (its own documented "fake worker" path) whenever that throws
+// — which an unset/invalid workerSrc reliably does. We verified live
+// against the real deployed site, on a real mobile profile, with a
+// perfectly valid fetched PDF (byte-exact, correct content-type) that
+// the module Worker still silently failed to parse with for a reason
+// that never surfaced as a catchable error — so rather than chase one
+// more worker-specific failure mode, this removes the worker
+// subsystem from the picture entirely. The small main-thread parsing
+// cost for a single on-demand document view is a fully acceptable
+// trade for "actually renders every time."
+//
+// (react-pdf renders every page itself via pdf.js, to <canvas>, which
+// is the real fix for this feature's original bug: an
+// <iframe src="<pdf-url>"> only ever worked because DESKTOP browsers
+// happen to ship a built-in PDF viewer plugin that mobile Chrome/
+// Safari mostly don't, so the iframe showed blank/broken there no
+// matter how the surrounding dialog was sized.)
 
 const MIN_SCALE = 0.6;
 const MAX_SCALE = 2.5;
@@ -96,18 +106,17 @@ export function PdfViewer({ url }: { url: string }) {
         ) : (
           <Document
             file={url}
-            // Supabase Storage is fronted by a CDN (Cloudflare) — two
-            // range requests for "the same" file can land on different
-            // edge nodes with a slightly different cached copy, and
-            // pdf.js aborts the whole fetch the moment it sees an
-            // ETag/length mismatch between chunks. That reproduced
-            // 100% of the time on the real deployed site (CDN in the
-            // path) while never failing on localhost (no CDN) —
-            // confirmed live against both. Forcing one plain full-file
-            // fetch instead of chunked range requests sidesteps it.
+            // Supabase Storage is fronted by a CDN — disabling
+            // streaming/range requests fixed the fetch itself (verified
+            // live: the full, byte-exact, valid %PDF-1.7 file now
+            // arrives every time). The Worker is disabled separately,
+            // above (no workerSrc set).
             options={{ disableStream: true, disableAutoFetch: true, disableRange: true }}
             onLoadSuccess={({ numPages: n }) => setNumPages(n)}
-            onLoadError={() => setError("load-failed")}
+            onLoadError={(e) => {
+              console.error("PdfViewer load error:", e);
+              setError(`load-failed: ${e?.message ?? e}`);
+            }}
             loading={
               <div className="flex h-full items-center justify-center p-10">
                 <Loader2 className="size-6 animate-spin text-muted-foreground" />
