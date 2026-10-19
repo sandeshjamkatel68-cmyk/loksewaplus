@@ -43,6 +43,23 @@ export function PdfViewer({ url }: { url: string }) {
     return () => observer.disconnect();
   }, []);
 
+  // Belt-and-suspenders against ever hanging silently again (the
+  // underlying fetch aborting without onLoadError firing is exactly
+  // what caused the real "blank white screen on mobile" bug) — if
+  // nothing has resolved within 15s, surface the same actionable
+  // fallback as a real error instead of spinning forever.
+  useEffect(() => {
+    setNumPages(null);
+    setError(null);
+    const timer = window.setTimeout(() => {
+      setNumPages((n) => {
+        if (n == null) setError("timeout");
+        return n;
+      });
+    }, 15000);
+    return () => window.clearTimeout(timer);
+  }, [url]);
+
   const pageWidth = containerWidth > 0 ? Math.min(containerWidth - 16, 900) * scaleAdjust : undefined;
 
   return (
@@ -79,6 +96,16 @@ export function PdfViewer({ url }: { url: string }) {
         ) : (
           <Document
             file={url}
+            // Supabase Storage is fronted by a CDN (Cloudflare) — two
+            // range requests for "the same" file can land on different
+            // edge nodes with a slightly different cached copy, and
+            // pdf.js aborts the whole fetch the moment it sees an
+            // ETag/length mismatch between chunks. That reproduced
+            // 100% of the time on the real deployed site (CDN in the
+            // path) while never failing on localhost (no CDN) —
+            // confirmed live against both. Forcing one plain full-file
+            // fetch instead of chunked range requests sidesteps it.
+            options={{ disableStream: true, disableAutoFetch: true, disableRange: true }}
             onLoadSuccess={({ numPages: n }) => setNumPages(n)}
             onLoadError={() => setError("load-failed")}
             loading={

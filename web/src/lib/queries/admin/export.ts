@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import Papa from "papaparse";
 import { createClient } from "@/lib/supabase/client";
 import { IMPORT_FIELDS } from "./import";
@@ -55,60 +54,6 @@ async function selectInChunks<T>(
   for (let i = 0; i < ids.length; i += chunkSize) chunks.push(ids.slice(i, i + chunkSize));
   const results = await Promise.all(chunks.map(fetchChunk));
   return results.flat();
-}
-
-export type ExportableSet = {
-  id: string;
-  title_en: string;
-  set_number: string | null;
-  status: string;
-  question_count: number;
-  category_name: string;
-  subject_name: string;
-  topic_name: string;
-};
-
-/** Every real set (admin-authored, has a subject), for the export
- *  picker — same "exclude ad-hoc mistake-practice sets" rule as the
- *  Sets admin page. */
-export function useExportableSets() {
-  return useQuery({
-    queryKey: ["exportable-sets"],
-    queryFn: async () => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("question_sets")
-        .select(
-          "id, title_en, set_number, status, categories(name_en), subjects(name_en), topics(name_en), set_questions(count)",
-        )
-        .not("subject_id", "is", null)
-        .order("title_en");
-      if (error) throw error;
-      return (
-        data as unknown as Array<{
-          id: string;
-          title_en: string;
-          set_number: string | null;
-          status: string;
-          categories: { name_en: string } | null;
-          subjects: { name_en: string } | null;
-          topics: { name_en: string } | null;
-          set_questions: { count: number }[];
-        }>
-      ).map(
-        (s): ExportableSet => ({
-          id: s.id,
-          title_en: s.title_en,
-          set_number: s.set_number,
-          status: s.status,
-          question_count: s.set_questions[0]?.count ?? 0,
-          category_name: s.categories?.name_en ?? "",
-          subject_name: s.subjects?.name_en ?? "",
-          topic_name: s.topics?.name_en ?? "",
-        }),
-      );
-    },
-  });
 }
 
 type TopicRow = { id: string; name_en: string; parent_topic_id: string | null };
