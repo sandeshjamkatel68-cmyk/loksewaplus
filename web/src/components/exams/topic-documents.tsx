@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { PdfViewer } from "@/components/exams/pdf-viewer";
 import { useTopicDocuments, useUnlockTopicDocument, type TopicDocument } from "@/lib/queries/taxonomy";
 
 function DocumentViewer({ title, url, onClose }: { title: string; url: string; onClose: () => void }) {
@@ -24,7 +25,7 @@ function DocumentViewer({ title, url, onClose }: { title: string; url: string; o
             <X className="size-5" strokeWidth={2.5} />
           </button>
         </div>
-        <iframe src={url} title={title} className="min-h-0 flex-1 w-full" />
+        <PdfViewer url={url} />
       </DialogContent>
     </Dialog>
   );
