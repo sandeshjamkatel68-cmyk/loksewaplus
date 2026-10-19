@@ -81,6 +81,11 @@ function AdminQuestionsPageInner() {
               <Upload className="size-4" /> Import CSV
             </Link>
           </Button>
+          <Button asChild variant="outlined">
+            <Link href="/admin/questions/export">
+              <Download className="size-4" /> Export sets CSV
+            </Link>
+          </Button>
           <Button asChild>
             <Link href="/admin/questions/new">
               <Plus className="size-4" /> New question
