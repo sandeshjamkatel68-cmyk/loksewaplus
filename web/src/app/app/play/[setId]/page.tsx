@@ -30,6 +30,8 @@ import { useOnlineStatus } from "@/lib/hooks/use-online-status";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
 import { parseTableQuestion } from "@/lib/parse-table-question";
 import { TableQuestionBlock } from "@/components/quiz/table-question";
+import { parseShapeQuestion } from "@/lib/parse-shape-question";
+import { ShapeQuestionBlock } from "@/components/quiz/shape-question";
 import { useOfflineSet } from "@/lib/offline/downloads";
 import { OfflinePlayer } from "./offline-player";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -342,13 +344,21 @@ export default function QuizRunnerPage({
           {(() => {
             const questionText = language === "ne" ? question.questionNe : question.questionEn;
             const parsedTable = parseTableQuestion(questionText);
-            const parsedMatch = parsedTable ? null : parseMatchQuestion(questionText);
-            const parsedPassage = parsedTable || parsedMatch ? null : parsePassageQuestion(questionText);
-            const parsedLettered = parsedTable || parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
+            const parsedShape = parsedTable ? null : parseShapeQuestion(questionText);
+            const parsedMatch = parsedTable || parsedShape ? null : parseMatchQuestion(questionText);
+            const parsedPassage = parsedTable || parsedShape || parsedMatch ? null : parsePassageQuestion(questionText);
+            const parsedLettered = parsedTable || parsedShape || parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
             if (parsedTable) {
               return (
                 <div className="mb-3 sm:mb-5">
                   <TableQuestionBlock parsed={parsedTable} langNe={language === "ne"} />
+                </div>
+              );
+            }
+            if (parsedShape) {
+              return (
+                <div className="mb-3 sm:mb-5">
+                  <ShapeQuestionBlock parsed={parsedShape} langNe={language === "ne"} />
                 </div>
               );
             }

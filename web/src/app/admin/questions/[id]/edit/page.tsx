@@ -2,8 +2,9 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, Loader2, Table2, X } from "lucide-react";
+import { Check, ChevronLeft, Loader2, Shapes, Table2, X } from "lucide-react";
 import { TABLE_TEMPLATE_EN, TABLE_TEMPLATE_NE, insertTableTemplate } from "@/lib/table-question-template";
+import { SHAPE_TEMPLATE_EN, SHAPE_TEMPLATE_NE, insertShapeTemplate } from "@/lib/shape-question-template";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -290,16 +291,28 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
         <Card className="min-w-0 p-5">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold">Question text</p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuestionNe((v) => insertTableTemplate(v, TABLE_TEMPLATE_NE));
-                setQuestionEn((v) => insertTableTemplate(v, TABLE_TEMPLATE_EN));
-              }}
-              className="flex items-center gap-1 text-xs font-medium text-secondary-fg hover:underline"
-            >
-              <Table2 className="size-3.5" /> Insert table template
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setQuestionNe((v) => insertTableTemplate(v, TABLE_TEMPLATE_NE));
+                  setQuestionEn((v) => insertTableTemplate(v, TABLE_TEMPLATE_EN));
+                }}
+                className="flex items-center gap-1 text-xs font-medium text-secondary-fg hover:underline"
+              >
+                <Table2 className="size-3.5" /> Insert table template
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuestionNe((v) => insertShapeTemplate(v, SHAPE_TEMPLATE_NE));
+                  setQuestionEn((v) => insertShapeTemplate(v, SHAPE_TEMPLATE_EN));
+                }}
+                className="flex items-center gap-1 text-xs font-medium text-secondary-fg hover:underline"
+              >
+                <Shapes className="size-3.5" /> Insert shape template
+              </button>
+            </div>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>

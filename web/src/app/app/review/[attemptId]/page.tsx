@@ -17,6 +17,8 @@ import { useAttemptReview, useToggleUserBookmark } from "@/lib/queries/quiz";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
 import { parseTableQuestion } from "@/lib/parse-table-question";
 import { TableQuestionBlock } from "@/components/quiz/table-question";
+import { parseShapeQuestion } from "@/lib/parse-shape-question";
+import { ShapeQuestionBlock } from "@/components/quiz/shape-question";
 import { parsePassageQuestion } from "@/lib/parse-passage-question";
 import { parseLetteredQuestion } from "@/lib/parse-lettered-question";
 import { useBookmarkedQuestionIds } from "@/lib/queries/bookmarks";
@@ -153,13 +155,21 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
           {(() => {
             const questionText = language === "ne" ? question.question_ne : question.question_en;
             const parsedTable = parseTableQuestion(questionText);
-            const parsedMatch = parsedTable ? null : parseMatchQuestion(questionText);
-            const parsedPassage = parsedTable || parsedMatch ? null : parsePassageQuestion(questionText);
-            const parsedLettered = parsedTable || parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
+            const parsedShape = parsedTable ? null : parseShapeQuestion(questionText);
+            const parsedMatch = parsedTable || parsedShape ? null : parseMatchQuestion(questionText);
+            const parsedPassage = parsedTable || parsedShape || parsedMatch ? null : parsePassageQuestion(questionText);
+            const parsedLettered = parsedTable || parsedShape || parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
             if (parsedTable) {
               return (
                 <div className="mb-5">
                   <TableQuestionBlock parsed={parsedTable} langNe={language === "ne"} />
+                </div>
+              );
+            }
+            if (parsedShape) {
+              return (
+                <div className="mb-5">
+                  <ShapeQuestionBlock parsed={parsedShape} langNe={language === "ne"} />
                 </div>
               );
             }

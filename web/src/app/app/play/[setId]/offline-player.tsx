@@ -25,6 +25,8 @@ import { useSwipe } from "@/lib/hooks/use-swipe";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
 import { parseTableQuestion } from "@/lib/parse-table-question";
 import { TableQuestionBlock } from "@/components/quiz/table-question";
+import { parseShapeQuestion } from "@/lib/parse-shape-question";
+import { ShapeQuestionBlock } from "@/components/quiz/shape-question";
 import { parsePassageQuestion } from "@/lib/parse-passage-question";
 import { parseLetteredQuestion } from "@/lib/parse-lettered-question";
 import { createClient } from "@/lib/supabase/client";
@@ -230,13 +232,21 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
             {(() => {
               const questionText = language === "ne" ? question.questionNe : question.questionEn;
               const parsedTable = parseTableQuestion(questionText);
-              const parsedMatch = parsedTable ? null : parseMatchQuestion(questionText);
-              const parsedPassage = parsedTable || parsedMatch ? null : parsePassageQuestion(questionText);
-              const parsedLettered = parsedTable || parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
+              const parsedShape = parsedTable ? null : parseShapeQuestion(questionText);
+              const parsedMatch = parsedTable || parsedShape ? null : parseMatchQuestion(questionText);
+              const parsedPassage = parsedTable || parsedShape || parsedMatch ? null : parsePassageQuestion(questionText);
+              const parsedLettered = parsedTable || parsedShape || parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
               if (parsedTable) {
                 return (
                   <div className="mb-3 sm:mb-5">
                     <TableQuestionBlock parsed={parsedTable} langNe={language === "ne"} />
+                  </div>
+                );
+              }
+              if (parsedShape) {
+                return (
+                  <div className="mb-3 sm:mb-5">
+                    <ShapeQuestionBlock parsed={parsedShape} langNe={language === "ne"} />
                   </div>
                 );
               }
