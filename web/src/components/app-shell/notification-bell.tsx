@@ -58,7 +58,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-lg border border-border bg-card shadow-lg">
+        <div className="absolute right-0 top-full z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-card shadow-lg">
           <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
             <p className="text-sm font-semibold">Notifications</p>
             <Link href="/app/notices" className="text-xs font-medium text-secondary-fg" onMouseDown={(e) => e.preventDefault()}>
