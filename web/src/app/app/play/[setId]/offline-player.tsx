@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Bookmark, CheckCircle2, CloudOff, Grid3x3, Loader2, Timer, X } from "lucide-react";
+import { Bookmark, CheckCircle2, CloudOff, Grid3x3, Loader2, Timer, X, ZoomIn } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
 import { PassageQuestionBlock } from "@/components/quiz/passage-question";
@@ -42,6 +43,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
   const [saving, setSaving] = useState(false);
   const [startedAtRef] = useState(() => new Date().toISOString());
   const [localId] = useState(() => crypto.randomUUID());
+  const [imageZoomed, setImageZoomed] = useState(false);
 
   // Option order is never shuffled — see the online player for why
   // (some options reference each other by position, e.g. "Both A and
@@ -84,6 +86,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
     const interval = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(interval);
   }, []);
+  useEffect(() => setImageZoomed(false), [current]);
 
   function currentAnswer(): OfflineAnswer {
     return (
@@ -158,6 +161,13 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
   }
 
   const answer = currentAnswer();
+  const SHORT_OPTION_MAX_CHARS = 14;
+  const optionsAreShort =
+    question.type !== "subjective" &&
+    question.type !== "fill_blank" &&
+    question.type !== "numeric" &&
+    question.options.length > 0 &&
+    question.options.every((o) => Math.max(o.textEn.length, o.textNe.length) <= SHORT_OPTION_MAX_CHARS);
 
   return (
     <div className="grid min-w-0 gap-3 sm:gap-5 lg:grid-cols-[1fr_280px]">
@@ -193,6 +203,27 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
               <Badge variant="outline">{question.marks} MARK</Badge>
               <Badge variant="outline" className="capitalize">{question.difficulty}</Badge>
             </div>
+            {question.imageUrl && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setImageZoomed(true)}
+                  className="group relative mb-3 block w-full overflow-hidden rounded-lg border border-border bg-muted/30 sm:mb-5"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={question.imageUrl} alt="" className="mx-auto max-h-80 w-auto max-w-full object-contain" />
+                  <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-ink/80 px-2 py-1 text-[11px] font-medium text-paper opacity-90 group-active:opacity-100">
+                    <ZoomIn className="size-3" /> Tap to zoom
+                  </span>
+                </button>
+                <Dialog open={imageZoomed} onOpenChange={setImageZoomed}>
+                  <DialogContent className="!max-w-none !w-[calc(100%-2rem)] sm:!w-auto p-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={question.imageUrl} alt="" className="max-h-[85dvh] w-auto max-w-full object-contain" />
+                  </DialogContent>
+                </Dialog>
+              </>
+            )}
             {(() => {
               const questionText = language === "ne" ? question.questionNe : question.questionEn;
               const parsedMatch = parseMatchQuestion(questionText);
@@ -248,7 +279,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
                 onChange={(e) => patch(question.id, { subjectiveAnswer: e.target.value })}
               />
             ) : (
-              <div className="space-y-2 sm:space-y-2.5">
+              <div className={cn(optionsAreShort ? "grid grid-cols-2 gap-2 sm:gap-2.5" : "space-y-2 sm:space-y-2.5")}>
                 {question.options.map((opt, i) => (
                   <OMRBubble
                     key={opt.id}
@@ -303,18 +334,20 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
           </Sheet>
         </div>
 
-        <div className="flex justify-between gap-2">
-          <Button variant="outlined" disabled={current === 1} onClick={() => setCurrent((c) => Math.max(1, c - 1))}>
-            Previous
+        <div className="h-20 lg:hidden" aria-hidden />
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 flex justify-between gap-2 border-t border-border bg-card px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden">
+        <Button variant="outlined" disabled={current === 1} onClick={() => setCurrent((c) => Math.max(1, c - 1))}>
+          Previous
+        </Button>
+        {current === total ? (
+          <Button onClick={finish} disabled={saving}>
+            {saving && <Loader2 className="size-4 animate-spin" />} Finish
           </Button>
-          {current === total ? (
-            <Button onClick={finish} disabled={saving}>
-              {saving && <Loader2 className="size-4 animate-spin" />} Finish
-            </Button>
-          ) : (
-            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
-          )}
-        </div>
+        ) : (
+          <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
+        )}
       </div>
 
       <Card className="hidden h-fit p-4 lg:block">

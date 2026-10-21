@@ -9,6 +9,7 @@ export type RunnerQuestion = {
   questionNe: string;
   difficulty: string;
   marks: number;
+  imageUrl: string | null;
   options: { id: string; label: string; textEn: string; textNe: string }[];
 };
 
@@ -103,6 +104,7 @@ export function useSetWithQuestions(setId: string) {
           question_ne: string;
           difficulty: string;
           marks: number;
+          image_url: string | null;
         };
         return {
           id: q.id,
@@ -111,6 +113,7 @@ export function useSetWithQuestions(setId: string) {
           questionNe: q.question_ne,
           difficulty: q.difficulty,
           marks: sq.marks_override ?? q.marks,
+          imageUrl: q.image_url,
           options: options
             .filter((o) => o.question_id === q.id)
             .map((o) => ({ id: o.id, label: o.label, textEn: o.text_en, textNe: o.text_ne })),

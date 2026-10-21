@@ -3,7 +3,7 @@
 import { use, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Bookmark, Grid3x3, Loader2, Timer, X } from "lucide-react";
+import { Bookmark, Grid3x3, Loader2, Timer, X, ZoomIn } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
 import { PassageQuestionBlock } from "@/components/quiz/passage-question";
@@ -164,6 +165,21 @@ export default function QuizRunnerPage({
 
   const selectedOptionId = question ? answersByQuestion.get(question.id)?.selectedOptionIds[0] : undefined;
   const isBookmarked = question ? (answersByQuestion.get(question.id)?.bookmarked ?? false) : false;
+  const [imageZoomed, setImageZoomed] = useState(false);
+  useEffect(() => setImageZoomed(false), [question?.id]);
+
+  // Short options (True/False, single words/letters, short numbers) look
+  // lost and waste vertical space stacked one-per-row — a 2-up grid
+  // reads as organized instead. Anything longer stays full-width so
+  // real sentences never get cramped or wrapped awkwardly.
+  const SHORT_OPTION_MAX_CHARS = 14;
+  const optionsAreShort =
+    !!question &&
+    question.type !== "subjective" &&
+    question.type !== "fill_blank" &&
+    question.type !== "numeric" &&
+    question.options.length > 0 &&
+    question.options.every((o) => Math.max(o.textEn.length, o.textNe.length) <= SHORT_OPTION_MAX_CHARS);
 
   // Countdown for timed sets; count-up for untimed practice sets.
   const durationSeconds = setData?.set.duration_seconds ?? 0;
@@ -299,6 +315,27 @@ export default function QuizRunnerPage({
             <Badge variant="outline">{question.marks} MARK</Badge>
             <Badge variant="outline" className="capitalize">{question.difficulty}</Badge>
           </div>
+          {question.imageUrl && (
+            <>
+              <button
+                type="button"
+                onClick={() => setImageZoomed(true)}
+                className="group relative mb-3 block w-full overflow-hidden rounded-lg border border-border bg-muted/30 sm:mb-5"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={question.imageUrl} alt="" className="mx-auto max-h-80 w-auto max-w-full object-contain" />
+                <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-ink/80 px-2 py-1 text-[11px] font-medium text-paper opacity-90 group-active:opacity-100">
+                  <ZoomIn className="size-3" /> Tap to zoom
+                </span>
+              </button>
+              <Dialog open={imageZoomed} onOpenChange={setImageZoomed}>
+                <DialogContent className="!max-w-none !w-[calc(100%-2rem)] sm:!w-auto p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={question.imageUrl} alt="" className="max-h-[85dvh] w-auto max-w-full object-contain" />
+                </DialogContent>
+              </Dialog>
+            </>
+          )}
           {(() => {
             const questionText = language === "ne" ? question.questionNe : question.questionEn;
             const parsedMatch = parseMatchQuestion(questionText);
@@ -357,7 +394,7 @@ export default function QuizRunnerPage({
               onBlur={handleSubjectiveBlur}
             />
           ) : (
-            <div className="space-y-2 sm:space-y-2.5">
+            <div className={cn(optionsAreShort ? "grid grid-cols-2 gap-2 sm:gap-2.5" : "space-y-2 sm:space-y-2.5")}>
               {question.options.map((opt, i) => (
                 <OMRBubble
                   key={opt.id}
@@ -423,27 +460,36 @@ export default function QuizRunnerPage({
           className="w-full justify-center rounded-lg border border-border py-2 text-sm hover:border-wrong/40 hover:bg-wrong/5 sm:py-2.5"
         />
 
-        {/* Previous/Next/Submit — last in normal document flow, at the
-            true bottom of the page content, not fixed/sticky. A fixed
-            bar looked like it was floating on top of the controls
-            above it on a short page; plain static flow avoids that
-            entirely and is the simplest thing that reads correctly. */}
-        <div className="flex justify-between gap-2">
-          <Button
-            variant="outlined"
-            disabled={current === 1}
-            onClick={() => setCurrent((c) => Math.max(1, c - 1))}
-          >
-            Previous
+        {/* Spacer reserving room for the fixed Previous/Next/Submit bar
+            below (same width range it's visible: lg:hidden) so it never
+            covers the last bit of real content. Sized a bit larger than
+            the bar's own height, not just matched to it, since phones
+            vary in how much safe-area inset they add at the bottom. */}
+        <div className="h-20 lg:hidden" aria-hidden />
+      </div>
+
+      {/* Previous/Next/Submit — fixed to the viewport bottom, same
+          proven pattern as MobileBottomNav (which this page already
+          hides itself, freeing this exact space): solid background,
+          a real top border, and safe-area padding, not just a floating
+          box with a shadow. That's what made an earlier sticky attempt
+          here look broken; this one is built the same way as the nav
+          bar that already works correctly everywhere else in the app. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex justify-between gap-2 border-t border-border bg-card px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden">
+        <Button
+          variant="outlined"
+          disabled={current === 1}
+          onClick={() => setCurrent((c) => Math.max(1, c - 1))}
+        >
+          Previous
+        </Button>
+        {current === total ? (
+          <Button onClick={handleSubmit} disabled={submitting}>
+            {submitting && <Loader2 className="size-4 animate-spin" />} Submit
           </Button>
-          {current === total ? (
-            <Button onClick={handleSubmit} disabled={submitting}>
-              {submitting && <Loader2 className="size-4 animate-spin" />} Submit
-            </Button>
-          ) : (
-            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
-          )}
-        </div>
+        ) : (
+          <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
+        )}
       </div>
 
       {/* Desktop palette sidebar */}
