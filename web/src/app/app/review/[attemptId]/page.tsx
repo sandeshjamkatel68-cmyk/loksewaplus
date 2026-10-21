@@ -15,6 +15,8 @@ import { ReportQuestionButton } from "@/components/report-question-button";
 import { LanguageToggle } from "@/components/app-shell/language-toggle";
 import { useAttemptReview, useToggleUserBookmark } from "@/lib/queries/quiz";
 import { parseMatchQuestion } from "@/lib/parse-match-question";
+import { parseTableQuestion } from "@/lib/parse-table-question";
+import { TableQuestionBlock } from "@/components/quiz/table-question";
 import { parsePassageQuestion } from "@/lib/parse-passage-question";
 import { parseLetteredQuestion } from "@/lib/parse-lettered-question";
 import { useBookmarkedQuestionIds } from "@/lib/queries/bookmarks";
@@ -150,9 +152,17 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
           </div>
           {(() => {
             const questionText = language === "ne" ? question.question_ne : question.question_en;
-            const parsedMatch = parseMatchQuestion(questionText);
-            const parsedPassage = parsedMatch ? null : parsePassageQuestion(questionText);
-            const parsedLettered = parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
+            const parsedTable = parseTableQuestion(questionText);
+            const parsedMatch = parsedTable ? null : parseMatchQuestion(questionText);
+            const parsedPassage = parsedTable || parsedMatch ? null : parsePassageQuestion(questionText);
+            const parsedLettered = parsedTable || parsedMatch || parsedPassage ? null : parseLetteredQuestion(questionText);
+            if (parsedTable) {
+              return (
+                <div className="mb-5">
+                  <TableQuestionBlock parsed={parsedTable} langNe={language === "ne"} />
+                </div>
+              );
+            }
             if (parsedMatch) {
               return (
                 <div className="mb-5 text-lg">
