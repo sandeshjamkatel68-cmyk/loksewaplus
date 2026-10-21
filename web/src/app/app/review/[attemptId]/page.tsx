@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
+import { MathText } from "@/components/quiz/math-text";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
 import { PassageQuestionBlock } from "@/components/quiz/passage-question";
 import { LetteredQuestionBlock } from "@/components/quiz/lettered-question";
@@ -175,7 +176,7 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
             }
             return (
               <h2 className={cn("mb-5 whitespace-pre-line text-lg font-semibold", language === "ne" && "lang-ne")}>
-                {questionText}
+                <MathText text={questionText} />
               </h2>
             );
           })()}
@@ -272,9 +273,14 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
                   and the toggle's language shouldn't make that silently
                   disappear. */}
               <p className="text-sm">
-                {(language === "ne" ? question.explanation_ne : question.explanation_en) ||
-                  question.explanation_en ||
-                  question.explanation_ne}
+                <MathText
+                  text={
+                    (language === "ne" ? question.explanation_ne : question.explanation_en) ||
+                    question.explanation_en ||
+                    question.explanation_ne ||
+                    ""
+                  }
+                />
               </p>
             </div>
           )}

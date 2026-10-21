@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
+import { MathText } from "@/components/quiz/math-text";
 import { MatchQuestionTable } from "@/components/quiz/match-question";
 import { PassageQuestionBlock } from "@/components/quiz/passage-question";
 import { LetteredQuestionBlock } from "@/components/quiz/lettered-question";
@@ -252,7 +253,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
               }
               return (
                 <h2 className={cn("mb-3 whitespace-pre-line text-lg font-semibold sm:mb-5", language === "ne" && "lang-ne")}>
-                  {questionText}
+                  <MathText text={questionText} />
                 </h2>
               );
             })()}

@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
+import { MathText } from "@/components/quiz/math-text";
 
 export type OMRState = "default" | "selected" | "correct" | "wrong" | "disabled";
 
@@ -64,7 +65,7 @@ export function OMRBubble({
         {state === "correct" ? <Check className="size-4" /> : state === "wrong" ? <X className="size-4" /> : letter}
       </span>
       <span className="flex-1">
-        <span className="block text-[15px] font-medium">{label}</span>
+        <span className="block text-[15px] font-medium"><MathText text={label} /></span>
         {sublabel && <span className="block text-sm text-muted-foreground">{sublabel}</span>}
       </span>
     </Comp>

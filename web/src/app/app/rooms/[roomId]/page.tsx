@@ -6,6 +6,7 @@ import { LogOut, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
+import { MathText } from "@/components/quiz/math-text";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { WinnerCelebration } from "@/components/rooms/winner-celebration";
 import { createClient } from "@/lib/supabase/client";
@@ -120,10 +121,10 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
               Question {(latestEvent?.payload.question_index ?? 0) + 1} / {latestEvent?.payload.total_questions ?? "?"}
             </p>
             <h2 className={cn("text-xl font-semibold", language === "ne" && "lang-ne")}>
-              {language === "ne" ? liveQuestion.question_ne : liveQuestion.question_en}
+              <MathText text={language === "ne" ? liveQuestion.question_ne : liveQuestion.question_en} />
             </h2>
             <p className="text-sm text-muted-foreground">
-              {language === "ne" ? liveQuestion.question_en : liveQuestion.question_ne}
+              <MathText text={language === "ne" ? liveQuestion.question_en : liveQuestion.question_ne} />
             </p>
             <div className="grid w-full gap-2.5 sm:grid-cols-2">
               {liveQuestion.options.map((opt) => (
@@ -153,7 +154,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
               )}
             </div>
             <h2 className={cn("text-xl font-semibold", language === "ne" && "lang-ne")}>
-              {language === "ne" ? liveQuestion.question_ne : liveQuestion.question_en}
+              <MathText text={language === "ne" ? liveQuestion.question_ne : liveQuestion.question_en} />
             </h2>
             <div className="space-y-2.5">
               {liveQuestion.options.map((opt) => {
@@ -175,9 +176,14 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                   Explanation
                 </p>
                 <p className="text-sm">
-                  {(language === "ne" ? liveQuestion.explanation_ne : liveQuestion.explanation_en) ||
-                    liveQuestion.explanation_en ||
-                    liveQuestion.explanation_ne}
+                  <MathText
+                    text={
+                      (language === "ne" ? liveQuestion.explanation_ne : liveQuestion.explanation_en) ||
+                      liveQuestion.explanation_en ||
+                      liveQuestion.explanation_ne ||
+                      ""
+                    }
+                  />
                 </p>
               </div>
             )}
