@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, Loader2, Shapes, Table2, X } from "lucide-react";
 import { TABLE_TEMPLATE_EN, TABLE_TEMPLATE_NE, insertTableTemplate } from "@/lib/table-question-template";
 import { SHAPE_TEMPLATE_EN, SHAPE_TEMPLATE_NE, insertShapeTemplate } from "@/lib/shape-question-template";
+import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into-question";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -322,6 +323,12 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                 className="min-h-24 lang-ne"
                 value={questionNe}
                 onChange={(e) => setQuestionNe(e.target.value)}
+                onPaste={(e) => {
+                  const table = parsePastedTable(e.clipboardData.getData("text/plain"));
+                  if (!table) return;
+                  e.preventDefault();
+                  setQuestionNe((v) => insertTableTemplate(v, buildTableQuestionText(table, "ne")));
+                }}
               />
             </div>
             <div>
@@ -331,6 +338,12 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                 className="min-h-24"
                 value={questionEn}
                 onChange={(e) => setQuestionEn(e.target.value)}
+                onPaste={(e) => {
+                  const table = parsePastedTable(e.clipboardData.getData("text/plain"));
+                  if (!table) return;
+                  e.preventDefault();
+                  setQuestionEn((v) => insertTableTemplate(v, buildTableQuestionText(table, "en")));
+                }}
               />
             </div>
           </div>
