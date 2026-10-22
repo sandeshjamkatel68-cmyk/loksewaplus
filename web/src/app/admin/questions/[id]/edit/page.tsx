@@ -7,6 +7,7 @@ import { TABLE_TEMPLATE_EN, TABLE_TEMPLATE_NE, insertTableTemplate } from "@/lib
 import { SHAPE_TEMPLATE_EN, SHAPE_TEMPLATE_NE, insertShapeTemplate } from "@/lib/shape-question-template";
 import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into-question";
 import { QuestionImageField } from "@/components/admin/question-image-field";
+import { uploadQuestionImage } from "@/lib/upload-question-image";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -328,6 +329,13 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                 value={questionNe}
                 onChange={(e) => setQuestionNe(e.target.value)}
                 onPaste={(e) => {
+                  const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
+                  const imageFile = imageItem?.getAsFile();
+                  if (imageFile) {
+                    e.preventDefault();
+                    uploadQuestionImage(imageFile).then(setImageUrl).catch(() => setError("Image paste failed. Try again."));
+                    return;
+                  }
                   const table = parsePastedTable(e.clipboardData.getData("text/plain"));
                   if (!table) return;
                   e.preventDefault();
@@ -343,6 +351,13 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                 value={questionEn}
                 onChange={(e) => setQuestionEn(e.target.value)}
                 onPaste={(e) => {
+                  const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
+                  const imageFile = imageItem?.getAsFile();
+                  if (imageFile) {
+                    e.preventDefault();
+                    uploadQuestionImage(imageFile).then(setImageUrl).catch(() => setError("Image paste failed. Try again."));
+                    return;
+                  }
                   const table = parsePastedTable(e.clipboardData.getData("text/plain"));
                   if (!table) return;
                   e.preventDefault();
