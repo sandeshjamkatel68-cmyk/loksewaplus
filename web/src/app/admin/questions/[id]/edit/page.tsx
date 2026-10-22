@@ -6,6 +6,7 @@ import { Check, ChevronLeft, Loader2, Shapes, Table2, X } from "lucide-react";
 import { TABLE_TEMPLATE_EN, TABLE_TEMPLATE_NE, insertTableTemplate } from "@/lib/table-question-template";
 import { SHAPE_TEMPLATE_EN, SHAPE_TEMPLATE_NE, insertShapeTemplate } from "@/lib/shape-question-template";
 import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into-question";
+import { QuestionImageField } from "@/components/admin/question-image-field";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
   const [marks, setMarks] = useState("1");
   const [negativeMarks, setNegativeMarks] = useState("0");
   const [source, setSource] = useState("");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [status, setStatus] = useState<"draft" | "in_review" | "published" | "retired">("draft");
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
@@ -103,6 +105,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
     setMarks(String(q.marks));
     setNegativeMarks(String(q.negative_marks));
     setSource(q.source ?? "");
+    setImageUrl(q.image_url ?? null);
     setStatus(q.status as typeof status);
 
     if (q.type === "mcq_single" || q.type === "mcq_multi" || q.type === "true_false") {
@@ -197,6 +200,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
         difficulty,
         marks: Number(marks) || 1,
         source,
+        imageUrl,
         topicIds: topicId ? [topicId] : [],
         status: nextStatus,
       };
@@ -548,6 +552,10 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
               <p className="mb-1.5 text-sm font-semibold opacity-0">.</p>
               <Textarea placeholder="Explanation..." value={explanationEn} onChange={(e) => setExplanationEn(e.target.value)} />
             </div>
+          </div>
+
+          <div className="mt-6">
+            <QuestionImageField value={imageUrl} onChange={setImageUrl} />
           </div>
         </Card>
 

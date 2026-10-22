@@ -36,6 +36,7 @@ export type NewQuestionInput = {
   marks: number;
   negativeMarks: number;
   source: string;
+  imageUrl: string | null;
   topicIds: string[];
   // "published"/"retired" are only ever passed by the edit form —
   // useCreateQuestion's callers only pass draft/in_review, but the type
@@ -84,6 +85,7 @@ export function useCreateQuestion() {
           marks: input.marks,
           negative_marks: input.negativeMarks,
           source: input.source || null,
+          image_url: input.imageUrl,
           status: input.status,
           created_by: user?.id ?? null,
         })
@@ -227,6 +229,7 @@ export function useUpdateQuestion(questionId: string) {
           marks: input.marks,
           negative_marks: input.negativeMarks,
           source: input.source || null,
+          image_url: input.imageUrl,
           status: input.status,
         })
         .eq("id", questionId)
