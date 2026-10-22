@@ -2,11 +2,9 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, Loader2, Shapes, Table2, X } from "lucide-react";
-import { TABLE_TEMPLATE_EN, TABLE_TEMPLATE_NE, insertTableTemplate } from "@/lib/table-question-template";
-import { SHAPE_TEMPLATE_EN, SHAPE_TEMPLATE_NE, insertShapeTemplate } from "@/lib/shape-question-template";
+import { Check, ChevronLeft, ImagePlus, Loader2, X } from "lucide-react";
+import { insertTableTemplate } from "@/lib/table-question-template";
 import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into-question";
-import { QuestionImageField } from "@/components/admin/question-image-field";
 import { uploadQuestionImage } from "@/lib/upload-question-image";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
@@ -60,6 +58,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
   const [negativeMarks, setNegativeMarks] = useState("0");
   const [source, setSource] = useState("");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageUploading, setImageUploading] = useState(false);
   const [status, setStatus] = useState<"draft" | "in_review" | "published" | "retired">("draft");
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
@@ -297,29 +296,44 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
         <Card className="min-w-0 p-5">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold">Question text</p>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setQuestionNe((v) => insertTableTemplate(v, TABLE_TEMPLATE_NE));
-                  setQuestionEn((v) => insertTableTemplate(v, TABLE_TEMPLATE_EN));
-                }}
-                className="flex items-center gap-1 text-xs font-medium text-secondary-fg hover:underline"
-              >
-                <Table2 className="size-3.5" /> Insert table template
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuestionNe((v) => insertShapeTemplate(v, SHAPE_TEMPLATE_NE));
-                  setQuestionEn((v) => insertShapeTemplate(v, SHAPE_TEMPLATE_EN));
-                }}
-                className="flex items-center gap-1 text-xs font-medium text-secondary-fg hover:underline"
-              >
-                <Shapes className="size-3.5" /> Insert shape template
-              </button>
-            </div>
+            {imageUrl ? (
+              <div className="flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imageUrl} alt="Question attachment" className="size-9 rounded-md border border-border object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setImageUrl(null)}
+                  className="flex items-center gap-1 text-xs font-medium text-wrong-fg hover:underline"
+                >
+                  <X className="size-3.5" /> Remove image
+                </button>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer items-center gap-1 text-xs font-medium text-secondary-fg hover:underline">
+                {imageUploading ? <Loader2 className="size-3.5 animate-spin" /> : <ImagePlus className="size-3.5" />}
+                {imageUploading ? "Uploading..." : "Add image"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={imageUploading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setImageUploading(true);
+                    uploadQuestionImage(file)
+                      .then(setImageUrl)
+                      .catch(() => setError("Image upload failed. Try again."))
+                      .finally(() => setImageUploading(false));
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            )}
           </div>
+          <p className="mb-3 -mt-2 text-xs text-muted-foreground">
+            You can also just paste (Ctrl+V) a copied image straight into either box below.
+          </p>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <p className="mb-2 text-sm font-semibold">नेपाली</p>
@@ -333,7 +347,8 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   const imageFile = imageItem?.getAsFile();
                   if (imageFile) {
                     e.preventDefault();
-                    uploadQuestionImage(imageFile).then(setImageUrl).catch(() => setError("Image paste failed. Try again."));
+                    setImageUploading(true);
+                    uploadQuestionImage(imageFile).then(setImageUrl).catch(() => setError("Image paste failed. Try again.")).finally(() => setImageUploading(false));
                     return;
                   }
                   const table = parsePastedTable(e.clipboardData.getData("text/plain"));
@@ -355,7 +370,8 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
                   const imageFile = imageItem?.getAsFile();
                   if (imageFile) {
                     e.preventDefault();
-                    uploadQuestionImage(imageFile).then(setImageUrl).catch(() => setError("Image paste failed. Try again."));
+                    setImageUploading(true);
+                    uploadQuestionImage(imageFile).then(setImageUrl).catch(() => setError("Image paste failed. Try again.")).finally(() => setImageUploading(false));
                     return;
                   }
                   const table = parsePastedTable(e.clipboardData.getData("text/plain"));
@@ -567,10 +583,6 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
               <p className="mb-1.5 text-sm font-semibold opacity-0">.</p>
               <Textarea placeholder="Explanation..." value={explanationEn} onChange={(e) => setExplanationEn(e.target.value)} />
             </div>
-          </div>
-
-          <div className="mt-6">
-            <QuestionImageField value={imageUrl} onChange={setImageUrl} />
           </div>
         </Card>
 
