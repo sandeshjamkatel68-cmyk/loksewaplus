@@ -355,6 +355,23 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
           </Sheet>
         </div>
 
+        {/* Previous/Next for lg+ screens — same gap as the online player:
+            the fixed bar below is lg:hidden and the desktop sidebar only
+            has Finish, so wide screens had no way to step through
+            questions other than clicking the palette. */}
+        <div className="hidden items-center justify-between gap-2 lg:flex">
+          <Button variant="outlined" disabled={current === 1} onClick={() => setCurrent((c) => Math.max(1, c - 1))}>
+            Previous
+          </Button>
+          {current === total ? (
+            <Button onClick={finish} disabled={saving}>
+              {saving && <Loader2 className="size-4 animate-spin" />} Finish
+            </Button>
+          ) : (
+            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
+          )}
+        </div>
+
         <div className="h-20 lg:hidden" aria-hidden />
       </div>
 

@@ -476,6 +476,29 @@ export default function QuizRunnerPage({
           </Sheet>
         </div>
 
+        {/* Previous/Next for lg+ screens — the fixed bottom bar below is
+            lg:hidden (mobile only), and the desktop sidebar only ever had
+            a Submit button, so wide screens had no way to step through
+            questions at all other than clicking numbers in the palette.
+            Plain inline row, no fixed positioning needed since desktop
+            has no safe-area/viewport-height pressure like mobile does. */}
+        <div className="hidden items-center justify-between gap-2 lg:flex">
+          <Button
+            variant="outlined"
+            disabled={current === 1}
+            onClick={() => setCurrent((c) => Math.max(1, c - 1))}
+          >
+            Previous
+          </Button>
+          {current === total ? (
+            <Button onClick={handleSubmit} disabled={submitting}>
+              {submitting && <Loader2 className="size-4 animate-spin" />} Submit
+            </Button>
+          ) : (
+            <Button onClick={() => setCurrent((c) => Math.min(total, c + 1))}>Next</Button>
+          )}
+        </div>
+
         <ReportQuestionButton
           questionId={question.id}
           className="w-full justify-center rounded-lg border border-border py-2 text-sm hover:border-wrong/40 hover:bg-wrong/5 sm:py-2.5"
