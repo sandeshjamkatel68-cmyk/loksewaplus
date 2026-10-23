@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ImagePlus, Loader2, X } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import { insertTableTemplate } from "@/lib/table-question-template";
 import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into-question";
+import { insertImageMarker } from "@/lib/parse-inline-images";
 import { uploadQuestionImage } from "@/lib/upload-question-image";
+import { ImageInsertButton } from "@/components/admin/image-insert-button";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -51,8 +53,9 @@ export default function NewQuestionPage() {
   const [marks, setMarks] = useState("1");
   const [negativeMarks, setNegativeMarks] = useState("0");
   const [source, setSource] = useState("");
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageUploading, setImageUploading] = useState(false);
+  const neCursorRef = useRef<number | null>(null);
+  const enCursorRef = useRef<number | null>(null);
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();
@@ -166,7 +169,7 @@ export default function NewQuestionPage() {
         difficulty,
         marks: Number(marks) || 1,
         source,
-        imageUrl,
+        imageUrl: null,
         topicIds: topicId ? [topicId] : [],
         status,
       };
@@ -242,61 +245,51 @@ export default function NewQuestionPage() {
 
       <div className="grid min-w-0 gap-5 lg:grid-cols-[1fr_320px]">
         <Card className="min-w-0 p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-semibold">Question text</p>
-            {imageUrl ? (
-              <div className="flex items-center gap-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imageUrl} alt="Question attachment" className="size-9 rounded-md border border-border object-cover" />
-                <button
-                  type="button"
-                  onClick={() => setImageUrl(null)}
-                  className="flex items-center gap-1 text-xs font-medium text-wrong-fg hover:underline"
-                >
-                  <X className="size-3.5" /> Remove image
-                </button>
-              </div>
-            ) : (
-              <label className="flex cursor-pointer items-center gap-1 text-xs font-medium text-secondary-fg hover:underline">
-                {imageUploading ? <Loader2 className="size-3.5 animate-spin" /> : <ImagePlus className="size-3.5" />}
-                {imageUploading ? "Uploading..." : "Add image"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  disabled={imageUploading}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    setImageUploading(true);
-                    uploadQuestionImage(file)
-                      .then(setImageUrl)
-                      .catch(() => setError("Image upload failed. Try again."))
-                      .finally(() => setImageUploading(false));
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-            )}
-          </div>
-          <p className="mb-3 -mt-2 text-xs text-muted-foreground">
-            You can also just paste (Ctrl+V) a copied image straight into either box below.
+          <p className="mb-1 text-sm font-semibold">Question text</p>
+          <p className="mb-3 text-xs text-muted-foreground">
+            Paste (Ctrl+V) a copied image right where you want it to appear — top, middle, or bottom of the text — or
+            click &quot;Insert image&quot; to browse. Either way it lands exactly at your cursor.
           </p>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-sm font-semibold">नेपाली</p>
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-sm font-semibold">नेपाली</p>
+                <ImageInsertButton
+                  uploading={imageUploading}
+                  onInsert={async (file) => {
+                    setImageUploading(true);
+                    try {
+                      const url = await uploadQuestionImage(file);
+                      const pos = neCursorRef.current ?? questionNe.length;
+                      const result = insertImageMarker(questionNe, pos, url);
+                      setQuestionNe(result.text);
+                    } catch {
+                      setError("Image upload failed. Try again.");
+                    } finally {
+                      setImageUploading(false);
+                    }
+                  }}
+                />
+              </div>
               <Textarea
                 placeholder="प्रश्न यहाँ टाइप गर्नुहोस्..."
                 className="min-h-24 lang-ne"
                 value={questionNe}
                 onChange={(e) => setQuestionNe(e.target.value)}
+                onSelect={(e) => { neCursorRef.current = e.currentTarget.selectionStart; }}
+                onClick={(e) => { neCursorRef.current = e.currentTarget.selectionStart; }}
+                onKeyUp={(e) => { neCursorRef.current = e.currentTarget.selectionStart; }}
                 onPaste={(e) => {
                   const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
                   const imageFile = imageItem?.getAsFile();
                   if (imageFile) {
                     e.preventDefault();
+                    const pos = e.currentTarget.selectionStart;
                     setImageUploading(true);
-                    uploadQuestionImage(imageFile).then(setImageUrl).catch(() => setError("Image paste failed. Try again.")).finally(() => setImageUploading(false));
+                    uploadQuestionImage(imageFile)
+                      .then((url) => setQuestionNe((v) => insertImageMarker(v, pos, url).text))
+                      .catch(() => setError("Image paste failed. Try again."))
+                      .finally(() => setImageUploading(false));
                     return;
                   }
                   const table = parsePastedTable(e.clipboardData.getData("text/plain"));
@@ -307,19 +300,44 @@ export default function NewQuestionPage() {
               />
             </div>
             <div>
-              <p className="mb-2 text-sm font-semibold">English</p>
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-sm font-semibold">English</p>
+                <ImageInsertButton
+                  uploading={imageUploading}
+                  onInsert={async (file) => {
+                    setImageUploading(true);
+                    try {
+                      const url = await uploadQuestionImage(file);
+                      const pos = enCursorRef.current ?? questionEn.length;
+                      const result = insertImageMarker(questionEn, pos, url);
+                      setQuestionEn(result.text);
+                    } catch {
+                      setError("Image upload failed. Try again.");
+                    } finally {
+                      setImageUploading(false);
+                    }
+                  }}
+                />
+              </div>
               <Textarea
                 placeholder="Type the question here..."
                 className="min-h-24"
                 value={questionEn}
                 onChange={(e) => setQuestionEn(e.target.value)}
+                onSelect={(e) => { enCursorRef.current = e.currentTarget.selectionStart; }}
+                onClick={(e) => { enCursorRef.current = e.currentTarget.selectionStart; }}
+                onKeyUp={(e) => { enCursorRef.current = e.currentTarget.selectionStart; }}
                 onPaste={(e) => {
                   const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
                   const imageFile = imageItem?.getAsFile();
                   if (imageFile) {
                     e.preventDefault();
+                    const pos = e.currentTarget.selectionStart;
                     setImageUploading(true);
-                    uploadQuestionImage(imageFile).then(setImageUrl).catch(() => setError("Image paste failed. Try again.")).finally(() => setImageUploading(false));
+                    uploadQuestionImage(imageFile)
+                      .then((url) => setQuestionEn((v) => insertImageMarker(v, pos, url).text))
+                      .catch(() => setError("Image paste failed. Try again."))
+                      .finally(() => setImageUploading(false));
                     return;
                   }
                   const table = parsePastedTable(e.clipboardData.getData("text/plain"));
