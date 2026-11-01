@@ -56,6 +56,8 @@ export default function NewQuestionPage() {
   const [imageUploading, setImageUploading] = useState(false);
   const neCursorRef = useRef<number | null>(null);
   const enCursorRef = useRef<number | null>(null);
+  const explNeCursorRef = useRef<number | null>(null);
+  const explEnCursorRef = useRef<number | null>(null);
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();
@@ -542,12 +544,85 @@ export default function NewQuestionPage() {
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-1.5 text-sm font-semibold">Explanation (Optional)</p>
-              <Textarea placeholder="स्पष्टीकरण..." className="lang-ne" value={explanationNe} onChange={(e) => setExplanationNe(e.target.value)} />
+              <div className="mb-1.5 flex items-center justify-between">
+                <p className="text-sm font-semibold">Explanation (Optional)</p>
+                <ImageInsertButton
+                  uploading={imageUploading}
+                  onInsert={async (file) => {
+                    setImageUploading(true);
+                    try {
+                      const url = await uploadQuestionImage(file);
+                      const pos = explNeCursorRef.current ?? explanationNe.length;
+                      setExplanationNe(insertImageMarker(explanationNe, pos, url).text);
+                    } catch {
+                      setError("Image upload failed. Try again.");
+                    } finally {
+                      setImageUploading(false);
+                    }
+                  }}
+                />
+              </div>
+              <Textarea
+                placeholder="स्पष्टीकरण..."
+                className="lang-ne"
+                value={explanationNe}
+                onChange={(e) => setExplanationNe(e.target.value)}
+                onSelect={(e) => { explNeCursorRef.current = e.currentTarget.selectionStart; }}
+                onClick={(e) => { explNeCursorRef.current = e.currentTarget.selectionStart; }}
+                onKeyUp={(e) => { explNeCursorRef.current = e.currentTarget.selectionStart; }}
+                onPaste={(e) => {
+                  const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
+                  const imageFile = imageItem?.getAsFile();
+                  if (!imageFile) return;
+                  e.preventDefault();
+                  const pos = e.currentTarget.selectionStart;
+                  setImageUploading(true);
+                  uploadQuestionImage(imageFile)
+                    .then((url) => setExplanationNe((v) => insertImageMarker(v, pos, url).text))
+                    .catch(() => setError("Image paste failed. Try again."))
+                    .finally(() => setImageUploading(false));
+                }}
+              />
             </div>
             <div>
-              <p className="mb-1.5 text-sm font-semibold opacity-0">.</p>
-              <Textarea placeholder="Explanation..." value={explanationEn} onChange={(e) => setExplanationEn(e.target.value)} />
+              <div className="mb-1.5 flex items-center justify-between">
+                <p className="text-sm font-semibold opacity-0">.</p>
+                <ImageInsertButton
+                  uploading={imageUploading}
+                  onInsert={async (file) => {
+                    setImageUploading(true);
+                    try {
+                      const url = await uploadQuestionImage(file);
+                      const pos = explEnCursorRef.current ?? explanationEn.length;
+                      setExplanationEn(insertImageMarker(explanationEn, pos, url).text);
+                    } catch {
+                      setError("Image upload failed. Try again.");
+                    } finally {
+                      setImageUploading(false);
+                    }
+                  }}
+                />
+              </div>
+              <Textarea
+                placeholder="Explanation..."
+                value={explanationEn}
+                onChange={(e) => setExplanationEn(e.target.value)}
+                onSelect={(e) => { explEnCursorRef.current = e.currentTarget.selectionStart; }}
+                onClick={(e) => { explEnCursorRef.current = e.currentTarget.selectionStart; }}
+                onKeyUp={(e) => { explEnCursorRef.current = e.currentTarget.selectionStart; }}
+                onPaste={(e) => {
+                  const imageItem = Array.from(e.clipboardData.items).find((i) => i.type.startsWith("image/"));
+                  const imageFile = imageItem?.getAsFile();
+                  if (!imageFile) return;
+                  e.preventDefault();
+                  const pos = e.currentTarget.selectionStart;
+                  setImageUploading(true);
+                  uploadQuestionImage(imageFile)
+                    .then((url) => setExplanationEn((v) => insertImageMarker(v, pos, url).text))
+                    .catch(() => setError("Image paste failed. Try again."))
+                    .finally(() => setImageUploading(false));
+                }}
+              />
             </div>
           </div>
         </Card>
