@@ -14,8 +14,8 @@ const PROFILE_QUERY_KEY = ["current-profile"];
  * Client-side session + profile hook, used by the app chrome (sidebar,
  * topbar, settings) to show the real logged-in user instead of the
  * mock. Backed by the shared React Query cache (not local component
- * state) so every instance of this hook across the app — sidebar,
- * topbar, settings page, admin shell — reflects the same data. That
+ * state) so every instance of this hook across the app (sidebar,
+ * topbar, settings page, admin shell) reflects the same data. That
  * matters concretely for things like avatar upload: without a shared
  * cache, uploading a new picture on the Settings page updated only
  * that page's own state, leaving the sidebar/topbar showing the old
@@ -79,7 +79,7 @@ export function useCurrentProfile() {
 
 /**
  * Uploads to the public `avatars` Storage bucket under <user_id>/<file>
- * (RLS restricts writes to a user's own folder — see
+ * (RLS restricts writes to a user's own folder, see
  * supabase/migrations/0022_avatars_storage.sql), then points
  * profiles.avatar_url at the resulting public URL.
  */
@@ -136,7 +136,7 @@ export function useUpdatePhone() {
   });
 }
 
-/** `categoryIds: null` means "no preference" — dashboard shows every
+/** `categoryIds: null` means "no preference", dashboard shows every
  *  category, same as before this feature existed. */
 export function useUpdateCategoryPreferences() {
   const queryClient = useQueryClient();
@@ -154,7 +154,7 @@ export function useUpdateCategoryPreferences() {
 }
 
 /** Asked once, as the forced onboarding step (replacing the old
- *  category-preferences-only ask) — a pure signal for admin reporting
+ *  category-preferences-only ask), a pure signal for admin reporting
  *  (see /admin/student-focus). Deliberately does NOT touch
  *  preferred_category_ids: picking a major/minor never restricts what
  *  a student can browse, it's purely "what are they telling us". */

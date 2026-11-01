@@ -73,7 +73,7 @@ export default function NewQuestionPage() {
   const createQuestion = useCreateQuestion();
   const createLevel = useCreateLevel();
 
-  // No separate "Level" step in this form — the schema still models
+  // No separate "Level" step in this form - the schema still models
   // Category > Level > Subject underneath, but a category only ever
   // gets one hidden "General" level, auto-picked (or auto-created the
   // first time a category is used) the moment a category is chosen.
@@ -128,7 +128,7 @@ export default function NewQuestionPage() {
               modelAnswerEn.trim().length > 0 &&
               modelAnswerNe.trim().length > 0;
 
-  // Doesn't navigate away — authoring many questions in a row for the
+  // Doesn't navigate away - authoring many questions in a row for the
   // same category/level/subject/topic was requiring a full reselect
   // of that whole path every single time, since the only path forward
   // used to be redirecting to the Questions list. This clears just
@@ -249,7 +249,7 @@ export default function NewQuestionPage() {
         <Card className="min-w-0 p-5">
           <p className="mb-1 text-sm font-semibold">Question text</p>
           <p className="mb-3 text-xs text-muted-foreground">
-            Paste (Ctrl+V) a copied image right where you want it to appear — top, middle, or bottom of the text — or
+            Paste (Ctrl+V) a copied image right where you want it to appear - top, middle, or bottom of the text - or
             click &quot;Insert image&quot; to browse. Either way it lands exactly at your cursor.
           </p>
           <div className="grid gap-5 sm:grid-cols-2">

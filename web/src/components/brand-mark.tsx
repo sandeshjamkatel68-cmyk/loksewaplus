@@ -8,7 +8,7 @@ const SIZES = {
 
 /**
  * The small inline logo mark used in every header/sidebar/footer next
- * to the "Loksewa Plus" wordmark — same graduation-cap glyph as the
+ * to the "Loksewa Plus" wordmark, same graduation-cap glyph as the
  * app icon and splash screen (see app-splash.tsx and the Android
  * mipmap icons), just without the plus badge, which reads as clutter
  * at 32-36px.

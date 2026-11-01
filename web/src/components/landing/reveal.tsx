@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Fades + slides a section up once it enters the viewport. Pure CSS
  * transition (see [data-reveal] in globals.css) driven by a single
- * IntersectionObserver per instance — no animation library, so it
+ * IntersectionObserver per instance, no animation library, so it
  * doesn't touch the bundle-size/TBT work already done on this page.
  */
 export function Reveal({

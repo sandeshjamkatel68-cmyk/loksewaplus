@@ -48,7 +48,7 @@ export function PhonePromptDialog({ userId, onClose }: { userId: string; onClose
         <DialogHeader>
           <DialogTitle>Add your mobile number</DialogTitle>
           <DialogDescription>
-            Used only to reach you about your account and exam updates — never shown to other users.
+            Used only to reach you about your account and exam updates, never shown to other users.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={save} className="space-y-3">

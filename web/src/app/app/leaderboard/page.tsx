@@ -258,7 +258,7 @@ export default function LeaderboardPage() {
       )}
 
       {/* One quiet line instead of a separate note + a separate "online"
-          row — the period tabs above already say what window this is. */}
+          row - the period tabs above already say what window this is. */}
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {windowNote}
         {onlineIds.size > 0 && (
@@ -345,7 +345,7 @@ export default function LeaderboardPage() {
           <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
             <div className="hidden lg:block">{standing}</div>
 
-            {/* Desktop only, below the fold on mobile anyway — a phone
+            {/* Desktop only, below the fold on mobile anyway, a phone
                 screen doesn't have room to spare for "nice to know"
                 stats and tips once the actual rankings are showing. */}
             <div className="hidden lg:block lg:space-y-4">

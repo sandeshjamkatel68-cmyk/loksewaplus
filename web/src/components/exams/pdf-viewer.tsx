@@ -3,25 +3,25 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
 
-/** Plain <iframe src={url}> — this app tried a custom pdf.js/react-pdf
+/** Plain <iframe src={url}>: this app tried a custom pdf.js/react-pdf
  *  canvas renderer here first, chasing a "doesn't work on mobile" bug,
  *  but that renderer itself turned out to silently fail in ways that
  *  never surfaced a catchable error on a real phone (its background
- *  Worker, CDN range-request handling, etc. — see git history on this
+ *  Worker, CDN range-request handling, etc., see git history on this
  *  file for the full trail). The thing that's actually been proven to
  *  work on every real device tested is the browser's own native PDF
  *  viewer: confirmed live that opening this exact signed URL directly
  *  (not embedded) renders perfectly, and Supabase Storage's response
  *  carries no X-Frame-Options/frame-ancestors header that would stop
  *  it being framed either. So: trust the browser, not a custom
- *  renderer — an iframe is simpler and, unlike the custom renderer,
+ *  renderer: an iframe is simpler and, unlike the custom renderer,
  *  demonstrably reliable. */
 export function PdfViewer({ url }: { url: string }) {
   const [loaded, setLoaded] = useState(false);
 
   // iframes don't reliably fire a load error for PDF content the way
   // they would for a broken image, so this is a backstop: if it
-  // hasn't signaled loaded within a few seconds, something's wrong —
+  // hasn't signaled loaded within a few seconds, something's wrong,
   // show the direct-link escape hatch instead of leaving a blank pane
   // with no way out.
   const [slow, setSlow] = useState(false);

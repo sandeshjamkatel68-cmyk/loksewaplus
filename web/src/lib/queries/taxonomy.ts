@@ -43,7 +43,7 @@ export function useCategories() {
 /**
  * Resolves a category/level/subject slug chain to their row ids + names.
  * Three round trips (categories -> levels -> subjects), each scoped by
- * the parent id — simpler and more robust than one deeply nested
+ * the parent id, simpler and more robust than one deeply nested
  * PostgREST embedded filter, and this path isn't hot enough to matter.
  */
 export function useSubjectBySlugs(categorySlug: string, levelSlug: string, subjectSlug: string) {
@@ -105,7 +105,7 @@ export function useLevelsForCategory(categoryId: string | undefined) {
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
-      // Raw table, not levels_with_content — same reasoning as
+      // Raw table, not levels_with_content, same reasoning as
       // useCategories: a level (e.g. Pretest) must stay reachable while
       // its static structure is still empty of real questions.
       const { data, error } = await supabase
@@ -154,7 +154,7 @@ export function useSubjectsForLevel(levelId: string | undefined) {
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
-      // Raw table, not subjects_with_content — same reasoning as
+      // Raw table, not subjects_with_content, same reasoning as
       // useCategories/useLevelsForCategory: a subject (chapter) must
       // stay browsable, showing "Coming soon", while it's still empty
       // of real content, not disappear entirely.
@@ -170,7 +170,7 @@ export function useSubjectsForLevel(levelId: string | undefined) {
   });
 }
 
-/** How many published sets exist per subject, for a level — used to show "Coming soon" on subject cards without hiding empty ones entirely. */
+/** How many published sets exist per subject, for a level, used to show "Coming soon" on subject cards without hiding empty ones entirely. */
 export function useSetCountsBySubjectForLevel(levelId: string | undefined) {
   return useQuery({
     queryKey: ["set-counts-by-subject-for-level", levelId],
@@ -207,7 +207,7 @@ type TopicRow = { id: string; name_en: string; name_ne: string; slug: string; so
 
 /** Fetches every topic + published set count for a subject once, then
  *  hands back a lookup that answers "direct+all-descendant set count"
- *  and "does this topic have children" for any topic id in the tree —
+ *  and "does this topic have children" for any topic id in the tree;
  *  topics can nest arbitrarily deep (e.g. Section Officer's General
  *  Awareness -> History, Culture & Social System -> Major Historical
  *  Events), so a parent's card must sum its whole subtree, not just its
@@ -222,7 +222,7 @@ function useSubjectTopicTree(subjectId: string | undefined) {
       // sort_order ties (e.g. everything left at its 0 default) render in
       // whatever order Postgres happens to return them, which reshuffles
       // topics like a stray "General" between exam-year topics on every
-      // load — name_en as a tiebreaker keeps that stable and sensible.
+      // load, name_en as a tiebreaker keeps that stable and sensible.
       const { data: topics, error } = await supabase
         .from("topics")
         .select("id, name_en, name_ne, slug, sort_order, parent_topic_id")
@@ -244,7 +244,7 @@ function useSubjectTopicTree(subjectId: string | undefined) {
       }
 
       // A topic with a PDF document but no question sets isn't "coming
-      // soon" — it just has reading material instead of a quiz. Students
+      // soon", it just has reading material instead of a quiz. Students
       // can't SELECT topic_documents directly (staff-only RLS), so this
       // goes through a security-definer RPC that returns only topic_ids.
       const { data: docTopicIds } = await supabase.rpc("topics_with_documents", { p_subject_id: subjectId! });
@@ -281,7 +281,7 @@ function useSubjectTopicTree(subjectId: string | undefined) {
 }
 
 /** Top-level topics under a subject, with how many published sets exist
- *  under each (summed across the whole subtree) — including topics with
+ *  under each (summed across the whole subtree), including topics with
  *  0 sets, so the full syllabus structure is browsable even before
  *  content exists. */
 export function useTopicsForSubject(subjectId: string | undefined) {
@@ -340,7 +340,7 @@ export function useChildTopics(topicId: string | undefined) {
       }
 
       // A topic with a PDF document but no question sets isn't "coming
-      // soon" — see the matching comment in useSubjectTopicTree above.
+      // soon", see the matching comment in useSubjectTopicTree above.
       const { data: docTopicIds } = await supabase.rpc("topics_with_documents", { p_subject_id: topic.subject_id });
       const ownHasDocument = new Set(docTopicIds ?? []);
 
@@ -381,7 +381,7 @@ export function useChildTopics(topicId: string | undefined) {
   });
 }
 
-/** How many published sets exist per topic slug, for a subject — used to show real "N sets"/"Coming soon" on statically-rendered topic cards without depending on the topics table's own naming being clean. */
+/** How many published sets exist per topic slug, for a subject, used to show real "N sets"/"Coming soon" on statically-rendered topic cards without depending on the topics table's own naming being clean. */
 export function useSetCountsByTopicSlug(subjectId: string | undefined) {
   return useQuery({
     queryKey: ["set-counts-by-topic-slug", subjectId],
@@ -414,7 +414,7 @@ export function useSetCountsByTopicSlug(subjectId: string | undefined) {
   });
 }
 
-/** subjects.image_url keyed by slug, for a level — used to show an
+/** subjects.image_url keyed by slug, for a level, used to show an
  *  admin-uploaded background photo on the statically-rendered Pretest
  *  chapter cards instead of the default icon tile. */
 export function useSubjectImagesForLevel(levelId: string | undefined) {
@@ -434,7 +434,7 @@ export function useSubjectImagesForLevel(levelId: string | undefined) {
   });
 }
 
-/** topics.image_url keyed by slug, for a subject — same idea as
+/** topics.image_url keyed by slug, for a subject, same idea as
  *  useSubjectImagesForLevel but for the sub-topic cards. */
 export function useTopicImagesForSubject(subjectId: string | undefined) {
   return useQuery({
@@ -555,7 +555,7 @@ export function useSetsForTopic(topicId: string | undefined) {
 export type TopicDocument = { id: string; title_en: string; title_ne: string; has_pin: boolean };
 
 /** A topic can also hold PDF documents (e.g. a syllabus-section
- *  scan), shown alongside its sub-topics/sets — never the set_questions
+ *  scan), shown alongside its sub-topics/sets; never the set_questions
  *  path, since these aren't quizzes. */
 export function useTopicDocuments(topicId: string | undefined) {
   return useQuery({
@@ -572,7 +572,7 @@ export function useTopicDocuments(topicId: string | undefined) {
 }
 
 /** Verifies the PIN (or passes through if the doc has none), records
- *  the unlock, and returns a signed URL ready to render — students
+ *  the unlock, and returns a signed URL ready to render; students
  *  can't SELECT topic_documents directly (staff-only RLS), so
  *  unlock_topic_document returns file_path itself (only on success);
  *  the signed-URL call right after only succeeds because the storage

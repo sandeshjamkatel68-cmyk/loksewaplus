@@ -14,7 +14,7 @@ import {
 
 // Curated (not live-data) recreations of real screens, used purely as
 // marketing mockups inside the phone frame below. Kept intentionally
-// simple/static — this is a showcase, not a second copy of the app.
+// simple/static: this is a showcase, not a second copy of the app.
 
 function LoadingMock() {
   return (
@@ -216,9 +216,9 @@ function CommunityQnaMock() {
 
 const SCREENS = [
   { eyebrow: "सुरु हुँदै", heading: "Opens in an instant", caption: "A fast, native-feeling start every time you open the app.", Mock: LoadingMock },
-  { eyebrow: "ड्यासबोर्ड", heading: "Everything at a glance", caption: "Your streak, XP, and every exam category — one home screen.", Mock: DashboardMock },
+  { eyebrow: "ड्यासबोर्ड", heading: "Everything at a glance", caption: "Your streak, XP, and every exam category, one home screen.", Mock: DashboardMock },
   { eyebrow: "अभ्यास", heading: "Practice that feels real", caption: "Bilingual questions with instant feedback, styled like the real exam.", Mock: QuizMock },
-  { eyebrow: "नतिजा", heading: "Know your score instantly", caption: "Correct, wrong, and skipped — broken down the moment you submit.", Mock: FinalAnswerMock },
+  { eyebrow: "नतिजा", heading: "Know your score instantly", caption: "Correct, wrong, and skipped, broken down the moment you submit.", Mock: FinalAnswerMock },
   { eyebrow: "मिस्टेक बैंक", heading: "Every wrong answer, remembered", caption: "Mistakes automatically become their own targeted practice set.", Mock: MistakeBankMock },
   { eyebrow: "लाइभ कक्षा", heading: "Live classes, not just PDFs", caption: "Join real sessions with real teachers, not a static guidebook.", Mock: LiveClassesMock },
   { eyebrow: "प्रश्नोत्तर", heading: "Ask anything, anytime", caption: "Stuck on a concept? Ask the community and our team directly.", Mock: CommunityQnaMock },
@@ -234,7 +234,7 @@ function PhoneFrame({ children }: { children: React.ReactNode }) {
 }
 
 /** A sticky phone mockup that scrubs through four curated screens as the
- *  visitor scrolls past this section — the "scroll the app like a real
+ *  visitor scrolls past this section: the "scroll the app like a real
  *  phone" showcase. Pure scroll-position math (rAF-throttled), no
  *  animation library, same budget-conscious approach as Reveal. */
 export function PhoneShowcase() {

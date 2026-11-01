@@ -7,11 +7,11 @@
  * just to one dedicated question type.
  *
  * Convention: $$...$$ for display (own centered line, bigger), $...$
- * for inline math — the same delimiters used by Overleaf, GitHub, and
+ * for inline math, the same delimiters used by Overleaf, GitHub, and
  * most quiz-authoring tools, so it's what anyone pasting in exam
  * content already expects. A block is only treated as math if its
  * content doesn't start/end with whitespace and doesn't span a blank
- * line — keeps a stray "$20 and $30" in normal prose from accidentally
+ * line, keeps a stray "$20 and $30" in normal prose from accidentally
  * being swallowed as one bogus expression.
  */
 

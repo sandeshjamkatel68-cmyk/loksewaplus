@@ -17,7 +17,7 @@ export type TypingResultResponse = {
 };
 
 // Scoring happens server-side in submit_typing_result (see migration
-// 0062) — the client sends the passage and what was actually typed, not
+// 0062); the client sends the passage and what was actually typed, not
 // a WPM/accuracy number it computed itself, so a tampered client can't
 // hand itself XP.
 export function useSubmitTypingResult() {

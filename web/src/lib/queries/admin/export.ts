@@ -2,13 +2,13 @@ import Papa from "papaparse";
 import { createClient } from "@/lib/supabase/client";
 import { IMPORT_FIELDS } from "./import";
 
-/** Chunked .in() lookups, each chunk itself paginated via .range() —
+/** Chunked .in() lookups, each chunk itself paginated via .range():
  *  PostgREST silently caps a single response at its configured max row
  *  count (commonly 1000) regardless of how narrow the .in() list is, so
  *  one id-chunk whose rows exceed that (e.g. 500 question ids × up to 5
  *  options each) would otherwise come back truncated with no error.
  *  This project's data (6500+ questions, 26000+ options) crosses that
- *  line easily — confirmed live: without per-chunk pagination, the
+ *  line easily, confirmed live: without per-chunk pagination, the
  *  full-export CSV silently stopped at exactly 2000 rows. */
 async function selectInChunks<T>(
   table: "set_questions" | "questions" | "question_options" | "question_answer_key",
@@ -16,12 +16,12 @@ async function selectInChunks<T>(
   ids: string[],
   select: string,
   // .range() pagination is only deterministic (no dropped/duplicated
-  // rows across pages) with a stable, fully-unique sort — a single
+  // rows across pages) with a stable, fully-unique sort, a single
   // non-unique column still lets ties shuffle between pages, so this
   // takes every column needed to make the ordering unique (e.g.
   // set_questions' real key is (set_id, question_id), not just one).
   orderColumns: string[],
-  // A .in() filter is sent as a URL query param — confirmed directly
+  // A .in() filter is sent as a URL query param, confirmed directly
   // against this project's Supabase instance that 500 UUIDs overflows
   // the ~16KB request header limit ("HeadersOverflowError"), which
   // silently produced wrong/partial results instead of a clean error
@@ -35,8 +35,8 @@ async function selectInChunks<T>(
   async function fetchChunk(chunk: string[]): Promise<T[]> {
     const chunkOut: T[] = [];
     let page = 0;
-    // Pages within one chunk must stay sequential — each one decides
-    // whether the next is needed — but separate chunks have no such
+    // Pages within one chunk must stay sequential, each one decides
+    // whether the next is needed, but separate chunks have no such
     // dependency (see the Promise.all below).
     while (true) {
       let q = supabase.from(table).select(select).in(column, chunk);
@@ -63,7 +63,7 @@ type TopicRow = { id: string; name_en: string; parent_topic_id: string | null };
  *  tree for many sets doesn't re-fetch it. */
 function makeTopicPathResolver() {
   const supabase = createClient();
-  // Caches the in-flight promise, not just the resolved map — many
+  // Caches the in-flight promise, not just the resolved map, many
   // sets sharing a subject get walked concurrently (see Promise.all
   // below), and without this each would kick off its own duplicate
   // fetch for the same subject before the first one resolved.
@@ -179,7 +179,7 @@ export async function exportSetsToCsv(setIds?: string[]): Promise<string> {
   setQuestionRows.sort((a, b) => a.sort_order - b.sort_order);
 
   const questionIds = [...new Set(setQuestionRows.map((r) => r.question_id))];
-  // These three only ever depend on questionIds, not on each other —
+  // These three only ever depend on questionIds, not on each other,
   // fetching them one after another was most of this function's wall
   // time against a remote DB; run them concurrently instead.
   const [questions, options, answerKeys] = await Promise.all([

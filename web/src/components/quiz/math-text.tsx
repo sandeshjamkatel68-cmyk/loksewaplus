@@ -6,9 +6,9 @@ import { splitInlineImages } from "@/lib/parse-inline-images";
 
 /**
  * Drop-in replacement for rendering plain question/option/explanation
- * text that may contain LaTeX math ($...$ inline, $$...$$ display —
+ * text that may contain LaTeX math ($...$ inline, $$...$$ display,
  * see parse-math-segments.ts) and/or inline images ([[img:url]],
- * placed anywhere the admin's cursor was — see parse-inline-images.ts).
+ * placed anywhere the admin's cursor was, see parse-inline-images.ts).
  * Text with neither renders completely unchanged (same string, same
  * whitespace), so this is safe to use everywhere such text already
  * renders, with zero risk to existing content.
@@ -16,7 +16,7 @@ import { splitInlineImages } from "@/lib/parse-inline-images";
 export function MathText({ text, className }: { text: string; className?: string }) {
   const imageSegments = useMemo(() => splitInlineImages(text), [text]);
   if (imageSegments.length === 1 && imageSegments[0].type === "text" && !imageSegments[0].value.includes("$")) {
-    // No "$" and no image marker — identical to rendering {text} directly.
+    // No "$" and no image marker, identical to rendering {text} directly.
     return <>{text}</>;
   }
   return (
@@ -57,7 +57,7 @@ function renderMath(latex: string, display: boolean): string | null {
     return katex.renderToString(latex, { displayMode: display, throwOnError: false, strict: "ignore" });
   } catch {
     // Malformed LaTeX in admin-entered content shouldn't ever take the
-    // whole question down — fall back to showing the raw $...$ text.
+    // whole question down, fall back to showing the raw $...$ text.
     return null;
   }
 }

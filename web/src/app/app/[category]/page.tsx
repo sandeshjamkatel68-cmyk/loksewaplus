@@ -10,7 +10,7 @@ import { useT } from "@/lib/i18n/language-context";
 import { useCategoryBySlug, useLevelsForCategory } from "@/lib/queries/taxonomy";
 
 // Rotates through the app's existing brand accents instead of a
-// fixed color per level — levels are admin-authored free text,
+// fixed color per level - levels are admin-authored free text,
 // there's no stable key to map a specific color to.
 const TINTS = ["bg-foreground/5 text-foreground"];
 
@@ -23,7 +23,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
   const { data: levels, isLoading: levelsLoading } = useLevelsForCategory(cat?.id);
 
   // A category only ever has one hidden "General" level in practice
-  // (see the CSV importer / New Question form) — skip straight past
+  // (see the CSV importer / New Question form), skip straight past
   // this screen instead of making it a real pick-a-level step. Only
   // falls through to the picker below for legacy categories that
   // genuinely still have more than one.
@@ -33,7 +33,7 @@ export default function LevelSelectionPage({ params }: { params: Promise<{ categ
     }
   }, [levels, category, router]);
 
-  // Redirect is near-instant — a spinner here would just flash.
+  // Redirect is near-instant, a spinner here would just flash.
   if (levels && levels.length === 1) {
     return null;
   }

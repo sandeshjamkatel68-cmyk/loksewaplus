@@ -34,7 +34,7 @@ export default function NewSetPage() {
   const createSet = useCreateSet();
   const createLevel = useCreateLevel();
 
-  // No separate "Level" step in this form — a category only ever gets
+  // No separate "Level" step in this form - a category only ever gets
   // one hidden "General" level, auto-picked (or auto-created the first
   // time a category is used). Same convention as the question forms
   // and the CSV importer.

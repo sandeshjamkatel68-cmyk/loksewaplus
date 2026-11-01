@@ -2,8 +2,8 @@ import type { ParsedLetteredQuestion } from "@/lib/parse-lettered-question";
 import { cn } from "@/lib/utils";
 import { MathText } from "@/components/quiz/math-text";
 
-/** Renders a question whose stem embeds lettered candidate sentences —
- *  "Which one is correct? (A) ... (B) ..." — as a short intro followed
+/** Renders a question whose stem embeds lettered candidate sentences,
+ *  "Which one is correct? (A) ... (B) ...", as a short intro followed
  *  by a normal-weight list, instead of one run-on bold paragraph. */
 export function LetteredQuestionBlock({ parsed, langNe }: { parsed: ParsedLetteredQuestion; langNe?: boolean }) {
   return (

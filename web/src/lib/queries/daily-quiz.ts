@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 
 /**
- * "Daily quiz" used to link to the literal URL /app/play/daily — not a
+ * "Daily quiz" used to link to the literal URL /app/play/daily, not a
  * real set id, so it always failed to load. An admin now designates a
  * set as the daily quiz by setting its mode to "daily" in Admin > Sets;
  * this picks whichever one was published most recently.

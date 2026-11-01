@@ -62,7 +62,7 @@ export type AttemptHistoryRow = {
   titleNe: string;
 };
 
-/** Every completed attempt, most recent first — lets a user find their
+/** Every completed attempt, most recent first, lets a user find their
  *  way back to any past result page, not just the one they just took. */
 export function useAttemptHistory(limit = 50) {
   const { user } = useCurrentProfile();

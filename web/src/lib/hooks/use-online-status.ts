@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export function useOnlineStatus() {
-  // navigator.onLine is undefined during SSR — default to true so the
+  // navigator.onLine is undefined during SSR, default to true so the
   // banner never flashes on first paint before hydration can check it.
   const [isOnline, setIsOnline] = useState(true);
 

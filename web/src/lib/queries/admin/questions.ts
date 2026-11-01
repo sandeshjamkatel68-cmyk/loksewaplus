@@ -38,7 +38,7 @@ export type NewQuestionInput = {
   source: string;
   imageUrl: string | null;
   topicIds: string[];
-  // "published"/"retired" are only ever passed by the edit form —
+  // "published"/"retired" are only ever passed by the edit form,
   // useCreateQuestion's callers only pass draft/in_review, but the type
   // is shared with useUpdateQuestion, which also handles publish/retire.
   status: "draft" | "in_review" | "published" | "retired";
@@ -345,12 +345,12 @@ export function usePublishQuestion() {
   });
 }
 
-/** Bulk-publish version of usePublishQuestion — for the Questions
+/** Bulk-publish version of usePublishQuestion, for the Questions
  *  list's "select shown, publish N" bar, so a batch of drafts/in-review
  *  rows (a CSV import, or several hand-entered ones like the New
  *  Question form's in_review default) doesn't need publishing one at
  *  a time. Publishing a row whose bilingual text is incomplete still
- *  fails at the database (check_publish_parity) — that row simply
+ *  fails at the database (check_publish_parity); that row simply
  *  isn't in the returned ids, the rest still go through. */
 export function useBulkPublishQuestions() {
   const { user } = useCurrentProfile();

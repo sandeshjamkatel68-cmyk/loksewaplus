@@ -79,7 +79,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
   const { data: topics } = useAdminTopics(subjectId);
   const createLevel = useCreateLevel();
 
-  // No separate "Level" step in this form — same hidden-"General"-level
+  // No separate "Level" step in this form - same hidden-"General"-level
   // convention as the create form (admin/questions/new/page.tsx). Only
   // kicks in once `loaded`, so it never races the pre-fill effect below
   // setting the question's real (existing) levelId first.
@@ -97,7 +97,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, categoryId, levels, levelId]);
 
-  // One-shot pre-fill once the existing question loads — guarded by
+  // One-shot pre-fill once the existing question loads, guarded by
   // `loaded` so re-fetches after a save don't stomp on further edits.
   useEffect(() => {
     if (!existing || loaded) return;
@@ -318,7 +318,7 @@ export default function EditQuestionPage({ params }: { params: Promise<{ id: str
             )}
           </div>
           <p className="mb-3 -mt-2 text-xs text-muted-foreground">
-            Paste (Ctrl+V) a copied image right where you want it to appear — top, middle, or bottom of the text — or
+            Paste (Ctrl+V) a copied image right where you want it to appear - top, middle, or bottom of the text - or
             click &quot;Insert image&quot; to browse. Either way it lands exactly at your cursor.
           </p>
           <div className="grid gap-5 sm:grid-cols-2">

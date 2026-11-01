@@ -8,7 +8,7 @@ export function cn(...inputs: ClassValue[]) {
 /** Orders strings the way a person would, not the way a DB does: "2.
  *  Tense" sorts before "10. Prepositions" instead of after it. Plain
  *  alphabetical sort reads numbered topic/subject names ("1. X", "2.
- *  Y", ..., "10. Z") as strings, so "10." < "2." lexicographically —
+ *  Y", ..., "10. Z") as strings, so "10." < "2." lexicographically;
  *  this compares each run of digits numerically and everything else
  *  character-by-character, the same rule file explorers use. */
 export function naturalCompare(a: string, b: string): number {

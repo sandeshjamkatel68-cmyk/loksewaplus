@@ -35,7 +35,7 @@ import type { OfflineAnswer, OfflineSet } from "@/lib/offline/types";
 
 /**
  * Fully offline quiz player for a previously downloaded set. Answers
- * are kept in memory only and queued locally on finish — there's no
+ * are kept in memory only and queued locally on finish, there's no
  * network call anywhere in this component, and no correct-answer data
  * ever reaches it (question_options_public omits is_correct). Real
  * grading happens once the queue syncs; see lib/offline/sync.ts.
@@ -50,7 +50,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
   const [localId] = useState(() => crypto.randomUUID());
   const [imageZoomed, setImageZoomed] = useState(false);
 
-  // Option order is never shuffled — see the online player for why
+  // Option order is never shuffled - see the online player for why
   // (some options reference each other by position, e.g. "Both A and
   // C", "All of the above").
   const questions = useMemo(() => {
@@ -355,7 +355,7 @@ export function OfflinePlayer({ offlineSet, initialLanguage }: { offlineSet: Off
           </Sheet>
         </div>
 
-        {/* Previous/Next for lg+ screens — same gap as the online player:
+        {/* Previous/Next for lg+ screens - same gap as the online player:
             the fixed bar below is lg:hidden and the desktop sidebar only
             has Finish, so wide screens had no way to step through
             questions other than clicking the palette. */}

@@ -16,7 +16,7 @@ const CATEGORY_ICONS: Record<string, typeof Shield> = {
 };
 
 /**
- * Two callers: the dashboard shows this once (forceChoice=true — not
+ * Two callers: the dashboard shows this once (forceChoice=true, not
  * dismissible via outside-click/Escape, "Skip" is the only way out)
  * while profiles.onboarding_complete is false; Settings reopens the
  * same dialog later to change the choice (forceChoice=false, normal

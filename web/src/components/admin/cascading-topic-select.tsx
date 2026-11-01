@@ -10,13 +10,13 @@ import { useAdminTopics } from "@/lib/queries/admin/taxonomy";
  * depth together is hard to scan even indented. This renders level 1
  * (direct children of the subject) as its own dropdown; picking one
  * that has children reveals a second dropdown scoped to just its
- * children, and so on — matching how the real syllabus actually
+ * children, and so on, matching how the real syllabus actually
  * nests, and how the student-facing browsing page already works one
  * level at a time.
  *
  * `value` is always the single topic id actually selected, whatever
- * depth it sits at — picking a parent-level option (via the "— use
- * this level —" choice once a deeper select is showing) is valid, not
+ * depth it sits at - picking a parent-level option (via the "- use
+ * this level -" choice once a deeper select is showing) is valid, not
  * just leaves.
  */
 export function CascadingTopicSelect({
@@ -34,7 +34,7 @@ export function CascadingTopicSelect({
   disabled?: boolean;
   firstPlaceholder?: string;
   className?: string;
-  /** Layout for the stack of level selects — vertical (form) by
+  /** Layout for the stack of level selects - vertical (form) by
    *  default; pass a flex-row class to sit inline in a filter bar. */
   wrapClassName?: string;
 }) {
@@ -80,7 +80,7 @@ export function CascadingTopicSelect({
 
   function pick(levelIndex: number, newId: string) {
     if (!newId) {
-      // Cleared this level — fall back to whatever was selected one
+      // Cleared this level, fall back to whatever was selected one
       // level up (or nothing, at the first level).
       const fallbackParent = levels[levelIndex].parentKey;
       onChange(fallbackParent === "__root__" ? undefined : fallbackParent);
@@ -99,7 +99,7 @@ export function CascadingTopicSelect({
           value={lvl.selected ?? ""}
           onChange={(e) => pick(i, e.target.value)}
         >
-          <option value="">{i === 0 ? firstPlaceholder : "— use this level —"}</option>
+          <option value="">{i === 0 ? firstPlaceholder : "- use this level -"}</option>
           {(childrenOf.get(lvl.parentKey) ?? []).map((t) => (
             <option key={t.id} value={t.id}>{t.name_en}</option>
           ))}

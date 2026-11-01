@@ -5,7 +5,7 @@ import { MathText } from "@/components/quiz/math-text";
 /** Renders a parsed data-interpretation table (TABLE:/QUESTION:) as a
  *  real scrollable HTML table, same visual family as the passage and
  *  match-question blocks, followed by the actual question kept bold
- *  and short. Cell values go through MathText too — a data table can
+ *  and short. Cell values go through MathText too: a data table can
  *  legitimately hold a formula in a header or cell. */
 export function TableQuestionBlock({ parsed, langNe }: { parsed: ParsedTableQuestion; langNe?: boolean }) {
   return (

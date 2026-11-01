@@ -50,7 +50,7 @@ export function useAdminSubjects(levelId: string | undefined) {
   });
 }
 
-/** All subjects under a category, regardless of level — used anywhere
+/** All subjects under a category, regardless of level, used anywhere
  *  the Level tier is hidden from the admin UI (categories only ever
  *  have one auto-created "General" level under that convention). */
 export function useAdminSubjectsByCategory(categoryId: string | undefined) {
@@ -79,7 +79,7 @@ export function useAdminSubjectsByCategory(categoryId: string | undefined) {
 
 /** All topics for a subject, scoped correctly (every row genuinely
  *  belongs to this subject) but returned in **depth-first hierarchical
- *  order with a `depth`** instead of flat sort_order — a subject like
+ *  order with a `depth`** instead of flat sort_order: a subject like
  *  Section Officer nests General Awareness / Aptitude Test / English
  *  Language Competence Test and each of their own sub-units under one
  *  subject_id, so a flat alphabetical-ish list mixes branches together
@@ -221,7 +221,7 @@ const IMAGE_TABLE_INVALIDATION_KEY: Record<"categories" | "subjects" | "topics",
 
 /** Uploads a background image to the public taxonomy-images bucket and
  *  points categories.image_url / subjects.image_url / topics.image_url
- *  at the resulting URL — used for the exam browsing card backgrounds. */
+ *  at the resulting URL, used for the exam browsing card backgrounds. */
 export function useUploadTaxonomyImage() {
   const { user, queryClient } = useTaxonomyMutations();
   return useMutation({
@@ -304,8 +304,8 @@ export function useMergeTopic() {
 }
 
 /** Every delete below blocks (throws, doesn't cascade) if real content
- *  — a set, or a question merely tagged to a topic in scope but not
- *  yet in a set — would be orphaned by the DB's own cascade/set-null
+ *  - a set, or a question merely tagged to a topic in scope but not
+ *  yet in a set - would be orphaned by the DB's own cascade/set-null
  *  behavior on these FKs. A node is only ever removed once it's
  *  genuinely empty, the same check done by hand before every taxonomy
  *  cleanup earlier in this project's history, now built into the UI
@@ -331,7 +331,7 @@ async function assertNoTaggedQuestions(supabase: ReturnType<typeof createClient>
     .in("topic_id", topicIds);
   if (error) throw error;
   if (count && count > 0) {
-    throw new Error(`Can't delete — ${count} question(s) are still tagged to ${label}. Move or untag them first.`);
+    throw new Error(`Can't delete - ${count} question(s) are still tagged to ${label}. Move or untag them first.`);
   }
 }
 
@@ -348,7 +348,7 @@ export function useDeleteTopic() {
         .in("topic_id", ids);
       if (setErr) throw setErr;
       if (setCount && setCount > 0) {
-        throw new Error(`Can't delete — ${setCount} set(s) are still under "${input.nameEn}" or its sub-topics. Move or delete them first.`);
+        throw new Error(`Can't delete - ${setCount} set(s) are still under "${input.nameEn}" or its sub-topics. Move or delete them first.`);
       }
       await assertNoTaggedQuestions(supabase, ids, `"${input.nameEn}" or its sub-topics`);
 
@@ -375,7 +375,7 @@ export function useDeleteSubject() {
         .eq("subject_id", input.subjectId);
       if (setErr) throw setErr;
       if (setCount && setCount > 0) {
-        throw new Error(`Can't delete — ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
+        throw new Error(`Can't delete - ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
       }
 
       const { data: topics, error: topicsErr } = await supabase.from("topics").select("id").eq("subject_id", input.subjectId);
@@ -405,7 +405,7 @@ export function useDeleteLevel() {
         .eq("level_id", input.levelId);
       if (setErr) throw setErr;
       if (setCount && setCount > 0) {
-        throw new Error(`Can't delete — ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
+        throw new Error(`Can't delete - ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
       }
 
       const { data: subjects, error: subjErr } = await supabase.from("subjects").select("id").eq("level_id", input.levelId);
@@ -440,7 +440,7 @@ export function useDeleteCategory() {
         .eq("category_id", input.categoryId);
       if (setErr) throw setErr;
       if (setCount && setCount > 0) {
-        throw new Error(`Can't delete — ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
+        throw new Error(`Can't delete - ${setCount} set(s) are still under "${input.nameEn}". Move or delete them first.`);
       }
 
       const { data: levels, error: levelsErr } = await supabase.from("levels").select("id").eq("category_id", input.categoryId);

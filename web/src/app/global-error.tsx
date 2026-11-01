@@ -3,11 +3,11 @@
 import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
 
-// Only fires when the root layout itself throws — route-level errors
+// Only fires when the root layout itself throws - route-level errors
 // are caught by error.tsx instead. Next.js requires this file to
 // render its own <html>/<body> since it fully replaces the root
 // layout when triggered, so it can't rely on layout.tsx's providers
-// (fonts, theme script, etc.) — kept deliberately minimal.
+// (fonts, theme script, etc.), kept deliberately minimal.
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     Sentry.captureException(error);

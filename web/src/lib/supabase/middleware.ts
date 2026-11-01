@@ -6,20 +6,20 @@ import { STAFF_ROLES } from "@/lib/auth/staff-roles";
  * Refreshes the Supabase session cookie on every request so Server
  * Components always see a valid (non-expired) session, and gates
  * `/app/*` (any session) and `/admin/*` (staff/reviewer/admin role
- * only) — the fix for `/admin` previously being open to anyone.
+ * only), the fix for `/admin` previously being open to anyone.
  */
 export async function updateSession(request: NextRequest) {
   // /auth/callback is mid-handshake: it's exchanging a fresh PKCE code
   // for a session using a code-verifier cookie that was just written
   // client-side seconds ago. Running the generic getUser()-based
-  // session refresh on this same request first — before the route
-  // handler's own exchangeCodeForSession() runs — lets Supabase's
+  // session refresh on this same request first, before the route
+  // handler's own exchangeCodeForSession() runs, lets Supabase's
   // "no valid session yet, normalize auth cookies" cleanup clear that
   // verifier cookie (it shares the same sb-* prefix as session
   // cookies) out from under the exchange, which is why OAuth
   // consistently failed on the first attempt and worked on a retry
   // (a retry is a wholly fresh code + verifier pair). This route
-  // doesn't need — and must not get — that logic run ahead of it.
+  // doesn't need, and must not get, that logic run ahead of it.
   if (request.nextUrl.pathname.startsWith("/auth/callback")) {
     return NextResponse.next({ request });
   }
@@ -60,7 +60,7 @@ export async function updateSession(request: NextRequest) {
 
   // An already-signed-in user hitting the landing page or sign-in/up
   // forms (e.g. reopening the native app, which enters on /signin, or
-  // a stale bookmark) should never see those forms at all — redirect
+  // a stale bookmark) should never see those forms at all, redirect
   // here, before any HTML renders, instead of letting the page paint
   // and then bouncing client-side (which is what caused the sign-up
   // link to visibly flash for a moment before landing on the dashboard).
@@ -91,7 +91,7 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(new URL("/app/dashboard", request.url));
     }
 
-    // MFA is mandatory for staff/reviewer/admin — a verified-role user
+    // MFA is mandatory for staff/reviewer/admin; a verified-role user
     // with no factor at all gets routed to enroll before entering.
     if (!isMfaRoute) {
       const { data: factors } = await supabase.auth.mfa.listFactors();

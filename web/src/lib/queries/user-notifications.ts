@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
-/** Personal, targeted notifications (e.g. "your report was resolved") —
+/** Personal, targeted notifications (e.g. "your report was resolved"),
  *  distinct from the `notices` table, which is admin-broadcast content
  *  every user sees the same copy of. */
 export function useUnreadPersonalNotifications() {

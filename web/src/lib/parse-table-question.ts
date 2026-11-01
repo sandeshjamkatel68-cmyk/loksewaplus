@@ -1,11 +1,11 @@
 /**
  * Data-interpretation questions (a table of numbers, then one or more
- * questions about it — the Loksewa/UPSC-style "study the table and
+ * questions about it, the Loksewa/UPSC-style "study the table and
  * answer" format) get authored as plain text in the existing
  * body_en/body_ne CSV columns, same trick as passages: a TABLE:/
  * QUESTION: marker pair (or Devanagari तालिका:/प्रश्न:), with a
  * standard GFM pipe-table in between. No new import field, no DB
- * change — admin pastes the table straight into the cell.
+ * change, admin pastes the table straight into the cell.
  *
  * Example:
  *   TABLE:
@@ -33,7 +33,7 @@ export interface ParsedTableQuestion {
 }
 
 function splitRow(line: string): string[] {
-  // Strip one optional leading/trailing pipe, then split on the rest —
+  // Strip one optional leading/trailing pipe, then split on the rest,
   // tolerates both "| a | b |" and "a | b" shapes.
   const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
   return trimmed.split("|").map((cell) => cell.trim());

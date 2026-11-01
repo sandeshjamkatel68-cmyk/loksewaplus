@@ -53,7 +53,7 @@ export default async function ExamsIndexPage() {
   const supabase = createPublicClient();
 
   // categories_with_content/levels_with_content/subjects_with_content,
-  // not the raw tables — a branch with no published questions
+  // not the raw tables - a branch with no published questions
   // underneath would otherwise show up with nothing to actually
   // practice. Views can't be embedded via a single PostgREST nested
   // select the way real FK-linked tables can, so this assembles the
@@ -81,7 +81,7 @@ export default async function ExamsIndexPage() {
         .order("sort_order")
     : { data: [] as { id: string; name_en: string; name_ne: string; slug: string; level_id: string }[] };
 
-  // Flattened on purpose — see the comment on the category page for
+  // Flattened on purpose - see the comment on the category page for
   // why "Level" never shows as a step or heading anywhere in the app.
   const categories = (rawCategories ?? []).map((cat) => {
     const catLevelIds = new Set((rawLevels ?? []).filter((l) => l.category_id === cat.id).map((l) => l.id));

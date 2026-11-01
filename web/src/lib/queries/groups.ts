@@ -52,12 +52,12 @@ export function useMyGroups() {
 /**
  * Reads whatever session is actually going to be attached to the next
  * REST call (getSession() reflects the client's local/cookie state
- * directly, no network round-trip — unlike getUser(), it can't fail
+ * directly, no network round-trip, unlike getUser(), it can't fail
  * from a transient network blip, and it's exactly what the following
  * insert's Authorization header will carry). If that's missing, tries
  * one explicit refresh before giving up, in case the local session
  * cache just hasn't finished syncing yet (e.g. right after signup).
- * Logs the real failure to the console either way — the user-facing
+ * Logs the real failure to the console either way; the user-facing
  * message stays generic, but this makes a repeat report diagnosable
  * instead of another guess.
  */
@@ -119,7 +119,7 @@ export function useJoinGroup() {
       const supabase = createClient();
       await requireFreshUser(supabase);
 
-      // A plain SELECT can't find the group here — study_groups RLS
+      // A plain SELECT can't find the group here: study_groups RLS
       // only allows reading a group you're already a member of (or a
       // public one), and every group defaults to private. This RPC
       // looks the group up and adds you as a member in one step,
@@ -204,7 +204,7 @@ export function useGroupMessages(groupId: string) {
 
     // Realtime's Postgres Changes authorization needs realtime.setAuth()
     // to have run (wired up async via onAuthStateChange) before the
-    // channel joins — otherwise RLS evaluates the subscription as
+    // channel joins; otherwise RLS evaluates the subscription as
     // anonymous and silently drops every event with no error. Waiting
     // for a real session here avoids that race.
     supabase.auth.getSession().then(({ data: { session } }) => {

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 
 const QUESTION = "नेपालको संविधान (२०७२) मा कति भाग, धारा र अनुसूची रहेका छन्?";
-// Nepal's 2072 BS constitution: 35 parts, 308 articles, 9 schedules —
+// Nepal's 2072 BS constitution: 35 parts, 308 articles, 9 schedules,
 // option A is the factually correct one.
 const OPTIONS = [
   { label: "३५ भाग, ३०८ धारा, ९ अनुसूची", correct: true },

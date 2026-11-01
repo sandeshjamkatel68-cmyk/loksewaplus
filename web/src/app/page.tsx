@@ -102,7 +102,7 @@ export default async function LandingPage() {
       </header>
       <main>
 
-      {/* Hero — background glow/wave are pure CSS+SVG (no image), h1
+      {/* Hero - background glow/wave are pure CSS+SVG (no image), h1
           text/markup unchanged from before so the LCP fix
           (font-display: swap) keeps applying to the exact same element. */}
       <section className="relative overflow-hidden bg-gradient-to-b from-secondary/[0.07] via-flag/[0.05] to-paper">
@@ -292,7 +292,7 @@ export default async function LandingPage() {
             {/* Explore + Legal sit side by side even on mobile (sm:contents
                 drops this wrapper from the layout at sm+, so each becomes
                 its own direct column in the 3-col grid above, unchanged
-                from before) — two full-height stacked lists made the
+                from before), two full-height stacked lists made the
                 footer scroll on much longer than it needed to. */}
             <div className="grid grid-cols-2 gap-4 sm:contents">
               <div>

@@ -90,7 +90,7 @@ export default function AdminStudentFocusPage() {
   return (
     <AdminShell title="Student Focus">
       <p className="mb-5 text-sm text-muted-foreground">
-        What students told us they&apos;re actually preparing for — picked once at onboarding, doesn&apos;t
+        What students told us they&apos;re actually preparing for, picked once at onboarding, doesn&apos;t
         restrict what they can browse.
       </p>
 
@@ -166,7 +166,7 @@ export default function AdminStudentFocusPage() {
                     <p className="text-xs text-muted-foreground">{r.email}</p>
                   </td>
                   <td className="p-3">
-                    {r.major_name ? <Badge variant="default">{r.major_name}</Badge> : <span className="text-muted-foreground">—</span>}
+                    {r.major_name ? <Badge variant="default">{r.major_name}</Badge> : <span className="text-muted-foreground">-</span>}
                   </td>
                   <td className="p-3">
                     {r.minor_names.length > 0 ? (
@@ -176,7 +176,7 @@ export default function AdminStudentFocusPage() {
                         ))}
                       </div>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">-</span>
                     )}
                   </td>
                   <td className="hidden p-3 text-muted-foreground md:table-cell">{fmtDateTime(r.created_at)}</td>
@@ -233,7 +233,7 @@ export default function AdminStudentFocusPage() {
 
               <div>
                 <p className="mb-1.5 text-xs font-semibold uppercase text-muted-foreground">Major focus</p>
-                {student.major_name ? <Badge variant="default">{student.major_name}</Badge> : <span className="text-sm text-muted-foreground">—</span>}
+                {student.major_name ? <Badge variant="default">{student.major_name}</Badge> : <span className="text-sm text-muted-foreground">-</span>}
               </div>
               {student.minor_names.length > 0 && (
                 <div>

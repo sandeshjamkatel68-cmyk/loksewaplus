@@ -9,7 +9,7 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-/** No auth required — this *is* the pre-login flow (the laptop calling
+/** No auth required: this *is* the pre-login flow (the laptop calling
  *  this hasn't signed in yet). Only the sha256 hash is ever stored. */
 export async function POST(request: Request) {
   const limited = await rateLimit(request, "qr-create", 10, 600);
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
 
-  // Cheap opportunistic cleanup — no cron needed for a table this small.
+  // Cheap opportunistic cleanup, no cron needed for a table this small.
   await admin.from("qr_login_requests").delete().lt("expires_at", new Date().toISOString());
 
   const token = randomBytes(32).toString("base64url");

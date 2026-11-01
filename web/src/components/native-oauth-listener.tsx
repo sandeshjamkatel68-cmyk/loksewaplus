@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 /**
  * Google refuses to complete OAuth inside an embedded WebView
  * (the exact surface this Capacitor app renders in) as an anti-
- * phishing policy — not something we can configure around. The fix is
+ * phishing policy, not something we can configure around. The fix is
  * opening the OAuth URL in the system browser (a trusted Chrome Custom
  * Tab, via Browser.open in the sign-in/sign-up pages) instead of
  * navigating the in-app WebView there directly, then catching the

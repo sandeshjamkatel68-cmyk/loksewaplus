@@ -1,8 +1,8 @@
-// Minimal promise-based IndexedDB wrapper — no dependency, this is the
+// Minimal promise-based IndexedDB wrapper, no dependency, this is the
 // one place in the app that must keep working with zero network and a
 // small bundle. Two stores:
 //   - sets: a full downloaded question set (questions + options, no
-//     correct answers — those stay server-only, see submit_attempt).
+//     correct answers; those stay server-only, see submit_attempt).
 //   - pendingAttempts: attempts completed while offline, queued for
 //     real server-side grading once connectivity returns.
 

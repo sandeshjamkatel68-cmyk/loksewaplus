@@ -7,7 +7,7 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-/** Polled by the laptop every ~1.5s. No auth required — the random
+/** Polled by the laptop every ~1.5s. No auth required: the random
  *  token itself is the credential for "which login request is mine". */
 export async function GET(request: Request) {
   // Polled every ~1.5s (about 40/min) for up to 2 minutes.
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ status: "denied" });
   }
 
-  // approved — burn-after-read so the tokens can never be replayed.
+  // approved: burn-after-read so the tokens can never be replayed.
   await admin.from("qr_login_requests").delete().eq("id", row.id);
   return NextResponse.json({
     status: "approved",

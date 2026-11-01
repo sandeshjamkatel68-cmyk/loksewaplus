@@ -11,7 +11,7 @@ const NATIVE_REDIRECT = "com.loksewaplus.app://auth-callback";
  * the OAuth URL in the system browser (a trusted Chrome Custom Tab)
  * instead of navigating the in-app WebView there directly; the
  * hand-back is caught by NativeOAuthListener via a deep link. On web,
- * behavior is unchanged — supabase-js's own automatic redirect.
+ * behavior is unchanged, supabase-js's own automatic redirect.
  */
 export async function startOAuth(provider: "google"): Promise<string | null> {
   const supabase = createClient();

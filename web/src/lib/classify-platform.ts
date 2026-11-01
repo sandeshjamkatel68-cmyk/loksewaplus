@@ -1,5 +1,5 @@
 /** Best-effort "what device/browser is this" from a raw User-Agent
- *  string — same buckets as the admin_analytics SQL platform/browser
+ *  string, same buckets as the admin_analytics SQL platform/browser
  *  split (admin_insights), just reusable client-side for a per-row
  *  label (e.g. the live class attendance list) instead of an aggregate
  *  chart. Returns null when there's nothing to classify. */

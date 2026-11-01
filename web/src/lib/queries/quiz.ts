@@ -24,7 +24,7 @@ type AttemptForSetData = { attempt: { id: string; [k: string]: unknown }; answer
 /**
  * Patches the cached attempt-for-set answers immediately on click,
  * instead of waiting for the save round-trip + refetch before the UI
- * reflects a selection — that wait is what made picking an MCQ option
+ * reflects a selection, that wait is what made picking an MCQ option
  * or clearing/bookmarking one feel sluggish. Matched by key prefix
  * (not the full [setId, userId] key) since only one such query is ever
  * active during a quiz session. Rolled back in onError, reconciled
@@ -67,13 +67,13 @@ export function useSetWithQuestions(setId: string) {
   return useQuery({
     queryKey: ["set-with-questions", setId],
     // Question/option text for an already-published set essentially
-    // never changes mid-session — cache it so re-entering the same set
+    // never changes mid-session, cache it so re-entering the same set
     // (e.g. via Previous/Next across a resumed attempt) doesn't refetch.
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
 
-      // set and set_questions don't depend on each other — fire both
+      // set and set_questions don't depend on each other, fire both
       // at once instead of waiting on one before starting the other.
       const [{ data: set, error: setErr }, { data: setQuestions, error: sqErr }] = await Promise.all([
         supabase.from("question_sets").select("*").eq("id", setId).single(),
@@ -159,9 +159,9 @@ export function useOrCreateAttempt(setId: string) {
           // A DB-level unique constraint (attempts_one_in_progress_per_user_set,
           // see migration 0031) guarantees only one in_progress attempt per
           // (user, set) can exist. If we lose a race against another
-          // in-flight create for this same set — e.g. a stale query
+          // in-flight create for this same set - e.g. a stale query
           // refetch triggered by an answer-save's invalidation landing
-          // right as a submit completes — this insert fails with 23505
+          // right as a submit completes, this insert fails with 23505
           // instead of silently producing a duplicate. Re-select the
           // winner instead of erroring out.
           if (createErr.code === "23505") {
@@ -303,7 +303,7 @@ export function useSubmitAttempt() {
     },
     // The dashboard's "continue where you left off" card, exam stats,
     // and recent-performance chart all cache their queries for 30s
-    // (see query-client-provider.tsx) — without invalidating here,
+    // (see query-client-provider.tsx); without invalidating here,
     // submitting and immediately navigating back to the dashboard kept
     // showing the just-finished attempt as still "in progress".
     onSuccess: () => {
@@ -335,7 +335,7 @@ export function useAttemptResult(attemptId: string) {
       } | null;
 
       // Everything below only needs `attempt`, and none of it depends on
-      // the others — run it all at once instead of as a waterfall.
+      // the others, run it all at once instead of as a waterfall.
       const bookmarkedCountP = supabase
         .from("attempt_answers")
         .select("*", { count: "exact", head: true })
@@ -355,7 +355,7 @@ export function useAttemptResult(attemptId: string) {
         return others.reduce((sum, o) => sum + (o.percentage ?? 0), 0) / others.length;
       })();
 
-      // Sibling sets, for the "Previous/Next set" buttons — set_number
+      // Sibling sets, for the "Previous/Next set" buttons; set_number
       // is stored as text ("1", "10", "2", ...), so sort numerically
       // rather than trusting DB/lexicographic order. About a third of
       // published sets have no topic_id (organized directly under a

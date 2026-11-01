@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 export default function StudyMaterialReaderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  // Local to this reader only — same pattern as the quiz player's NE/EN
+  // Local to this reader only - same pattern as the quiz player's NE/EN
   // toggle: this switches the document's language, not the app's UI
   // language, and never writes back to the global preference.
   const { language: appLanguage } = useT();
@@ -46,7 +46,7 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
   const content = language === "ne" ? material.content_ne : material.content_en;
 
   // Lines written as "उत्तर: ..." / "Answer: ..." (the Q&A study-material
-  // convention) get their answer highlighted — everything else renders as
+  // convention) get their answer highlighted, everything else renders as
   // plain text, same as before.
   const ANSWER_LINE = /^((?:उत्तर|Answer)\s*:\s*)(.+)$/;
   const contentLines = (content || "").split("\n");
@@ -104,7 +104,7 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
           material.source_url ? (
             // Opens the real uploaded PDF (correct Devanagari rendering,
             // unlike the client-side jsPDF export below) in the browser's
-            // own PDF viewer, which has a Print button built in — this
+            // own PDF viewer, which has a Print button built in, this
             // link intentionally isn't a forced <a download> so it opens
             // as a page to print rather than an immediate file save.
             <Button asChild className="ml-auto">

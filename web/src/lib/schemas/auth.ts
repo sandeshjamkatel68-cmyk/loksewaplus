@@ -7,7 +7,7 @@ const thirteenYearsAgo = () => {
 };
 
 // Spec (initialplan.md §4.1): min 8 chars, at least one number, no
-// symbol requirement — that just drives people to write passwords down.
+// symbol requirement, that just drives people to write passwords down.
 const passwordSchema = z
   .string()
   .min(8, "Password must be at least 8 characters")

@@ -77,10 +77,10 @@ function AttendanceDialog({ liveClass, trigger }: { liveClass: LiveClass; trigge
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Who joined — {liveClass.title_en}</DialogTitle>
+          <DialogTitle>Who joined - {liveClass.title_en}</DialogTitle>
         </DialogHeader>
         <p className="text-xs text-muted-foreground">
-          This is who clicked <span className="font-medium">Join</span> on our site and when — not real in-meeting
+          This is who clicked <span className="font-medium">Join</span> on our site and when, not real in-meeting
           duration. Exact join/leave time per person is tracked by Google Meet itself (your Workspace premium plan's
           own attendance report), not something we can see once they leave our tab.
         </p>
@@ -191,7 +191,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
       return;
     }
     if (!form.joinUrl.trim() && form.status !== "cancelled") {
-      setError("Paste the Google Meet link students will join — create it in Google Meet or your Classroom course first, then paste the link here.");
+      setError("Paste the Google Meet link students will join. Create it in Google Meet or your Classroom course first, then paste the link here.");
       return;
     }
     try {
@@ -217,7 +217,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
         <div className="max-h-[70vh] space-y-3 overflow-y-auto">
           <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
             Start the meeting yourself in Google Meet (or from your Classroom course, so it uses your Workspace
-            premium features — bigger participant cap, recording, live streaming), copy its link, and paste it as
+            premium features - bigger participant cap, recording, live streaming), copy its link, and paste it as
             the Join URL below. Students click Join here and it opens the real Meet call in a new tab.
           </p>
 
@@ -246,7 +246,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
             onChange={(e) => setForm((f) => ({ ...f, instructor: e.target.value }))}
           />
           <Input
-            placeholder="Google Meet join link — https://meet.google.com/..."
+            placeholder="Google Meet join link - https://meet.google.com/..."
             value={form.joinUrl}
             onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))}
           />
@@ -312,7 +312,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
               ))}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Flip to &quot;Live&quot; yourself when you actually start the Meet call, and &quot;Ended&quot; when it&apos;s over — status doesn&apos;t change on its own.
+              Flip to &quot;Live&quot; yourself when you actually start the Meet call, and &quot;Ended&quot; when it&apos;s over; status doesn&apos;t change on its own.
             </p>
           </div>
 

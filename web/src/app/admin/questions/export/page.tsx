@@ -23,7 +23,7 @@ function todayStamp() {
 
 type NamedNode = { id: string; name_en: string; name_ne: string };
 
-/** One drill-down column — Categories, Levels, Subjects or Topics —
+/** One drill-down column (Categories, Levels, Subjects or Topics),
  *  read-only (no add/delete, unlike the Taxonomy admin page this
  *  mirrors): pick a row to narrow the Sets panel below to it. */
 function Column({
@@ -98,7 +98,7 @@ export default function ExportQuestionsPage() {
   const { data: subjects, isLoading: subjectLoading } = useAdminSubjects(levelId);
   const { data: topics, isLoading: topicLoading } = useAdminTopics(subjectId);
 
-  // Topics nest arbitrarily deep — same little-file-browser pattern as
+  // Topics nest arbitrarily deep, same little-file-browser pattern as
   // the Taxonomy admin page: topicStack is the drill-down path, its
   // last entry is the folder currently open.
   type TopicRow = NonNullable<typeof topics>[number];
@@ -122,7 +122,7 @@ export default function ExportQuestionsPage() {
     setTopicStack([]);
   }, [subjectId]);
 
-  // Sets panel scope — the deepest level currently selected.
+  // Sets panel scope: the deepest level currently selected.
   const setsFilter = openTopic
     ? { topicId: openTopic.id }
     : subjectId
@@ -189,9 +189,9 @@ export default function ExportQuestionsPage() {
         <div>
           <p className="text-sm font-semibold">Browse the taxonomy, then download its sets as CSV</p>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-            Same column format as the import template — correct <span className="font-data">correct_options</span>,{" "}
+            Same column format as the import template - correct <span className="font-data">correct_options</span>,{" "}
             <span className="font-data">body_en</span>/<span className="font-data">body_ne</span>, or any other
-            field, then re-upload from Import CSV. Note: re-uploading only ever <em>adds</em> questions — editing a
+            field, then re-upload from Import CSV. Note: re-uploading only ever <em>adds</em> questions; editing a
             question&apos;s body text creates a new row instead of replacing the old one, since the importer matches
             existing questions by their exact text.
           </p>

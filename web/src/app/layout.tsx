@@ -14,12 +14,12 @@ import { MobileWebAppBanner } from "@/components/mobile-web-app-banner";
 
 // Runs before hydration so a stored "dark"/"system"+OS-dark choice
 // doesn't flash light first. Light stays the default with no script at
-// all — see globals.css for why prefers-color-scheme is deliberately
+// all - see globals.css for why prefers-color-scheme is deliberately
 // not auto-applied.
 //
 // Also forces the very first paint's background to the same navy as
 // the animated splash (AppSplash, bg-ink #101b2d) whenever that splash
-// is about to show — otherwise there's a brief but visible flash of
+// is about to show, otherwise there's a brief but visible flash of
 // the default light background between the native Android launch
 // screen (already navy) and AppSplash actually mounting client-side,
 // which reads as the loading screen stuttering/restarting rather than
@@ -161,7 +161,7 @@ export const metadata: Metadata = {
 };
 
 // Without this, mobile browsers (and the Android WebView) lay the
-// page out on a wide desktop-like virtual canvas and zoom-to-fit it —
+// page out on a wide desktop-like virtual canvas and zoom-to-fit it,
 // which is why the md: desktop sidebar was showing up on phones, and
 // why the whole page could be panned/moved around like a photo instead
 // of behaving like an app screen.

@@ -17,7 +17,7 @@ export function NotificationBell() {
   const markPersonalRead = useMarkPersonalNotificationRead();
   const count = (unread?.length ?? 0) + (unreadPersonal?.length ?? 0);
 
-  // Merge both sources into one feed, newest first — a user shouldn't
+  // Merge both sources into one feed, newest first, a user shouldn't
   // have to know or care that "your report was resolved" and "new
   // notice from admin" live in two different tables. Personal
   // notifications show their body inline (there's no "view all" page

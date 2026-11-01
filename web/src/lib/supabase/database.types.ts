@@ -28,7 +28,7 @@ type Relationship = {
 // Generic helper: Row = full shape; Insert = Row with defaults optional;
 // Update = every field optional. `Relationships` is required by
 // @supabase/postgrest-js's GenericTable for embedded-resource selects
-// (`.select("questions(*)")`) to type-check — defaults to empty for
+// (`.select("questions(*)")`) to type-check, defaults to empty for
 // tables nothing embeds through, pass a list for the ones that do.
 type Table<Row extends object, InsertOnly extends keyof Row = never, R extends Relationship[] = []> = {
   Row: Row;

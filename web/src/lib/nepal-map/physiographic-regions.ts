@@ -1,5 +1,5 @@
 /**
- * Nepal's standard Himal / Pahad / Tarai physiographic classification —
+ * Nepal's standard Himal / Pahad / Tarai physiographic classification,
  * the elevation-band division taught throughout Nepali school and Loksewa
  * geography material, distinct from the province-based political division.
  * Each district is assigned its dominant belt (several districts span more

@@ -7,7 +7,7 @@ export function useDashboardStats() {
 
   return useQuery({
     queryKey: ["dashboard-stats", user?.id, profile?.xp],
-    // Wait for the profile to actually load — computing rank/XP off a
+    // Wait for the profile to actually load: computing rank/XP off a
     // not-yet-fetched profile (xp defaulting to 0) previously produced
     // a wrong rank and a "Total XP: 0" that contradicted the sidebar.
     enabled: !!user && !!profile,
@@ -117,7 +117,7 @@ export function useContinueAttempt() {
       const total = answers?.length ?? 0;
       // MCQ/true-false answers land in selected_option_ids; fill_blank,
       // numeric, and subjective answers land in subjective_answer
-      // instead — counting only selected_option_ids undercounted any
+      // instead, counting only selected_option_ids undercounted any
       // set containing those types (see the same check in the quiz
       // player itself, app/play/[setId]/page.tsx).
       const answered =

@@ -201,7 +201,7 @@ function ImageUploadButton({
 }
 
 /** A topic can hold PDF documents (e.g. a scanned syllabus section),
- *  separate from question sets — each optionally PIN-gated. Lives in
+ *  separate from question sets, each optionally PIN-gated. Lives in
  *  the selected-topic detail panel since that's already the natural
  *  "I'm managing this specific topic" context. */
 function DocumentsPanel({ topicId, topicNameEn, topicNameNe }: { topicId: string; topicNameEn: string; topicNameNe: string }) {

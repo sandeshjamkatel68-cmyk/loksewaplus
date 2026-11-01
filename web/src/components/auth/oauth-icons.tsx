@@ -1,5 +1,5 @@
 // Standard brand marks, used the same way every "Sign in with Google" /
-// "Sign in with Facebook" button does — inline so no extra request.
+// "Sign in with Facebook" button does, inline so no extra request.
 export function GoogleIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 48 48" aria-hidden="true">

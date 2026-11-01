@@ -4,12 +4,12 @@ import { createPublicClient } from "@/lib/supabase/public";
 const BASE_URL = "https://www.loksewaplus.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Only the truly public, unauthenticated pages — everything under
+  // Only the truly public, unauthenticated pages - everything under
   // /app and /admin requires a session and isn't meant to be indexed.
   const staticRoutes = ["", "/categories", "/syllabus", "/syllabus/kharidar", "/syllabus/nayab-subba", "/syllabus/section-officer", "/about", "/signup", "/terms", "/privacy", "/contact"];
 
   // Only categories/levels/subjects with at least one published,
-  // non-empty set — the same categories_with_content/levels_with_content/
+  // non-empty set - the same categories_with_content/levels_with_content/
   // subjects_with_content views the browsing UI already uses (migration
   // 0037) to hide empty branches. Submitting empty/thin-content pages to
   // search engines is exactly the kind of thing that hurts SEO, and with
@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const levelById = new Map((levels ?? []).map((l) => [l.id, l]));
 
   // { route, lastModified } instead of a bare route string, so each
-  // exam page can report its own real content update time — a bare
+  // exam page can report its own real content update time, a bare
   // `new Date()` on every request told search engines every page
   // changed on every crawl, which makes lastmod meaningless noise
   // instead of a real freshness signal.

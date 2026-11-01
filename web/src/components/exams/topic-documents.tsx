@@ -75,7 +75,7 @@ function PinPrompt({ doc, onUnlocked, onClose }: { doc: TopicDocument; onUnlocke
   );
 }
 
-/** A topic's own PDF documents — syllabus-style reading material, not
+/** A topic's own PDF documents, syllabus-style reading material, not
  *  question sets. Shown alongside sets/sub-topics, never replacing
  *  them. A document with a PIN prompts for it before ever requesting a
  *  signed URL; one without opens straight into the viewer. */

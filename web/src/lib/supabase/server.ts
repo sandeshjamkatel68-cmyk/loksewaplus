@@ -5,7 +5,7 @@ import type { Database } from "./database.types";
 /**
  * For use in Server Components, Server Actions, and Route Handlers.
  * Cookie writes silently no-op when called from a Server Component
- * (Next.js only allows cookie writes in Actions/Route Handlers) —
+ * (Next.js only allows cookie writes in Actions/Route Handlers);
  * that's fine as long as middleware refreshes the session.
  */
 export async function createClient() {
@@ -25,7 +25,7 @@ export async function createClient() {
               cookieStore.set(name, value, options),
             );
           } catch {
-            // Called from a Server Component — ignored, middleware handles refresh.
+            // Called from a Server Component, ignored, middleware handles refresh.
           }
         },
       },

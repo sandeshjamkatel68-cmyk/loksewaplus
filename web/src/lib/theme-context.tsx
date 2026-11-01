@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 export type ThemeChoice = "light" | "dark" | "system";
 export type FontScale = "normal" | "large" | "xlarge";
 
-// Root font-size percentages — every rem-based size in the app
+// Root font-size percentages: every rem-based size in the app
 // (Tailwind's text/spacing scale) scales with this.
 export const FONT_SCALE_PERCENT: Record<FontScale, number> = { normal: 100, large: 112.5, xlarge: 125 };
 

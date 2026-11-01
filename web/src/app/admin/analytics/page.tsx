@@ -231,7 +231,7 @@ export default function AdminAnalyticsPage() {
             </>
           )}
         </Tile>
-        <Tile label="Average score" value={t?.avg_score != null ? `${t.avg_score}%` : "—"} loading={isLoading}>
+        <Tile label="Average score" value={t?.avg_score != null ? `${t.avg_score}%` : "-"} loading={isLoading}>
           {t && <Delta cur={t.avg_score} prev={t.avg_score_prev} points />}
         </Tile>
         <Tile label="Online now" value={t?.online_now ?? 0} loading={isLoading}>
@@ -479,9 +479,9 @@ export default function AdminAnalyticsPage() {
                       </td>
                       <td className="p-3 text-right font-data">{s.plays}</td>
                       <td className={cn("p-3 text-right font-data", s.completion_pct < 40 && "text-wrong-fg")}>{s.completion_pct}%</td>
-                      <td className="p-3 text-right font-data">{s.avg_score ?? "—"}{s.avg_score !== null && "%"}</td>
-                      <td className="hidden p-3 text-right font-data sm:table-cell">{s.avg_minutes ? `${s.avg_minutes}m` : "—"}</td>
-                      <td className="hidden p-3 text-right font-data md:table-cell">{s.avg_answered_before_quit ?? "—"}</td>
+                      <td className="p-3 text-right font-data">{s.avg_score ?? "-"}{s.avg_score !== null && "%"}</td>
+                      <td className="hidden p-3 text-right font-data sm:table-cell">{s.avg_minutes ? `${s.avg_minutes}m` : "-"}</td>
+                      <td className="hidden p-3 text-right font-data md:table-cell">{s.avg_answered_before_quit ?? "-"}</td>
                     </tr>
                   ))}
                 </tbody>

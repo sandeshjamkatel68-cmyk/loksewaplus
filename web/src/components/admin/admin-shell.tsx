@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useCurrentProfile } from "@/lib/queries/profile";
 
-// Staff-facing tool — always English, independent of the student-facing
+// Staff-facing tool - always English, independent of the student-facing
 // EN/NE toggle (which is a per-browser localStorage value, so an admin
 // who also uses the student side, or ever flips the toggle once, would
 // otherwise see the whole admin panel switch to Nepali).

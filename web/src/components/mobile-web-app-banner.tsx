@@ -11,7 +11,7 @@ const REPROMPT_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * A small "get the app" strip shown only to someone on an Android
- * phone browsing the plain website — never inside the installed
+ * phone browsing the plain website, never inside the installed
  * Capacitor app itself (Capacitor.isNativePlatform() is false there,
  * true inside the real app), and never on desktop or iOS, where
  * there's no matching Play Store listing to send them to.
@@ -38,7 +38,7 @@ export function MobileWebAppBanner() {
 
   if (!visible) return null;
 
-  // Not sticky on purpose — every page already has its own sticky
+  // Not sticky on purpose: every page already has its own sticky
   // top-0 header, and two sticky siblings both pinned to top:0 would
   // overlap each other during scroll instead of stacking. A plain
   // top-of-document strip still gets seen immediately on open, then

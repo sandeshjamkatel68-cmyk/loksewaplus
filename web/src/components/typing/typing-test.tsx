@@ -13,7 +13,7 @@ const DURATIONS = [60, 180, 300] as const;
 type Duration = (typeof DURATIONS)[number];
 
 // Mirrors the slab in supabase/migrations/0063_typing_marks_slab.sql
-// exactly — shown here so a candidate can see how they're graded, not
+// exactly, shown here so a candidate can see how they're graded, not
 // used to compute the actual marks (the server always recomputes that).
 const SLAB: Record<TypingLang, { belowLabel: string; steps: [number, number][] }> = {
   ne: {
@@ -47,7 +47,7 @@ const SLAB: Record<TypingLang, { belowLabel: string; steps: [number, number][] }
 };
 
 // Live (client-only) stats for the in-progress "___ wpm" readout and the
-// unofficial practice rounds — grapheme-aware so Devanagari combining
+// unofficial practice rounds, grapheme-aware so Devanagari combining
 // marks don't throw the count off. The submitted, saved score always
 // comes back from the server (see submit_typing_result), never from
 // this function.
@@ -74,7 +74,7 @@ export function TypingTest() {
   const [lang, setLang] = useState<TypingLang>("ne");
   const [duration, setDuration] = useState<Duration>(300);
   // Empty on first render (server and client agree on that, so there's
-  // no hydration mismatch) — the real, randomized passage is picked
+  // no hydration mismatch); the real, randomized passage is picked
   // once on mount, client-side only, since it uses Math.random().
   const [target, setTarget] = useState("");
   const [typed, setTyped] = useState("");
@@ -87,7 +87,7 @@ export function TypingTest() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const caretRef = useRef<HTMLSpanElement>(null);
   const scrollBoxRef = useRef<HTMLDivElement>(null);
-  // A ref, not state — this only guards against double-submitting the
+  // A ref, not state, this only guards against double-submitting the
   // same run and never needs to trigger a render itself.
   const submittedRef = useRef(false);
 
@@ -109,7 +109,7 @@ export function TypingTest() {
     [lang, duration],
   );
 
-  // First passage, picked client-side only — see the note on `target`'s
+  // First passage, picked client-side only, see the note on `target`'s
   // initial state above. Intentionally a one-time random pick on mount,
   // not state synced from any external system.
   useEffect(() => {
@@ -132,7 +132,7 @@ export function TypingTest() {
   const secondsLeft = startedAt ? Math.max(0, Math.ceil(duration - elapsedMs / 1000)) : duration;
   const isOfficial = duration === 300;
 
-  // Compared as visual characters (graphemes), not raw string units —
+  // Compared as visual characters (graphemes), not raw string units,
   // see lib/typing-utils.ts. This is what both the highlighting below
   // and the live "___ wpm" readout are based on.
   const targetG = useMemo(() => graphemes(target), [target]);
@@ -146,7 +146,7 @@ export function TypingTest() {
     caretRef.current?.scrollIntoView({ block: "center", behavior: typed ? "smooth" : "auto" });
   }, [typedG.length, typed]);
 
-  // Submit once, the moment the run finishes — scored by the server, not
+  // Submit once, the moment the run finishes, scored by the server, not
   // by this component's own arithmetic (see lib/queries/typing.ts). The
   // results popup opens right away with a brief "grading" state rather
   // than waiting for the response, so finishing always reads as one
@@ -182,7 +182,7 @@ export function TypingTest() {
         <h1 className="mt-1 font-headline text-3xl font-semibold sm:text-4xl">Typing test</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           The final-stage Computer Skill Test for Kharidar, Nayab Subba and Section Officer includes typing in
-          both Nepali (Unicode) and English. Practice both here — your best scores are saved and earn XP.
+          both Nepali (Unicode) and English. Practice both here - your best scores are saved and earn XP.
         </p>
       </div>
 
@@ -190,7 +190,7 @@ export function TypingTest() {
         <Laptop className="mt-0.5 size-5 shrink-0 text-secondary-fg" strokeWidth={1.5} />
         <p className="text-secondary-fg">
           Practice this on a desktop or laptop keyboard, not a phone screen. For Nepali, turn on a Nepali Unicode
-          input method in your computer&rsquo;s keyboard settings first — that is what Lok Sewa Aayog&rsquo;s own
+          input method in your computer&rsquo;s keyboard settings first, that is what Lok Sewa Aayog&rsquo;s own
           test centres use, not Preeti.
         </p>
       </Card>
@@ -346,7 +346,7 @@ export function TypingTest() {
         <RotateCcw className="size-4" /> {done ? "Try again" : "Restart"}
       </Button>
 
-      {/* Result popup — opens the moment a run ends, shows a brief
+      {/* Result popup - opens the moment a run ends, shows a brief
           "grading" state while the server scores it, then reveals the
           real numbers. Marks (the syllabus-graded number) lead on the
           5-minute Official run since that's the one that actually
@@ -414,7 +414,7 @@ export function TypingTest() {
               )}
               {result.xpAwarded === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  No XP this run — type at least 20 characters with 80% accuracy or better (max 10 XP-earning
+                  No XP this run - type at least 20 characters with 80% accuracy or better (max 10 XP-earning
                   runs a day).
                 </p>
               )}
@@ -463,7 +463,7 @@ export function TypingTest() {
 
       <p className="text-xs text-muted-foreground">
         The 5-minute run and marks slab come directly from the Kharidar syllabus&rsquo;s Computer Skill Test.
-        Nayab Subba and Section Officer use the same typing components — check your own notice for any
+        Nayab Subba and Section Officer use the same typing components, check your own notice for any
         post-specific difference.
       </p>
     </div>

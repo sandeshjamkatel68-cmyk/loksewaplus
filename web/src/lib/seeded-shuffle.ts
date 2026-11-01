@@ -1,6 +1,6 @@
 /**
  * Deterministic shuffle keyed off a string seed (an attempt id, or
- * attempt id + question id) — the same seed always produces the same
+ * attempt id + question id), the same seed always produces the same
  * order, so a student's question/option order stays stable across
  * Previous/Next and page reloads within one attempt, while still
  * varying between different attempts and different students.

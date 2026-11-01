@@ -1,5 +1,5 @@
 // A Nepali (or any Devanagari) character on screen is often several
-// JS string units — a base consonant plus a combining matra/virama.
+// JS string units: a base consonant plus a combining matra/virama.
 // Diffing by raw string index compares half of one visual character
 // against half of another, so a correctly-typed word can show as
 // wrong, or a real mistake can land on an invisible combining mark and

@@ -1,4 +1,4 @@
-/** Detects a pasted table (copied from Word, Excel, or Google Sheets —
+/** Detects a pasted table (copied from Word, Excel, or Google Sheets,
  *  all of which put tab-separated cells / newline-separated rows on the
  *  plain-text clipboard) and converts it straight into the TABLE:/
  *  QUESTION: convention parse-table-question.ts looks for, so an admin

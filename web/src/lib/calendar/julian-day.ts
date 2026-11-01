@@ -1,9 +1,9 @@
 /**
- * Julian Day Number (JDN) core — the universal integer day-count that every
+ * Julian Day Number (JDN) core, the universal integer day-count that every
  * calendar in this module converts through. Proleptic Gregorian calendar
  * (the Gregorian rules applied backwards indefinitely, the standard
  * convention for "what would this historical date be called today"), valid
- * for arbitrary years — no hardcoded range. Algorithm: Fliegel & Van
+ * for arbitrary years, no hardcoded range. Algorithm: Fliegel & Van
  * Flandern (1968), the standard closed-form Gregorian<->JDN conversion.
  */
 

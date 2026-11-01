@@ -6,7 +6,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Stores every submission regardless of whether outbound email is
- * configured — Resend requires a verified sending domain to work in
+ * configured: Resend requires a verified sending domain to work in
  * production, which is a manual setup step, so the contact form must
  * not depend on it to "work". If RESEND_API_KEY + CONTACT_TO_EMAIL are
  * set, it also emails the message; if not, the submission still lands
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
         }),
       });
     } catch (e) {
-      // The message is already saved — email is a best-effort extra,
+      // The message is already saved; email is a best-effort extra,
       // not something a visitor's submission should fail over.
       console.error("contact email send failed", e);
     }

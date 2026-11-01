@@ -20,11 +20,11 @@ const CATEGORY_ICONS: Record<string, typeof Shield> = {
  * category-preferences-only ask): pick one "major" category, then any
  * number of "minor" ones. Drives both an admin analytics signal
  * (major_category_id/minor_category_ids) and the dashboard's own
- * display filter (preferred_category_ids) — see useUpdateMajorMinor.
+ * display filter (preferred_category_ids), see useUpdateMajorMinor.
  * Two steps in one forced (non-dismissible) dialog; minor is skippable.
  *
  * Always shown Nepali-first (not gated behind the app's EN/NE toggle,
- * which defaults to English until a visitor flips it) — this is a
+ * which defaults to English until a visitor flips it), this is a
  * Nepali-first exam-prep app and the question itself only ever reads
  * right in Nepali. English stays visible as a smaller second line on
  * each category so it's still unambiguous which one is which.
@@ -106,7 +106,7 @@ export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose:
             <DialogHeader>
               <DialogTitle className="lang-ne">अरू केही विषय पनि तयारी गर्दै हुनुहुन्छ?</DialogTitle>
               <DialogDescription className="lang-ne">
-                तपाईं तयारी गर्दै गरेका अन्य श्रेणीहरू पनि छान्नुहोस्। ऐच्छिक हो — मुख्य विषय मात्र भए छोड्नुहोस्।
+                तपाईं तयारी गर्दै गरेका अन्य श्रेणीहरू पनि छान्नुहोस्। ऐच्छिक हो, मुख्य विषय मात्र भए छोड्नुहोस्।
               </DialogDescription>
             </DialogHeader>
             <div className="max-h-80 space-y-1.5 overflow-y-auto">
@@ -116,7 +116,7 @@ export function MajorMinorDialog({ userId, onClose }: { userId: string; onClose:
                   const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
                   const checked = minors.has(cat.id);
                   return (
-                    // A div, not a button — Checkbox below is itself a
+                    // A div, not a button - Checkbox below is itself a
                     // real <button role="checkbox"> (Radix), and a
                     // button can't nest inside another button (invalid
                     // HTML, breaks click handling/hydration).

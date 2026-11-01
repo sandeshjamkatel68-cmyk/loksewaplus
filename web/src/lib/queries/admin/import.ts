@@ -109,7 +109,7 @@ export type MappedQuestion = {
   category: string;
   subject: string;
   /** Everything after Category > Subject in topic_path, one entry per
-   *  nested level (e.g. ["Topic Wise MCQ", "Model Set 3"]) — matches
+   *  nested level (e.g. ["Topic Wise MCQ", "Model Set 3"]), matches
    *  the topics table's own arbitrary-depth nesting (parent_topic_id),
    *  so a CSV can land exactly where a syllabus subtree needs it
    *  instead of being forced into one flat topic under the subject. */
@@ -179,7 +179,7 @@ export function validateRows(
       fail("primary_language", `"${get("primary_language")}" must be en or ne`);
     }
 
-    // Category > Subject > Topic[ > SubTopic > ...] — no separate Level
+    // Category > Subject > Topic[ > SubTopic > ...], no separate Level
     // segment (every category gets one hidden "General" level under the
     // hood, never shown to a CSV author or a browsing student). Anything
     // past the second ">" nests as real sub-topics, one per segment, the
@@ -194,7 +194,7 @@ export function validateRows(
     }
 
     // A row whose topic_path would nest a new topic under one that
-    // already holds sets directly is never rejected — the commit-time
+    // already holds sets directly is never rejected, the commit-time
     // resolver (makeTaxonomyResolver) auto-collapses that extra segment
     // onto the existing topic instead, and reports it on the
     // import-complete screen. See that function for why.
@@ -292,7 +292,7 @@ export function validateRows(
  * against what actually exists in the DB, and fails the row instead of
  * silently letting the importer auto-create a near-miss duplicate.
  * Category and Subject are a small, curated set (every real Pretest
- * chapter is already there) — a CSV that doesn't hit one exactly
+ * chapter is already there), a CSV that doesn't hit one exactly
  * almost always means stale/mistyped text (e.g. the category's old
  * name before a rename), not a genuinely new chapter. Topic is left
  * alone: sub-topics are numerous enough, and legitimately added to,
@@ -315,7 +315,7 @@ export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise
   const categoryIdByLevelId = new Map(levels.map((l) => [l.id, l.category_id]));
 
   // subject name -> its category id (a subject only ever belongs to one
-  // category in practice — the hidden "General" level convention).
+  // category in practice, the hidden "General" level convention).
   const subjectsByCategoryId = new Map<string, string[]>();
   const validSubjectKeys = new Set<string>();
   const subjectIdByKey = new Map<string, string>();
@@ -363,7 +363,7 @@ export async function validateTaxonomyAgainstDb(rows: MappedQuestion[]): Promise
 }
 
 /** Classic edit-distance, used only to surface a "did you mean...?"
- *  suggestion on a taxonomy mismatch — a mistyped or stale category/
+ *  suggestion on a taxonomy mismatch: a mistyped or stale category/
  *  subject name is the overwhelmingly common case, not a genuinely new
  *  one, so pointing at the nearest existing name saves a trip to the
  *  Taxonomy page to copy-paste the exact spelling. */
@@ -393,7 +393,7 @@ function closestMatch(target: string, candidates: string[]): string | null {
     }
   }
   // Only surface it as a real suggestion when it's close enough to be
-  // plausibly the same word — otherwise "did you mean X" for a totally
+  // plausibly the same word, otherwise "did you mean X" for a totally
   // unrelated name is more confusing than helpful.
   return bestDist <= Math.max(3, Math.ceil(target.length * 0.4)) ? best : null;
 }
@@ -427,7 +427,7 @@ function makeTaxonomyResolver() {
   async function resolve(categoryName: string, subjectName: string, topicPath: string[]) {
     const supabase = createClient();
 
-    // Category is never auto-created here — validateTaxonomyAgainstDb
+    // Category is never auto-created here, validateTaxonomyAgainstDb
     // already blocks the commit step for any row whose category isn't
     // an exact match, so reaching this with an unknown name means that
     // gate was bypassed. Fail loudly instead of silently spawning a
@@ -445,7 +445,7 @@ function makeTaxonomyResolver() {
       },
     );
 
-    // One hidden level per category — the schema still models Category
+    // One hidden level per category, the schema still models Category
     // > Level > Subject, but CSV authors and browsing students only
     // ever deal with Category > Subject > Set. "General" here is never
     // shown as a pickable step anywhere in the app.
@@ -468,7 +468,7 @@ function makeTaxonomyResolver() {
       },
     );
 
-    // Subject is likewise never auto-created — same reasoning as
+    // Subject is likewise never auto-created, same reasoning as
     // category above.
     const subjectId = await findOrCreate(
       cache,
@@ -483,7 +483,7 @@ function makeTaxonomyResolver() {
     );
 
     // Walk the topic path one segment at a time, nesting each under the
-    // previous one (parent_topic_id) — same arbitrary-depth structure
+    // previous one (parent_topic_id), same arbitrary-depth structure
     // as the rest of the taxonomy, so "Topic Wise MCQ > Model Set 3"
     // creates/reuses "Topic Wise MCQ" then nests "Model Set 3" under it,
     // instead of one flat topic per row like the old 3-segment-only
@@ -522,7 +522,7 @@ function makeTaxonomyResolver() {
           // Exact (case-insensitive) match first. Falling short of that,
           // check this topic's actual siblings (same subject + same
           // parent) for a close spelling/wording match and reuse it
-          // instead of silently spawning a near-duplicate — this is
+          // instead of silently spawning a near-duplicate, this is
           // exactly how "Previous Year MCQ" and a later "previous year"
           // ended up as two different topics with sets split across
           // them. Only a genuinely new name (no close sibling) creates
@@ -566,10 +566,10 @@ type SetCreated = { titleEn: string; setNumber: string }[];
 /**
  * Finds or creates a question_set for one (topicId, setNumber) pair,
  * mirroring the taxonomy resolver's cache-then-create pattern. Keyed
- * by topic, not subject — two different topics under the same subject
+ * by topic, not subject: two different topics under the same subject
  * can each have their own "Set 1" without colliding, matching how a
  * real syllabus numbers practice sets per topic within a chapter. New
- * sets land as drafts regardless of the row's own question status — a
+ * sets land as drafts regardless of the row's own question status, a
  * set being playable is a separate, explicit publish action (see
  * admin/sets), not implied by its questions being published.
  */
@@ -577,12 +577,12 @@ function makeSetResolver() {
   const cache = new Map<string, { id: string; nextSortOrder: number }>();
   const created: SetCreated = [];
   // One entry per pre-existing set this run touches (never for a set
-  // created by this same run) — the CSV's set_number is the only thing
+  // created by this same run), the CSV's set_number is the only thing
   // that decides where a row lands, so a stale/copy-pasted number
   // silently piles new questions onto an unrelated set instead of
   // erroring. Surfaced non-blockingly after commit so that mistake is
   // visible immediately instead of discovered days later as a bloated
-  // set — see this file's git history for exactly that happening twice.
+  // set, see this file's git history for exactly that happening twice.
   const appendedExisting = new Map<string, { titleEn: string; previousCount: number }>();
 
   async function resolve(input: {
@@ -658,7 +658,7 @@ const AUTO_SET_CHUNK_SIZE = 20;
 /**
  * Assigns a set_number automatically for rows that leave the column
  * blank, filling sets in chunks of AUTO_SET_CHUNK_SIZE questions per
- * topic (in CSV row order) — the last set for a topic naturally gets
+ * topic (in CSV row order), the last set for a topic naturally gets
  * whatever remainder doesn't fill a full chunk. Resumes correctly
  * across separate import runs: the first row for a given topic looks
  * up that topic's existing sets and continues from wherever the
@@ -758,9 +758,9 @@ export function useCommitImport() {
       const autoChunker = makeAutoSetChunker();
       const touchedSetIds = new Set<string>();
 
-      // Re-uploading the same CSV is a completely normal, common action —
+      // Re-uploading the same CSV is a completely normal, common action,
       // retrying after fixing one bad row, or just re-running the same
-      // file by habit — and must be a safe no-op, never a duplicate-bomb.
+      // file by habit, and must be a safe no-op, never a duplicate-bomb.
       // This is what let one set balloon to 135 questions in production:
       // the same file was imported five separate times and every run
       // blindly inserted another copy of every question. Cached per set
@@ -942,7 +942,7 @@ export function useCommitImport() {
 }
 
 /** Bulk-publishes questions this import run just created (skipping any
- *  the admin retired/edited to draft in between) — closes the loop the
+ *  the admin retired/edited to draft in between), closes the loop the
  *  importer otherwise leaves open: a CSV imported "as draft for review"
  *  or whose own status column said published-but-was-forced-to-draft
  *  used to require publishing every question by hand afterward. Does

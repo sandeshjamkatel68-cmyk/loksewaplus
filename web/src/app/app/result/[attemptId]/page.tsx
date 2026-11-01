@@ -50,7 +50,7 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
         </Link>
       )}
 
-      {/* Move to the next/previous set within this series — sits at the
+      {/* Move to the next/previous set within this series - sits at the
           very top so it's the first thing visible, not buried mid-page. */}
       {prevSet || nextSet ? (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-1.5 shadow-sm">

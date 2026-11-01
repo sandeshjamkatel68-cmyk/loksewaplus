@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 /** Counts up from 0 to `value` once scrolled into view. Server renders
  *  the real final number (see the `<noscript>`-safe initial state
- *  below) so this is a progressive enhancement, not a source of truth —
+ *  below) so this is a progressive enhancement, not a source of truth;
  *  nothing here can regress SEO or first paint. `delay` (ms) holds off
- *  the count-up start — for a row of several of these (e.g. the hero
+ *  the count-up start: for a row of several of these (e.g. the hero
  *  stats, already visible on load) firing all at once instantly reads
  *  as an abrupt flash rather than a deliberate reveal; staggering each
  *  one slightly makes it feel considered instead of instant/robotic. */

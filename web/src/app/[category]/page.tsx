@@ -20,7 +20,7 @@ async function getCategory(slug: string) {
     .single();
   if (!category) return null;
 
-  // levels_with_content/subjects_with_content — an empty branch would
+  // levels_with_content/subjects_with_content: an empty branch would
   // otherwise list a level with nothing published under it. Views
   // can't be embedded in one nested select, so this is two flat
   // queries assembled together.
@@ -39,7 +39,7 @@ async function getCategory(slug: string) {
         .order("sort_order")
     : { data: [] as { id: string; name_en: string; name_ne: string; slug: string; level_id: string }[] };
 
-  // Flattened on purpose — Category > Level > Subject is still the
+  // Flattened on purpose - Category > Level > Subject is still the
   // real schema underneath, but a category only ever has one hidden
   // "General" level, so students should just see Category > Subject,
   // never a "Level" step or heading at all.

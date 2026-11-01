@@ -7,7 +7,7 @@ import { rateLimit } from "@/lib/rate-limit";
  * Self-service account deletion. Deleting your own auth.users row
  * requires the admin API (no client-SDK "delete yourself" method
  * exists), so this route re-authenticates the caller server-side
- * first — nothing here trusts a client-supplied user id.
+ * first; nothing here trusts a client-supplied user id.
  */
 export async function POST(request: Request) {
   const supabase = await createClient();

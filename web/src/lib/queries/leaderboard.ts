@@ -45,7 +45,7 @@ export function periodStart(period: LeaderboardPeriod, now = new Date()): string
 }
 
 /**
- * Ranked XP for a window, optionally within one category — computed by
+ * Ranked XP for a window, optionally within one category, computed by
  * the get_leaderboard database function from xp_events, so every window
  * (today / week / month / all time) is real. `me` is the caller's row,
  * present even when they're outside the returned top entries.
@@ -79,7 +79,7 @@ export function useLeaderboard(period: LeaderboardPeriod, categoryId: string | n
 }
 
 /**
- * Who else is looking at the leaderboard right now — a Supabase Realtime
+ * Who else is looking at the leaderboard right now, a Supabase Realtime
  * Presence channel (distinct from the postgres_changes channels used for
  * rooms/groups: presence tracks "who's connected", not row changes).
  * Every tab with this page open tracks itself on a shared channel and

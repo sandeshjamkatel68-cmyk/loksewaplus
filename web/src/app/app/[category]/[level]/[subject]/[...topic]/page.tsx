@@ -30,12 +30,12 @@ export default function TopicSetSelectionPage({
   const current = chain?.chain.at(-1);
   const { data: children, isLoading: childrenLoading } = useChildTopics(current?.id);
   const hasChildren = !!children && children.length > 0;
-  // Always fetched once the topic itself is known — a topic can
+  // Always fetched once the topic itself is known - a topic can
   // legitimately hold its own sets AND have sub-topics at the same
   // time (e.g. CSV content landing directly on "Previous Year MCQ"
   // while it also happens to have a sub-topic). Previously this only
-  // fetched sets when the topic had zero children, so any sub-topic —
-  // even an accidental, empty one from a CSV typo — silently hid every
+  // fetched sets when the topic had zero children, so any sub-topic,
+  // even an accidental, empty one from a CSV typo, silently hid every
   // real set directly on its parent. Showing both unconditionally
   // means a stray topic can, at worst, show up as one harmless extra
   // "Coming soon" card next to the real sets, never hide them.
@@ -43,7 +43,7 @@ export default function TopicSetSelectionPage({
   const { data: documents } = useTopicDocuments(current?.id);
 
   // A pure leaf topic (no sub-topics at all) holding exactly one set is
-  // really just a name for that set, not a real chooser — skip straight
+  // really just a name for that set, not a real chooser - skip straight
   // to the quiz instead of making the user land on a list of one card
   // and tap Start again. Anything with children, or 2+ sets, still
   // shows the normal picker.
@@ -68,7 +68,7 @@ export default function TopicSetSelectionPage({
                 <span key={t.id}> &gt; {t.name_en}</span>
               ))}
             </p>
-            {/* Real syllabus topic text, not a UI label — Nepali stays
+            {/* Real syllabus topic text, not a UI label - Nepali stays
                 primary/large regardless of the site's EN/NE toggle. */}
             <h1 className="lang-ne font-headline text-2xl font-semibold sm:text-3xl">{current.name_ne}</h1>
             <p className="text-sm text-muted-foreground">{current.name_en}</p>
@@ -111,7 +111,7 @@ export default function TopicSetSelectionPage({
 
       {!loading && sets && sets.length > 0 && (
         <div>
-          {/* Only labeled when sub-topics are also showing above — a pure
+          {/* Only labeled when sub-topics are also showing above - a pure
               leaf topic (the common case) doesn't need a redundant
               "Sets" heading above its own set grid. */}
           {hasChildren && <p className="mb-3 text-sm font-semibold text-muted-foreground">Sets</p>}

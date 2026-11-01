@@ -56,7 +56,7 @@ function timeAgo(iso: string) {
 function AddQuestionDialog({ setId, excludeIds }: { setId: string; excludeIds: string[] }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  // Defaults to "Any" at every level — search the WHOLE bank, every
+  // Defaults to "Any" at every level: search the WHOLE bank, every
   // status (draft/in_review/published), including questions already
   // placed in other sets. Pre-scoping this to the current set's own
   // subject/topic (the old behavior) hid exactly the questions an
@@ -271,7 +271,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
     setHydrated(true);
   }, [data, hydrated]);
 
-  // No separate "Level" step in this editor — same hidden-"General"-
+  // No separate "Level" step in this editor - same hidden-"General"-
   // level convention as the question forms and the CSV importer. Only
   // kicks in once `hydrated`, so it never races the pre-fill above
   // setting the set's real (existing) levelId first.
@@ -421,7 +421,7 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
               disabled={setShuffleFlag.isPending}
             />
             Randomize question order per student/attempt
-            {!data.set.shuffle_questions && " — off, so the order below is exactly what every student sees"}
+            {!data.set.shuffle_questions && " (off, so the order below is exactly what every student sees)"}
           </label>
           {data.questions.length === 0 && (
             <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">

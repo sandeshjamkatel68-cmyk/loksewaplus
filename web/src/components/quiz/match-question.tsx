@@ -4,7 +4,7 @@ import { MathText } from "@/components/quiz/math-text";
 
 /**
  * Renders a parsed "match the pairs" question as a two-column table
- * instead of raw A)/B)/C)/D) text — those letters otherwise collide
+ * instead of raw A)/B)/C)/D) text, those letters otherwise collide
  * visually with the lettered answer-option circles below the question.
  */
 export function MatchQuestionTable({ parsed, langNe }: { parsed: ParsedMatchQuestion; langNe?: boolean }) {

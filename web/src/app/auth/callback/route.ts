@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /**
  * PKCE callback for email confirmation, OAuth, and password-reset
- * links — all point Supabase at this URL (see .env.local.example /
+ * links - all point Supabase at this URL (see .env.local.example /
  * Supabase dashboard Redirect URLs).
  */
 export async function GET(request: NextRequest) {

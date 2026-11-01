@@ -20,12 +20,12 @@ function SignInForm() {
   const [serverError, setServerError] = useState<string | null>(null);
 
   // An already-authenticated user reopening the native app (which
-  // enters directly on this page — see capacitor.config.ts) or hitting
+  // enters directly on this page, see capacitor.config.ts) or hitting
   // this URL on the web is normally bounced to the dashboard
-  // server-side, before this page ever renders — see the isAuthPage
+  // server-side, before this page ever renders, see the isAuthPage
   // check in lib/supabase/middleware.ts. That never runs, though, when
   // this page is served from the service worker's cache while fully
-  // offline (no server involved at all) — the exact case a cold app
+  // offline (no server involved at all), the exact case a cold app
   // reopen with no connection hits. This client-side fallback covers
   // just that gap: getSession() reads the locally persisted session
   // with no network call, so it works offline too.
@@ -48,7 +48,7 @@ function SignInForm() {
     const supabase = createClient();
 
     // A phone number isn't a real auth identifier (no phone/OTP
-    // provider configured) — resolve it to the account's email first,
+    // provider configured), resolve it to the account's email first,
     // the same way the form would work if someone just typed the
     // email directly.
     let email = values.identifier;
@@ -129,7 +129,7 @@ function SignInForm() {
       <p className="mt-5 text-center text-sm text-muted-foreground">
         Don&apos;t have an account? <Link href="/signup" className="font-semibold text-secondary-fg">Sign up</Link>
       </p>
-      {/* QR sign-in is an admin-only convenience — only surfaced when the
+      {/* QR sign-in is an admin-only convenience - only surfaced when the
           user got here via the /admin auth redirect, not on a plain
           student sign-in visit. */}
       {searchParams.get("redirect")?.startsWith("/admin") && (

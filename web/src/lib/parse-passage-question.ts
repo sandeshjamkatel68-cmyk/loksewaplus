@@ -6,7 +6,7 @@
  *  - Explicit markers: "Read the passage... PASSAGE: <text> QUESTION: <text>"
  *  - No markers, just structure: "Read the following passage and
  *    answer the question(s)...\n<passage paragraph(s)>\n\n<question>"
- *    — an instruction line, the passage, a blank line, then the
+ *    an instruction line, the passage, a blank line, then the
  *    question on its own.
  * This splits either shape out so the passage can be shown as reading
  * material and the question kept short and prominent. Returns null
@@ -40,7 +40,7 @@ export function parsePassageQuestion(text: string): ParsedPassageQuestion | null
     return { intro, passage, question };
   }
 
-  // No explicit markers — fall back to the blank-line shape: everything
+  // No explicit markers, fall back to the blank-line shape: everything
   // before the last blank line is instruction+passage, the question is
   // the final line(s) on their own after it.
   const parts = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);

@@ -15,7 +15,7 @@ import {
 // One distinctive icon + tint per chapter, keyed by the chapter's
 // static slug (lib/pretest-syllabus.ts). Real photography isn't
 // something available to source/generate here, and icons are the
-// faster, crisper, more maintainable choice anyway — no image
+// faster, crisper, more maintainable choice anyway: no image
 // download, renders instantly at any size, and reuses the same
 // brand tokens already used everywhere else in the app instead of
 // introducing off-palette colors.

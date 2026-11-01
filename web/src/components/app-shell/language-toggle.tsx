@@ -9,7 +9,7 @@ export function LanguageToggle({
   onChange,
 }: {
   className?: string;
-  /** Controlled mode — pass both to drive a local toggle (e.g. the quiz
+  /** Controlled mode - pass both to drive a local toggle (e.g. the quiz
    *  player's question-language switch) without touching the app-wide
    *  language/UI strings. Omit both to fall back to the global toggle. */
   value?: Language;

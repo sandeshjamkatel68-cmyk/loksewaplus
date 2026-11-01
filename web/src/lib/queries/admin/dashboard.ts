@@ -10,7 +10,7 @@ export function useAdminDashboardStats() {
       todayStart.setHours(0, 0, 0, 0);
 
       // allSettled, not all: these are 5 independent counts feeding 4
-      // separate stat tiles — one transient network hiccup on any single
+      // separate stat tiles, one transient network hiccup on any single
       // request shouldn't leave every tile stuck on "Loading..." forever.
       // A settled-but-failed count just falls back to 0 for that tile.
       const results = await Promise.allSettled([

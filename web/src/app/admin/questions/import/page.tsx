@@ -108,7 +108,7 @@ export default function ImportWizardPage() {
     setValidation(null);
     try {
       const shapeResult = validateRows(parsed.rows, mapping);
-      // Category/Subject in topic_path must already exist in the DB —
+      // Category/Subject in topic_path must already exist in the DB,
       // checked here, against the live taxonomy, not just the row's
       // own shape, since a near-miss name would otherwise silently
       // spawn a duplicate category/subject during commit instead of
@@ -226,7 +226,7 @@ export default function ImportWizardPage() {
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
                 Add more <span className="font-data">&gt; Segment</span>s to nest deeper, e.g.{" "}
                 <span className="font-data">Loksewa &gt; Section Officer &gt; Topic Wise MCQ &gt; Model Set 3</span>{" "}
-                puts &quot;Model Set 3&quot; as a sub-topic under &quot;Topic Wise MCQ&quot; — matching how a real
+                puts &quot;Model Set 3&quot; as a sub-topic under &quot;Topic Wise MCQ&quot;, matching how a real
                 syllabus nests, instead of forcing every set into one flat topic under the subject.
               </p>
               <p className="mt-2 max-w-sm text-center text-xs text-wrong-fg">
@@ -234,13 +234,13 @@ export default function ImportWizardPage() {
                 (like a 7th &quot;Previous Year MCQ&quot; set)? Keep <span className="font-data">topic_path</span>{" "}
                 <span className="font-semibold">exactly the same</span> as the existing rows and just bump{" "}
                 <span className="font-data">set_number</span>. Do NOT add the new set&apos;s own title as an extra
-                segment — that creates a brand-new, empty-looking topic instead, splitting it away from its
+                segment - that creates a brand-new, empty-looking topic instead, splitting it away from its
                 siblings. The Validate step now blocks a row whose last segment matches its own{" "}
                 <span className="font-data">set_title_en</span>, since that&apos;s exactly how this mistake happens.
               </p>
               <p className="mt-2 max-w-sm text-center text-xs text-muted-foreground">
                 <span className="font-semibold">set_number</span> only needs to be unique within the exact topic
-                path (including its nesting), not the whole Subject — two different topics under the same subject
+                path (including its nesting), not the whole Subject - two different topics under the same subject
                 can each have their own &quot;Set 1&quot;. Rows land in the same set only when both{" "}
                 <span className="font-data">topic_path</span> (character-for-character, every segment) and{" "}
                 <span className="font-data">set_number</span> match exactly.
@@ -260,7 +260,7 @@ export default function ImportWizardPage() {
                 The <span className="font-semibold">Category</span> and <span className="font-semibold">Subject</span>{" "}
                 segments of <span className="font-data">topic_path</span> must match an existing one{" "}
                 <span className="font-semibold">exactly</span> (case-insensitive, but otherwise character-for-character).
-                The Validate step now blocks rows that don&apos;t, instead of silently creating a duplicate — and
+                The Validate step now blocks rows that don&apos;t, instead of silently creating a duplicate, and
                 suggests the closest existing name if you mistyped one. Copy the exact names from the admin
                 Taxonomy page rather than retyping them. Every segment from{" "}
                 <span className="font-semibold">Topic</span> onward is still auto-created if new, since sub-topics
@@ -450,7 +450,7 @@ export default function ImportWizardPage() {
                       ))}
                     </ul>
                     <p className="mt-1 text-muted-foreground">
-                      Your CSV spelled these slightly differently from an existing topic — rows landed on the
+                      Your CSV spelled these slightly differently from an existing topic, so rows landed on the
                       existing one instead of a near-duplicate. If any of these were meant to be genuinely new
                       topics, rename them in Taxonomy and move the affected sets.
                     </p>
@@ -458,14 +458,14 @@ export default function ImportWizardPage() {
                 )}
                 {commitResult.collapsedSegments.length > 0 && (
                   <Card className="mb-4 border-flag/30 bg-flag/5 p-3 text-xs text-flag-fg">
-                    <p className="font-semibold">Extra topic_path segment(s) ignored — landed on the existing topic instead:</p>
+                    <p className="font-semibold">Extra topic_path segment(s) ignored - landed on the existing topic instead:</p>
                     <ul className="mt-1 space-y-0.5">
                       {commitResult.collapsedSegments.map((c, i) => (
                         <li key={i}>&quot;{c.typed}&quot; → landed on &quot;{c.landedOn}&quot;</li>
                       ))}
                     </ul>
                     <p className="mt-1 text-muted-foreground">
-                      A topic that already has sets directly on it never gets a nested child topic — the extra segment(s) typed
+                      A topic that already has sets directly on it never gets a nested child topic; the extra segment(s) typed
                       after it were skipped and these rows landed on the existing topic instead, alongside its existing sets.
                     </p>
                   </Card>
@@ -473,8 +473,8 @@ export default function ImportWizardPage() {
                 {commitResult.skippedDuplicates.length > 0 && (
                   <Card className="mb-4 border-flag/30 bg-flag/5 p-3 text-xs text-flag-fg">
                     <p className="font-semibold">
-                      {commitResult.skippedDuplicates.length} row{commitResult.skippedDuplicates.length === 1 ? "" : "s"} skipped
-                      — already in that set:
+                      {commitResult.skippedDuplicates.length} row{commitResult.skippedDuplicates.length === 1 ? "" : "s"} skipped,
+                      already in that set:
                     </p>
                     <ul className="mt-1 space-y-0.5">
                       {commitResult.skippedDuplicates.map((d, i) => (
@@ -483,7 +483,7 @@ export default function ImportWizardPage() {
                     </ul>
                     <p className="mt-1 text-muted-foreground">
                       These rows matched a question already in their target set by text, so nothing was re-created.
-                      Safe to re-upload the same file — duplicates are skipped, not piled up.
+                      Safe to re-upload the same file - duplicates are skipped, not piled up.
                     </p>
                   </Card>
                 )}
@@ -493,14 +493,14 @@ export default function ImportWizardPage() {
                     <ul className="mt-1 space-y-0.5">
                       {commitResult.appendedToExisting.map((a, i) => (
                         <li key={i}>
-                          &quot;{a.titleEn}&quot; — had {a.previousCount}, this upload added {a.addedCount} more (now{" "}
+                          &quot;{a.titleEn}&quot; - had {a.previousCount}, this upload added {a.addedCount} more (now{" "}
                           {a.previousCount + a.addedCount}).
                         </li>
                       ))}
                     </ul>
                     <p className="mt-1 text-muted-foreground">
-                      If this set wasn&apos;t supposed to grow — e.g. the set_number column still said an old
-                      number like &quot;1&quot; after copying this CSV from an earlier one — check it in Sets and
+                      If this set wasn&apos;t supposed to grow (e.g. the set_number column still said an old
+                      number like &quot;1&quot; after copying this CSV from an earlier one), check it in Sets and
                       split out the rows that don&apos;t belong before students see it.
                     </p>
                   </Card>

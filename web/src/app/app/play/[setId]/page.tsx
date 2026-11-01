@@ -54,7 +54,7 @@ export default function QuizRunnerPage({
 }) {
   const { setId } = use(params);
   const router = useRouter();
-  // Local to this quiz only — the NE/EN toggle here switches the
+  // Local to this quiz only - the NE/EN toggle here switches the
   // question/answer text, not the app's UI language (nav labels etc).
   // Seeded from the app-wide language as a sensible starting point,
   // but changing it must never write back to the global preference.
@@ -76,7 +76,7 @@ export default function QuizRunnerPage({
   const submitAttempt = useSubmitAttempt();
   const [subjectiveDraft, setSubjectiveDraft] = useState<string>("");
 
-  // Randomized per attempt, not per page load — seeded off the attempt
+  // Randomized per attempt, not per page load - seeded off the attempt
   // id so the order stays stable across Previous/Next and reloads
   // within this one attempt, but two different attempts (or two
   // different students) at the same set see different orders. Sets
@@ -85,7 +85,7 @@ export default function QuizRunnerPage({
   // memorized answer-position patterns possible.
   const attemptId = attemptData?.attempt.id;
   // Option order is never shuffled, even when a set has shuffle_options
-  // set — some options reference each other by position ("Both A and
+  // set - some options reference each other by position ("Both A and
   // C", "All of the above"), so randomizing their order can make an
   // option nonsensical or silently wrong. Only question order varies
   // per attempt.
@@ -130,8 +130,8 @@ export default function QuizRunnerPage({
   }, [questions, answersByQuestion]);
 
   // On resuming an in-progress attempt, jump straight to the first
-  // unanswered question instead of always starting back at question 1
-  // — otherwise resuming a half-finished set means scrolling/paging
+  // unanswered question instead of always starting back at question 1,
+  // otherwise resuming a half-finished set means scrolling/paging
   // through everything already answered. Only runs once per attempt
   // (guarded by attemptId), so it never fights the user's own
   // navigation once they're in.
@@ -174,7 +174,7 @@ export default function QuizRunnerPage({
   useEffect(() => setImageZoomed(false), [question?.id]);
 
   // Short options (True/False, single words/letters, short numbers) look
-  // lost and waste vertical space stacked one-per-row — a 2-up grid
+  // lost and waste vertical space stacked one-per-row - a 2-up grid
   // reads as organized instead. Anything longer stays full-width so
   // real sentences never get cramped or wrapped awkwardly.
   const SHORT_OPTION_MAX_CHARS = 14;
@@ -284,7 +284,7 @@ export default function QuizRunnerPage({
               onClick={() => {
                 // Land back on whatever set-picker page the user actually
                 // came from (e.g. Model Set 1's Topic Wise MCQ list), not
-                // a generic categories root — same back() + fallback
+                // a generic categories root - same back() + fallback
                 // pattern as the browsing tree's own BackLink.
                 if (typeof window !== "undefined" && window.history.length > 1) router.back();
                 else router.push("/app/categories");
@@ -476,7 +476,7 @@ export default function QuizRunnerPage({
           </Sheet>
         </div>
 
-        {/* Previous/Next for lg+ screens — the fixed bottom bar below is
+        {/* Previous/Next for lg+ screens - the fixed bottom bar below is
             lg:hidden (mobile only), and the desktop sidebar only ever had
             a Submit button, so wide screens had no way to step through
             questions at all other than clicking numbers in the palette.
@@ -512,7 +512,7 @@ export default function QuizRunnerPage({
         <div className="h-20 lg:hidden" aria-hidden />
       </div>
 
-      {/* Previous/Next/Submit — fixed to the viewport bottom, same
+      {/* Previous/Next/Submit - fixed to the viewport bottom, same
           proven pattern as MobileBottomNav (which this page already
           hides itself, freeing this exact space): solid background,
           a real top border, and safe-area padding, not just a floating

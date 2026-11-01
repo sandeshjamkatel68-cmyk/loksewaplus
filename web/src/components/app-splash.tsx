@@ -10,19 +10,19 @@ const SESSION_KEY = "loksewaplus:splash-shown";
 // than a flicker; short enough not to feel like a delay on its own.
 const MIN_VISIBLE_MS = 700;
 // Safety net so a slow/broken auth check can't hold the splash up
-// forever — it force-exits here regardless of readiness.
+// forever, it force-exits here regardless of readiness.
 const MAX_VISIBLE_MS = 4000;
 const EXIT_DURATION_MS = 450;
 
 /**
  * Animated branding screen shown once per session on cold load, on
  * both the website and the Android app. Android still shows its own
- * native static launch image first (android:windowBackground) — that
+ * native static launch image first (android:windowBackground); that
  * frame is an unavoidable OS-level thing that paints before the
  * WebView/JS has even started, so it can't be this animation or run
  * any longer than the OS takes to hand off. This component is what
  * actually runs afterward on both platforms, so it's the one place
- * that needs to match — previously it was skipped entirely on native,
+ * that needs to match - previously it was skipped entirely on native,
  * leaving Android with only that static image and no real animated
  * loading screen at all.
  *
@@ -30,22 +30,22 @@ const EXIT_DURATION_MS = 450;
  * previously the splash always hid after exactly 2200ms regardless of
  * whether the session/profile check underneath had finished, so on a
  * slower load the real page would flash its still-loading shell
- * through the fade-out and then show its own spinner anyway — reading
+ * through the fade-out and then show its own spinner anyway, reading
  * as two stacked loading screens instead of one clean handoff.
  *
- * No app-version text anywhere on this screen, deliberately — it's a
+ * No app-version text anywhere on this screen, deliberately: it's a
  * loading state, not a status report, and a version number here is
  * one more thing to go stale.
  */
 export function AppSplash() {
-  // Always starts "visible" — on both the server render and the
+  // Always starts "visible" - on both the server render and the
   // client's first render, so there's no hydration mismatch (a lazy
   // initializer reading sessionStorage would make server and client
   // disagree). This is deliberate: it means the splash covers the
   // real page from the very first paint on every load, cold or not.
   // A repeat load (sessionStorage already has the flag) corrects
   // itself a moment later, below, via useLayoutEffect specifically so
-  // that correction happens before the browser paints anything —
+  // that correction happens before the browser paints anything,
   // otherwise the real (signin/dashboard) page would flash through
   // underneath for a frame before this splash caught up and covered
   // it, which read as two stacked loading screens instead of one.
@@ -66,7 +66,7 @@ export function AppSplash() {
       return;
     }
     window.sessionStorage.setItem(SESSION_KEY, "1");
-    // Already "visible" from the initial state — nothing more to do
+    // Already "visible" from the initial state, nothing more to do
     // here, the timers below take it from here.
   }, []);
 
@@ -74,7 +74,7 @@ export function AppSplash() {
   // a single effect keyed on `phase` that fires more than one setTimeout
   // re-runs when phase flips to "exiting" (its own dependency), and
   // that re-run's cleanup can cancel a still-pending later timer before
-  // the guard blocks rescheduling it — phase gets permanently stuck,
+  // the guard blocks rescheduling it, phase gets permanently stuck,
   // opacity 0 but still `fixed inset-0` in the DOM, silently eating
   // every click on the page forever. Caught by a Playwright click that
   // timed out in production. Splitting into one timer per phase/job
@@ -97,7 +97,7 @@ export function AppSplash() {
     if (phase !== "exiting") return;
     const t = setTimeout(() => {
       // Clears the inline navy background layout.tsx's init script
-      // forces for this same cold-start path — otherwise it outlives
+      // forces for this same cold-start path, otherwise it outlives
       // the splash and permanently overrides the real (light-theme)
       // page background underneath for the rest of the session.
       document.documentElement.style.background = "";
@@ -116,7 +116,7 @@ export function AppSplash() {
       aria-hidden="true"
     >
       {/* Soft single-hue glow behind the icon, not a multicolor
-          gradient — same navy family as the background itself. */}
+          gradient - same navy family as the background itself. */}
       <div
         className="pointer-events-none absolute size-[32rem] rounded-full bg-secondary/25 blur-[90px]"
         aria-hidden

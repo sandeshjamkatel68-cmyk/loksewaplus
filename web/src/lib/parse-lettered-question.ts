@@ -1,7 +1,7 @@
 /**
  * Some "which sentence is correct" style questions embed the candidate
- * sentences right inside the question stem — "Which one of the
- * following is correct? (A) ... (B) ... (C) ... (D) ..." — which then
+ * sentences right inside the question stem, e.g. "Which one of the
+ * following is correct? (A) ... (B) ... (C) ... (D) ...", which then
  * renders as one dense bold paragraph, the four candidates running
  * into each other with no visual break. This pulls the (A)/(B)/(C)/(D)
  * (or Devanagari (क)/(ख)/(ग)/(घ)) candidates out into a short list, so

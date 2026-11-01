@@ -11,7 +11,7 @@ export function useAdminQuestionReports() {
         .from("question_reports")
         // question_reports has two FK relationships to profiles
         // (reported_by, reviewed_by), so the embed must name which one
-        // — the bare "profiles(...)" form is ambiguous and PostgREST
+        // - the bare "profiles(...)" form is ambiguous and PostgREST
         // rejects the whole query with a PGRST201 error, silently
         // showing nothing in the admin UI.
         .select("*, questions(question_en, question_ne), profiles!question_reports_reported_by_fkey(first_name, last_name, email)")
@@ -42,7 +42,7 @@ export function useUpdateQuestionReportStatus() {
     }) => {
       const supabase = createClient();
 
-      // reported_by is needed to notify the right user — not returned
+      // reported_by is needed to notify the right user, not returned
       // by the update itself, so fetched first.
       const { data: report, error: fetchErr } = await supabase
         .from("question_reports")
@@ -63,7 +63,7 @@ export function useUpdateQuestionReportStatus() {
       if (error) throw error;
 
       // Only "resolved"/"dismissed" are conclusions worth notifying
-      // about — "reviewed" just means someone looked at it, the
+      // about, "reviewed" just means someone looked at it, the
       // reporter isn't waiting on that one.
       if (status === "resolved" || status === "dismissed") {
         await supabase.from("notifications").insert({

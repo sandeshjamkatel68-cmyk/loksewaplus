@@ -23,7 +23,7 @@ export async function getPendingAttempts() {
  * Replays each queued offline attempt through the exact same writes the
  * live quiz flow makes (seed attempt_answers, save each answer, call
  * submit_attempt) so grading is identical whichever way the answers
- * arrived — real scoring only ever happens server-side.
+ * arrived, real scoring only ever happens server-side.
  */
 export async function syncPendingAttempts(): Promise<{ synced: number; failed: number }> {
   const pending = await getPendingAttempts();
@@ -52,7 +52,7 @@ export async function syncPendingAttempts(): Promise<{ synced: number; failed: n
         .single();
       if (attemptErr) throw attemptErr;
 
-      // One row per question (even unanswered — graded as skipped),
+      // One row per question (even unanswered, graded as skipped),
       // same as useOrCreateAttempt's seeding step online.
       const { error: seedErr } = await supabase
         .from("attempt_answers")

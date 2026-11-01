@@ -19,7 +19,7 @@ import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { SetCard } from "@/components/exams/set-card";
 
 // Rotates through the app's existing brand accents instead of a
-// fixed color per topic — topics are admin-authored free text,
+// fixed color per topic - topics are admin-authored free text,
 // there's no stable key to map a specific color to.
 const TINTS = ["bg-foreground/5 text-foreground"];
 
@@ -38,17 +38,17 @@ export default function TopicSelectionPage({
   );
   const { data: setCounts } = useSetCountsByTopicSlug(chain?.subject.id);
   // Matched by the URL's own subject slug, not by parsing the DB
-  // subject's name — decouples the static browsing structure entirely
+  // subject's name - decouples the static browsing structure entirely
   // from whatever an admin/CSV import names the subject row as.
   const chapter = findSyllabusChapterBySlug(subject);
 
   // Non-Pretest subjects (e.g. Pretest Full Set) don't have a static
-  // syllabus entry — fall back to the subject's real topics/sets from
+  // syllabus entry - fall back to the subject's real topics/sets from
   // the DB instead of hardcoded structure.
   const { data: topics, isLoading: topicsLoading } = useTopicsForSubject(!chapter ? chain?.subject.id : undefined);
   // A flat category like Pretest Full Set still needs *some* Topic
   // value in a CSV, and people keep typing different placeholders for
-  // it ("General", the subject's own name, ...) — each one creates a
+  // it ("General", the subject's own name, ...), each one creates a
   // real topic row that would otherwise force an extra click through a
   // single-card picker. Rather than chase each new placeholder name as
   // it shows up, treat any topic whose name is "General" or matches
@@ -59,7 +59,7 @@ export default function TopicSelectionPage({
   // A single REAL topic (e.g. an admin deliberately organizing a
   // subject under one named folder like "First Paper") is not a
   // placeholder and must still show as a normal drill-in card, not get
-  // flattened — only an actual placeholder name collapses the subject.
+  // flattened - only an actual placeholder name collapses the subject.
   const subjectNameLower = chain?.subject.name_en.trim().toLowerCase();
   const isPlaceholderTopic = (name: string) => {
     const n = name.trim().toLowerCase();
@@ -135,7 +135,7 @@ export default function TopicSelectionPage({
       {chapter && (
         <>
           {/* Full untruncated document wording for every sub-topic in this
-              chapter lives on the static syllabus page — the cards below
+              chapter lives on the static syllabus page - the cards below
               stay short/square and link there for the exact full text. */}
           <Link
             href="/app/sangathit-sanstha-pretest/pretest/syllabus"
@@ -150,7 +150,7 @@ export default function TopicSelectionPage({
               const { icon: Icon, tint } = CHAPTER_ICONS[chapter.slug] ?? CHAPTER_ICONS["geography-population-environment"];
               return (
                 <Link key={i} href={`/app/${category}/${level}/${subject}/${t.slug}`}>
-                  {/* Real syllabus text, not a UI label — Nepali stays
+                  {/* Real syllabus text, not a UI label, Nepali stays
                       primary/large regardless of the site's EN/NE toggle. */}
                   <Card className="flex aspect-square h-full flex-col items-center justify-center gap-1.5 p-3 text-center transition-all hover:-translate-y-0.5 hover:shadow-md">
                     <div className="flex w-full items-start justify-between gap-2">

@@ -22,8 +22,8 @@ const REASONS: { value: ReportReason; label: string }[] = [
 ];
 
 /**
- * Dropped into any screen that shows a real question — quiz play,
- * review, mistake bank, current affairs / Gorkhapatra teasers — so a
+ * Dropped into any screen that shows a real question: quiz play,
+ * review, mistake bank, current affairs / Gorkhapatra teasers, so a
  * mistake surfaces to staff instead of just confusing whoever hit it.
  */
 export function ReportQuestionButton({ questionId, className }: { questionId: string; className?: string }) {

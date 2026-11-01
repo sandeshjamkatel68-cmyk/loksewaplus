@@ -1,12 +1,12 @@
 /**
  * Officially-verified Bikram Sambat month-length table, BS 1978–2099
  * (≈ AD 1921–2043). Bikram Sambat is NOT a closed-form astronomical
- * calendar — each year's 12 month lengths (29–32 days) are fixed by Nepal's
+ * calendar: each year's 12 month lengths (29–32 days) are fixed by Nepal's
  * official Nepal Panchang calendar committee and published year by year, so
  * there is no formula that reproduces them exactly. This table transcribes
  * the widely-used, cross-referenced dataset shared by the established
  * `bikram-sambat`/`nepali-date-converter` open-source libraries (itself
- * sourced from Nepal's official published calendars) — anything outside
+ * sourced from Nepal's official published calendars); anything outside
  * this range is mathematically EXTRAPOLATED (see bikram-sambat.ts), not
  * government-verified, and must be labeled as such.
  *
@@ -177,7 +177,7 @@ export const BS_MONTH_NAMES_NE = [
 
 /**
  * Typical (modal) month-length pattern derived from the verified table,
- * summing to 365 — used only outside the verified range as the basis for
+ * summing to 365, used only outside the verified range as the basis for
  * extrapolation (see bikram-sambat.ts). Not itself a source of truth.
  */
 export const BS_TYPICAL_MONTH_PATTERN = [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 30];

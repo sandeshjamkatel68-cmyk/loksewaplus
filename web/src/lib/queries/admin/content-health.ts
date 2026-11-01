@@ -17,7 +17,7 @@ export type HealthIssue = {
 
 /**
  * Runs the same checks that, this session, kept getting done by hand
- * after a phantom-topic or mistitled-set bug was spotted in the app —
+ * after a phantom-topic or mistitled-set bug was spotted in the app,
  * surfaces them proactively instead of waiting to notice.
  */
 export function useContentHealth() {
@@ -51,7 +51,7 @@ export function useContentHealth() {
         if (s.topic_id) setsByTopic.set(s.topic_id, [...(setsByTopic.get(s.topic_id) ?? []), s]);
       }
 
-      // Published sets with zero questions — reachable and clickable in
+      // Published sets with zero questions, reachable and clickable in
       // the browsing UI, but broken once opened.
       for (const s of sets ?? []) {
         const count = s.set_questions?.[0]?.count ?? 0;
@@ -91,7 +91,7 @@ export function useContentHealth() {
       }
 
       // Duplicate set_number within the same topic (or subject, for
-      // topic-less sets) — usually means fragmented/duplicated import.
+      // topic-less sets), usually means fragmented/duplicated import.
       function findDuplicateNumbers(groups: Map<string, SetRow[]>, label: string) {
         for (const [, group] of groups) {
           const seen = new Map<string, number>();
@@ -118,7 +118,7 @@ export function useContentHealth() {
       findDuplicateNumbers(setsByTopic, "topic");
       findDuplicateNumbers(setsBySubject, "subject");
 
-      // Title doesn't match its topic's real name — the exact shape of
+      // Title doesn't match its topic's real name, the exact shape of
       // bug found repeatedly this session (e.g. "World History Set 1"
       // sitting under the topic "Major World Historical Events").
       const topicById = new Map((topics ?? []).map((t) => [t.id, t]));
@@ -128,7 +128,7 @@ export function useContentHealth() {
         if (!topic) continue;
         // A topic that's just a year label (e.g. "2075" under a NASU/
         // Khardar-style exam-paper subject) deliberately isn't repeated
-        // in its sets' titles — that's the exact "year shown twice" fix
+        // in its sets' titles, that's the exact "year shown twice" fix
         // from earlier this session, not a mismatch to re-flag.
         if (/^\d{4}$/.test(topic.name_en.trim())) continue;
         const expected = new RegExp(`^${escapeRegex(topic.name_en)} Set \\d+$`);
@@ -143,7 +143,7 @@ export function useContentHealth() {
         }
       }
 
-      // Missing background images — cosmetic, lowest priority, still
+      // Missing background images, cosmetic, lowest priority, still
       // worth surfacing since new taxonomy nodes won't have one by default.
       for (const c of categories ?? []) {
         if (!c.image_url) {

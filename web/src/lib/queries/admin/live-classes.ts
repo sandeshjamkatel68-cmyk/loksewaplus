@@ -34,13 +34,13 @@ export function useAdminLiveClasses() {
   });
 }
 
-/** Full attendee list, not just a count — who clicked Join, when, and
+/** Full attendee list, not just a count: who clicked Join, when, and
  *  from roughly what device/browser. This is only ever "who clicked
  *  our Join button," not real in-meeting duration: we never see when
  *  someone actually leaves the Google Meet call (it opens in its own
  *  tab, outside our page). Google Meet itself tracks real join/leave
  *  times and duration per participant in its own attendance report
- *  (part of the Workspace premium plan) — the source of truth for
+ *  (part of the Workspace premium plan), the source of truth for
  *  "how long did each student stay," not this table. */
 export function useAdminLiveClassAttendance(liveClassId: string | undefined) {
   return useQuery({
@@ -144,7 +144,7 @@ export function useDeleteLiveClass() {
 }
 
 /** Uploads a thumbnail to the public live-class-thumbnails bucket and
- *  points live_classes.thumbnail_url at it — same pattern as
+ *  points live_classes.thumbnail_url at it, same pattern as
  *  useUploadTaxonomyImage. */
 export function useUploadLiveClassThumbnail() {
   const { user } = useCurrentProfile();

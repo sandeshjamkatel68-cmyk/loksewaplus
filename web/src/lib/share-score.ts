@@ -16,7 +16,7 @@ export async function shareScore(setTitle: string, score: number, maxScore: numb
       await navigator.share({ text, url: SITE_URL });
       return;
     } catch {
-      // User dismissed the share sheet, or the browser rejected it — fall
+      // User dismissed the share sheet, or the browser rejected it; fall
       // through to the WhatsApp link rather than leaving the tap silent.
     }
   }

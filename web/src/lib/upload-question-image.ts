@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 
 /** Uploads a question's photo (a screenshot, scan, or pasted clipboard
- *  image — anything that can't be meaningfully described as text or a
+ *  image, anything that can't be meaningfully described as text or a
  *  simple SHAPE: diagram) to the question-images bucket and returns its
  *  public URL, ready to store in questions.image_url. Same upload shape
  *  as the taxonomy-images flow (admin/taxonomy.ts). */

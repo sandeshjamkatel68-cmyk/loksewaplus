@@ -203,7 +203,7 @@ function AdminUsersPageInner() {
                       <p className="text-xs text-muted-foreground">{u.email}</p>
                     </div>
                   </td>
-                  <td className="hidden p-3 font-data text-muted-foreground lg:table-cell">{u.phone || "—"}</td>
+                  <td className="hidden p-3 font-data text-muted-foreground lg:table-cell">{u.phone || "-"}</td>
                   <td className="p-3"><Badge variant={roleVariant[u.role]} className="uppercase">{u.role}</Badge></td>
                   <td className="p-3 capitalize text-muted-foreground">{u.status}</td>
                   <td className="hidden p-3 text-muted-foreground md:table-cell">{timeAgo(u.created_at)}</td>

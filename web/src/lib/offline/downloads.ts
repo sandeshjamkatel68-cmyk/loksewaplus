@@ -20,7 +20,7 @@ async function fetchSetForDownload(setId: string): Promise<OfflineSet> {
 
   const questionIds = setQuestions.map((sq) => (sq.questions as { id: string }).id);
   // question_options_public never includes is_correct (see migration
-  // 0013) — downloading a set for offline practice must not leak the
+  // 0013): downloading a set for offline practice must not leak the
   // answer key onto the device. Grading only ever happens server-side,
   // whether the answers arrive live or via the offline sync queue.
   const { data: options, error: optErr } = await supabase

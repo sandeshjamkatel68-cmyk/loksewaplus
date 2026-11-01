@@ -67,7 +67,7 @@ function formatStartsIn(scheduledAt: string): string {
   return `starts in ${hours} hour${hours === 1 ? "" : "s"}`;
 }
 
-// Same lookup as /app/categories, kept in sync there — dashboard quick
+// Same lookup as /app/categories, kept in sync there - dashboard quick
 // actions show categories directly instead of a single "Exams" tile
 // that led to an intermediate listing page.
 const CATEGORY_ICONS: Record<string, typeof Shield> = {
@@ -168,7 +168,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      {/* MajorMinorDialog is now the sole forced onboarding step — it
+      {/* MajorMinorDialog is now the sole forced onboarding step, it
           sets onboarding_complete itself, and also drives
           preferred_category_ids, so a separate "which categories do
           you want to see" ask right before it would just be the same
@@ -458,7 +458,7 @@ export default function DashboardPage() {
           </Link>
         </Card>
 
-        {/* Notices — hidden entirely when there's nothing to show,
+        {/* Notices, hidden entirely when there's nothing to show,
             rather than a card with just "No notices yet" in it. */}
         {notices && notices.length > 0 && (
           <Card>

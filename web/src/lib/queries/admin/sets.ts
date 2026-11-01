@@ -92,7 +92,7 @@ export type QuestionBankFilter = { categoryId?: string; subjectId?: string; topi
 
 /** Question bank rows for the "add to set" search, scoped by whichever
  *  of category/subject/topic the admin picks (each optional, narrowing
- *  left to right) — no filter at all searches the entire bank. A topic
+ *  left to right); no filter at all searches the entire bank. A topic
  *  filter includes its whole subtree (topics can nest arbitrarily, e.g.
  *  Section Officer's Model Sets live under Topic Wise MCQ), so picking
  *  a parent topic still finds questions tagged to its children. This
@@ -438,13 +438,13 @@ export function useRemoveQuestionFromSet(setId: string) {
 }
 
 /** Randomizes this set's stored question order once, server-side.
- *  Also turns off shuffle_questions (the per-attempt seeded shuffle) —
+ *  Also turns off shuffle_questions (the per-attempt seeded shuffle):
  *  a set with it still on would ignore this exact order and re-scramble
  *  it differently for every student/attempt anyway, making Shuffle and
  *  Unshuffle look like they do nothing on the student side. Turning it
  *  off makes this stored order the actual, deterministic order every
  *  student sees, which is the whole point of hand-arranging it. Option
- *  order is never touched — see the removal of option shuffling in the
+ *  order is never touched, see the removal of option shuffling in the
  *  quiz player: some options (e.g. "Both A and C", "All of the above")
  *  reference other options by position, so shuffling them can make an
  *  option nonsensical or wrong. */
@@ -461,7 +461,7 @@ export function useShuffleSetQuestions(setId: string) {
       if (error) throw error;
 
       // Snapshot the order as it stands right now, before shuffling, so
-      // "Unshuffle" can restore exactly this — one level of undo,
+      // "Unshuffle" can restore exactly this - one level of undo,
       // overwritten by the next shuffle.
       const previousOrder = data.map((r) => r.question_id);
 
@@ -490,12 +490,12 @@ export function useShuffleSetQuestions(setId: string) {
   });
 }
 
-/** Restores the question order captured by the last Shuffle — the
+/** Restores the question order captured by the last Shuffle, the
  *  admin's own "bring it back to how it was" undo. Only available
  *  right after a shuffle (pre_shuffle_question_order is cleared once
  *  used, so it can't be replayed twice or after a manual reorder). Also
  *  keeps shuffle_questions off, same reasoning as the shuffle action
- *  itself — the restored order needs to actually reach students. */
+ *  itself: the restored order needs to actually reach students. */
 export function useUnshuffleSetQuestions(setId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -531,7 +531,7 @@ export function useUnshuffleSetQuestions(setId: string) {
 }
 
 /** Manual up/down-arrow reordering. Also turns off shuffle_questions,
- *  same reasoning as Shuffle/Unshuffle — a hand-picked order is
+ *  same reasoning as Shuffle/Unshuffle: a hand-picked order is
  *  pointless if the player re-scrambles it per attempt anyway. */
 export function useReorderSetQuestions(setId: string) {
   const queryClient = useQueryClient();
@@ -557,7 +557,7 @@ export function useReorderSetQuestions(setId: string) {
 }
 
 /** Explicit toggle for shuffle_questions itself, shown next to the
- *  Shuffle/Unshuffle buttons — Shuffle/Unshuffle/manual-reorder all
+ *  Shuffle/Unshuffle buttons. Shuffle/Unshuffle/manual-reorder all
  *  turn this off automatically (a hand-arranged order needs it off to
  *  actually reach students), but an admin who wants a set to go back to
  *  randomizing per attempt/student needs a way to turn it back on. */

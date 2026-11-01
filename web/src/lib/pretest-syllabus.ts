@@ -1,12 +1,12 @@
 // Real Loksewa Aayog syllabus document for this exam (नायब सुब्बा / level
-// 5, सङ्गठित संस्था पूर्वयोग्यता परीक्षा — सामान्य अध्ययन, सार्वजनिक व्यवस्थापन
+// 5, सङ्गठित संस्था पूर्वयोग्यता परीक्षा - सामान्य अध्ययन, सार्वजनिक व्यवस्थापन
 // तथा आधारभूत सक्षमता परीक्षण). Hardcoded rather than read live from the
-// categories/subjects/topics tables — those tables are still what a
+// categories/subjects/topics tables, those tables are still what a
 // question actually gets tagged to, and CSV imports/admin edits can
 // rename or merge them over time, but the *browsing structure* (all 10
 // chapters, every numbered sub-topic, always present and in order)
 // should never depend on that being in a clean state. Each sub-topic
-// has its own dedicated `topics` row (one-to-one — every DB topic slug
+// has its own dedicated `topics` row (one-to-one, every DB topic slug
 // below is unique), so a CSV row's topic_path determines exactly which
 // sub-topic a question lands in: e.g. `topic_path` ending in "World
 // Geography: Physical, Social & Economic Geography" always lands under

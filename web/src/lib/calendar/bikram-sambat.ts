@@ -6,7 +6,7 @@
  * -> Target Calendar" model. Weekday is derived from the same JDN, so it's
  * always consistent with whichever calendar produced it.
  *
- * Two result tiers, always labeled explicitly — never silently blended:
+ * Two result tiers, always labeled explicitly, never silently blended:
  *  - "verified": year falls in BS_VERIFIED_MIN_YEAR..BS_VERIFIED_MAX_YEAR
  *    (1978-2099 BS / ~1921-2043 AD), using Nepal's officially published
  *    per-year month lengths (bikram-sambat-data.ts).

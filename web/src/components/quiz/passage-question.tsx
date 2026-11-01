@@ -4,7 +4,7 @@ import { MathText } from "@/components/quiz/math-text";
 
 /** Renders a parsed passage + question as reading material (regular
  *  weight, comfortable line height) followed by the actual question,
- *  kept bold and short — instead of one undifferentiated bold block. */
+ *  kept bold and short, instead of one undifferentiated bold block. */
 export function PassageQuestionBlock({ parsed, langNe }: { parsed: ParsedPassageQuestion; langNe?: boolean }) {
   return (
     <div className="space-y-3">

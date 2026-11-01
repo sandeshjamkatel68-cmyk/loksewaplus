@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 
 export default function ReviewPage({ params }: { params: Promise<{ attemptId: string }> }) {
   const { attemptId } = use(params);
-  // Local to this review only, same as the quiz player's own toggle —
+  // Local to this review only, same as the quiz player's own toggle,
   // switching it must never touch the app-wide language preference.
   const { language: appLanguage } = useT();
   const [language, setLanguage] = useState<Language>(appLanguage);
@@ -287,7 +287,7 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
               <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <Info className="size-3.5" /> Explanation
               </p>
-              {/* Falls back to whichever language actually has text — a
+              {/* Falls back to whichever language actually has text - a
                   CSV import can legitimately fill in only one language's
                   explanation (e.g. Nepali-only for reasoning questions),
                   and the toggle's language shouldn't make that silently

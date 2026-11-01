@@ -1,6 +1,6 @@
-/** Lets an image sit anywhere within question/option/explanation text —
+/** Lets an image sit anywhere within question/option/explanation text,
  *  top, middle, bottom, wherever the admin's cursor was when they
- *  pasted or inserted it — instead of always rendering above the text
+ *  pasted or inserted it, instead of always rendering above the text
  *  the way the legacy image_url column does. A marker right in the
  *  text, same family as the TABLE:/SHAPE: conventions. */
 const IMAGE_MARKER_RE = /\[\[img:([^\]]+)\]\]/g;

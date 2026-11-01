@@ -9,7 +9,7 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-/** Called from the phone, which is already signed in — mints a fresh
+/** Called from the phone, which is already signed in, and mints a fresh
  *  session for that same account and hands it to the waiting laptop. */
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   }
 
-  // QR sign-in exists for admin convenience — restrict it to staff
+  // QR sign-in exists for admin convenience, so restrict it to staff
   // accounts so it's not an alternate login surface for everyone.
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (!profile || !STAFF_ROLES.has(profile.role)) {
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This QR code has expired." }, { status: 410 });
   }
 
-  // A fresh pair, not the caller's current one — inherits the same AAL
+  // A fresh pair, not the caller's current one; inherits the same AAL
   // (if the phone did TOTP, the laptop lands signed in at aal2 too).
   const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
   if (refreshErr || !refreshed.session) {

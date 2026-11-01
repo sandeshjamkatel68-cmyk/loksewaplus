@@ -41,8 +41,8 @@ export function useLiveClasses() {
   });
 }
 
-/** The single soonest upcoming/live class, for a dashboard teaser card
- *  — null when nothing is scheduled. */
+/** The single soonest upcoming/live class, for a dashboard teaser card,
+ *  null when nothing is scheduled. */
 export function useNextLiveClass() {
   const { data } = useLiveClasses();
   if (!data) return undefined;
@@ -53,7 +53,7 @@ export function useNextLiveClass() {
   return upcoming[0] ?? null;
 }
 
-/** Records that this student clicked Join — best-effort, never blocks
+/** Records that this student clicked Join, best-effort, never blocks
  *  opening the real Meet link even if the write fails. */
 export function useRecordLiveClassJoin() {
   const queryClient = useQueryClient();

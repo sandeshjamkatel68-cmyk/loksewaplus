@@ -14,11 +14,11 @@ const WHATSAPP_NUMBERS = [
 ];
 const EMAIL = "sandeshjamkatel68@gmail.com";
 
-/** A chat-bubble widget, same shape as Intercom/Crisp/Tawk.to — but it
+/** A chat-bubble widget, same shape as Intercom/Crisp/Tawk.to, but it
  *  never pretends to be a live AI/human chat. Tapping a reply opens a
  *  real WhatsApp thread or a real email draft; there's no backend
  *  behind the "chat" at all, so it never promises something it can't
- *  deliver. Public marketing pages only (gated by pathname below) —
+ *  deliver. Public marketing pages only (gated by pathname below),
  *  never inside the authenticated app or admin, where it would just
  *  be noise over real product UI. */
 export function ChatWidget() {
@@ -47,7 +47,7 @@ export function ChatWidget() {
     try {
       lastDismissed = Number(localStorage.getItem(DISMISS_KEY) ?? 0);
     } catch {
-      // localStorage blocked — just don't auto-open rather than crash.
+      // localStorage blocked, just don't auto-open rather than crash.
       return;
     }
     if (Date.now() - lastDismissed < DONT_REPEAT_FOR_MS) return;
@@ -60,7 +60,7 @@ export function ChatWidget() {
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now()));
     } catch {
-      // Best-effort only — a failed write just means it may pop up again.
+      // Best-effort only: a failed write just means it may pop up again.
     }
   }
 
@@ -97,7 +97,7 @@ export function ChatWidget() {
           <div className="space-y-3 p-4">
             <p className="rounded-xl rounded-tl-sm bg-muted px-3.5 py-2.5 text-sm leading-relaxed">
               👋 Deciding which exam to prepare for, or have a question about a syllabus or a question? Message us
-              directly — a real person replies, not a bot.
+              directly, a real person replies, not a bot.
             </p>
 
             <div className="grid gap-2">

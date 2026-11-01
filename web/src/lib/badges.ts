@@ -10,7 +10,7 @@ export type BadgeStats = {
 };
 
 /**
- * Everything badges are computed from — all of it already lives on
+ * Everything badges are computed from: all of it already lives on
  * profiles or is a cheap count, so badges are derived on read rather
  * than persisted. No schema change, and there's no way for an award to
  * be missed or duplicated, since there's nothing to award: a badge is

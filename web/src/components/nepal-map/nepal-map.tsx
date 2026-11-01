@@ -49,7 +49,7 @@ function useInView<T extends HTMLElement>() {
 
 /**
  * A small layered range (a taller center peak flanked by two lower shoulders)
- * with shaded rock faces and a snow cap — reads as "mountain" rather than a
+ * with shaded rock faces and a snow cap, reads as "mountain" rather than a
  * flat single triangle, and gently bobs so the peaks layer doesn't feel like
  * a static list of dots pinned to blank space.
  */
@@ -94,7 +94,7 @@ export function NepalMap() {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragState = useRef<{ x: number; y: number; vb: typeof viewBox } | null>(null);
   // Active touch points by pointer id, plus a snapshot taken the moment a
-  // second finger lands — pinch-to-zoom needs both the starting distance
+  // second finger lands: pinch-to-zoom needs both the starting distance
   // between fingers (to derive the zoom factor) and the starting viewBox
   // (so the map point under the fingers' midpoint stays there as it scales).
   const activePointers = useRef<Map<number, { x: number; y: number }>>(new Map());
@@ -192,7 +192,7 @@ export function NepalMap() {
   const hoveredFact = hoveredSlug ? factsBySlug.get(hoveredSlug) : undefined;
   const hoveredDistrict = hoveredSlug ? DISTRICT_PATHS.find((d) => d.slug === hoveredSlug) : undefined;
   const hoveredPeak = hoveredSlug ? PEAK_MARKERS.find((p) => p.slug === hoveredSlug) : undefined;
-  // Anchor point for the hover card — a district's centroid, or a peak's
+  // Anchor point for the hover card: a district's centroid, or a peak's
   // own marker position, so hovering a peak (not just clicking it) also
   // surfaces its facts on desktop, same as districts already do.
   const hoveredPoint = hoveredDistrict?.centroid ?? (hoveredPeak ? ([hoveredPeak.x, hoveredPeak.y] as const) : undefined);
@@ -258,7 +258,7 @@ export function NepalMap() {
 
           <rect x={VB_X} y={VB_Y} width={VB_W} height={VB_H} fill="url(#nepal-map-sky)" />
 
-          {/* Faint country silhouette, always on — so the Peaks-only layer
+          {/* Faint country silhouette, always on, so the Peaks-only layer
               still reads as "mountains across Nepal" instead of icons
               floating on blank space when districts are hidden. */}
           {!showDistricts &&
@@ -331,7 +331,7 @@ export function NepalMap() {
                   onMouseLeave={() => setHoveredSlug((s) => (s === p.slug ? null : s))}
                   onClick={() => setSelectedSlug(p.slug)}
                 >
-                  {/* Invisible, generously-sized hit area — the drawn glyph
+                  {/* Invisible, generously-sized hit area: the drawn glyph
                       is thin and hard to land a finger on precisely once
                       zoomed out on a phone screen. */}
                   <circle cx={p.x} cy={p.y} r={9 * labelScale} fill="transparent" />
@@ -361,7 +361,7 @@ export function NepalMap() {
           const topPct = ((hoveredPoint[1] - viewBox.y) / viewBox.h) * 100;
           // Centering the card on the point overflows the container near
           // the edges (a district like Kanchanpur sits close to the west
-          // edge) — clamp the anchor point itself instead of the card, so
+          // edge), clamp the anchor point itself instead of the card, so
           // the card's edge stops at the container edge with a small
           // margin rather than spilling out and getting clipped.
           const clampedLeftPct = Math.min(88, Math.max(12, leftPct));

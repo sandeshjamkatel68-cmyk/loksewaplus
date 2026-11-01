@@ -20,7 +20,7 @@ import { CHAPTER_ICONS } from "@/lib/pretest-chapter-icons";
 const IS_PRETEST = (category: string, level: string) => category === "sangathit-sanstha-pretest" && level === "pretest";
 
 // Rotates through the app's existing brand accents instead of a
-// fixed color per subject — subjects are admin-authored free text,
+// fixed color per subject - subjects are admin-authored free text,
 // there's no stable key to map a specific color to.
 const TINTS = ["bg-foreground/5 text-foreground"];
 
@@ -37,7 +37,7 @@ export default function SubjectSelectionPage({
   const { data: subjects, isLoading: subjectsLoading } = useSubjectsForLevel(chain?.level.id);
   const { data: subjectSetCounts } = useSetCountsBySubjectForLevel(chain?.level.id);
 
-  // Flat categories (e.g. Pretest Full Set) have exactly one subject —
+  // Flat categories (e.g. Pretest Full Set) have exactly one subject,
   // skip straight past this picker, same as the level picker already
   // does for categories with only one level.
   useEffect(() => {
@@ -46,7 +46,7 @@ export default function SubjectSelectionPage({
     }
   }, [subjects, category, level, router]);
 
-  // Redirect is near-instant — a spinner here would just flash.
+  // Redirect is near-instant, a spinner here would just flash.
   if (!IS_PRETEST(category, level) && subjects && subjects.length === 1) {
     return null;
   }
@@ -81,7 +81,7 @@ export default function SubjectSelectionPage({
       )}
 
       {IS_PRETEST(category, level) ? (
-        // All 10 chapters, always, in order — not dependent on the
+        // All 10 chapters, always, in order, not dependent on the
         // subjects table being complete/correctly named/sorted. See
         // lib/pretest-syllabus.ts for why.
         <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">

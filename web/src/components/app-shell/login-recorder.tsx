@@ -14,7 +14,7 @@ export function LoginRecorder() {
       if (sessionStorage.getItem(SESSION_KEY)) return;
       sessionStorage.setItem(SESSION_KEY, "1");
     } catch {
-      // sessionStorage blocked — still record, server dedupes.
+      // sessionStorage blocked, still record, server dedupes.
     }
     createClient()
       .rpc("record_login", { p_user_agent: navigator.userAgent })
