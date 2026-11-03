@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { readImageDimensions } from "@/lib/parse-inline-images";
 
 /** Uploads a question's photo (a screenshot, scan, or pasted clipboard
  *  image, anything that can't be meaningfully described as text or a
@@ -17,4 +18,17 @@ export async function uploadQuestionImage(file: File): Promise<string> {
   if (error) throw error;
   const { data } = supabase.storage.from("question-images").getPublicUrl(path);
   return data.publicUrl;
+}
+
+/** Same upload, plus the image's real pixel dimensions (read from the
+ *  file locally, no extra request) so the inline-image marker can
+ *  carry them and the player can reserve exact space for the image
+ *  before it loads — otherwise content below it visibly jumps once it
+ *  finishes downloading, which is exactly the "options move around"
+ *  complaint this exists to prevent. */
+export async function uploadQuestionImageWithDimensions(
+  file: File,
+): Promise<{ url: string; width?: number; height?: number }> {
+  const [url, dims] = await Promise.all([uploadQuestionImage(file), readImageDimensions(file)]);
+  return { url, width: dims?.width, height: dims?.height };
 }

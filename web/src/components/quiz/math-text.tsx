@@ -24,7 +24,13 @@ export function MathText({ text, className }: { text: string; className?: string
       {imageSegments.map((seg, i) =>
         seg.type === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={i} src={seg.value} alt="" className="my-2 block max-h-80 w-auto max-w-full rounded-lg border border-border" />
+          <img
+            key={i}
+            src={seg.value}
+            alt=""
+            className="my-2 block max-h-80 w-auto max-w-full rounded-lg border border-border"
+            style={seg.width && seg.height ? { aspectRatio: `${seg.width} / ${seg.height}` } : undefined}
+          />
         ) : (
           <MathOnlyText key={i} text={seg.value} />
         ),
