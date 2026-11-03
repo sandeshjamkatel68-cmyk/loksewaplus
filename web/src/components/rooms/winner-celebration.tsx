@@ -57,7 +57,7 @@ export function WinnerCelebration({
   const iWon = myRank?.rank === 1;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-border bg-gradient-to-b from-ink to-ink/90 p-8 text-center text-paper">
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-ink p-8 text-center text-paper">
       <Confetti />
 
       <p className="relative font-headline text-sm font-semibold uppercase tracking-widest text-flag">Room ended</p>

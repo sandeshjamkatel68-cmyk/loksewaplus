@@ -105,7 +105,7 @@ export default async function LandingPage() {
       {/* Hero - background glow/wave are pure CSS+SVG (no image), h1
           text/markup unchanged from before so the LCP fix
           (font-display: swap) keeps applying to the exact same element. */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-secondary/[0.07] via-flag/[0.05] to-paper">
+      <section className="relative overflow-hidden bg-paper">
         <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute -top-16 -left-16 size-72 animate-drift rounded-full bg-secondary/25 blur-3xl sm:-top-24 sm:-left-24 sm:size-[28rem]" />
           <div className="absolute top-1/4 -right-16 size-64 animate-drift-slow rounded-full bg-flag/25 blur-3xl sm:-right-32 sm:size-[26rem]" />
