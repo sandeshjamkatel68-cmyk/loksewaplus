@@ -213,6 +213,94 @@ export function useCreateTopic() {
   });
 }
 
+/** Renames a category (name_en/name_ne only — slug is left alone since
+ *  it can be used in public URLs and renaming it would break links).
+ *  Filled a real gap: the only way to fix a misspelled or accidentally
+ *  junk category name before this was delete-and-recreate, which loses
+ *  anything already attached underneath it. */
+export function useUpdateCategory() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { id: string; nameEn: string; nameNe: string }) => {
+      const supabase = createClient();
+      const { data: before } = await supabase.from("categories").select("*").eq("id", input.id).single();
+      const { data, error } = await supabase
+        .from("categories")
+        .update({ name_en: input.nameEn, name_ne: input.nameNe })
+        .eq("id", input.id)
+        .select()
+        .single();
+      if (error) throw error;
+      if (user) await writeAuditLog({ actorId: user.id, action: "rename_category", entityType: "category", entityId: data.id, before, after: data });
+      return data;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-categories"] }),
+  });
+}
+
+export function useUpdateLevel() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { id: string; categoryId: string; nameEn: string; nameNe: string }) => {
+      const supabase = createClient();
+      const { data: before } = await supabase.from("levels").select("*").eq("id", input.id).single();
+      const { data, error } = await supabase
+        .from("levels")
+        .update({ name_en: input.nameEn, name_ne: input.nameNe })
+        .eq("id", input.id)
+        .select()
+        .single();
+      if (error) throw error;
+      if (user) await writeAuditLog({ actorId: user.id, action: "rename_level", entityType: "level", entityId: data.id, before, after: data });
+      return data;
+    },
+    onSuccess: (_data, vars) => queryClient.invalidateQueries({ queryKey: ["admin-levels", vars.categoryId] }),
+  });
+}
+
+export function useUpdateSubject() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { id: string; levelId: string; categoryId?: string; nameEn: string; nameNe: string }) => {
+      const supabase = createClient();
+      const { data: before } = await supabase.from("subjects").select("*").eq("id", input.id).single();
+      const { data, error } = await supabase
+        .from("subjects")
+        .update({ name_en: input.nameEn, name_ne: input.nameNe })
+        .eq("id", input.id)
+        .select()
+        .single();
+      if (error) throw error;
+      if (user) await writeAuditLog({ actorId: user.id, action: "rename_subject", entityType: "subject", entityId: data.id, before, after: data });
+      return data;
+    },
+    onSuccess: (_data, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["admin-subjects", vars.levelId] });
+      if (vars.categoryId) queryClient.invalidateQueries({ queryKey: ["admin-subjects-by-category", vars.categoryId] });
+    },
+  });
+}
+
+export function useUpdateTopic() {
+  const { user, queryClient } = useTaxonomyMutations();
+  return useMutation({
+    mutationFn: async (input: { id: string; subjectId: string; nameEn: string; nameNe: string }) => {
+      const supabase = createClient();
+      const { data: before } = await supabase.from("topics").select("*").eq("id", input.id).single();
+      const { data, error } = await supabase
+        .from("topics")
+        .update({ name_en: input.nameEn, name_ne: input.nameNe })
+        .eq("id", input.id)
+        .select()
+        .single();
+      if (error) throw error;
+      if (user) await writeAuditLog({ actorId: user.id, action: "rename_topic", entityType: "topic", entityId: data.id, before, after: data });
+      return data;
+    },
+    onSuccess: (_data, vars) => queryClient.invalidateQueries({ queryKey: ["admin-topics", vars.subjectId] }),
+  });
+}
+
 const IMAGE_TABLE_INVALIDATION_KEY: Record<"categories" | "subjects" | "topics", string> = {
   categories: "admin-categories",
   subjects: "admin-subjects",

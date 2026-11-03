@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AlertTriangle, Camera, ChevronLeft, ChevronRight, FileText, FolderTree, KeyRound, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, Camera, ChevronLeft, ChevronRight, FileText, FolderTree, KeyRound, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,10 @@ import {
   useDeleteSubject,
   useDeleteTopic,
   useMergeTopic,
+  useUpdateCategory,
+  useUpdateLevel,
+  useUpdateSubject,
+  useUpdateTopic,
   useUploadTaxonomyImage,
 } from "@/lib/queries/admin/taxonomy";
 import {
@@ -83,6 +87,74 @@ function AddNodeDialog({
           <Input placeholder="नाम (नेपाली)" className="lang-ne" value={nameNe} onChange={(e) => setNameNe(e.target.value)} />
           <Button className="w-full" onClick={submit} disabled={busy || !nameEn.trim() || !nameNe.trim()}>
             {busy && <Loader2 className="size-4 animate-spin" />} Create
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Fixes a typo'd or accidentally-junk category/level/subject/topic
+ *  name without having to delete and recreate it (which loses
+ *  anything already attached underneath) — the only fix path that
+ *  existed before this was delete-and-recreate, or for topics
+ *  specifically, create-the-right-one-and-merge. */
+function RenameNodeDialog({
+  label,
+  currentNameEn,
+  currentNameNe,
+  onRename,
+}: {
+  label: string;
+  currentNameEn: string;
+  currentNameNe: string;
+  onRename: (nameEn: string, nameNe: string) => Promise<unknown>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [nameEn, setNameEn] = useState(currentNameEn);
+  const [nameNe, setNameNe] = useState(currentNameNe);
+  const [busy, setBusy] = useState(false);
+
+  async function submit() {
+    if (!nameEn.trim() || !nameNe.trim()) return;
+    setBusy(true);
+    try {
+      await onRename(nameEn.trim(), nameNe.trim());
+      setOpen(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) {
+          setNameEn(currentNameEn);
+          setNameNe(currentNameNe);
+        }
+      }}
+    >
+      <DialogTrigger asChild>
+        <button
+          aria-label="Rename"
+          onClick={(e) => e.stopPropagation()}
+          className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:border-secondary/40 hover:text-secondary-fg"
+        >
+          <Pencil className="size-3.5" />
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Rename {label}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <Input placeholder="Name (English)" value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+          <Input placeholder="नाम (नेपाली)" className="lang-ne" value={nameNe} onChange={(e) => setNameNe(e.target.value)} />
+          <Button className="w-full" onClick={submit} disabled={busy || !nameEn.trim() || !nameNe.trim()}>
+            {busy && <Loader2 className="size-4 animate-spin" />} Save
           </Button>
         </div>
       </DialogContent>
@@ -350,6 +422,10 @@ export default function TaxonomyPage() {
   const deleteLevel = useDeleteLevel();
   const deleteSubject = useDeleteSubject();
   const deleteTopic = useDeleteTopic();
+  const updateCategory = useUpdateCategory();
+  const updateLevel = useUpdateLevel();
+  const updateSubject = useUpdateSubject();
+  const updateTopic = useUpdateTopic();
 
   // Topics can nest arbitrarily deep (a topic's own sub-topics, and
   // theirs, and so on), so this column behaves like a tiny file browser
@@ -397,6 +473,8 @@ export default function TaxonomyPage() {
             setTopicStack([]);
           }
         }),
+      onRename: (item: { id: string; name_en: string; name_ne: string }, nameEn: string, nameNe: string) =>
+        updateCategory.mutateAsync({ id: item.id, nameEn, nameNe }),
     },
     {
       title: "Levels",
@@ -424,6 +502,8 @@ export default function TaxonomyPage() {
             setTopicStack([]);
           }
         }),
+      onRename: (item: { id: string; name_en: string; name_ne: string }, nameEn: string, nameNe: string) =>
+        updateLevel.mutateAsync({ id: item.id, categoryId: categoryId!, nameEn, nameNe }),
     },
     {
       title: "Subjects",
@@ -451,6 +531,8 @@ export default function TaxonomyPage() {
             setTopicStack([]);
           }
         }),
+      onRename: (item: { id: string; name_en: string; name_ne: string }, nameEn: string, nameNe: string) =>
+        updateSubject.mutateAsync({ id: item.id, levelId: levelId!, categoryId, nameEn, nameNe }),
     },
     {
       title: "Topics",
@@ -497,6 +579,8 @@ export default function TaxonomyPage() {
       ),
       onDelete: (item: { id: string; name_en: string }) =>
         deleteTopic.mutateAsync({ topicId: item.id, subjectId: subjectId!, nameEn: item.name_en }),
+      onRename: (item: { id: string; name_en: string; name_ne: string }, nameEn: string, nameNe: string) =>
+        updateTopic.mutateAsync({ id: item.id, subjectId: subjectId!, nameEn, nameNe }),
     },
   ];
 
@@ -556,6 +640,14 @@ export default function TaxonomyPage() {
                       imageUrl={"image_url" in item ? (item.image_url as string | null) : null}
                     />
                   )}
+                  {"onRename" in col && (
+                    <RenameNodeDialog
+                      label={col.singular}
+                      currentNameEn={item.name_en}
+                      currentNameNe={item.name_ne}
+                      onRename={(nameEn, nameNe) => col.onRename(item, nameEn, nameNe)}
+                    />
+                  )}
                   {"onDelete" in col && (
                     <DeleteNodeDialog
                       label={col.singular}
@@ -579,6 +671,12 @@ export default function TaxonomyPage() {
             </div>
             <div className="flex items-center gap-2">
               <Badge variant="outline">{selectedTopic.questionCount} QUESTIONS</Badge>
+              <RenameNodeDialog
+                label="topic"
+                currentNameEn={selectedTopic.name_en}
+                currentNameNe={selectedTopic.name_ne}
+                onRename={(nameEn, nameNe) => updateTopic.mutateAsync({ id: selectedTopic.id, subjectId: subjectId!, nameEn, nameNe })}
+              />
               <DeleteNodeDialog
                 label="topic"
                 name={selectedTopic.name_en}
