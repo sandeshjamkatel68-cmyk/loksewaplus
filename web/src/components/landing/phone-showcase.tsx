@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   CheckCircle2,
   Flame,
-  GraduationCap,
   MessageCircleQuestion,
   Radio,
   ThumbsUp,
@@ -15,18 +14,6 @@ import {
 // Curated (not live-data) recreations of real screens, used purely as
 // marketing mockups inside the phone frame below. Kept intentionally
 // simple/static: this is a showcase, not a second copy of the app.
-
-function LoadingMock() {
-  return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 bg-ink p-3.5">
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-paper/10">
-        <GraduationCap className="size-6 text-paper" />
-      </span>
-      <p className="font-headline text-[13px] font-semibold text-paper">लोकसेवा Plus</p>
-      <span className="mt-1 size-4 animate-spin rounded-full border-2 border-paper/25 border-t-paper" />
-    </div>
-  );
-}
 
 function DashboardMock() {
   return (
@@ -215,7 +202,6 @@ function CommunityQnaMock() {
 }
 
 const SCREENS = [
-  { eyebrow: "सुरु हुँदै", heading: "Opens in an instant", caption: "A fast, native-feeling start every time you open the app.", Mock: LoadingMock },
   { eyebrow: "ड्यासबोर्ड", heading: "Everything at a glance", caption: "Your streak, XP, and every exam category, one home screen.", Mock: DashboardMock },
   { eyebrow: "अभ्यास", heading: "Practice that feels real", caption: "Bilingual questions with instant feedback, styled like the real exam.", Mock: QuizMock },
   { eyebrow: "नतिजा", heading: "Know your score instantly", caption: "Correct, wrong, and skipped, broken down the moment you submit.", Mock: FinalAnswerMock },

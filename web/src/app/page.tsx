@@ -190,21 +190,39 @@ export default async function LandingPage() {
           <Reveal>
             <h2 className="text-center font-headline text-3xl font-semibold">Built for the exam hall, not trivia night</h2>
           </Reveal>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map(({ icon: Icon, title, desc }, i) => (
-              <Reveal key={title} delayMs={i * 90}>
-                <Card className="group relative h-full overflow-hidden p-5 transition-all hover:-translate-y-1 hover:shadow-lg">
-                  <span className="font-stat absolute -right-1 -top-3 text-6xl font-bold text-ink/[0.04]">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="relative flex size-11 items-center justify-center rounded-lg bg-secondary/10 text-secondary-fg transition-colors group-hover:bg-secondary group-hover:text-white">
-                    <Icon className="size-5" />
-                  </span>
-                  <h3 className="relative mt-3 font-headline text-base font-semibold">{title}</h3>
-                  <p className="relative mt-1 text-sm text-slate">{desc}</p>
-                </Card>
-              </Reveal>
-            ))}
+          <div className="mt-10 grid gap-5 lg:grid-cols-5">
+            {/* The question bank is the actual foundation everything else
+                is built on, give it real visual weight and a real number
+                instead of making it one of four identical cards — a flat
+                grid of equal icon+title+description tiles is exactly the
+                "generated from a feature list" look this replaces. */}
+            <Reveal className="lg:col-span-2">
+              <Card className="group relative flex h-full flex-col overflow-hidden bg-ink p-6 text-paper transition-all hover:-translate-y-1 hover:shadow-lg sm:p-7">
+                <span className="flex size-12 items-center justify-center rounded-xl bg-paper/10 text-paper">
+                  <BookOpenCheck className="size-6" />
+                </span>
+                <p className="font-stat mt-5 text-4xl font-bold sm:text-5xl">
+                  <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={100} />
+                </p>
+                <h3 className="mt-1.5 font-headline text-lg font-semibold">Reviewed question bank</h3>
+                <p className="mt-2 max-w-xs text-sm text-paper/70">
+                  {features[0].desc}
+                </p>
+              </Card>
+            </Reveal>
+            <div className="grid gap-5 sm:grid-cols-3 lg:col-span-3">
+              {features.slice(1).map(({ icon: Icon, title, desc }, i) => (
+                <Reveal key={title} delayMs={i * 90}>
+                  <Card className="group relative h-full overflow-hidden p-5 transition-all hover:-translate-y-1 hover:shadow-lg">
+                    <span className="relative flex size-11 items-center justify-center rounded-lg bg-secondary/10 text-secondary-fg transition-colors group-hover:bg-secondary group-hover:text-white">
+                      <Icon className="size-5" />
+                    </span>
+                    <h3 className="relative mt-3 font-headline text-base font-semibold">{title}</h3>
+                    <p className="relative mt-1 text-sm text-slate">{desc}</p>
+                  </Card>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>

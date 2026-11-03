@@ -96,8 +96,8 @@ export function ChatWidget() {
 
           <div className="space-y-3 p-4">
             <p className="rounded-xl rounded-tl-sm bg-muted px-3.5 py-2.5 text-sm leading-relaxed">
-              👋 Deciding which exam to prepare for, or have a question about a syllabus or a question? Message us
-              directly, a real person replies, not a bot.
+              Deciding which exam to prepare for, or have a question about the syllabus? Message us directly, a real
+              person replies, not a bot.
             </p>
 
             <div className="grid gap-2">
