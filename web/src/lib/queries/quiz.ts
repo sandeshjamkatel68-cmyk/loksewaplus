@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
+import { seededShuffle } from "@/lib/seeded-shuffle";
 
 export type RunnerQuestion = {
   id: string;
@@ -459,9 +460,23 @@ export function useAttemptReview(attemptId: string) {
     enabled: !!attemptId,
     queryFn: async () => {
       const supabase = createClient();
-      const { data, error } = await supabase.rpc("get_attempt_review", { p_attempt_id: attemptId });
+      // get_attempt_review already returns rows in the set's real
+      // canonical order (set_questions.sort_order). When the set
+      // shuffled question order during the actual attempt, reproduce
+      // that exact per-student order here too — same seededShuffle,
+      // same `${attemptId}:questions` seed the play page used — so
+      // review shows questions in the order the student actually saw
+      // them, not always back in canonical order.
+      const [{ data, error }, { data: attempt, error: attemptErr }] = await Promise.all([
+        supabase.rpc("get_attempt_review", { p_attempt_id: attemptId }),
+        supabase.from("attempts").select("set_id, question_sets(shuffle_questions)").eq("id", attemptId).single(),
+      ]);
       if (error) throw error;
-      return data;
+      if (attemptErr) throw attemptErr;
+
+      const shuffleQuestions = (attempt?.question_sets as { shuffle_questions: boolean } | null)?.shuffle_questions ?? false;
+      if (!shuffleQuestions) return data;
+      return seededShuffle(data, `${attemptId}:questions`);
     },
   });
 }
