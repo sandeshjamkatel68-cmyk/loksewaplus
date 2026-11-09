@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Loader2, Plus, RotateCcw, Shuffle, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Loader2, Plus, RotateCcw, Shuffle, Trash2, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -253,6 +253,8 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const [examBody, setExamBody] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (!data || hydrated) return;
@@ -346,6 +348,18 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
     reorder.mutate(ids);
   }
 
+  /** Drag a question straight to any position in one move instead of
+   *  walking it there one Up/Down click at a time — moving a question
+   *  from position 1 to 20 in a 25-question set used to take 19
+   *  separate clicks (and 19 separate saves); dragging it is one. */
+  function moveTo(from: number, to: number) {
+    if (!data || from === to) return;
+    const ids = data.questions.map((q) => q.question_id);
+    const [moved] = ids.splice(from, 1);
+    ids.splice(to, 0, moved);
+    reorder.mutate(ids);
+  }
+
   if (isLoading || !data) {
     return (
       <AdminShell title="Set">
@@ -430,7 +444,33 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
           )}
           <div className="space-y-2">
             {data.questions.map((sq, i) => (
-              <div key={sq.question_id} className="flex items-center gap-3 rounded-lg border border-border p-3">
+              <div
+                key={sq.question_id}
+                draggable
+                onDragStart={() => setDragIndex(i)}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (dragIndex !== null && dragIndex !== i) setDragOverIndex(i);
+                }}
+                onDragLeave={() => setDragOverIndex((cur) => (cur === i ? null : cur))}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (dragIndex !== null) moveTo(dragIndex, i);
+                  setDragIndex(null);
+                  setDragOverIndex(null);
+                }}
+                onDragEnd={() => {
+                  setDragIndex(null);
+                  setDragOverIndex(null);
+                }}
+                className={`flex items-center gap-3 rounded-lg border p-3 transition-colors ${
+                  dragOverIndex === i ? "border-secondary bg-secondary/5" : "border-border"
+                } ${dragIndex === i ? "opacity-40" : ""}`}
+              >
+                <GripVertical
+                  aria-hidden
+                  className="size-4 shrink-0 cursor-grab text-muted-foreground/50 active:cursor-grabbing"
+                />
                 <span className="font-data text-xs text-muted-foreground">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{sq.questions.question_en || sq.questions.question_ne}</p>
