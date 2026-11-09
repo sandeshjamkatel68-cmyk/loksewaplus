@@ -8,6 +8,7 @@ import { parsePastedTable, buildTableQuestionText } from "@/lib/paste-table-into
 import { insertImageMarker } from "@/lib/parse-inline-images";
 import { uploadQuestionImageWithDimensions } from "@/lib/upload-question-image";
 import { ImageInsertButton } from "@/components/admin/image-insert-button";
+import { SimilarQuestionsWarning } from "@/components/admin/similar-questions-warning";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -348,6 +349,7 @@ export default function NewQuestionPage() {
                   setQuestionEn((v) => insertTableTemplate(v, buildTableQuestionText(table, "en")));
                 }}
               />
+              <SimilarQuestionsWarning text={questionEn} />
             </div>
           </div>
 

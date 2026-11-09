@@ -1118,6 +1118,10 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: { total_questions: number; total_users: number; total_categories: number }[];
       };
+      find_similar_questions: {
+        Args: { p_text: string; p_threshold?: number; p_limit?: number };
+        Returns: { id: string; question_en: string; status: QuestionStatus; similarity: number }[];
+      };
     };
   };
 };

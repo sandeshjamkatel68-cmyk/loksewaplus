@@ -403,3 +403,24 @@ export function useRetireQuestion() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-questions"] }),
   });
 }
+
+/** Fuzzy-matches the text being typed against the existing question
+ *  bank (pg_trgm similarity, see migration 0088) so an admin gets a
+ *  heads-up before accidentally re-entering a question that's already
+ *  there, worded slightly differently. Non-blocking -- just a warning,
+ *  never prevents saving. Caller is responsible for debouncing `text`
+ *  (e.g. only pass an updated value every 500ms) since this fires a
+ *  real query per distinct value. */
+export function useSimilarQuestions(text: string, excludeId?: string) {
+  return useQuery({
+    queryKey: ["similar-questions", text, excludeId],
+    enabled: text.trim().length >= 15,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("find_similar_questions", { p_text: text.trim() });
+      if (error) throw error;
+      return (data ?? []).filter((q) => q.id !== excludeId);
+    },
+    staleTime: 30 * 1000,
+  });
+}
