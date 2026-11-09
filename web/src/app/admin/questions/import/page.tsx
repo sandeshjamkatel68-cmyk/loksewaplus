@@ -21,6 +21,7 @@ import {
   type ParsedFile,
   type ValidationError,
 } from "@/lib/queries/admin/import";
+import { uploadQuestionImage } from "@/lib/upload-question-image";
 
 const steps = ["Upload", "Map columns", "Validate", "Commit"];
 
@@ -82,6 +83,12 @@ export default function ImportWizardPage() {
   const publishImported = usePublishImportedQuestions();
   const [publishResult, setPublishResult] = useState<string | null>(null);
   const [asDraft, setAsDraft] = useState(true);
+  // Lets image_url cells hold a bare filename ("q1.png") instead of
+  // needing an already-hosted URL — matched against these by filename
+  // and uploaded during commit, see resolveImageFilenames() below.
+  const [imageFiles, setImageFiles] = useState<Map<string, File>>(new Map());
+  const imageFilesInputRef = useRef<HTMLInputElement>(null);
+  const [imageUploadProgress, setImageUploadProgress] = useState<{ done: number; total: number } | null>(null);
 
   const canGoNext =
     (step === 0 && !!parsed) ||
@@ -124,14 +131,40 @@ export default function ImportWizardPage() {
     }
   }
 
+  /** Rows whose image_url cell is a bare filename ("q1.png") rather
+   *  than an already-hosted URL get that file uploaded here (matched
+   *  by filename against the batch dropped in step 0), and the cell
+   *  rewritten to the real public URL before the row ever reaches
+   *  commitImport — that mutation's own image_url handling is
+   *  untouched, it just always receives an already-resolved URL now. */
+  async function resolveImageFilenames(rows: MappedQuestion[]): Promise<MappedQuestion[]> {
+    const toResolve = rows.filter((r) => r.imageUrl && !/^https?:\/\//i.test(r.imageUrl) && imageFiles.has(r.imageUrl));
+    if (toResolve.length === 0) return rows;
+
+    setImageUploadProgress({ done: 0, total: toResolve.length });
+    const resolvedUrls = new Map<string, string>();
+    let done = 0;
+    for (const row of toResolve) {
+      const matchedFile = imageFiles.get(row.imageUrl)!;
+      const url = await uploadQuestionImage(matchedFile);
+      resolvedUrls.set(row.imageUrl, url);
+      done += 1;
+      setImageUploadProgress({ done, total: toResolve.length });
+    }
+    setImageUploadProgress(null);
+
+    return rows.map((r) => (r.imageUrl && resolvedUrls.has(r.imageUrl) ? { ...r, imageUrl: resolvedUrls.get(r.imageUrl)! } : r));
+  }
+
   async function handleCommit() {
     if (!validation || !file) return;
     setCommitError(null);
     setProgress({ done: 0, total: validation.valid.length });
     try {
+      const rowsWithImages = await resolveImageFilenames(validation.valid);
       const result = await commitImport.mutateAsync({
         filename: file.name,
-        rows: asDraft ? validation.valid.map((r) => ({ ...r, status: "draft" as const })) : validation.valid,
+        rows: asDraft ? rowsWithImages.map((r) => ({ ...r, status: "draft" as const })) : rowsWithImages,
         totalRowCount: parsed?.rows.length ?? validation.valid.length,
         errorCount: validation.errors.length,
         onProgress: setProgress,
@@ -275,6 +308,42 @@ export default function ImportWizardPage() {
                   </p>
                 </Card>
               )}
+              {file && parsed && (
+                <Card className="mt-3 w-full p-3 text-left text-xs">
+                  <p className="font-medium">Attach images (optional)</p>
+                  <p className="mt-1 text-muted-foreground">
+                    If any <span className="font-data">image_url</span> cells are just a filename (e.g.{" "}
+                    <span className="font-data">q1.png</span>) instead of a full URL, drop the matching image files
+                    here and they&apos;ll be uploaded and linked automatically during commit.
+                  </p>
+                  <input
+                    ref={imageFilesInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? []);
+                      setImageFiles((prev) => {
+                        const next = new Map(prev);
+                        for (const f of files) next.set(f.name, f);
+                        return next;
+                      });
+                      e.target.value = "";
+                    }}
+                  />
+                  <Button size="sm" variant="outlined" className="mt-2" onClick={() => imageFilesInputRef.current?.click()}>
+                    <Upload className="size-3.5" /> Select image files
+                  </Button>
+                  {imageFiles.size > 0 && (
+                    <p className="mt-2 flex items-center gap-1 text-correct-fg">
+                      <Check className="size-3" /> {imageFiles.size} image{imageFiles.size === 1 ? "" : "s"} ready (
+                      {Array.from(imageFiles.keys()).slice(0, 3).join(", ")}
+                      {imageFiles.size > 3 ? ", ..." : ""})
+                    </p>
+                  )}
+                </Card>
+              )}
             </div>
             <Card className="overflow-x-auto p-0">
               <p className="border-b border-border p-3 text-sm font-semibold">
@@ -408,7 +477,9 @@ export default function ImportWizardPage() {
               <Card className="flex flex-col items-center gap-3 p-10 text-center">
                 <Loader2 className="size-6 animate-spin text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Importing {progress ? `${progress.done} / ${progress.total}` : "questions"}...
+                  {imageUploadProgress
+                    ? `Uploading images ${imageUploadProgress.done} / ${imageUploadProgress.total}...`
+                    : `Importing ${progress ? `${progress.done} / ${progress.total}` : "questions"}...`}
                 </p>
               </Card>
             )}
