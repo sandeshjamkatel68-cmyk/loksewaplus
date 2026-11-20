@@ -37,6 +37,10 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
   const percentage = attempt.percentage ?? 0;
   const qualified = set ? percentage >= set.pass_percentage : false;
   const unattempted = attempt.skipped_count;
+  // Nothing was actually answered - a per-question "here's what you got
+  // wrong" breakdown is meaningless (and mildly insulting) when every
+  // question was skipped, so the review link is swapped for a plain note.
+  const nothingAttempted = attempt.correct_count === 0 && attempt.wrong_count === 0;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -176,9 +180,15 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
 
       {/* Actions */}
       <div className="grid gap-2 sm:grid-cols-2">
-        <Button asChild size="lg">
-          <Link href={`/app/review/${attemptId}`}>Review answers</Link>
-        </Button>
+        {nothingAttempted ? (
+          <Card className="flex items-center p-3 text-center text-sm text-muted-foreground sm:p-4">
+            You didn&apos;t answer any questions, so there&apos;s nothing to review. Give it a real attempt next time.
+          </Card>
+        ) : (
+          <Button asChild size="lg">
+            <Link href={`/app/review/${attemptId}`}>Review answers</Link>
+          </Button>
+        )}
         <Button asChild variant="outlined" size="lg">
           <Link href="/app/mistakes">Practice my mistakes</Link>
         </Button>

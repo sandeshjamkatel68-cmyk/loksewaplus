@@ -83,6 +83,23 @@ export default function ReviewPage({ params }: { params: Promise<{ attemptId: st
     );
   }
 
+  // Zero questions answered - nothing meaningful to review, and showing
+  // every correct answer for a quiz the student never actually tried
+  // just hands out free answers. Reachable via direct link even though
+  // the result page no longer offers this route.
+  if (rows.length > 0 && rows.every(isUnattempted)) {
+    return (
+      <div className="mx-auto max-w-lg space-y-4">
+        <Link href={`/app/result/${attemptId}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ChevronLeft className="size-4" /> Back to result
+        </Link>
+        <Card className="p-6 text-center text-sm text-muted-foreground">
+          You didn&apos;t answer any questions in this attempt, so there&apos;s no review to show. Give it a real attempt and come back.
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-start justify-between gap-3">
