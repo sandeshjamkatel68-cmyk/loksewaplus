@@ -143,6 +143,7 @@ export default function NewSetPage() {
           <div>
             <p className="mb-1.5 text-sm font-semibold">Duration (min)</p>
             <Input type="number" min="0" value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} />
+            <p className="mt-1 text-[11px] text-muted-foreground">0 = untimed practice (counts up instead)</p>
           </div>
           <div>
             <p className="mb-1.5 text-sm font-semibold">Pass %</p>

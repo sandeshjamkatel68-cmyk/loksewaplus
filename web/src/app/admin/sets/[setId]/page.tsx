@@ -543,6 +543,9 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
             <div>
               <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Duration (min)</p>
               <Input type="number" min="0" value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} />
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Shows a real countdown and auto-submits when it hits 0. Set to 0 for untimed practice (counts up instead).
+              </p>
             </div>
             <div>
               <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Pass %</p>
