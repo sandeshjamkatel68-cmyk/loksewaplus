@@ -431,13 +431,11 @@ export default function DashboardPage() {
 
         {/* Mistake bank */}
         <Card className="border-flag/40 bg-flag/5 p-5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-full bg-flag/15 text-flag-fg">
-              <Target className="size-4.5" />
-            </span>
+          <div className="flex items-center gap-2 border-b border-dashed border-flag/30 pb-2.5">
+            <Target className="size-4.5 shrink-0 text-flag-fg" strokeWidth={1.6} />
             <p className="text-sm font-semibold">{t("dashboard.mistakeBank")}</p>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-2.5 text-sm text-muted-foreground">
             {mistakes
               ? mistakes.unmasteredCount > 0
                 ? `${mistakes.unmasteredCount} questions you got wrong are waiting`
@@ -491,10 +489,8 @@ export default function DashboardPage() {
         {/* Upcoming rooms, same treatment: nothing to show, nothing rendered. */}
         {(liveRoom || nextScheduledRoom) && (
           <Card>
-            <CardHeader className="flex-row items-center gap-2.5 space-y-0">
-              <span className="flex size-9 items-center justify-center rounded-full bg-secondary/10 text-secondary-fg">
-                <Radio className="size-4.5" />
-              </span>
+            <CardHeader className="flex-row items-center gap-2 space-y-0 border-b border-dashed border-border pb-3">
+              <Radio className="size-4.5 shrink-0 text-secondary-fg" strokeWidth={1.6} />
               <CardTitle>Upcoming rooms</CardTitle>
             </CardHeader>
             <CardContent>
