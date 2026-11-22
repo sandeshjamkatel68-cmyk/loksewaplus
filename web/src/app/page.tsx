@@ -101,15 +101,14 @@ export default async function LandingPage() {
       </header>
       <main>
 
-      {/* Hero - an admit-card/gazette register, not a SaaS hero: a thin
-          document strip above the headline, a hairline stat ledger
-          instead of floating colored counters, and the demo card framed
-          like a ticket stub. No blurred glow blobs, no pill badge, no
-          dot-grid background - this is the one composition on the page
-          that most reads as "a template", so it gets rebuilt rather
-          than restyled. */}
+      {/* Hero - deliberately NOT the headline-left/app-screenshot-right
+          split that nearly every SaaS template uses: no floating UI
+          mockup card at all here. Full-width, text-first, like a
+          notice/circular heading - the actual product demo moved down
+          into the specimen exhibits below, on equal footing with the
+          other real content instead of posed next to the headline. */}
       <section className="relative overflow-hidden bg-paper">
-        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+        <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 sm:pt-10">
           <div className="flex items-center gap-3 border-y border-border py-2 font-data text-[10px] uppercase tracking-[0.18em] text-slate sm:text-xs">
             <span>Reg. No. LP/2082</span>
             <span className="h-3 w-px bg-border" />
@@ -119,71 +118,44 @@ export default async function LandingPage() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
-          <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-            <div>
-              <h1 className="font-headline text-[2rem] font-semibold leading-[1.15] sm:text-5xl sm:leading-[1.1] md:text-[3.25rem]">
-                Prepare for Loksewa
-                <br />
-                in <span className="text-secondary-fg">नेपाली</span> and{" "}
-                <span className="text-flag-fg">English</span>.
-              </h1>
-              <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-slate sm:text-lg">
-                A trustworthy, reviewed question bank, the official syllabus, a typing test and practice that
-                adapts to your mistakes: everything the guide books and Facebook groups never gave you.
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Button asChild size="lg" className="w-full sm:w-auto">
-                  <Link href="/signup">
-                    Start preparing free <ArrowRight className="size-4" />
-                  </Link>
-                </Button>
-                <Button asChild variant="outlined" size="lg" className="w-full sm:w-auto">
-                  <Link href="/categories">Browse exam categories</Link>
-                </Button>
-              </div>
-              <div className="mt-4">
-                <PlayStoreButton />
-              </div>
+        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-20">
+          <h1 className="max-w-3xl font-headline text-[2.25rem] font-semibold leading-[1.1] sm:text-6xl md:text-[4rem]">
+            Prepare for Loksewa in <span className="text-secondary-fg">नेपाली</span> and{" "}
+            <span className="text-flag-fg">English</span>.
+          </h1>
+          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-slate sm:text-lg">
+            A trustworthy, reviewed question bank, the official syllabus, a typing test and practice that
+            adapts to your mistakes: everything the guide books and Facebook groups never gave you.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              <Link href="/signup">
+                Start preparing free <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="outlined" size="lg" className="w-full sm:w-auto">
+              <Link href="/categories">Browse exam categories</Link>
+            </Button>
+            <PlayStoreButton className="sm:ml-1" />
+          </div>
 
-              {/* Stat ledger: a hairline table row, not three floating
-                  colorful counters - reads like a document's own
-                  tally line rather than a marketing stat strip. */}
-              <div className="mt-9 grid grid-cols-3 divide-x divide-border border-y border-border">
-                {[
-                  { value: stats?.total_questions ?? 0, suffix: "+", label: "Questions", delay: 150 },
-                  { value: stats?.total_users ?? 0, suffix: "", label: "Aspirants", delay: 350 },
-                  { value: stats?.total_categories ?? 0, suffix: "", label: "Categories", delay: 550 },
-                ].map((s) => (
-                  <div key={s.label} className="px-3 py-3 first:pl-0 sm:px-5">
-                    <p className="font-data text-xl font-semibold tabular-nums sm:text-2xl">
-                      <AnimatedCounter value={s.value} suffix={s.suffix} delay={s.delay} />
-                    </p>
-                    <p className="mt-0.5 text-[11px] uppercase tracking-wide text-slate sm:text-xs">{s.label}</p>
-                  </div>
-                ))}
+          {/* Stat ledger: a hairline table row, not three floating
+              colorful counters - reads like a document's own tally
+              line rather than a marketing stat strip. Full width now
+              that there's no competing side column. */}
+          <div className="mt-10 grid max-w-xl grid-cols-3 divide-x divide-border border-y border-border">
+            {[
+              { value: stats?.total_questions ?? 0, suffix: "+", label: "Questions", delay: 150 },
+              { value: stats?.total_users ?? 0, suffix: "", label: "Aspirants", delay: 350 },
+              { value: stats?.total_categories ?? 0, suffix: "", label: "Categories", delay: 550 },
+            ].map((s) => (
+              <div key={s.label} className="px-4 py-3.5 first:pl-0 sm:px-6">
+                <p className="font-data text-xl font-semibold tabular-nums sm:text-2xl">
+                  <AnimatedCounter value={s.value} suffix={s.suffix} delay={s.delay} />
+                </p>
+                <p className="mt-0.5 text-[11px] uppercase tracking-wide text-slate sm:text-xs">{s.label}</p>
               </div>
-            </div>
-
-            {/* Ticket-stub frame around the live demo: a serial header,
-                a dashed perforation, small corner notches cut from the
-                background color - an admit-card metaphor instead of a
-                generic "app screenshot in a rounded box". */}
-            <div className="relative mx-auto w-full max-w-sm lg:mx-0">
-              <div className="rounded-t-xl border border-b-0 border-ink/15 bg-card px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
-                Demo &middot; Daily Challenge
-              </div>
-              <div className="relative">
-                <div className="absolute -left-2.5 top-0 size-5 -translate-y-1/2 rounded-full bg-paper" aria-hidden />
-                <div className="absolute -right-2.5 top-0 size-5 -translate-y-1/2 rounded-full bg-paper" aria-hidden />
-                <div className="border-x border-dashed border-ink/15" />
-                <QuizDemoCard />
-              </div>
-              <div className="relative">
-                <div className="absolute -left-2.5 bottom-full size-5 translate-y-1/2 rounded-full bg-paper" aria-hidden />
-                <div className="absolute -right-2.5 bottom-full size-5 translate-y-1/2 rounded-full bg-paper" aria-hidden />
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -200,65 +172,61 @@ export default async function LandingPage() {
             <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-slate">Specimen</p>
             <h2 className="mt-1.5 font-headline text-3xl font-semibold">Every real exam format, not just plain MCQs</h2>
           </Reveal>
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          <div className="mt-10 grid gap-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch">
             <Reveal>
-              <article className="h-full overflow-hidden rounded-xl border border-ink/15">
-                <p className="border-b border-dashed border-border bg-surface px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
-                  Exhibit A &middot; Data table
+              <article className="flex h-full flex-col overflow-hidden rounded-xl border border-ink/15 bg-ink text-paper">
+                <p className="flex items-center gap-1.5 border-b border-dashed border-paper/20 bg-white/[0.03] px-4 py-2 font-data text-[10px] uppercase tracking-widest text-paper/60">
+                  <span className="relative flex size-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flag opacity-75" />
+                    <span className="relative inline-flex size-1.5 rounded-full bg-flag" />
+                  </span>
+                  Exhibit A &middot; Live demo
                 </p>
-                <div className="p-4">
-                  <p className="text-sm font-semibold">Province-wise literacy rate (2078 census)</p>
-                  <table className="mt-3 w-full border-collapse text-xs">
-                    <thead>
-                      <tr className="border-b border-border text-left text-muted-foreground">
-                        <th className="py-1.5 font-medium">Province</th>
-                        <th className="py-1.5 font-medium">Rate</th>
-                      </tr>
-                    </thead>
+                <div className="flex-1 p-4">
+                  <QuizDemoCard />
+                </div>
+              </article>
+            </Reveal>
+
+            {/* The other three specimens as compact ledger rows in one
+                card - matches the live demo's height naturally instead
+                of forcing four very different content shapes into
+                equal-height boxes. */}
+            <Reveal delayMs={60}>
+              <article className="flex h-full flex-col divide-y divide-dashed divide-border overflow-hidden rounded-xl border border-ink/15">
+                <div className="flex-1 p-4 sm:p-5">
+                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit B &middot; Data table</p>
+                  <p className="mt-1.5 text-sm font-semibold">Province-wise literacy rate (2078 census)</p>
+                  <table className="mt-2.5 w-full max-w-xs border-collapse text-xs">
                     <tbody className="font-data">
                       {[["Bagmati", "82.4%"], ["Gandaki", "79.3%"], ["Koshi", "74.8%"]].map(([p, r]) => (
-                        <tr key={p} className="border-b border-border/60">
-                          <td className="py-1.5">{p}</td>
-                          <td className="py-1.5">{r}</td>
+                        <tr key={p} className="border-b border-border/60 last:border-0">
+                          <td className="py-1 pr-4 text-foreground">{p}</td>
+                          <td className="py-1 text-muted-foreground">{r}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <p className="mt-3 text-xs text-muted-foreground">Which province has the highest literacy rate?</p>
                 </div>
-              </article>
-            </Reveal>
-            <Reveal delayMs={80}>
-              <article className="h-full overflow-hidden rounded-xl border border-ink/15">
-                <p className="border-b border-dashed border-border bg-surface px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
-                  Exhibit B &middot; Geometry
-                </p>
-                <div className="flex flex-col items-center p-4">
-                  <p className="self-start text-sm font-semibold">Find the area of the shaded circle</p>
-                  <svg viewBox="0 0 120 80" className="mt-3 h-20">
-                    <circle cx="60" cy="40" r="32" fill="none" stroke="var(--ink)" strokeWidth="2" />
-                    <line x1="60" y1="40" x2="92" y2="40" stroke="var(--secondary)" strokeWidth="2" />
-                    <text x="72" y="36" fontSize="9" fill="var(--ink)">r = 7cm</text>
-                  </svg>
-                  <p className="mt-2 w-full text-xs text-muted-foreground">
-                    (Use &pi; = 22/7)
-                  </p>
+                <div className="flex-1 p-4 sm:p-5">
+                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit C &middot; Geometry</p>
+                  <div className="mt-1.5 flex items-center gap-4">
+                    <svg viewBox="0 0 120 80" className="h-14 shrink-0">
+                      <circle cx="60" cy="40" r="32" fill="none" stroke="var(--ink)" strokeWidth="2" />
+                      <line x1="60" y1="40" x2="92" y2="40" stroke="var(--secondary)" strokeWidth="2" />
+                      <text x="68" y="36" fontSize="9" fill="var(--ink)">r = 7cm</text>
+                    </svg>
+                    <p className="text-sm font-semibold">Find the area of the shaded circle (&pi; = 22/7)</p>
+                  </div>
                 </div>
-              </article>
-            </Reveal>
-            <Reveal delayMs={160}>
-              <article className="h-full overflow-hidden rounded-xl border border-ink/15">
-                <p className="border-b border-dashed border-border bg-surface px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
-                  Exhibit C &middot; Typing + comprehension
-                </p>
-                <div className="p-4">
-                  <p className="text-sm font-semibold">Type the passage, then answer its real MCQs</p>
-                  <p className="mt-2 font-data text-xs leading-relaxed">
+                <div className="flex-1 p-4 sm:p-5">
+                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit D &middot; Typing + comprehension</p>
+                  <p className="mt-1.5 font-data text-xs leading-relaxed">
                     <span className="text-correct-fg">Ordinary men and women are, for the most</span>{" "}
                     <span className="bg-flag/40">part, aware</span>
                     <span className="text-muted-foreground"> that there are many matters...</span>
                   </p>
-                  <div className="mt-3 flex items-center justify-between font-data text-xs text-muted-foreground">
+                  <div className="mt-2 flex items-center gap-4 font-data text-xs text-muted-foreground">
                     <span>32 net wpm</span>
                     <span>96% accuracy</span>
                     <span className="font-semibold text-ink">2.00/2.5</span>
