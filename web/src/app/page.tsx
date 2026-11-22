@@ -213,7 +213,7 @@ export default async function LandingPage() {
                   <div className="mt-1.5 flex items-center gap-4">
                     <svg viewBox="0 0 120 80" className="h-14 shrink-0">
                       <circle cx="60" cy="40" r="32" fill="none" stroke="var(--ink)" strokeWidth="2" />
-                      <line x1="60" y1="40" x2="92" y2="40" stroke="var(--secondary)" strokeWidth="2" />
+                      <line x1="60" y1="40" x2="92" y2="40" stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="3 2" />
                       <text x="68" y="36" fontSize="9" fill="var(--ink)">r = 7cm</text>
                     </svg>
                     <p className="text-sm font-semibold">Find the area of the shaded circle (&pi; = 22/7)</p>
@@ -222,7 +222,7 @@ export default async function LandingPage() {
                 <div className="flex-1 p-4 sm:p-5">
                   <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit D &middot; Typing + comprehension</p>
                   <p className="mt-1.5 font-data text-xs leading-relaxed">
-                    <span className="text-correct-fg">Ordinary men and women are, for the most</span>{" "}
+                    <span className="text-muted-foreground">Ordinary men and women are, for the most</span>{" "}
                     <span className="bg-flag/40">part, aware</span>
                     <span className="text-muted-foreground"> that there are many matters...</span>
                   </p>

@@ -23,18 +23,27 @@ export function Reveal({
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+    let revealTimer: ReturnType<typeof setTimeout> | null = null;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          const timer = setTimeout(() => setRevealed(true), delayMs);
+          revealTimer = setTimeout(() => setRevealed(true), delayMs);
           observer.disconnect();
-          return () => clearTimeout(timer);
         }
       },
       { threshold: 0.15 },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    // Fail-safe: content must never depend entirely on the observer
+    // actually firing (a thrown error elsewhere on the page, an odd
+    // browser quirk) - if it hasn't revealed itself after a few
+    // seconds regardless of scroll position, show it anyway.
+    const fallback = setTimeout(() => setRevealed(true), 4000);
+    return () => {
+      observer.disconnect();
+      if (revealTimer) clearTimeout(revealTimer);
+      clearTimeout(fallback);
+    };
   }, [delayMs]);
 
   return (
