@@ -102,40 +102,38 @@ export default async function LandingPage() {
       </header>
       <main>
 
-      {/* Hero - background glow/wave are pure CSS+SVG (no image), h1
-          text/markup unchanged from before so the LCP fix
-          (font-display: swap) keeps applying to the exact same element. */}
+      {/* Hero - an admit-card/gazette register, not a SaaS hero: a thin
+          document strip above the headline, a hairline stat ledger
+          instead of floating colored counters, and the demo card framed
+          like a ticket stub. No blurred glow blobs, no pill badge, no
+          dot-grid background - this is the one composition on the page
+          that most reads as "a template", so it gets rebuilt rather
+          than restyled. */}
       <section className="relative overflow-hidden bg-paper">
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute -top-16 -left-16 size-72 animate-drift rounded-full bg-secondary/25 blur-3xl sm:-top-24 sm:-left-24 sm:size-[28rem]" />
-          <div className="absolute top-1/4 -right-16 size-64 animate-drift-slow rounded-full bg-flag/25 blur-3xl sm:-right-32 sm:size-[26rem]" />
-          <div className="absolute bottom-0 left-1/3 size-56 animate-drift rounded-full bg-secondary/15 blur-3xl sm:size-96" />
-          <div
-            className="absolute inset-0 opacity-[0.05]"
-            style={{
-              backgroundImage:
-                "linear-gradient(var(--ink) 1px, transparent 1px), linear-gradient(90deg, var(--ink) 1px, transparent 1px)",
-              backgroundSize: "32px 32px",
-            }}
-          />
+        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+          <div className="flex items-center gap-3 border-y border-border py-2 font-data text-[10px] uppercase tracking-[0.18em] text-slate sm:text-xs">
+            <span>Reg. No. LP/2082</span>
+            <span className="h-3 w-px bg-border" />
+            <span>Lok Sewa Aayog syllabus aligned</span>
+            <span className="hidden h-3 w-px bg-border sm:block" />
+            <span className="hidden sm:block">Nepali &amp; English parity</span>
+          </div>
         </div>
 
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-24">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+          <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-flag/40 bg-flag/15 px-3 py-1.5 text-[11px] font-semibold leading-snug text-flag-fg shadow-sm sm:text-xs">
-                <Landmark className="size-3 shrink-0" />
-                Built from the official Lok Sewa Aayog syllabus
-              </span>
-              <h1 className="mt-5 font-headline text-[1.75rem] font-semibold leading-[1.2] sm:mt-4 sm:text-4xl sm:leading-tight md:text-5xl">
-                Prepare for Loksewa with confidence, in <span className="text-secondary-fg">नेपाली</span> and{" "}
+              <h1 className="font-headline text-[2rem] font-semibold leading-[1.15] sm:text-5xl sm:leading-[1.1] md:text-[3.25rem]">
+                Prepare for Loksewa
+                <br />
+                in <span className="text-secondary-fg">नेपाली</span> and{" "}
                 <span className="text-flag-fg">English</span>.
               </h1>
-              <p className="mt-4 text-[15px] leading-relaxed text-slate sm:mt-4 sm:text-lg">
+              <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-slate sm:text-lg">
                 A trustworthy, reviewed question bank, the official syllabus, a typing test and practice that
                 adapts to your mistakes: everything the guide books and Facebook groups never gave you.
               </p>
-              <div className="mt-7 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Button asChild size="lg" className="w-full sm:w-auto">
                   <Link href="/signup">
                     Start preparing free <ArrowRight className="size-4" />
@@ -145,153 +143,160 @@ export default async function LandingPage() {
                   <Link href="/categories">Browse exam categories</Link>
                 </Button>
               </div>
-              <div className="mt-4 flex justify-center sm:justify-start">
+              <div className="mt-4">
                 <PlayStoreButton />
               </div>
-              <div className="font-stat mt-8 flex justify-between gap-4 text-xs text-slate sm:mt-8 sm:justify-start sm:gap-8 sm:text-sm">
-                <div>
-                  <span className="text-xl font-bold text-ink sm:text-2xl">
-                    <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={150} />
-                  </span>
-                  <br />Questions
-                </div>
-                <div>
-                  <span className="text-xl font-bold text-ink sm:text-2xl">
-                    <AnimatedCounter value={stats?.total_users ?? 0} delay={350} />
-                  </span>
-                  <br />Aspirants
-                </div>
-                <div>
-                  <span className="text-xl font-bold text-ink sm:text-2xl">
-                    <AnimatedCounter value={stats?.total_categories ?? 0} delay={550} />
-                  </span>
-                  <br />Exam categories
-                </div>
+
+              {/* Stat ledger: a hairline table row, not three floating
+                  colorful counters - reads like a document's own
+                  tally line rather than a marketing stat strip. */}
+              <div className="mt-9 grid grid-cols-3 divide-x divide-border border-y border-border">
+                {[
+                  { value: stats?.total_questions ?? 0, suffix: "+", label: "Questions", delay: 150 },
+                  { value: stats?.total_users ?? 0, suffix: "", label: "Aspirants", delay: 350 },
+                  { value: stats?.total_categories ?? 0, suffix: "", label: "Categories", delay: 550 },
+                ].map((s) => (
+                  <div key={s.label} className="px-3 py-3 first:pl-0 sm:px-5">
+                    <p className="font-data text-xl font-semibold tabular-nums sm:text-2xl">
+                      <AnimatedCounter value={s.value} suffix={s.suffix} delay={s.delay} />
+                    </p>
+                    <p className="mt-0.5 text-[11px] uppercase tracking-wide text-slate sm:text-xs">{s.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
-            <QuizDemoCard />
+
+            {/* Ticket-stub frame around the live demo: a serial header,
+                a dashed perforation, small corner notches cut from the
+                background color - an admit-card metaphor instead of a
+                generic "app screenshot in a rounded box". */}
+            <div className="relative mx-auto w-full max-w-sm lg:mx-0">
+              <div className="rounded-t-xl border border-b-0 border-ink/15 bg-card px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
+                Demo &middot; Daily Challenge
+              </div>
+              <div className="relative">
+                <div className="absolute -left-2.5 top-0 size-5 -translate-y-1/2 rounded-full bg-paper" aria-hidden />
+                <div className="absolute -right-2.5 top-0 size-5 -translate-y-1/2 rounded-full bg-paper" aria-hidden />
+                <div className="border-x border-dashed border-ink/15" />
+                <QuizDemoCard />
+              </div>
+              <div className="relative">
+                <div className="absolute -left-2.5 bottom-full size-5 translate-y-1/2 rounded-full bg-paper" aria-hidden />
+                <div className="absolute -right-2.5 bottom-full size-5 translate-y-1/2 rounded-full bg-paper" aria-hidden />
+              </div>
+            </div>
           </div>
         </div>
-
-        <svg
-          className="relative block h-10 w-full sm:h-16"
-          viewBox="0 0 1440 80"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M0,32 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" style={{ fill: "var(--surface)" }} />
-        </svg>
       </section>
 
       <PhoneShowcase />
 
+      {/* Features: a numbered ledger of rows, not a grid of identical
+          icon-in-a-box cards - the question bank keeps real visual
+          weight (its own stat), the rest read like line items in a
+          register rather than marketing tiles. */}
       <section id="features" className="border-y border-border bg-surface py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <Reveal>
-            <h2 className="text-center font-headline text-3xl font-semibold">Built for the exam hall, not trivia night</h2>
+            <h2 className="font-headline text-3xl font-semibold">Built for the exam hall, not trivia night</h2>
           </Reveal>
-          <div className="mt-10 grid gap-5 lg:grid-cols-5">
-            {/* The question bank is the actual foundation everything else
-                is built on, give it real visual weight and a real number
-                instead of making it one of four identical cards — a flat
-                grid of equal icon+title+description tiles is exactly the
-                "generated from a feature list" look this replaces. */}
-            <Reveal className="lg:col-span-2">
-              <Card className="group relative flex h-full flex-col overflow-hidden bg-ink p-6 text-paper transition-all hover:-translate-y-1 hover:shadow-lg sm:p-7">
-                <span className="flex size-12 items-center justify-center rounded-xl bg-paper/10 text-paper">
-                  <BookOpenCheck className="size-6" />
-                </span>
-                <p className="font-stat mt-5 text-4xl font-bold sm:text-5xl">
-                  <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={100} />
-                </p>
-                <h3 className="mt-1.5 font-headline text-lg font-semibold">Reviewed question bank</h3>
-                <p className="mt-2 max-w-xs text-sm text-paper/70">
-                  {features[0].desc}
-                </p>
-              </Card>
-            </Reveal>
-            <div className="grid gap-5 sm:grid-cols-3 lg:col-span-3">
-              {features.slice(1).map(({ icon: Icon, title, desc }, i) => (
-                <Reveal key={title} delayMs={i * 90}>
-                  <Card className="group relative h-full overflow-hidden p-5 transition-all hover:-translate-y-1 hover:shadow-lg">
-                    <span className="relative flex size-11 items-center justify-center rounded-lg bg-secondary/10 text-secondary-fg transition-colors group-hover:bg-secondary group-hover:text-white">
-                      <Icon className="size-5" />
-                    </span>
-                    <h3 className="relative mt-3 font-headline text-base font-semibold">{title}</h3>
-                    <p className="relative mt-1 text-sm text-slate">{desc}</p>
-                  </Card>
-                </Reveal>
-              ))}
-            </div>
+          <div className="mt-10 divide-y divide-border border-y border-border">
+            {features.map(({ icon: Icon, title, desc }, i) => (
+              <Reveal key={title} delayMs={i * 80}>
+                <div className="group flex items-start gap-5 py-6 sm:gap-8 sm:py-7">
+                  <span className="shrink-0 font-data text-sm text-slate sm:text-base">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <Icon className="mt-0.5 size-5 shrink-0 text-secondary-fg sm:size-6" strokeWidth={1.6} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-headline text-lg font-semibold sm:text-xl">{title}</h3>
+                    <p className="mt-1.5 max-w-xl text-sm text-slate sm:text-base">{desc}</p>
+                  </div>
+                  {i === 0 && (
+                    <p className="font-stat hidden shrink-0 self-center text-3xl font-bold text-ink sm:block">
+                      <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={100} />
+                    </p>
+                  )}
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      <section id="categories" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <section id="categories" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
-          <h2 className="text-center font-headline text-3xl font-semibold">Choose your exam</h2>
-          <p className="mx-auto mt-2 max-w-md text-center text-sm text-slate">
+          <h2 className="font-headline text-3xl font-semibold">Choose your exam</h2>
+          <p className="mt-2 max-w-md text-sm text-slate">
             Every category is reviewed by our team before it reaches you.
           </p>
         </Reveal>
-        <div className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-2">
+        <div className="mt-10 divide-y divide-border border-y border-border">
           {categories?.map((cat, i) => {
             const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
             return (
-              <Reveal key={cat.id} delayMs={i * 70}>
-                <Link href={`/${cat.slug}`} className="block h-full">
-                  <Card className="group relative flex h-full items-start gap-4 overflow-hidden border-l-4 border-l-secondary/30 p-5 transition-all hover:-translate-y-0.5 hover:border-l-secondary hover:shadow-lg">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-secondary/10 text-secondary-fg">
-                      <Icon className="size-5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-headline text-lg font-semibold">{cat.name_en}</h3>
-                      {cat.name_ne && cat.name_ne !== cat.name_en && (
-                        <p className="lang-ne text-sm text-slate">{cat.name_ne}</p>
-                      )}
-                      {cat.description_en && <p className="mt-2 text-sm text-slate">{cat.description_en}</p>}
-                    </div>
-                    <ArrowUpRight className="size-4 shrink-0 text-slate opacity-0 transition-opacity group-hover:opacity-100" />
-                  </Card>
+              <Reveal key={cat.id} delayMs={i * 60}>
+                <Link href={`/${cat.slug}`} className="group flex items-center gap-4 py-5 sm:gap-6 sm:py-6">
+                  <span className="font-data text-sm text-slate sm:text-base">{String(i + 1).padStart(2, "0")}</span>
+                  <Icon className="size-5 shrink-0 text-secondary-fg sm:size-6" strokeWidth={1.6} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-headline text-lg font-semibold sm:text-xl">{cat.name_en}</h3>
+                    {cat.name_ne && cat.name_ne !== cat.name_en && (
+                      <p className="lang-ne text-sm text-slate">{cat.name_ne}</p>
+                    )}
+                    {cat.description_en && <p className="mt-1 text-sm text-slate">{cat.description_en}</p>}
+                  </div>
+                  <ArrowUpRight className="size-4 shrink-0 text-slate transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </Link>
               </Reveal>
             );
           })}
           {(!categories || categories.length === 0) && (
-            <p className="col-span-full text-center text-sm text-muted-foreground">
+            <p className="py-8 text-center text-sm text-muted-foreground">
               Exam categories are being added. Check back soon.
             </p>
           )}
           {categories && categories.length > 0 && (
-            <Reveal delayMs={categories.length * 70}>
-              <Card className="flex h-full flex-col items-start justify-center border-dashed p-5 text-slate">
-                <p className="font-headline text-lg font-semibold text-ink">More exam categories</p>
-                <p className="mt-1 text-sm">Nayab Subba, Ra.pa. Anamik, Shikshak Sewa, and more: launching soon.</p>
-              </Card>
+            <Reveal delayMs={categories.length * 60}>
+              <div className="flex items-center gap-4 py-5 text-slate sm:gap-6 sm:py-6">
+                <span className="font-data text-sm sm:text-base">{String(categories.length + 1).padStart(2, "0")}</span>
+                <div className="min-w-0 flex-1 border-l-2 border-dashed border-border pl-4">
+                  <p className="font-headline text-lg font-semibold text-ink">More exam categories</p>
+                  <p className="mt-1 text-sm">Nayab Subba, Ra.pa. Anamik, Shikshak Sewa, and more: launching soon.</p>
+                </div>
+              </div>
             </Reveal>
           )}
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-ink py-16 text-paper sm:py-20">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-        <Reveal className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <h2 className="font-headline text-3xl font-semibold">Ready to start your preparation?</h2>
-          <p className="mt-3 text-paper/70">Join the early aspirants preparing for excellence.</p>
-          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <Button asChild variant="inverted" size="lg">
-              <Link href="/signup">Create your free account</Link>
-            </Button>
-            <PlayStoreButton />
-          </div>
-        </Reveal>
+      {/* Final CTA: an admit-card ticket, torn in two along a dashed
+          perforation - the headline/CTA is the main card, the Play
+          Store button sits in a narrow stub, the way a real exam
+          admit card separates the entry half from the office copy.
+          Replaces the dark dotted-grid gradient band. */}
+      <section className="py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <Reveal>
+            <div className="grid overflow-hidden rounded-xl border border-ink/15 bg-ink text-paper sm:grid-cols-[1fr_auto]">
+              <div className="p-7 sm:p-10">
+                <p className="font-data text-[11px] uppercase tracking-[0.18em] text-paper/50">Admit one</p>
+                <h2 className="mt-2 font-headline text-2xl font-semibold sm:text-3xl">
+                  Ready to start your preparation?
+                </h2>
+                <p className="mt-2 text-paper/70">Join the early aspirants preparing for excellence.</p>
+                <Button asChild size="lg" className="mt-6 bg-paper text-ink hover:bg-paper/90">
+                  <Link href="/signup">Create your free account</Link>
+                </Button>
+              </div>
+              <div className="relative flex items-center justify-center border-t border-dashed border-paper/20 p-7 sm:border-l sm:border-t-0 sm:p-8">
+                <div className="absolute -left-2.5 top-1/2 hidden size-5 -translate-y-1/2 rounded-full bg-background sm:block" aria-hidden />
+                <div className="absolute -top-2.5 left-1/2 size-5 -translate-x-1/2 rounded-full bg-background sm:hidden" aria-hidden />
+                <PlayStoreButton />
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </section>
       </main>
       <footer className="border-t border-border py-12">
