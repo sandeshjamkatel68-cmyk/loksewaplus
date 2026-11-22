@@ -157,13 +157,14 @@ export function validateRows(
       fail("status", `"${get("status")}" is not draft/in_review/published/retired`);
     }
 
-    const marks = Number(get("marks"));
-    if (get("marks") && (Number.isNaN(marks) || marks <= 0)) {
+    const marksRaw = get("marks");
+    const marks = marksRaw ? Number(marksRaw) : 2;
+    if (marksRaw && (Number.isNaN(marks) || marks <= 0)) {
       fail("marks", "Marks must be a positive number");
     }
 
     const negativeMarksRaw = get("negative_marks");
-    const negativeMarks = negativeMarksRaw ? Number(negativeMarksRaw) : 0;
+    const negativeMarks = negativeMarksRaw ? Number(negativeMarksRaw) : 0.5;
     if (negativeMarksRaw && Number.isNaN(negativeMarks)) {
       fail("negative_marks", "Negative marks must be a number");
     }

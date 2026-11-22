@@ -10,6 +10,7 @@ import { Confetti } from "@/components/rooms/winner-celebration";
 import { useAttemptResult } from "@/lib/queries/quiz";
 import { useT } from "@/lib/i18n/language-context";
 import { shareScore } from "@/lib/share-score";
+import { SetLeaderboardDialog } from "@/components/quiz/set-leaderboard-dialog";
 
 export default function ResultPage({ params }: { params: Promise<{ attemptId: string }> }) {
   const { attemptId } = use(params);
@@ -192,6 +193,7 @@ export default function ResultPage({ params }: { params: Promise<{ attemptId: st
         <Button asChild variant="outlined" size="lg">
           <Link href="/app/mistakes">Practice my mistakes</Link>
         </Button>
+        {attempt.set_id && <SetLeaderboardDialog setId={attempt.set_id} />}
         {attempt.set_id && (
           <Button asChild variant="outlined" size="lg">
             <Link href={`/app/play/${attempt.set_id}`}>Play again</Link>

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@/lib/supabase/client";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { seededShuffle } from "@/lib/seeded-shuffle";
+import { shownName } from "@/lib/anon-name";
 
 export type RunnerQuestion = {
   id: string;
@@ -421,6 +422,47 @@ export function useAttemptResult(attemptId: string) {
       ]);
 
       return { attempt, comparisonAvg, bookmarkedCount, prevSet, nextSet, parent };
+    },
+  });
+}
+
+export type SetLeaderboardRow = {
+  userId: string;
+  name: string;
+  percentage: number;
+  score: number;
+  maxScore: number;
+  durationTakenSeconds: number | null;
+  rank: number;
+  isMe: boolean;
+};
+
+/**
+ * Ranks every user's best attempt on one set, same "top N plus my own
+ * row" shape as the global XP leaderboard - lets a student see where
+ * they stand against everyone else who's played this specific set,
+ * distinct from the all-time XP leaderboard.
+ */
+export function useSetLeaderboard(setId: string | null) {
+  return useQuery({
+    queryKey: ["set-leaderboard", setId],
+    enabled: !!setId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase.rpc("get_set_leaderboard", { p_set_id: setId!, p_limit: 50 });
+      if (error) throw error;
+      const rows: SetLeaderboardRow[] = data.map((r) => ({
+        userId: r.user_id,
+        name: shownName(r.user_id, r.display_name),
+        percentage: Number(r.percentage ?? 0),
+        score: Number(r.score ?? 0),
+        maxScore: Number(r.max_score ?? 0),
+        durationTakenSeconds: r.duration_taken_seconds,
+        rank: Number(r.rank),
+        isMe: r.is_me,
+      }));
+      const me = rows.find((r) => r.isMe) ?? null;
+      return { rows: rows.filter((r) => r.rank <= 50), me };
     },
   });
 }

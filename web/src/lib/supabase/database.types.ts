@@ -985,6 +985,19 @@ export type Database = {
         Args: { p_since?: string | null; p_category?: string | null; p_limit?: number };
         Returns: { user_id: string; display_name: string; points: number; rank: number; is_me: boolean }[];
       };
+      get_set_leaderboard: {
+        Args: { p_set_id: string; p_limit?: number };
+        Returns: {
+          user_id: string;
+          display_name: string;
+          percentage: number;
+          score: number;
+          max_score: number;
+          duration_taken_seconds: number | null;
+          rank: number;
+          is_me: boolean;
+        }[];
+      };
       list_my_sessions: {
         Args: Record<string, never>;
         Returns: {

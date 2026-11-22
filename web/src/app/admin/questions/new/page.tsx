@@ -51,8 +51,8 @@ export default function NewQuestionPage() {
   const [correctNumeric, setCorrectNumeric] = useState("");
   const [numericTolerance, setNumericTolerance] = useState("0");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
-  const [marks, setMarks] = useState("1");
-  const [negativeMarks, setNegativeMarks] = useState("0");
+  const [marks, setMarks] = useState("2");
+  const [negativeMarks, setNegativeMarks] = useState("0.5");
   const [source, setSource] = useState("");
   const [imageUploading, setImageUploading] = useState(false);
   const neCursorRef = useRef<number | null>(null);
