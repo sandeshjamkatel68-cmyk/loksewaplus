@@ -17,7 +17,6 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { Reveal } from "@/components/landing/reveal";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { QuizDemoCard } from "@/components/landing/quiz-demo-card";
-import { PhoneShowcase } from "@/components/landing/phone-showcase";
 import { PlayStoreButton } from "@/components/landing/play-store-button";
 import { BrandMark } from "@/components/brand-mark";
 import { AdSenseTag } from "@/components/public/adsense-tag";
@@ -189,7 +188,87 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <PhoneShowcase />
+      {/* Specimen exhibits: real question formats the bank actually
+          contains (table, geometry, reading passage), shown as static
+          exam-paper exhibits instead of a scroll-jacked phone mockup
+          cycling through generic dashboard/mistake-bank screens - this
+          shows the product's real range, not a marketing simulation
+          of it, and ships zero extra client JS to do it. */}
+      <section className="border-y border-border bg-paper py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <Reveal>
+            <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-slate">Specimen</p>
+            <h2 className="mt-1.5 font-headline text-3xl font-semibold">Every real exam format, not just plain MCQs</h2>
+          </Reveal>
+          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+            <Reveal>
+              <article className="h-full overflow-hidden rounded-xl border border-ink/15">
+                <p className="border-b border-dashed border-border bg-surface px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
+                  Exhibit A &middot; Data table
+                </p>
+                <div className="p-4">
+                  <p className="text-sm font-semibold">Province-wise literacy rate (2078 census)</p>
+                  <table className="mt-3 w-full border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-border text-left text-muted-foreground">
+                        <th className="py-1.5 font-medium">Province</th>
+                        <th className="py-1.5 font-medium">Rate</th>
+                      </tr>
+                    </thead>
+                    <tbody className="font-data">
+                      {[["Bagmati", "82.4%"], ["Gandaki", "79.3%"], ["Koshi", "74.8%"]].map(([p, r]) => (
+                        <tr key={p} className="border-b border-border/60">
+                          <td className="py-1.5">{p}</td>
+                          <td className="py-1.5">{r}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-3 text-xs text-muted-foreground">Which province has the highest literacy rate?</p>
+                </div>
+              </article>
+            </Reveal>
+            <Reveal delayMs={80}>
+              <article className="h-full overflow-hidden rounded-xl border border-ink/15">
+                <p className="border-b border-dashed border-border bg-surface px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
+                  Exhibit B &middot; Geometry
+                </p>
+                <div className="flex flex-col items-center p-4">
+                  <p className="self-start text-sm font-semibold">Find the area of the shaded circle</p>
+                  <svg viewBox="0 0 120 80" className="mt-3 h-20">
+                    <circle cx="60" cy="40" r="32" fill="none" stroke="var(--ink)" strokeWidth="2" />
+                    <line x1="60" y1="40" x2="92" y2="40" stroke="var(--secondary)" strokeWidth="2" />
+                    <text x="72" y="36" fontSize="9" fill="var(--ink)">r = 7cm</text>
+                  </svg>
+                  <p className="mt-2 w-full text-xs text-muted-foreground">
+                    (Use &pi; = 22/7)
+                  </p>
+                </div>
+              </article>
+            </Reveal>
+            <Reveal delayMs={160}>
+              <article className="h-full overflow-hidden rounded-xl border border-ink/15">
+                <p className="border-b border-dashed border-border bg-surface px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
+                  Exhibit C &middot; Typing + comprehension
+                </p>
+                <div className="p-4">
+                  <p className="text-sm font-semibold">Type the passage, then answer its real MCQs</p>
+                  <p className="mt-2 font-data text-xs leading-relaxed">
+                    <span className="text-correct-fg">Ordinary men and women are, for the most</span>{" "}
+                    <span className="bg-flag/40">part, aware</span>
+                    <span className="text-muted-foreground"> that there are many matters...</span>
+                  </p>
+                  <div className="mt-3 flex items-center justify-between font-data text-xs text-muted-foreground">
+                    <span>32 net wpm</span>
+                    <span>96% accuracy</span>
+                    <span className="font-semibold text-ink">2.00/2.5</span>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          </div>
+        </div>
+      </section>
 
       {/* Features: a numbered ledger of rows, not a grid of identical
           icon-in-a-box cards - the question bank keeps real visual
