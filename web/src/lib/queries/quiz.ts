@@ -467,6 +467,27 @@ export function useSetLeaderboard(setId: string | null) {
   });
 }
 
+/** Stitches a just-submitted MCQ attempt onto its comprehension typing
+ *  run - see supabase/migrations/0091_comprehension_typing.sql. */
+export function useLinkComprehensionMcqAttempt() {
+  return useMutation({
+    mutationFn: async ({
+      comprehensionAttemptId,
+      mcqAttemptId,
+    }: {
+      comprehensionAttemptId: string;
+      mcqAttemptId: string;
+    }) => {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("link_comprehension_mcq_attempt", {
+        p_comprehension_attempt_id: comprehensionAttemptId,
+        p_mcq_attempt_id: mcqAttemptId,
+      });
+      if (error) throw error;
+    },
+  });
+}
+
 export function useToggleUserBookmark() {
   const { user } = useCurrentProfile();
   const queryClient = useQueryClient();

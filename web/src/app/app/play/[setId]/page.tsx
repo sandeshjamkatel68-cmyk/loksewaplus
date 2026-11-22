@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Bookmark, Grid3x3, Loader2, Timer, X, ZoomIn } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -38,6 +38,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CloudOff } from "lucide-react";
 import {
   useClearAnswer,
+  useLinkComprehensionMcqAttempt,
   useOrCreateAttempt,
   useSaveAnswer,
   useSaveSubjectiveAnswer,
@@ -54,6 +55,8 @@ export default function QuizRunnerPage({
 }) {
   const { setId } = use(params);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const comprehensionAttemptId = searchParams.get("comprehensionAttemptId");
   // Local to this quiz only - the NE/EN toggle here switches the
   // question/answer text, not the app's UI language (nav labels etc).
   // Seeded from the app-wide language as a sensible starting point,
@@ -74,6 +77,7 @@ export default function QuizRunnerPage({
   const toggleBookmark = useToggleBookmark(attemptData?.attempt.id);
   const toggleUserBookmark = useToggleUserBookmark();
   const submitAttempt = useSubmitAttempt();
+  const linkComprehension = useLinkComprehensionMcqAttempt();
   const [subjectiveDraft, setSubjectiveDraft] = useState<string>("");
 
   // Randomized per attempt, not per page load - seeded off the attempt
@@ -204,7 +208,12 @@ export default function QuizRunnerPage({
         await saveSubjectiveAnswer.mutateAsync({ questionId: question.id, answer: subjectiveDraft });
       }
       await submitAttempt.mutateAsync(attemptData.attempt.id);
-      router.push(`/app/result/${attemptData.attempt.id}`);
+      if (comprehensionAttemptId) {
+        await linkComprehension.mutateAsync({ comprehensionAttemptId, mcqAttemptId: attemptData.attempt.id });
+        router.push(`/app/typing/comprehension/result/${comprehensionAttemptId}`);
+      } else {
+        router.push(`/app/result/${attemptData.attempt.id}`);
+      }
     } catch {
       setSubmitting(false);
       setSubmitError(

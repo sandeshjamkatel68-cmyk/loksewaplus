@@ -438,6 +438,37 @@ export type Database = {
         },
         never
       >;
+      typing_passage_sets: Table<
+        {
+          id: string;
+          title_en: string;
+          title_ne: string;
+          passage_en: string;
+          passage_ne: string | null;
+          lang: "en" | "ne";
+          duration_seconds: number;
+          mcq_set_id: string;
+          status: "draft" | "published";
+          sort_order: number;
+          created_at: string;
+        },
+        "title_en" | "title_ne" | "passage_en" | "mcq_set_id"
+      >;
+      comprehension_attempts: Table<
+        {
+          id: string;
+          user_id: string;
+          passage_set_id: string;
+          gross_wpm: number;
+          net_wpm: number;
+          accuracy: number;
+          typing_marks: number;
+          mcq_attempt_id: string | null;
+          status: "typed" | "completed";
+          created_at: string;
+        },
+        never
+      >;
       leaderboard_snapshots: Table<
         {
           id: string;
@@ -984,6 +1015,21 @@ export type Database = {
       get_leaderboard: {
         Args: { p_since?: string | null; p_category?: string | null; p_limit?: number };
         Returns: { user_id: string; display_name: string; points: number; rank: number; is_me: boolean }[];
+      };
+      submit_comprehension_typing: {
+        Args: { p_passage_set_id: string; p_typed: string };
+        Returns: {
+          comprehensionAttemptId: string;
+          grossWpm: number;
+          netWpm: number;
+          accuracy: number;
+          typingMarks: number;
+          mcqSetId: string;
+        };
+      };
+      link_comprehension_mcq_attempt: {
+        Args: { p_comprehension_attempt_id: string; p_mcq_attempt_id: string };
+        Returns: undefined;
       };
       get_set_leaderboard: {
         Args: { p_set_id: string; p_limit?: number };
