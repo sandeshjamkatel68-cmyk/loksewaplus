@@ -12,17 +12,19 @@ export type PassageSet = {
   mcqSetId: string;
 };
 
-export function usePublishedPassageSets() {
+export function usePublishedPassageSets(topicId?: string | null) {
   return useQuery({
-    queryKey: ["typing-passage-sets"],
+    queryKey: ["typing-passage-sets", topicId ?? null],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const supabase = createClient();
-      const { data, error } = await supabase
+      let query = supabase
         .from("typing_passage_sets")
         .select("id, title_en, title_ne, duration_seconds, mcq_set_id, question_sets(total_marks)")
         .eq("status", "published")
         .order("sort_order");
+      if (topicId) query = query.eq("topic_id", topicId);
+      const { data, error } = await query;
       if (error) throw error;
       return data.map((d) => ({
         id: d.id,
@@ -31,6 +33,26 @@ export function usePublishedPassageSets() {
         durationSeconds: d.duration_seconds,
         totalMcqMarks: (d.question_sets as unknown as { total_marks: number } | null)?.total_marks ?? 0,
       }));
+    },
+  });
+}
+
+/** Just a count, for showing/hiding the "Typing practice" tile on a
+ *  topic's own browse page without fetching the full passage rows. */
+export function useTypingPassageCountForTopic(topicId: string | undefined) {
+  return useQuery({
+    queryKey: ["typing-passage-count", topicId],
+    enabled: !!topicId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { count, error } = await supabase
+        .from("typing_passage_sets")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "published")
+        .eq("topic_id", topicId!);
+      if (error) throw error;
+      return count ?? 0;
     },
   });
 }

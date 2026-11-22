@@ -448,6 +448,7 @@ export type Database = {
           lang: "en" | "ne";
           duration_seconds: number;
           mcq_set_id: string;
+          topic_id: string | null;
           status: "draft" | "published";
           sort_order: number;
           created_at: string;

@@ -1,16 +1,22 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { BackLink } from "@/components/exams/back-link";
 import { usePublishedPassageSets } from "@/lib/queries/comprehension-typing";
 
-export default function ComprehensionTypingListPage() {
-  const { data, isLoading } = usePublishedPassageSets();
+function ComprehensionTypingList() {
+  const searchParams = useSearchParams();
+  const topicId = searchParams.get("topicId");
+  const { data, isLoading } = usePublishedPassageSets(topicId);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
+        {topicId && <BackLink fallbackHref="/app/typing" />}
         <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
           Reading comprehension typing
         </p>
@@ -45,5 +51,19 @@ export default function ComprehensionTypingListPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ComprehensionTypingListPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Loading...
+        </div>
+      }
+    >
+      <ComprehensionTypingList />
+    </Suspense>
   );
 }

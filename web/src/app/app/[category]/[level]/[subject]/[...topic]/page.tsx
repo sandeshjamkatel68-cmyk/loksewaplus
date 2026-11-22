@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, ChevronRight, FileQuestion } from "lucide-react";
+import { BookOpen, ChevronRight, FileQuestion, Keyboard } from "lucide-react";
 import { use, useEffect } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Card } from "@/components/ui/card";
@@ -12,6 +12,7 @@ import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { BackLink } from "@/components/exams/back-link";
 import { TopicDocuments } from "@/components/exams/topic-documents";
 import { useChildTopics, useSetsForTopic, useTopicChainBySlugs, useTopicDocuments } from "@/lib/queries/taxonomy";
+import { useTypingPassageCountForTopic } from "@/lib/queries/comprehension-typing";
 
 export default function TopicSetSelectionPage({
   params,
@@ -41,6 +42,7 @@ export default function TopicSetSelectionPage({
   // "Coming soon" card next to the real sets, never hide them.
   const { data: sets, isLoading: setsLoading } = useSetsForTopic(current?.id);
   const { data: documents } = useTopicDocuments(current?.id);
+  const { data: typingPassageCount } = useTypingPassageCountForTopic(current?.id);
 
   // A pure leaf topic (no sub-topics at all) holding exactly one set is
   // really just a name for that set, not a real chooser - skip straight
@@ -82,9 +84,9 @@ export default function TopicSetSelectionPage({
         <Card className="p-5 text-sm text-muted-foreground">This topic doesn&apos;t exist.</Card>
       )}
 
-      {!loading && hasChildren && (
+      {!loading && (hasChildren || !!typingPassageCount) && (
         <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-          {children.map((c) => (
+          {children?.map((c) => (
             <Link key={c.id} href={`${basePath}/${[...topicPath, c.slug].join("/")}`}>
               <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
                 <div className="flex items-start justify-between gap-2">
@@ -106,6 +108,23 @@ export default function TopicSetSelectionPage({
               </Card>
             </Link>
           ))}
+          {!!typingPassageCount && current && (
+            <Link href={`/app/typing/comprehension?topicId=${current.id}`}>
+              <Card className="group flex h-full flex-col gap-3 p-5 transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-md">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-foreground/5 text-foreground">
+                  <Keyboard className="size-5" />
+                </span>
+                <div className="flex-1">
+                  <h3 className="lang-ne line-clamp-3 font-headline text-base font-bold sm:text-lg">टाइपिङ अभ्यास</h3>
+                  <p className="line-clamp-2 text-sm text-muted-foreground">Typing Practice</p>
+                </div>
+                <p className="flex items-center gap-1 text-xs font-medium text-secondary-fg">
+                  {typingPassageCount} passage{typingPassageCount === 1 ? "" : "s"}
+                  <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </p>
+              </Card>
+            </Link>
+          )}
         </div>
       )}
 
