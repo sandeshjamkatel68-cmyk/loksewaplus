@@ -108,7 +108,7 @@ export default async function LandingPage() {
           into the specimen exhibits below, on equal footing with the
           other real content instead of posed next to the headline. */}
       <section className="relative overflow-hidden bg-paper">
-        <div className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 sm:pt-10">
+        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
           <div className="flex items-center gap-3 border-y border-border py-2 font-data text-[10px] uppercase tracking-[0.18em] text-slate sm:text-xs">
             <span>Reg. No. LP/2082</span>
             <span className="h-3 w-px bg-border" />
@@ -118,10 +118,9 @@ export default async function LandingPage() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
           <h1 className="max-w-3xl font-headline text-[2.25rem] font-semibold leading-[1.1] sm:text-6xl md:text-[4rem]">
-            Prepare for Loksewa in <span className="text-secondary-fg">नेपाली</span> and{" "}
-            <span className="text-flag-fg">English</span>.
+            Prepare for Loksewa in नेपाली and English.
           </h1>
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-slate sm:text-lg">
             A trustworthy, reviewed question bank, the official syllabus, a typing test and practice that
@@ -243,7 +242,7 @@ export default async function LandingPage() {
           weight (its own stat), the rest read like line items in a
           register rather than marketing tiles. */}
       <section id="features" className="border-y border-border bg-surface py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal>
             <h2 className="font-headline text-3xl font-semibold">Built for the exam hall, not trivia night</h2>
           </Reveal>
@@ -271,7 +270,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <section id="categories" className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+      <section id="categories" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <Reveal>
           <h2 className="font-headline text-3xl font-semibold">Choose your exam</h2>
           <p className="mt-2 max-w-md text-sm text-slate">
@@ -323,7 +322,7 @@ export default async function LandingPage() {
           admit card separates the entry half from the office copy.
           Replaces the dark dotted-grid gradient band. */}
       <section className="py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal>
             <div className="grid overflow-hidden rounded-xl border border-ink/15 bg-ink text-paper sm:grid-cols-[1fr_auto]">
               <div className="p-7 sm:p-10">
