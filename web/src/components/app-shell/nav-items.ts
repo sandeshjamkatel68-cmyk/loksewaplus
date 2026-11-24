@@ -14,6 +14,7 @@ import {
   Keyboard,
   MessageCircleQuestion,
   Video,
+  Radio,
 } from "lucide-react";
 
 export type NavItem = {
@@ -32,6 +33,7 @@ export const primaryNav: NavItem[] = [
 
 export const secondaryNav: NavItem[] = [
   { href: "/app/live-classes", labelKey: "nav.liveClasses", labelEn: "Live Classes", icon: Video },
+  { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Live Rooms", icon: Radio },
   { href: "/app/syllabus", labelKey: "nav.syllabus", labelEn: "Syllabus", icon: ScrollText },
   { href: "/app/typing", labelKey: "nav.typing", labelEn: "Typing test", icon: Keyboard },
   { href: "/app/community", labelKey: "nav.community", labelEn: "Ask Question", icon: MessageCircleQuestion },
