@@ -13,7 +13,7 @@ type QuestionType = "mcq_single" | "mcq_multi" | "true_false" | "subjective" | "
 type QuestionStatus = "draft" | "in_review" | "published" | "retired";
 type SetMode = "practice" | "mock" | "daily" | "room";
 type SetAccess = "free" | "premium";
-type SetStatus = "draft" | "published" | "archived";
+type SetStatus = "draft" | "pending_review" | "published" | "archived";
 type AttemptStatus = "in_progress" | "submitted" | "evaluated" | "abandoned";
 type Language = "ne" | "en";
 

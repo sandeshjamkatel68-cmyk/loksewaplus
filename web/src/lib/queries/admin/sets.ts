@@ -31,7 +31,7 @@ export function useAdminSets(filters: AdminSetFilters) {
       if (filters.levelId) query = query.eq("level_id", filters.levelId);
       if (filters.subjectId) query = query.eq("subject_id", filters.subjectId);
       if (filters.topicId) query = query.eq("topic_id", filters.topicId);
-      if (filters.status) query = query.eq("status", filters.status as "draft" | "published" | "archived");
+      if (filters.status) query = query.eq("status", filters.status as "draft" | "pending_review" | "published" | "archived");
 
       const { data, error } = await query;
       if (error) throw error;
@@ -40,7 +40,7 @@ export function useAdminSets(filters: AdminSetFilters) {
         title_en: string;
         title_ne: string;
         set_number: string | null;
-        status: "draft" | "published" | "archived";
+        status: "draft" | "pending_review" | "published" | "archived";
         mode: string;
         access: string;
         total_marks: number;
@@ -316,7 +316,7 @@ export function useSetStatus(setId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (status: "draft" | "published" | "archived") => {
+    mutationFn: async (status: "draft" | "pending_review" | "published" | "archived") => {
       const supabase = createClient();
       const { data, error } = await supabase
         .from("question_sets")
@@ -329,7 +329,14 @@ export function useSetStatus(setId: string) {
       if (user) {
         await writeAuditLog({
           actorId: user.id,
-          action: status === "published" ? "publish_set" : status === "archived" ? "archive_set" : "unpublish_set",
+          action:
+            status === "published"
+              ? "publish_set"
+              : status === "pending_review"
+                ? "submit_set_for_review"
+                : status === "archived"
+                  ? "archive_set"
+                  : "unpublish_set",
           entityType: "question_set",
           entityId: setId,
           after: { status },

@@ -37,6 +37,7 @@ import { useCurrentProfile } from "@/lib/queries/profile";
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   published: "success",
+  pending_review: "warning",
   draft: "default",
   archived: "danger",
 };
@@ -377,18 +378,38 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
     <AdminShell title={data.set.title_en}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Badge variant={statusVariant[data.set.status]}>{data.set.status}</Badge>
+          <Badge variant={statusVariant[data.set.status]}>{data.set.status.replace("_", " ")}</Badge>
+          {data.set.status === "pending_review" && !isAdmin && (
+            <p className="text-xs text-muted-foreground">Waiting for an admin to review and publish this.</p>
+          )}
         </div>
         <div className="flex gap-2">
-          {data.set.status !== "published" && (
-            <Button size="sm" onClick={() => setStatus.mutate("published")} disabled={setStatus.isPending}>
-              Publish
-            </Button>
-          )}
-          {data.set.status === "published" && (
-            <Button size="sm" variant="outlined" onClick={() => setStatus.mutate("draft")} disabled={setStatus.isPending}>
-              Unpublish
-            </Button>
+          {isAdmin ? (
+            <>
+              {data.set.status !== "published" && (
+                <Button size="sm" onClick={() => setStatus.mutate("published")} disabled={setStatus.isPending}>
+                  Publish
+                </Button>
+              )}
+              {data.set.status === "published" && (
+                <Button size="sm" variant="outlined" onClick={() => setStatus.mutate("draft")} disabled={setStatus.isPending}>
+                  Unpublish
+                </Button>
+              )}
+              {data.set.status === "pending_review" && (
+                <Button size="sm" variant="outlined" onClick={() => setStatus.mutate("draft")} disabled={setStatus.isPending}>
+                  Send back to draft
+                </Button>
+              )}
+            </>
+          ) : (
+            <>
+              {(data.set.status === "draft" || data.set.status === "archived") && (
+                <Button size="sm" onClick={() => setStatus.mutate("pending_review")} disabled={setStatus.isPending}>
+                  Submit for review
+                </Button>
+              )}
+            </>
           )}
           <Button
             size="sm"

@@ -21,6 +21,7 @@ import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select"
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   published: "success",
+  pending_review: "warning",
   draft: "default",
   archived: "danger",
 };
@@ -76,9 +77,9 @@ export default function AdminSetsPage() {
           className="rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50"
           wrapClassName="flex flex-wrap gap-2"
         />
-        {["", "draft", "published", "archived"].map((s) => (
+        {["", "draft", "pending_review", "published", "archived"].map((s) => (
           <Button key={s || "all"} variant={status === s ? "primary" : "outlined"} size="sm" onClick={() => setStatus(s)}>
-            {s || "All statuses"}
+            {s ? s.replace("_", " ") : "All statuses"}
           </Button>
         ))}
       </Card>
