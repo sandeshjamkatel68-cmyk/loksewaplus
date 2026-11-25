@@ -138,23 +138,29 @@ export default async function LandingPage() {
             <PlayStoreButton className="sm:ml-1" />
           </div>
 
-          {/* Stat ledger: a hairline table row, not three floating
-              colorful counters - reads like a document's own tally
-              line rather than a marketing stat strip. Full width now
-              that there's no competing side column. */}
-          <div className="mt-10 grid max-w-xl grid-cols-3 divide-x divide-border border-y border-border">
+          {/* Stat ledger spans the full hero width now, like a real
+              tally line running the width of a page, not a small table
+              stopping halfway and leaving the rest of a wide screen
+              empty (the actual cause of the hero "feeling empty" on a
+              real desktop monitor - it wasn't the font or the content,
+              it was dead space nothing else filled). */}
+          <div className="mt-10 grid grid-cols-2 divide-x divide-border border-y border-border sm:grid-cols-4">
             {[
               { value: stats?.total_questions ?? 0, suffix: "+", label: "Questions", delay: 150 },
               { value: stats?.total_users ?? 0, suffix: "", label: "Aspirants", delay: 350 },
               { value: stats?.total_categories ?? 0, suffix: "", label: "Categories", delay: 550 },
             ].map((s) => (
-              <div key={s.label} className="px-4 py-3.5 first:pl-0 sm:px-6">
+              <div key={s.label} className="px-4 py-4 first:pl-0 sm:px-6">
                 <p className="font-data text-xl font-semibold tabular-nums sm:text-2xl">
                   <AnimatedCounter value={s.value} suffix={s.suffix} delay={s.delay} />
                 </p>
                 <p className="mt-0.5 text-[11px] uppercase tracking-wide text-slate sm:text-xs">{s.label}</p>
               </div>
             ))}
+            <div className="px-4 py-4 sm:px-6">
+              <p className="font-data text-xl font-semibold tabular-nums sm:text-2xl">24/7</p>
+              <p className="mt-0.5 text-[11px] uppercase tracking-wide text-slate sm:text-xs">Access</p>
+            </div>
           </div>
         </div>
       </section>
