@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   BookOpenCheck,
@@ -149,6 +150,12 @@ export default async function LandingPage() {
             A trustworthy, reviewed question bank, the official syllabus, a typing test and practice that
             adapts to your mistakes: everything the guide books and Facebook groups never gave you.
           </p>
+          <a
+            href="#try-it"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-secondary-fg underline decoration-secondary/40 underline-offset-4 hover:decoration-secondary"
+          >
+            Try 5 real questions free, no signup <ArrowDown className="size-3.5" />
+          </a>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button asChild size="lg" className="w-full sm:w-auto">
               <Link href="/signup">
@@ -202,8 +209,8 @@ export default async function LandingPage() {
           </Reveal>
           <div className="mt-10 grid gap-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch">
             <Reveal>
-              <article className="flex h-full flex-col overflow-hidden rounded-xl border border-ink/15 bg-ink text-paper">
-                <p className="flex items-center gap-1.5 border-b border-dashed border-paper/20 bg-white/[0.03] px-4 py-2 font-data text-[10px] uppercase tracking-widest text-paper/60">
+              <article id="try-it" className="flex h-full flex-col overflow-hidden rounded-xl border border-ink/15">
+                <p className="flex items-center gap-1.5 border-b border-dashed border-border bg-surface px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
                   <span className="relative flex size-1.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flag opacity-75" />
                     <span className="relative inline-flex size-1.5 rounded-full bg-flag" />
@@ -237,14 +244,25 @@ export default async function LandingPage() {
                   </table>
                 </div>
                 <div className="flex-1 p-4 sm:p-5">
-                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit C &middot; Geometry</p>
-                  <div className="mt-1.5 flex items-center gap-4">
-                    <svg viewBox="0 0 120 80" className="h-14 shrink-0">
-                      <circle cx="60" cy="40" r="32" fill="none" stroke="var(--ink)" strokeWidth="2" />
-                      <line x1="60" y1="40" x2="92" y2="40" stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="3 2" />
-                      <text x="68" y="36" fontSize="9" fill="var(--ink)">r = 7cm</text>
-                    </svg>
-                    <p className="text-sm font-semibold">Find the area of the shaded circle (&pi; = 22/7)</p>
+                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit C &middot; Live rooms</p>
+                  <div className="mt-1.5 flex items-center justify-between gap-3">
+                    <p className="text-sm font-semibold">Compete live, same question, same moment</p>
+                    <span className="flex shrink-0 items-center gap-1 font-data text-[10px] font-semibold text-wrong-fg">
+                      <span className="relative flex size-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-wrong opacity-75" />
+                        <span className="relative inline-flex size-1.5 rounded-full bg-wrong" />
+                      </span>
+                      LIVE
+                    </span>
+                  </div>
+                  <div className="mt-2 space-y-1">
+                    {[["1", "Sandesh J.", "480"], ["2", "Priya R.", "420"], ["3", "You", "390"]].map(([rank, name, score]) => (
+                      <div key={rank} className="flex items-center gap-2 font-data text-xs">
+                        <span className="w-4 text-muted-foreground">{rank}</span>
+                        <span className="flex-1 truncate text-foreground">{name}</span>
+                        <span className="font-semibold text-ink">{score}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
                 <div className="flex-1 p-4 sm:p-5">
