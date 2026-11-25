@@ -1032,6 +1032,10 @@ export type Database = {
         Args: { p_comprehension_attempt_id: string; p_mcq_attempt_id: string };
         Returns: undefined;
       };
+      get_live_class_join_counts: {
+        Args: { p_class_ids: string[] };
+        Returns: { live_class_id: string; join_count: number }[];
+      };
       get_set_leaderboard: {
         Args: { p_set_id: string; p_limit?: number };
         Returns: {

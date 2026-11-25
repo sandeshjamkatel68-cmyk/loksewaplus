@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
-import { Search, Video } from "lucide-react";
+import { CalendarPlus, Search, Users, Video } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EmptyState } from "@/components/ui/empty-state";
 import { useT } from "@/lib/i18n/language-context";
 import { useCategories } from "@/lib/queries/taxonomy";
-import { useLiveClasses, useRecordLiveClassJoin, type LiveClass } from "@/lib/queries/live-classes";
+import { useLiveClasses, useLiveClassJoinCounts, useRecordLiveClassJoin, type LiveClass } from "@/lib/queries/live-classes";
+import { buildIcsDataUrl } from "@/lib/ics-event";
 import { cn } from "@/lib/utils";
 
 const ANY_CATEGORY = "__any__";
@@ -22,13 +24,27 @@ function timeLabel(iso: string) {
   return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
-function ClassRow({ liveClass, now, language }: { liveClass: LiveClass; now: number; language: "en" | "ne" }) {
+function ClassRow({
+  liveClass,
+  now,
+  language,
+  joinCount,
+}: {
+  liveClass: LiveClass;
+  now: number;
+  language: "en" | "ne";
+  joinCount: number | undefined;
+}) {
   const recordJoin = useRecordLiveClassJoin();
   const startMs = new Date(liveClass.starts_at).getTime();
   const endMs = startMs + liveClass.duration_minutes * 60000;
   const canJoin = liveClass.status === "live" || (now >= startMs - 10 * 60000 && now <= endMs);
   const isLiveNow = liveClass.status === "live" || (now >= startMs && now <= endMs);
-  const isPast = now > endMs || liveClass.status === "ended";
+  // status === "live" always wins, even past its scheduled end time -
+  // an admin who forgot to end a session shouldn't make the row show
+  // "Join now" and "Ended" at once.
+  const isPast = !isLiveNow && (now > endMs || liveClass.status === "ended");
+  const isUpcoming = !isLiveNow && !isPast;
 
   const title = language === "ne" ? liveClass.title_ne : liveClass.title_en;
 
@@ -56,10 +72,34 @@ function ClassRow({ liveClass, now, language }: { liveClass: LiveClass; now: num
           {liveClass.categories && ` · ${liveClass.categories.name_en}`}
           {" · "}
           {liveClass.duration_minutes} min
+          {!!joinCount && (
+            <>
+              {" · "}
+              <span className="inline-flex items-center gap-0.5">
+                <Users className="size-3" /> {joinCount} joined
+              </span>
+            </>
+          )}
         </p>
       </div>
 
-      <div className="shrink-0">
+      <div className="flex shrink-0 items-center gap-2">
+        {isUpcoming && (
+          <Button size="sm" variant="ghost" asChild title="Add to calendar">
+            <a
+              href={buildIcsDataUrl({
+                title,
+                description: liveClass.join_url ?? undefined,
+                startsAt: liveClass.starts_at,
+                durationMinutes: liveClass.duration_minutes,
+                url: liveClass.join_url,
+              })}
+              download={`${title}.ics`}
+            >
+              <CalendarPlus className="size-4" />
+            </a>
+          </Button>
+        )}
         {isLiveNow && liveClass.join_url && (
           <Button size="sm" onClick={() => recordJoin.mutate(liveClass.id)} asChild>
             <a href={liveClass.join_url} target="_blank" rel="noreferrer">Join now</a>
@@ -113,9 +153,16 @@ export default function LiveClassesPage() {
     });
   }, [liveClasses, search, categoryId]);
 
+  const joinCounts = useLiveClassJoinCounts(filtered.map((c) => c.id));
+
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Live Classes</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Live Classes</h1>
+        <Link href="/app/live-classes/recordings" className="text-sm font-medium text-secondary-fg hover:underline">
+          Recordings
+        </Link>
+      </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
@@ -149,7 +196,7 @@ export default function LiveClassesPage() {
       {filtered.length > 0 && (
         <Card className="p-0">
           {filtered.map((c) => (
-            <ClassRow key={c.id} liveClass={c} now={now} language={language} />
+            <ClassRow key={c.id} liveClass={c} now={now} language={language} joinCount={joinCounts.data?.get(c.id)} />
           ))}
         </Card>
       )}
