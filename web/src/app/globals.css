@@ -161,10 +161,13 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Poppins covers Latin only — Mukta (Devanagari-capable) is the
-     fallback so Nepali text doesn't drop to a random system font. No
-     italic anywhere: both are loaded with style: normal only. */
-  --font-headline: var(--font-poppins), var(--font-mukta), "Segoe UI", sans-serif;
+  /* Poppins/Plex Sans cover Latin only — Mukta (Devanagari-capable) is
+     the fallback so Nepali text doesn't drop to a random system font.
+     No italic anywhere: all are loaded with style: normal only.
+     Headings use Plex Sans (same family as --font-data below, a
+     sturdier/more institutional character matching the admit-card
+     document identity); body copy keeps Poppins. */
+  --font-headline: var(--font-plex-sans), var(--font-mukta), "Segoe UI", sans-serif;
   --font-body: var(--font-poppins), var(--font-mukta), "Segoe UI", sans-serif;
   --font-data: var(--font-plex-mono), "Consolas", monospace;
 }

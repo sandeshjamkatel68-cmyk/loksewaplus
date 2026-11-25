@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Mukta, IBM_Plex_Mono } from "next/font/google";
+import { Poppins, Mukta, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/i18n/language-context";
@@ -65,6 +65,20 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+// Headings only (see --font-headline in globals.css) - Poppins' round,
+// geometric letterforms read as a friendly consumer-app typeface, which
+// fights the official-document/ledger identity built everywhere else
+// (REG. NO. strips, exhibit tags, the admit-card CTA). Plex Sans is the
+// same type family as the mono font already used for data/labels, with
+// a sturdier, more institutional character - headings only, body text
+// keeps Poppins unchanged.
+const ibmPlexSans = IBM_Plex_Sans({
+  variable: "--font-plex-sans",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -176,7 +190,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${mukta.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      className={`${poppins.variable} ${mukta.variable} ${ibmPlexMono.variable} ${ibmPlexSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
