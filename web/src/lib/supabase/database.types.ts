@@ -1036,6 +1036,17 @@ export type Database = {
         Args: { p_class_ids: string[] };
         Returns: { live_class_id: string; join_count: number }[];
       };
+      get_homepage_demo_questions: {
+        Args: { p_limit?: number };
+        Returns: {
+          question_id: string;
+          question_en: string;
+          option_id: string;
+          label: string;
+          text_en: string;
+          is_correct: boolean;
+        }[];
+      };
       get_set_leaderboard: {
         Args: { p_set_id: string; p_limit?: number };
         Returns: {

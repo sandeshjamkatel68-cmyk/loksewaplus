@@ -16,7 +16,7 @@ import { Card } from "@/components/ui/card";
 import { createPublicClient } from "@/lib/supabase/public";
 import { Reveal } from "@/components/landing/reveal";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
-import { QuizDemoCard } from "@/components/landing/quiz-demo-card";
+import { HomepageMiniQuiz } from "@/components/landing/homepage-mini-quiz";
 import { PlayStoreButton } from "@/components/landing/play-store-button";
 import { BrandMark } from "@/components/brand-mark";
 import { AdSenseTag } from "@/components/public/adsense-tag";
@@ -65,14 +65,37 @@ export const revalidate = 3600;
 
 export default async function LandingPage() {
   const supabase = createPublicClient();
-  const [{ data: stats }, { data: categories }] = await Promise.all([
+  const [{ data: stats }, { data: categories }, { data: demoRows }] = await Promise.all([
     supabase.rpc("get_public_stats").maybeSingle(),
     supabase
       .from("categories")
       .select("id, name_en, name_ne, slug, description_en, icon, code")
       .eq("is_active", true)
       .order("sort_order"),
+    // A real interactive 5-question practice round for the homepage
+    // specimen, not a scripted animation. question_options itself is
+    // staff-only (see 0013_fix_options_exposure.sql - a real leak fix,
+    // not just a convention) so this goes through a dedicated,
+    // narrowly-scoped RPC that deliberately exposes is_correct for a
+    // small random public sample only - the same trade-off the old
+    // hardcoded demo question already made, just real and rotating
+    // instead of one fixed question baked into the client bundle (see
+    // 0095_homepage_demo_quiz.sql).
+    supabase.rpc("get_homepage_demo_questions", { p_limit: 5 }),
   ]);
+  const demoQuestionsMap = new Map<string, { id: string; questionEn: string; options: { id: string; label: string; textEn: string; isCorrect: boolean }[] }>();
+  for (const row of demoRows ?? []) {
+    if (!demoQuestionsMap.has(row.question_id)) {
+      demoQuestionsMap.set(row.question_id, { id: row.question_id, questionEn: row.question_en, options: [] });
+    }
+    demoQuestionsMap.get(row.question_id)!.options.push({
+      id: row.option_id,
+      label: row.label,
+      textEn: row.text_en,
+      isCorrect: row.is_correct,
+    });
+  }
+  const demoQuestions = Array.from(demoQuestionsMap.values()).filter((q) => q.options.length >= 2);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-paper text-ink" data-theme="light">
@@ -185,10 +208,10 @@ export default async function LandingPage() {
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flag opacity-75" />
                     <span className="relative inline-flex size-1.5 rounded-full bg-flag" />
                   </span>
-                  Exhibit A &middot; Live demo
+                  Exhibit A &middot; Try it now
                 </p>
-                <div className="flex-1 p-4">
-                  <QuizDemoCard />
+                <div className="flex-1">
+                  <HomepageMiniQuiz questions={demoQuestions} />
                 </div>
               </article>
             </Reveal>
