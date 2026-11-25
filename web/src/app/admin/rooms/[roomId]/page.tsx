@@ -220,38 +220,61 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
             </Card>
           )}
 
-          {isRevealed && distribution && currentQuestion && (
-            <Card className="p-5">
-              <p className="mb-4 text-sm font-semibold">Live response distribution</p>
-              <div className="space-y-2.5">
-                {currentQuestion.options.map((opt) => {
-                  const count = distribution[opt.label] ?? 0;
-                  const totalAnswers = Object.values(distribution).reduce((s, v) => s + v, 0) || 1;
-                  const pct = Math.round((count / totalAnswers) * 100);
-                  const isCorrect = correctOptionIds?.includes(opt.id) ?? opt.is_correct;
-                  return (
-                    <div key={opt.id} className="flex items-center gap-3">
-                      <span
-                        className={`flex size-6 shrink-0 items-center justify-center rounded-full border font-data text-xs ${
-                          isCorrect ? "border-correct bg-correct text-white" : "border-border text-muted-foreground"
+          {isRevealed && distribution && currentQuestion && (() => {
+            const totalAnswers = Object.values(distribution).reduce((s, v) => s + v, 0);
+            return (
+              <Card className="p-5">
+                <div className="mb-4 flex items-baseline justify-between">
+                  <p className="text-sm font-semibold">Live poll results</p>
+                  <p className="font-data text-xs text-muted-foreground">
+                    Based on {totalAnswers} response{totalAnswers === 1 ? "" : "s"}
+                  </p>
+                </div>
+                <div className="space-y-2.5">
+                  {currentQuestion.options.map((opt) => {
+                    const count = distribution[opt.label] ?? 0;
+                    const pct = totalAnswers > 0 ? Math.round((count / totalAnswers) * 100) : 0;
+                    const isCorrect = correctOptionIds?.includes(opt.id) ?? opt.is_correct;
+                    return (
+                      <div
+                        key={opt.id}
+                        className={`relative h-11 overflow-hidden rounded-lg border ${
+                          isCorrect ? "border-correct" : "border-border"
                         }`}
                       >
-                        {isCorrect ? <Check className="size-3.5" /> : opt.label}
-                      </span>
-                      <span className="w-48 shrink-0 truncate text-sm">{opt.text_en}</span>
-                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+                        {/* The fill IS the poll bar - a real Kahoot/Slido-
+                            style result bar instead of a thin progress
+                            line next to the text, so the answer spread
+                            reads at a glance. */}
                         <div
-                          className={`h-full rounded-full ${isCorrect ? "bg-correct" : "bg-slate"}`}
+                          className={`absolute inset-y-0 left-0 transition-[width] duration-500 ${
+                            isCorrect ? "bg-correct/25" : "bg-muted"
+                          }`}
                           style={{ width: `${pct}%` }}
                         />
+                        <div className="relative flex h-full items-center gap-2.5 px-3">
+                          <span
+                            className={`flex size-6 shrink-0 items-center justify-center rounded-full border font-data text-xs ${
+                              isCorrect ? "border-correct bg-correct text-white" : "border-border bg-card text-muted-foreground"
+                            }`}
+                          >
+                            {isCorrect ? <Check className="size-3.5" /> : opt.label}
+                          </span>
+                          <span className={`min-w-0 flex-1 truncate text-sm ${isCorrect ? "font-semibold" : ""}`}>
+                            {opt.text_en}
+                          </span>
+                          <span className="shrink-0 font-data text-xs text-muted-foreground">{count}</span>
+                          <span className={`w-11 shrink-0 text-right font-data text-sm font-semibold ${isCorrect ? "text-correct-fg" : ""}`}>
+                            {pct}%
+                          </span>
+                        </div>
                       </div>
-                      <span className="w-10 shrink-0 text-right font-data text-xs text-muted-foreground">{pct}%</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </Card>
-          )}
+                    );
+                  })}
+                </div>
+              </Card>
+            );
+          })()}
 
           {/* Final results: every locked question's correct answer and
               distribution shown together once the room ends, instead of
