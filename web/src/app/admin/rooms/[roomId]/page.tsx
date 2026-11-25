@@ -1,11 +1,12 @@
 "use client";
 
 import { use, useEffect, useRef, useState } from "react";
-import { Loader2, Timer } from "lucide-react";
+import { Check, Loader2, Pencil, Timer, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   useEndRoom,
@@ -14,8 +15,10 @@ import {
   useRoomEvents,
   useRoomParticipants,
   useRoomQuestions,
+  useRoomResultsHistory,
   useShowQuestion,
   useStartRoom,
+  useUpdateRoomDuration,
 } from "@/lib/queries/rooms";
 export default function AdminRoomControlPage({ params }: { params: Promise<{ roomId: string }> }) {
   const { roomId } = use(params);
@@ -30,6 +33,11 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
   const showQuestion = useShowQuestion(roomId);
   const lockAndReveal = useLockAndReveal(roomId);
   const endRoom = useEndRoom();
+  const updateDuration = useUpdateRoomDuration();
+  const { data: resultsHistory } = useRoomResultsHistory(roomId, room?.status === "ended");
+
+  const [editingDuration, setEditingDuration] = useState(false);
+  const [durationDraft, setDurationDraft] = useState("");
 
   const total = questions?.length ?? 0;
   const currentQuestion = questions?.[questionIndex];
@@ -105,13 +113,54 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
     setQuestionIndex((i) => Math.min(total - 1, i + 1));
   }
 
+  function startEditingDuration() {
+    setDurationDraft(String(room?.question_duration_seconds ?? 30));
+    setEditingDuration(true);
+  }
+
+  async function saveDuration() {
+    const seconds = Number(durationDraft);
+    if (!seconds || seconds <= 0) return;
+    await updateDuration.mutateAsync({ roomId, durationSeconds: seconds });
+    setEditingDuration(false);
+  }
+
+  const questionsById = new Map((questions ?? []).map((q) => [q.id, q]));
+
   return (
     <AdminShell title="Live Room Control">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-headline text-xl font-semibold">{room.title_en}</h2>
-          <p className="text-sm text-muted-foreground">
-            {room.participantCount} candidates joined · {room.status}
+          <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+            {room.participantCount} candidates joined &middot; {room.status} &middot;
+            {editingDuration ? (
+              <span className="inline-flex items-center gap-1">
+                <Input
+                  type="number"
+                  min="5"
+                  value={durationDraft}
+                  onChange={(e) => setDurationDraft(e.target.value)}
+                  className="h-7 w-16 px-2 text-xs"
+                  autoFocus
+                />
+                <span className="text-xs">sec/question</span>
+                <button type="button" onClick={saveDuration} disabled={updateDuration.isPending} className="text-correct-fg">
+                  <Check className="size-3.5" />
+                </button>
+                <button type="button" onClick={() => setEditingDuration(false)} className="text-wrong-fg">
+                  <X className="size-3.5" />
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={startEditingDuration}
+                className="inline-flex items-center gap-1 underline decoration-dashed underline-offset-2 hover:text-foreground"
+              >
+                {room.question_duration_seconds}s per question <Pencil className="size-3" />
+              </button>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -171,28 +220,76 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
             </Card>
           )}
 
-          {isRevealed && distribution && (
+          {isRevealed && distribution && currentQuestion && (
             <Card className="p-5">
               <p className="mb-4 text-sm font-semibold">Live response distribution</p>
-              <div className="flex items-end justify-around gap-4">
-                {Object.entries(distribution).map(([label, count]) => {
-                  const total = Object.values(distribution).reduce((s, v) => s + v, 0) || 1;
-                  const pct = Math.round((count / total) * 100);
+              <div className="space-y-2.5">
+                {currentQuestion.options.map((opt) => {
+                  const count = distribution[opt.label] ?? 0;
+                  const totalAnswers = Object.values(distribution).reduce((s, v) => s + v, 0) || 1;
+                  const pct = Math.round((count / totalAnswers) * 100);
+                  const isCorrect = correctOptionIds?.includes(opt.id) ?? opt.is_correct;
                   return (
-                    <div key={label} className="flex flex-col items-center gap-2">
-                      <div className="flex h-28 w-10 items-end rounded bg-muted">
-                        <div className="w-full rounded bg-slate" style={{ height: `${pct}%` }} />
+                    <div key={opt.id} className="flex items-center gap-3">
+                      <span
+                        className={`flex size-6 shrink-0 items-center justify-center rounded-full border font-data text-xs ${
+                          isCorrect ? "border-correct bg-correct text-white" : "border-border text-muted-foreground"
+                        }`}
+                      >
+                        {isCorrect ? <Check className="size-3.5" /> : opt.label}
+                      </span>
+                      <span className="w-48 shrink-0 truncate text-sm">{opt.text_en}</span>
+                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
+                        <div
+                          className={`h-full rounded-full ${isCorrect ? "bg-correct" : "bg-slate"}`}
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
-                      <p className="text-xs font-semibold">{label} ({pct}%)</p>
+                      <span className="w-10 shrink-0 text-right font-data text-xs text-muted-foreground">{pct}%</span>
                     </div>
                   );
                 })}
               </div>
-              {correctOptionIds && (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Correct option id(s): {correctOptionIds.join(", ") || "none"}
-                </p>
-              )}
+            </Card>
+          )}
+
+          {/* Final results: every locked question's correct answer and
+              distribution shown together once the room ends, instead of
+              only ever being visible one question at a time during the
+              live session. */}
+          {room.status === "ended" && resultsHistory && resultsHistory.length > 0 && (
+            <Card className="p-5">
+              <p className="mb-4 text-sm font-semibold">Final results, all questions</p>
+              <div className="space-y-5">
+                {resultsHistory.map((payload, i) => {
+                  const q = payload.question_id ? questionsById.get(payload.question_id) : undefined;
+                  if (!q || !payload.distribution) return null;
+                  const totalAnswers = Object.values(payload.distribution).reduce((s, v) => s + v, 0) || 1;
+                  return (
+                    <div key={q.id} className="border-b border-dashed border-border pb-5 last:border-0 last:pb-0">
+                      <p className="mb-2 text-sm font-semibold">
+                        {i + 1}. {q.question_en}
+                      </p>
+                      <div className="space-y-1.5">
+                        {q.options.map((opt) => {
+                          const count = payload.distribution?.[opt.label] ?? 0;
+                          const pct = Math.round((count / totalAnswers) * 100);
+                          const isCorrect = payload.correct_option_ids?.includes(opt.id) ?? opt.is_correct;
+                          return (
+                            <div key={opt.id} className="flex items-center gap-2 text-xs">
+                              <span className={isCorrect ? "font-semibold text-correct-fg" : "text-muted-foreground"}>
+                                {opt.label}
+                              </span>
+                              <span className={`flex-1 truncate ${isCorrect ? "font-semibold" : ""}`}>{opt.text_en}</span>
+                              <span className="w-10 shrink-0 text-right text-muted-foreground">{pct}%</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </Card>
           )}
         </div>

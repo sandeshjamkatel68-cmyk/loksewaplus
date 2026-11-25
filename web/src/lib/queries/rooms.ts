@@ -66,11 +66,20 @@ export function useJoinRoom(roomId: string) {
 
 // ---------- Room questions (ordered, for host pacing) ----------
 
+export type RoomQuestionOption = { id: string; label: string; text_en: string; is_correct: boolean };
+export type RoomQuestion = {
+  id: string;
+  question_en: string;
+  question_ne: string;
+  marks: number;
+  options: RoomQuestionOption[];
+};
+
 export function useRoomQuestions(setId: string | undefined) {
   return useQuery({
     queryKey: ["room-questions", setId],
     enabled: !!setId,
-    queryFn: async () => {
+    queryFn: async (): Promise<RoomQuestion[]> => {
       const supabase = createClient();
       const { data: setQuestions, error } = await supabase
         .from("set_questions")
@@ -79,9 +88,72 @@ export function useRoomQuestions(setId: string | undefined) {
         .order("sort_order");
       if (error) throw error;
 
-      return setQuestions.map((sq) => sq.questions as unknown as {
+      const questions = setQuestions.map((sq) => sq.questions as unknown as {
         id: string; question_en: string; question_ne: string; marks: number;
       });
+      const ids = questions.map((q) => q.id);
+      // The host needs real option text (what the distribution/correct-
+      // answer panel actually shows), not just is_correct for grading -
+      // staff-or-above already has full question_options access (unlike
+      // the public question_options_public view students use), so this
+      // is a direct table read, same as the rest of the admin panel.
+      const { data: options } = ids.length
+        ? await supabase
+            .from("question_options")
+            .select("id, question_id, label, text_en, is_correct")
+            .in("question_id", ids)
+            .order("label")
+        : { data: [] };
+
+      return questions.map((q) => ({
+        ...q,
+        options: (options ?? []).filter((o) => o.question_id === q.id),
+      }));
+    },
+  });
+}
+
+export function useUpdateRoomDuration() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { roomId: string; durationSeconds: number }) => {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("rooms")
+        .update({ question_duration_seconds: input.durationSeconds })
+        .eq("id", input.roomId);
+      if (error) throw error;
+    },
+    onSuccess: (_d, input) => queryClient.invalidateQueries({ queryKey: ["room", input.roomId] }),
+  });
+}
+
+/** All locked/revealed questions for a room, for the end-of-room final
+ *  results recap (every question + its distribution + correct answer
+ *  shown together, instead of only ever seeing one question's reveal
+ *  at a time during the live session). */
+export function useRoomResultsHistory(roomId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["room-results-history", roomId],
+    enabled,
+    queryFn: async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("room_events")
+        .select("payload, created_at")
+        .eq("room_id", roomId)
+        .eq("type", "answers_locked")
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      // A question can be locked more than once (host re-locks after
+      // Next question then back) - keep only the latest reveal per
+      // question so the recap doesn't show duplicates.
+      const byQuestion = new Map<string, RoomEventPayload>();
+      for (const row of data) {
+        const payload = row.payload as RoomEventPayload;
+        if (payload.question_id) byQuestion.set(payload.question_id, payload);
+      }
+      return Array.from(byQuestion.values());
     },
   });
 }
