@@ -31,22 +31,12 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
   const lockAndReveal = useLockAndReveal(roomId);
   const endRoom = useEndRoom();
 
-  if (roomLoading || !room) {
-    return (
-      <AdminShell title="Live Room Control">
-        <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading room...
-        </div>
-      </AdminShell>
-    );
-  }
-
   const total = questions?.length ?? 0;
   const currentQuestion = questions?.[questionIndex];
-  const isShown = latestEvent?.type === "question_shown" && latestEvent.payload.question_id === currentQuestion?.id;
   const isRevealed = latestEvent?.type === "answers_locked";
   const distribution = latestEvent?.type === "answers_locked" ? latestEvent.payload.distribution : undefined;
   const correctOptionIds = latestEvent?.type === "answers_locked" ? latestEvent.payload.correct_option_ids : undefined;
+  const isShown = latestEvent?.type === "question_shown" && latestEvent.payload.question_id === currentQuestion?.id;
   const endsAt = isShown ? latestEvent?.payload.ends_at : undefined;
 
   // Live countdown while a question is shown, computed from the shared
@@ -56,6 +46,12 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
   // early at any time via the button below - this never takes manual
   // control away, it just stops a slow host from leaving a question
   // open past its own configured duration.
+  //
+  // These hooks must run on every render, including the loading state
+  // below (React throws "rendered more hooks than previous render" -
+  // error #310 - the moment a hook after an early return gets called
+  // for the first time once loading finishes) - so they're declared
+  // before that early return, not after it.
   const [now, setNow] = useState(() => Date.now());
   const autoLockedRef = useRef<string | null>(null);
   useEffect(() => {
@@ -77,6 +73,16 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [secondsLeft, currentQuestion?.id]);
+
+  if (roomLoading || !room) {
+    return (
+      <AdminShell title="Live Room Control">
+        <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Loading room...
+        </div>
+      </AdminShell>
+    );
+  }
 
   async function handleShowQuestion() {
     if (!currentQuestion || !room) return;
