@@ -406,3 +406,15 @@ export function useEndRoom() {
     },
   });
 }
+
+export function useDeleteRoom() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (roomId: string) => {
+      const supabase = createClient();
+      const { error } = await supabase.from("rooms").delete().eq("id", roomId);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-rooms-list"] }),
+  });
+}

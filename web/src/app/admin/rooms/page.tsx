@@ -1,32 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Plus, Radio } from "lucide-react";
+import { Loader2, Plus, Radio, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useQuery } from "@tanstack/react-query";
-import { createClient } from "@/lib/supabase/client";
-import { useAdminRoomsList, useCreateRoom } from "@/lib/queries/rooms";
-
-function usePublishedSets() {
-  return useQuery({
-    queryKey: ["published-sets-for-rooms"],
-    queryFn: async () => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("question_sets")
-        .select("id, title_en, title_ne")
-        .eq("status", "published");
-      if (error) throw error;
-      return data;
-    },
-  });
-}
+import { CascadingTopicSelect } from "@/components/admin/cascading-topic-select";
+import { useAdminCategories, useAdminLevels, useAdminSubjects } from "@/lib/queries/admin/taxonomy";
+import { useAdminSets } from "@/lib/queries/admin/sets";
+import { useAdminRoomsList, useCreateRoom, useDeleteRoom } from "@/lib/queries/rooms";
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   live: "danger",
@@ -35,15 +21,58 @@ const statusVariant: Record<string, "success" | "warning" | "default" | "danger"
   cancelled: "default",
 };
 
+const SELECT_CLS = "w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm disabled:opacity-50";
+
 export default function AdminRoomsPage() {
   const { data: rooms, isLoading } = useAdminRoomsList();
-  const { data: sets } = usePublishedSets();
   const createRoom = useCreateRoom();
+  const deleteRoom = useDeleteRoom();
 
   const [open, setOpen] = useState(false);
   const [titleEn, setTitleEn] = useState("");
   const [titleNe, setTitleNe] = useState("");
+
+  // Set picker drills down the real taxonomy (Category -> Level ->
+  // Subject -> Topic -> Set) instead of one flat <select> listing
+  // every published set in the whole bank at once - that list runs
+  // into the hundreds and has no way to tell which exam/subject a set
+  // even belongs to.
+  const [categoryId, setCategoryId] = useState("");
+  const [levelId, setLevelId] = useState("");
+  const [subjectId, setSubjectId] = useState("");
+  const [topicId, setTopicId] = useState<string | undefined>(undefined);
   const [setId, setSetId] = useState("");
+
+  const { data: categories } = useAdminCategories();
+  const { data: levels } = useAdminLevels(categoryId || undefined);
+  const { data: subjects } = useAdminSubjects(levelId || undefined);
+  const { data: sets } = useAdminSets({
+    categoryId: categoryId || undefined,
+    levelId: levelId || undefined,
+    subjectId: subjectId || undefined,
+    topicId,
+    status: "published",
+  });
+
+  useEffect(() => {
+    setLevelId("");
+    setSubjectId("");
+    setTopicId(undefined);
+    setSetId("");
+  }, [categoryId]);
+  useEffect(() => {
+    setSubjectId("");
+    setTopicId(undefined);
+    setSetId("");
+  }, [levelId]);
+  useEffect(() => {
+    setTopicId(undefined);
+    setSetId("");
+  }, [subjectId]);
+  useEffect(() => {
+    setSetId("");
+  }, [topicId]);
+
   const [duration, setDuration] = useState("30");
   const [error, setError] = useState<string | null>(null);
 
@@ -62,11 +91,18 @@ export default function AdminRoomsPage() {
       });
       setTitleEn("");
       setTitleNe("");
-      setSetId("");
+      setCategoryId("");
       setOpen(false);
     } catch (e) {
       setError((e as Error).message);
     }
+  }
+
+  function handleDelete(e: React.MouseEvent, roomId: string, title: string) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!confirm(`Delete room "${title}" permanently? This cannot be undone.`)) return;
+    deleteRoom.mutate(roomId);
   }
 
   return (
@@ -79,7 +115,7 @@ export default function AdminRoomsPage() {
               <Plus className="size-4" /> New room
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create a live room</DialogTitle>
             </DialogHeader>
@@ -87,16 +123,53 @@ export default function AdminRoomsPage() {
               {error && <p className="text-sm text-wrong-fg">{error}</p>}
               <Input placeholder="Title (English)" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
               <Input placeholder="शीर्षक (नेपाली)" className="lang-ne" value={titleNe} onChange={(e) => setTitleNe(e.target.value)} />
-              <select
-                className="w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm"
-                value={setId}
-                onChange={(e) => setSetId(e.target.value)}
-              >
-                <option value="">Choose a published question set...</option>
-                {sets?.map((s) => (
-                  <option key={s.id} value={s.id}>{s.title_en}</option>
-                ))}
-              </select>
+
+              <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Find the set
+                </p>
+                <select className={SELECT_CLS} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                  <option value="">Category...</option>
+                  {categories?.map((c) => <option key={c.id} value={c.id}>{c.name_en}</option>)}
+                </select>
+                <select
+                  className={SELECT_CLS}
+                  value={levelId}
+                  onChange={(e) => setLevelId(e.target.value)}
+                  disabled={!categoryId}
+                >
+                  <option value="">Level...</option>
+                  {levels?.map((l) => <option key={l.id} value={l.id}>{l.name_en}</option>)}
+                </select>
+                <select
+                  className={SELECT_CLS}
+                  value={subjectId}
+                  onChange={(e) => setSubjectId(e.target.value)}
+                  disabled={!levelId}
+                >
+                  <option value="">Subject...</option>
+                  {subjects?.map((s) => <option key={s.id} value={s.id}>{s.name_en}</option>)}
+                </select>
+                <CascadingTopicSelect
+                  subjectId={subjectId || undefined}
+                  value={topicId}
+                  onChange={setTopicId}
+                  disabled={!subjectId}
+                  firstPlaceholder="Topic (optional)..."
+                  className={SELECT_CLS}
+                  wrapClassName="space-y-2"
+                />
+                <select
+                  className={SELECT_CLS}
+                  value={setId}
+                  onChange={(e) => setSetId(e.target.value)}
+                  disabled={!subjectId}
+                >
+                  <option value="">Set...</option>
+                  {sets?.map((s) => <option key={s.id} value={s.id}>{s.title_en}</option>)}
+                </select>
+              </div>
+
               <div>
                 <p className="mb-1.5 text-xs text-muted-foreground">Seconds per question</p>
                 <Input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} />
@@ -131,6 +204,15 @@ export default function AdminRoomsPage() {
                 <p className="truncate text-sm text-muted-foreground">{r.title_ne}</p>
               </div>
               <Badge variant={statusVariant[r.status]} className="uppercase">{r.status}</Badge>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={(e) => handleDelete(e, r.id, r.title_en)}
+                disabled={deleteRoom.isPending}
+                className="shrink-0 text-wrong-fg hover:bg-wrong/10"
+              >
+                <Trash2 className="size-4" />
+              </Button>
             </Card>
           </Link>
         ))}
