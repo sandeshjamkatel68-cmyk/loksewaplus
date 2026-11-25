@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useAdminQuestionReports, useDeleteQuestionReport, useUpdateQuestionReportStatus } from "@/lib/queries/admin/question-reports";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 const statusVariant: Record<string, "default" | "success" | "outline" | "danger"> = {
   open: "default",
@@ -29,6 +30,8 @@ export default function AdminQuestionReportsPage() {
   const { data: reports, isLoading } = useAdminQuestionReports();
   const updateStatus = useUpdateQuestionReportStatus();
   const deleteReport = useDeleteQuestionReport();
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const openCount = reports?.filter((r) => r.status === "open").length ?? 0;
@@ -126,7 +129,7 @@ export default function AdminQuestionReportsPage() {
                     </Button>
                   </>
                 )}
-                {isFinal && (
+                {isFinal && isAdmin && (
                   <Button
                     size="sm"
                     variant="outlined"

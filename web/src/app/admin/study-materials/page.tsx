@@ -23,6 +23,7 @@ import {
   useStudyMaterialCategories,
   useUpdateStudyMaterial,
 } from "@/lib/queries/admin/study-materials";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 type StudyMaterial = NonNullable<ReturnType<typeof useAdminStudyMaterials>["data"]>[number];
 
@@ -180,6 +181,8 @@ export default function AdminStudyMaterialsPage() {
   const { data: categories } = useStudyMaterialCategories();
   const { data: items, isLoading } = useAdminStudyMaterials(category);
   const deleteOne = useDeleteStudyMaterial();
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
 
   return (
     <AdminShell title="Study Materials">
@@ -228,14 +231,16 @@ export default function AdminStudyMaterialsPage() {
             </div>
             <div className="flex shrink-0 gap-2">
               <MaterialFormDialog category={category} item={item} trigger={<Button size="sm" variant="outlined">Edit</Button>} />
-              <Button aria-label="Delete"
-                size="sm"
-                variant="destructive"
-                onClick={() => confirm("Delete this study material?") && deleteOne.mutate(item.id)}
-                disabled={deleteOne.isPending}
-              >
-                <Trash2 className="size-4" />
-              </Button>
+              {isAdmin && (
+                <Button aria-label="Delete"
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => confirm("Delete this study material?") && deleteOne.mutate(item.id)}
+                  disabled={deleteOne.isPending}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              )}
             </div>
           </Card>
         ))}

@@ -6,7 +6,7 @@ import { Copy, Loader2, ShieldCheck } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useChallengeAndVerifyMfa, useEnrollMfa, useMfaFactors, useVerifyMfaEnrollment } from "@/lib/queries/mfa";
+import { useChallengeAndVerifyMfa, useEnrollMfa, useMfaFactors, useUnenrollMfa, useVerifyMfaEnrollment } from "@/lib/queries/mfa";
 
 function MfaPageInner() {
   const router = useRouter();
@@ -15,6 +15,7 @@ function MfaPageInner() {
 
   const { data: factors, isLoading: factorsLoading } = useMfaFactors();
   const enroll = useEnrollMfa();
+  const unenroll = useUnenrollMfa();
   const verifyEnrollment = useVerifyMfaEnrollment();
   const challengeAndVerify = useChallengeAndVerifyMfa();
 
@@ -25,12 +26,22 @@ function MfaPageInner() {
   const verifiedFactor = factors?.find((f) => f.status === "verified");
   const mode = factorsLoading ? "loading" : verifiedFactor ? "challenge" : "enroll";
 
+  // A factor left "unverified" (the user started enrolling, then closed
+  // the tab or navigated away before entering a code) permanently blocks
+  // every future enroll() call - Supabase refuses a second TOTP factor
+  // while one is still unverified, and there's no way to re-fetch that
+  // old factor's secret to resume it. Self-heals by discarding any
+  // stale unverified factor first, then starting fresh - otherwise a
+  // user who ever abandoned this screen once would be locked out of
+  // the admin panel forever with no way back in except someone deleting
+  // their factor directly in the database.
   useEffect(() => {
-    if (mode === "enroll" && !enrollStarted.current) {
-      enrollStarted.current = true;
-      enroll.mutate();
-    }
-  }, [mode, enroll]);
+    if (mode !== "enroll" || enrollStarted.current || factorsLoading) return;
+    enrollStarted.current = true;
+    const stale = factors?.find((f) => f.status !== "verified");
+    (stale ? unenroll.mutateAsync(stale.id) : Promise.resolve()).then(() => enroll.mutate());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, factorsLoading]);
 
   async function handleVerifyEnrollment() {
     if (!enroll.data) return;

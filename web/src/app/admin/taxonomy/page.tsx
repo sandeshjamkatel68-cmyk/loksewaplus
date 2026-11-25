@@ -35,6 +35,7 @@ import {
   useUpdateTopic,
   useUploadTaxonomyImage,
 } from "@/lib/queries/admin/taxonomy";
+import { useCurrentProfile } from "@/lib/queries/profile";
 import {
   useAdminTopicDocuments,
   useDeleteTopicDocument,
@@ -281,6 +282,8 @@ function DocumentsPanel({ topicId, topicNameEn, topicNameNe }: { topicId: string
   const upload = useUploadTopicDocument();
   const setPin = useSetTopicDocumentPin();
   const del = useDeleteTopicDocument();
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
 
   const [open, setOpen] = useState(false);
   const [pin, setPin2] = useState("");
@@ -385,16 +388,18 @@ function DocumentsPanel({ topicId, topicNameEn, topicNameNe }: { topicId: string
             >
               <KeyRound className="size-3.5" />
             </button>
-            <button
-              onClick={() => {
-                if (window.confirm(`Delete "${d.title_en}"? This can't be undone.`)) {
-                  del.mutate({ documentId: d.id, topicId, filePath: d.file_path, titleEn: d.title_en });
-                }
-              }}
-              className="shrink-0 rounded-md border border-border p-1.5 text-muted-foreground hover:text-wrong-fg"
-            >
-              <Trash2 className="size-3.5" />
-            </button>
+            {isAdmin && (
+              <button
+                onClick={() => {
+                  if (window.confirm(`Delete "${d.title_en}"? This can't be undone.`)) {
+                    del.mutate({ documentId: d.id, topicId, filePath: d.file_path, titleEn: d.title_en });
+                  }
+                }}
+                className="shrink-0 rounded-md border border-border p-1.5 text-muted-foreground hover:text-wrong-fg"
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            )}
           </div>
         ))}
       </div>
@@ -426,6 +431,8 @@ export default function TaxonomyPage() {
   const updateLevel = useUpdateLevel();
   const updateSubject = useUpdateSubject();
   const updateTopic = useUpdateTopic();
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
 
   // Topics can nest arbitrarily deep (a topic's own sub-topics, and
   // theirs, and so on), so this column behaves like a tiny file browser
@@ -648,7 +655,7 @@ export default function TaxonomyPage() {
                       onRename={(nameEn, nameNe) => col.onRename(item, nameEn, nameNe)}
                     />
                   )}
-                  {"onDelete" in col && (
+                  {"onDelete" in col && isAdmin && (
                     <DeleteNodeDialog
                       label={col.singular}
                       name={item.name_en}
@@ -677,15 +684,17 @@ export default function TaxonomyPage() {
                 currentNameNe={selectedTopic.name_ne}
                 onRename={(nameEn, nameNe) => updateTopic.mutateAsync({ id: selectedTopic.id, subjectId: subjectId!, nameEn, nameNe })}
               />
-              <DeleteNodeDialog
-                label="topic"
-                name={selectedTopic.name_en}
-                onDelete={() =>
-                  deleteTopic
-                    .mutateAsync({ topicId: selectedTopic.id, subjectId: subjectId!, nameEn: selectedTopic.name_en })
-                    .then(() => setTopicStack((prev) => prev.slice(0, -1)))
-                }
-              />
+              {isAdmin && (
+                <DeleteNodeDialog
+                  label="topic"
+                  name={selectedTopic.name_en}
+                  onDelete={() =>
+                    deleteTopic
+                      .mutateAsync({ topicId: selectedTopic.id, subjectId: subjectId!, nameEn: selectedTopic.name_en })
+                      .then(() => setTopicStack((prev) => prev.slice(0, -1)))
+                  }
+                />
+              )}
             </div>
           </div>
 

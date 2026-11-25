@@ -22,6 +22,7 @@ import {
   useDeleteNotice,
   useUpdateNotice,
 } from "@/lib/queries/admin/notices";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 type Notice = ReturnType<typeof useAdminNotices>["data"] extends (infer T)[] | undefined ? T : never;
 
@@ -192,6 +193,8 @@ function NoticeFormDialog({
 export default function AdminNoticesPage() {
   const { data: notices, isLoading } = useAdminNotices();
   const deleteNotice = useDeleteNotice();
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
 
   return (
     <AdminShell title="Notices">
@@ -239,14 +242,16 @@ export default function AdminNoticesPage() {
             </div>
             <div className="flex shrink-0 gap-2">
               <NoticeFormDialog notice={n} trigger={<Button size="sm" variant="outlined">Edit</Button>} />
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => confirm(`Delete "${n.title_en}"?`) && deleteNotice.mutate(n.id)}
-                disabled={deleteNotice.isPending}
-              >
-                <Trash2 className="size-4" />
-              </Button>
+              {isAdmin && (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => confirm(`Delete "${n.title_en}"?`) && deleteNotice.mutate(n.id)}
+                  disabled={deleteNotice.isPending}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              )}
             </div>
           </Card>
         ))}

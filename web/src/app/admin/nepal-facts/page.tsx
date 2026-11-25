@@ -24,6 +24,7 @@ import {
   useDeleteNepalFact,
   useUpdateNepalFact,
 } from "@/lib/queries/admin/nepal-facts";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 type NepalFact = NonNullable<ReturnType<typeof useAdminNepalFacts>["data"]>[number];
 
@@ -190,6 +191,8 @@ export default function AdminNepalFactsPage() {
   const [kind, setKind] = useState<NepalFactKind>("district");
   const { data: items, isLoading } = useAdminNepalFacts(kind);
   const deleteOne = useDeleteNepalFact(kind);
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
 
   return (
     <AdminShell title="Nepal Facts">
@@ -232,14 +235,16 @@ export default function AdminNepalFactsPage() {
             </div>
             <div className="flex shrink-0 gap-2">
               <FactFormDialog kind={kind} item={item} trigger={<Button size="sm" variant="outlined">Edit</Button>} />
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => confirm(`Delete ${item.name_en}?`) && deleteOne.mutate(item.id)}
-                disabled={deleteOne.isPending}
-              >
-                <Trash2 className="size-4" />
-              </Button>
+              {isAdmin && (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => confirm(`Delete ${item.name_en}?`) && deleteOne.mutate(item.id)}
+                  disabled={deleteOne.isPending}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              )}
             </div>
           </Card>
         ))}

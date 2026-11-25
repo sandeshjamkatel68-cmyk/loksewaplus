@@ -16,6 +16,7 @@ import {
   useUnansweredCommunityCount,
   type AdminCommunityFilter,
 } from "@/lib/queries/community";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 const TABS: { value: AdminCommunityFilter; label: string }[] = [
   { value: "unanswered", label: "Needs a team answer" },
@@ -29,6 +30,8 @@ export default function AdminCommunityPage() {
   const { data: unanswered } = useUnansweredCommunityCount();
   const setStatus = useSetCommunityStatus();
   const del = useDeleteCommunityItem();
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
 
   return (
     <AdminShell title="Ask & Answer">
@@ -86,14 +89,16 @@ export default function AdminCommunityPage() {
                   {q.status === "hidden" ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
                   {q.status === "hidden" ? "Restore" : "Hide"}
                 </Button>
-                <Button
-                  size="sm"
-                  variant="outlined"
-                  aria-label="Delete question"
-                  onClick={() => confirm("Delete this question and all its answers?") && del.mutate({ kind: "question", id: q.id })}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
+                {isAdmin && (
+                  <Button
+                    size="sm"
+                    variant="outlined"
+                    aria-label="Delete question"
+                    onClick={() => confirm("Delete this question and all its answers?") && del.mutate({ kind: "question", id: q.id })}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </Button>
+                )}
               </div>
             </div>
           </Card>

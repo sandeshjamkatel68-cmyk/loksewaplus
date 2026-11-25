@@ -13,6 +13,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useResetUserMfa, useSuspendUser, useUpdateUserRole } from "@/lib/queries/admin/users";
 import { fetchAllAdminUsers, useAdminUserActivity, useAdminUsersPage } from "@/lib/queries/admin/analytics";
+import { roleLabel } from "@/lib/role-labels";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 const roleVariant: Record<string, "danger" | "default" | "outline"> = {
   admin: "danger",
@@ -73,6 +75,8 @@ function AdminUsersPageInner() {
   const [selected, setSelected] = useState<string | null>(null);
   const [pendingRole, setPendingRole] = useState<string | undefined>();
   const [pageSize, setPageSize] = useState(50);
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
   const [page, setPage] = useState(0);
   const [exporting, setExporting] = useState(false);
 
@@ -120,9 +124,11 @@ function AdminUsersPageInner() {
           {users && users.length > 0 &&
             ` · showing ${(page * pageSize + 1).toLocaleString()}–${(page * pageSize + users.length).toLocaleString()}`}
         </p>
-        <Button variant="outlined" size="sm" disabled={exporting || total === 0} onClick={exportCsv}>
-          {exporting ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Export all as CSV
-        </Button>
+        {isAdmin && (
+          <Button variant="outlined" size="sm" disabled={exporting || total === 0} onClick={exportCsv}>
+            {exporting ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />} Export all as CSV
+          </Button>
+        )}
       </div>
 
       <Card className="mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_200px_200px]">
@@ -145,7 +151,7 @@ function AdminUsersPageInner() {
           <SelectContent>
             <SelectItem value="all">All Roles</SelectItem>
             <SelectItem value="student">Student</SelectItem>
-            <SelectItem value="staff">Staff</SelectItem>
+            <SelectItem value="staff">Co-admin</SelectItem>
             <SelectItem value="reviewer">Reviewer</SelectItem>
             <SelectItem value="admin">Admin</SelectItem>
           </SelectContent>
@@ -204,7 +210,7 @@ function AdminUsersPageInner() {
                     </div>
                   </td>
                   <td className="hidden p-3 font-data text-muted-foreground lg:table-cell">{u.phone || "-"}</td>
-                  <td className="p-3"><Badge variant={roleVariant[u.role]} className="uppercase">{u.role}</Badge></td>
+                  <td className="p-3"><Badge variant={roleVariant[u.role]} className="uppercase">{roleLabel(u.role)}</Badge></td>
                   <td className="p-3 capitalize text-muted-foreground">{u.status}</td>
                   <td className="hidden p-3 text-muted-foreground md:table-cell">{timeAgo(u.created_at)}</td>
                   <td className="p-3 text-muted-foreground" title={fmtDateTime(u.last_login_at)}>{timeAgo(u.last_login_at)}</td>
@@ -257,7 +263,7 @@ function AdminUsersPageInner() {
                   <p className="truncate text-sm text-muted-foreground">{user.email}</p>
                   {user.phone && <p className="truncate font-data text-sm text-muted-foreground">{user.phone}</p>}
                 </div>
-                <Badge variant={roleVariant[user.role]} className="ml-auto shrink-0 uppercase">{user.role}</Badge>
+                <Badge variant={roleVariant[user.role]} className="ml-auto shrink-0 uppercase">{roleLabel(user.role)}</Badge>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -311,6 +317,7 @@ function AdminUsersPageInner() {
                 </ul>
               </Card>
 
+              {isAdmin && (
               <Card className="p-4">
                 <p className="mb-3 text-sm font-semibold">Admin actions</p>
                 <div className="space-y-2">
@@ -318,7 +325,7 @@ function AdminUsersPageInner() {
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="student">Student</SelectItem>
-                      <SelectItem value="staff">Staff</SelectItem>
+                      <SelectItem value="staff">Co-admin</SelectItem>
                       <SelectItem value="reviewer">Reviewer</SelectItem>
                       <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>
@@ -367,6 +374,7 @@ function AdminUsersPageInner() {
                   {mfaResult && <p className="text-xs text-muted-foreground">{mfaResult}</p>}
                 </div>
               </Card>
+              )}
             </>
           )}
         </SheetContent>

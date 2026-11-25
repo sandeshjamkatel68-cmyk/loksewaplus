@@ -18,6 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAdminCategories } from "@/lib/queries/admin/taxonomy";
+import { useCurrentProfile } from "@/lib/queries/profile";
 import { classifyPlatform } from "@/lib/classify-platform";
 import {
   type LiveClassInput,
@@ -350,6 +351,8 @@ function AttendanceCount({ liveClass }: { liveClass: LiveClass }) {
 export default function AdminLiveClassesPage() {
   const { data: liveClasses, isLoading } = useAdminLiveClasses();
   const deleteLiveClass = useDeleteLiveClass();
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
 
   return (
     <AdminShell title="Live Classes">
@@ -411,14 +414,16 @@ export default function AdminLiveClassesPage() {
             </div>
             <div className="flex shrink-0 gap-2">
               <LiveClassFormDialog liveClass={c} trigger={<Button size="sm" variant="outlined">Edit</Button>} />
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => confirm(`Delete "${c.title_en}"?`) && deleteLiveClass.mutate(c.id)}
-                disabled={deleteLiveClass.isPending}
-              >
-                <Trash2 className="size-4" />
-              </Button>
+              {isAdmin && (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => confirm(`Delete "${c.title_en}"?`) && deleteLiveClass.mutate(c.id)}
+                  disabled={deleteLiveClass.isPending}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              )}
             </div>
           </Card>
         ))}

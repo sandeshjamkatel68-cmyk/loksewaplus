@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAdminInsights, type Insights } from "@/lib/queries/admin/analytics";
+import { useCurrentProfile } from "@/lib/queries/profile";
 import { cn } from "@/lib/utils";
 
 const PRESETS = [7, 30, 90] as const;
@@ -161,6 +162,8 @@ export default function AdminAnalyticsPage() {
   const from = preset === "custom" ? customFrom : daysAgo(preset - 1);
   const to = preset === "custom" ? customTo : daysAgo(0);
   const { data, isLoading, isError, isFetching } = useAdminInsights(from, to);
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
   const t = data?.totals;
   const days = data?.range.days ?? 0;
 
@@ -422,9 +425,11 @@ export default function AdminAnalyticsPage() {
             title={`At-risk users${data ? ` (${data.at_risk.count})` : ""}`}
             empty={data && data.at_risk.users.length === 0 ? "No lapsed users right now." : undefined}
             action={
-              <Button size="sm" variant="outlined" onClick={exportAtRisk} disabled={!data || data.at_risk.users.length === 0}>
-                <Download className="size-3.5" /> Export
-              </Button>
+              isAdmin ? (
+                <Button size="sm" variant="outlined" onClick={exportAtRisk} disabled={!data || data.at_risk.users.length === 0}>
+                  <Download className="size-3.5" /> Export
+                </Button>
+              ) : undefined
             }
           >
             <p className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
