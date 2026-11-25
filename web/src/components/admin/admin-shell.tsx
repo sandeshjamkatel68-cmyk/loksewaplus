@@ -68,6 +68,11 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
         </nav>
 
         <div className="space-y-1 border-t border-white/10 pt-3 text-sm text-paper/70">
+          {profile?.role && profile.role !== "admin" && (
+            <p className="px-3 pb-1 text-xs text-paper/40">
+              Signed in as <span className="uppercase">{profile.role}</span> - delete and export are admin-only.
+            </p>
+          )}
           <Link href="/admin/help" className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-white/10">
             <HelpCircle className="size-4" /> {s("help")}
           </Link>

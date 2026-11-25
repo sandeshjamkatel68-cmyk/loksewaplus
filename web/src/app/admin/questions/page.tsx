@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAdminQuestions, useBulkPublishQuestions, usePublishQuestion, useRetireQuestion } from "@/lib/queries/admin/questions";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   published: "success",
@@ -43,6 +44,8 @@ function AdminQuestionsPageInner() {
   const [difficulty, setDifficulty] = useState("");
   const [search, setSearch] = useState(searchParams.get("search") ?? "");
 
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
   const { data: questions, isLoading } = useAdminQuestions({ status, difficulty, search });
   const publish = usePublishQuestion();
   const retire = useRetireQuestion();
@@ -81,11 +84,13 @@ function AdminQuestionsPageInner() {
               <Upload className="size-4" /> Import CSV
             </Link>
           </Button>
-          <Button asChild variant="outlined">
-            <Link href="/admin/questions/export">
-              <Download className="size-4" /> Export sets CSV
-            </Link>
-          </Button>
+          {isAdmin && (
+            <Button asChild variant="outlined">
+              <Link href="/admin/questions/export">
+                <Download className="size-4" /> Export sets CSV
+              </Link>
+            </Button>
+          )}
           <Button asChild>
             <Link href="/admin/questions/new">
               <Plus className="size-4" /> New question
@@ -204,7 +209,7 @@ function AdminQuestionsPageInner() {
                       <Button asChild size="sm" variant="outlined">
                         <Link href={`/admin/questions/${q.id}/edit`}>Edit</Link>
                       </Button>
-                      {q.status === "published" && (
+                      {q.status === "published" && isAdmin && (
                         <Button size="sm" variant="outlined" onClick={() => retire.mutate(q.id)} disabled={retire.isPending}>
                           Retire
                         </Button>

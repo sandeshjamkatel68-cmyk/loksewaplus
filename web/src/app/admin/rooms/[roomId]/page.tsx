@@ -1,7 +1,7 @@
 "use client";
 
-import { use, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { use, useEffect, useRef, useState } from "react";
+import { Loader2, Timer } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -43,21 +43,55 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
 
   const total = questions?.length ?? 0;
   const currentQuestion = questions?.[questionIndex];
+  const isShown = latestEvent?.type === "question_shown" && latestEvent.payload.question_id === currentQuestion?.id;
   const isRevealed = latestEvent?.type === "answers_locked";
   const distribution = latestEvent?.type === "answers_locked" ? latestEvent.payload.distribution : undefined;
   const correctOptionIds = latestEvent?.type === "answers_locked" ? latestEvent.payload.correct_option_ids : undefined;
+  const endsAt = isShown ? latestEvent?.payload.ends_at : undefined;
+
+  // Live countdown while a question is shown, computed from the shared
+  // ends_at every client (host and students) received in the same
+  // question_shown event - not a separate timer each side could drift
+  // on. Auto-locks the moment it hits 0, but the host can still lock
+  // early at any time via the button below - this never takes manual
+  // control away, it just stops a slow host from leaving a question
+  // open past its own configured duration.
+  const [now, setNow] = useState(() => Date.now());
+  const autoLockedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!endsAt) return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [endsAt]);
+  const secondsLeft = endsAt ? Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / 1000)) : null;
+
+  useEffect(() => {
+    if (
+      secondsLeft === 0 &&
+      currentQuestion &&
+      autoLockedRef.current !== currentQuestion.id &&
+      !lockAndReveal.isPending
+    ) {
+      autoLockedRef.current = currentQuestion.id;
+      lockAndReveal.mutate(currentQuestion.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondsLeft, currentQuestion?.id]);
 
   async function handleShowQuestion() {
-    if (!currentQuestion) return;
+    if (!currentQuestion || !room) return;
+    autoLockedRef.current = null;
     await showQuestion.mutateAsync({
       questionId: currentQuestion.id,
       questionIndex,
       totalQuestions: total,
+      durationSeconds: room.question_duration_seconds,
     });
   }
 
   async function handleLockAndReveal() {
     if (!currentQuestion) return;
+    autoLockedRef.current = currentQuestion.id;
     await lockAndReveal.mutateAsync(currentQuestion.id);
   }
 
@@ -96,7 +130,18 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
           </p>
           {currentQuestion && (
             <Card className="p-5">
-              <h3 className="lang-ne mb-2 text-lg font-semibold">{currentQuestion.question_ne}</h3>
+              <div className="mb-2 flex items-start justify-between gap-3">
+                <h3 className="lang-ne text-lg font-semibold">{currentQuestion.question_ne}</h3>
+                {secondsLeft !== null && (
+                  <span
+                    className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 font-data text-sm font-semibold tabular-nums ${
+                      secondsLeft <= 5 ? "bg-wrong/15 text-wrong-fg" : "bg-muted text-foreground"
+                    }`}
+                  >
+                    <Timer className="size-4" /> {secondsLeft}s
+                  </span>
+                )}
+              </div>
               <p className="mb-4 text-sm text-muted-foreground">{currentQuestion.question_en}</p>
 
               <div className="flex flex-wrap gap-3">

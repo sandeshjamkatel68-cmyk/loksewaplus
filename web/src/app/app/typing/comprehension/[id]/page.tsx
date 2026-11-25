@@ -2,7 +2,7 @@
 
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Keyboard, Loader2, MousePointerClick } from "lucide-react";
+import { Keyboard, Loader2, MousePointerClick, Zap } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { graphemes } from "@/lib/typing-utils";
@@ -45,6 +45,19 @@ export default function ComprehensionTypingPlayPage({ params }: { params: Promis
   const done = !!finishedAt;
   const elapsedMs = startedAt ? (finishedAt ?? now ?? startedAt) - startedAt : 0;
   const secondsLeft = startedAt ? Math.max(0, Math.ceil(duration - elapsedMs / 1000)) : duration;
+  const progressPct = targetG.length > 0 ? Math.min(100, (typedG.length / targetG.length) * 100) : 0;
+
+  // Live, client-only readout while typing - purely informational, the
+  // real graded score always comes back from submit_comprehension_typing
+  // once finished (see lib/queries/comprehension-typing.ts).
+  const liveStats = useMemo(() => {
+    let correct = 0;
+    for (let i = 0; i < typedG.length; i++) if (typedG[i] === targetG[i]) correct++;
+    const minutes = Math.max(elapsedMs, 1) / 60_000;
+    const wpm = Math.round(correct / 5 / minutes);
+    const accuracy = typedG.length > 0 ? Math.round((correct / typedG.length) * 100) : 100;
+    return { wpm, accuracy };
+  }, [typedG, targetG, elapsedMs]);
 
   const goToMcq = useCallback(
     (comprehensionAttemptId: string, mcqSetId: string) => {
@@ -94,59 +107,82 @@ export default function ComprehensionTypingPlayPage({ params }: { params: Promis
         </p>
       </div>
 
-      <Card className="relative space-y-4 overflow-hidden p-4 sm:p-6">
-        <div className="flex items-center justify-between font-data text-sm">
+      <Card className="relative overflow-hidden border-ink/15 p-0">
+        {/* Header strip: status, live stats while typing, countdown -
+            matches the document/ledger chrome used elsewhere in the
+            app instead of a plain gray utility bar. */}
+        <div className="flex items-center justify-between gap-3 border-b border-dashed border-border bg-surface px-4 py-2.5 font-data text-xs sm:px-5">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <Keyboard className="size-4" /> {done ? "Finished" : startedAt ? "Typing..." : "Start typing to begin"}
+            <Keyboard className="size-3.5" /> {done ? "Finished" : startedAt ? "Typing..." : "Start typing to begin"}
           </span>
-          <span className="text-lg font-semibold tabular-nums">
-            {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
-          </span>
+          <div className="flex items-center gap-4">
+            {startedAt && !done && (
+              <span className="hidden items-center gap-1.5 text-secondary-fg sm:flex">
+                <Zap className="size-3.5" /> {liveStats.wpm} wpm &middot; {liveStats.accuracy}%
+              </span>
+            )}
+            <span
+              className={`text-base font-semibold tabular-nums ${secondsLeft <= 30 && startedAt && !done ? "text-wrong-fg" : ""}`}
+            >
+              {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}
+            </span>
+          </div>
         </div>
 
-        <div className="relative">
-          <div
-            className={`h-48 select-none overflow-hidden rounded-lg bg-muted/40 p-4 font-data text-lg leading-relaxed tracking-wide transition-[filter] ${!focused && !done ? "blur-[3px]" : ""}`}
-          >
-            <p aria-hidden>
-              {targetG.map((ch, i) => {
-                let cls = "text-muted-foreground";
-                if (i < typedG.length) cls = typedG[i] === ch ? "text-correct-fg" : "bg-wrong/40 text-wrong-fg";
-                else if (i === typedG.length) cls = "animate-pulse bg-flag/50 text-foreground";
-                return (
-                  <span key={i} ref={i === typedG.length ? caretRef : undefined} className={cls}>
-                    {ch}
-                  </span>
-                );
-              })}
-            </p>
+        {/* Progress bar - how far through the passage, not shown before
+            this redesign. */}
+        <div className="h-1 w-full bg-muted">
+          <div className="h-full bg-secondary transition-[width] duration-200" style={{ width: `${progressPct}%` }} />
+        </div>
+
+        <div className="relative p-4 sm:p-6">
+          <div className="relative">
+            {/* Was a hard-clipped 192px box that just cut the passage
+                off - now a real scroll area so the rest of the text is
+                always reachable, not invisible until you type past it. */}
+            <div
+              className={`max-h-72 min-h-48 select-none overflow-y-auto rounded-lg border border-border bg-paper p-4 font-data text-lg leading-[2] tracking-wide transition-[filter] sm:p-5 ${!focused && !done ? "blur-[3px]" : ""}`}
+            >
+              <p aria-hidden>
+                {targetG.map((ch, i) => {
+                  let cls = "text-muted-foreground";
+                  if (i < typedG.length) cls = typedG[i] === ch ? "text-correct-fg" : "bg-wrong/40 text-wrong-fg";
+                  else if (i === typedG.length) cls = "animate-pulse bg-flag/50 text-foreground";
+                  return (
+                    <span key={i} ref={i === typedG.length ? caretRef : undefined} className={cls}>
+                      {ch}
+                    </span>
+                  );
+                })}
+              </p>
+            </div>
+
+            {!focused && !done && (
+              <button
+                type="button"
+                onClick={() => inputRef.current?.focus()}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg bg-background/40 text-sm font-medium text-foreground"
+              >
+                <MousePointerClick className="size-6" />
+                Click here, or start typing
+              </button>
+            )}
           </div>
 
-          {!focused && !done && (
-            <button
-              type="button"
-              onClick={() => inputRef.current?.focus()}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg bg-background/40 text-sm font-medium text-foreground"
-            >
-              <MousePointerClick className="size-6" />
-              Click here, or start typing
-            </button>
-          )}
+          <textarea
+            ref={inputRef}
+            value={typed}
+            onChange={handleChange}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onPaste={(e) => e.preventDefault()}
+            disabled={done || !target}
+            rows={3}
+            autoFocus
+            placeholder="Start typing here..."
+            className="mt-4 w-full resize-none rounded-lg border border-input bg-surface p-3 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
+          />
         </div>
-
-        <textarea
-          ref={inputRef}
-          value={typed}
-          onChange={handleChange}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onPaste={(e) => e.preventDefault()}
-          disabled={done || !target}
-          rows={3}
-          autoFocus
-          placeholder="Start typing here..."
-          className="w-full resize-none rounded-lg border border-input bg-surface p-3 text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20"
-        />
       </Card>
 
       {done && (

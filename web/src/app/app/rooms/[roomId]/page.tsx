@@ -1,8 +1,8 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { LogOut, Loader2 } from "lucide-react";
+import { LogOut, Loader2, Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { OMRBubble } from "@/components/quiz/omr-bubble";
@@ -58,8 +58,9 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
   const submitAnswer = useSubmitRoomAnswer();
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
-  const [submittedResult, setSubmittedResult] = useState<{ isCorrect: boolean } | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<{ isCorrect: boolean; points: number } | null>(null);
   const [answeredQuestionId, setAnsweredQuestionId] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     joinRoom.mutate();
@@ -84,19 +85,44 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
     return idx === -1 ? null : { rank: idx + 1, score: participants[idx].score };
   }, [participants, user]);
 
+  // Snapshot of my rank right before this question's results land, so
+  // the reveal can show how the rank actually moved instead of just
+  // restating the same cumulative number the sidebar already shows.
+  // Frozen the moment the phase flips to answers_locked, kept updated
+  // every other phase.
+  const phase = latestEvent?.type ?? "waiting";
+  const rankBeforeRevealRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (phase !== "answers_locked") rankBeforeRevealRef.current = myRank?.rank ?? null;
+  }, [phase, myRank]);
+
+  const endsAt = phase === "question_shown" ? latestEvent?.payload.ends_at : undefined;
+  useEffect(() => {
+    if (!endsAt) return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(id);
+  }, [endsAt]);
+  const secondsLeft = endsAt ? Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / 1000)) : null;
+
   async function handleSelect(optionId: string) {
     if (!currentQuestionId || answeredQuestionId === currentQuestionId) return;
     setSelectedOptionId(optionId);
-    const result = await submitAnswer.mutateAsync({
-      roomId,
-      questionId: currentQuestionId,
-      selectedOptionIds: [optionId],
-    });
-    setSubmittedResult({ isCorrect: (result as { is_correct: boolean }).is_correct });
-    setAnsweredQuestionId(currentQuestionId);
+    try {
+      const result = await submitAnswer.mutateAsync({
+        roomId,
+        questionId: currentQuestionId,
+        selectedOptionIds: [optionId],
+      });
+      const r = result as { is_correct: boolean; points: number };
+      setSubmittedResult({ isCorrect: r.is_correct, points: r.points });
+      setAnsweredQuestionId(currentQuestionId);
+    } catch {
+      // Time ran out server-side between the click and the request
+      // landing - just leave it unanswered rather than show an error
+      // for what's really just a missed deadline.
+      setSelectedOptionId(null);
+    }
   }
-
-  const phase = latestEvent?.type ?? "waiting";
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
@@ -117,9 +143,21 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
 
         {phase === "question_shown" && liveQuestion && (
           <Card className="flex flex-col items-center gap-6 p-8 text-center">
-            <p className="font-data text-xs text-muted-foreground">
-              Question {(latestEvent?.payload.question_index ?? 0) + 1} / {latestEvent?.payload.total_questions ?? "?"}
-            </p>
+            <div className="flex w-full items-center justify-between font-data text-xs text-muted-foreground">
+              <span>
+                Question {(latestEvent?.payload.question_index ?? 0) + 1} / {latestEvent?.payload.total_questions ?? "?"}
+              </span>
+              {secondsLeft !== null && (
+                <span
+                  className={cn(
+                    "flex items-center gap-1 text-sm font-semibold tabular-nums",
+                    secondsLeft <= 5 && "text-wrong-fg",
+                  )}
+                >
+                  <Timer className="size-4" /> {secondsLeft}s
+                </span>
+              )}
+            </div>
             <h2 className={cn("text-xl font-semibold", language === "ne" && "lang-ne")}>
               <MathText text={language === "ne" ? liveQuestion.question_ne : liveQuestion.question_en} />
             </h2>
@@ -187,10 +225,57 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
                 </p>
               </div>
             )}
+            {submittedResult && (
+              <div className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm">
+                <span
+                  className={cn(
+                    "rounded-md px-2 py-1 font-data text-xs font-semibold",
+                    submittedResult.points > 0 ? "bg-correct/15 text-correct-fg" : "bg-wrong/15 text-wrong-fg",
+                  )}
+                >
+                  {submittedResult.points > 0 ? "+" : ""}
+                  {submittedResult.points} this question
+                </span>
+              </div>
+            )}
             {myRank && (
               <div className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm">
-                <span className="rounded-md bg-muted px-2 py-1 font-data text-xs">YOUR RANK {myRank.rank}</span>
+                <span className="rounded-md bg-muted px-2 py-1 font-data text-xs">RANK {myRank.rank}</span>
                 <span className="flex-1 font-semibold">{myRank.score} pts</span>
+                {rankBeforeRevealRef.current !== null && rankBeforeRevealRef.current !== myRank.rank && (
+                  <span
+                    className={cn(
+                      "font-data text-xs font-semibold",
+                      myRank.rank < rankBeforeRevealRef.current ? "text-correct-fg" : "text-wrong-fg",
+                    )}
+                  >
+                    {myRank.rank < rankBeforeRevealRef.current
+                      ? `↑ up from ${rankBeforeRevealRef.current}`
+                      : `↓ down from ${rankBeforeRevealRef.current}`}
+                  </span>
+                )}
+              </div>
+            )}
+            {/* Standings: visible on every screen size now, not just
+                desktop - previously the only leaderboard was the
+                sidebar below which is hidden on mobile (lg:block), so
+                a phone user never saw a leaderboard at all. */}
+            {participants && participants.length > 0 && (
+              <div className="w-full space-y-1.5 text-left lg:hidden">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Standings</p>
+                {participants.slice(0, 5).map((p, i) => (
+                  <div
+                    key={p.user_id}
+                    className={cn(
+                      "flex items-center gap-2 text-sm",
+                      p.user_id === user?.id && "font-semibold text-secondary-fg",
+                    )}
+                  >
+                    <span className="w-5 text-center font-data text-xs text-muted-foreground">{i + 1}</span>
+                    <span className="flex-1 truncate">{p.name}</span>
+                    <span className="font-data text-xs font-semibold">{p.score}</span>
+                  </div>
+                ))}
               </div>
             )}
           </Card>
@@ -215,7 +300,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
         </Link>
       </div>
 
-      <Card className="hidden h-fit p-4 lg:block">
+      <Card className="h-fit p-4">
         <p className="mb-3 font-semibold">Live Leaderboard</p>
         {(!participants || participants.length === 0) && (
           <p className="text-sm text-muted-foreground">No one has scored yet.</p>

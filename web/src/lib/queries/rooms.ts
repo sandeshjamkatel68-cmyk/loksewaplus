@@ -301,9 +301,14 @@ export function useStartRoom() {
 
 export function useShowQuestion(roomId: string) {
   return useMutation({
-    mutationFn: async (input: { questionId: string; questionIndex: number; totalQuestions: number }) => {
+    mutationFn: async (input: {
+      questionId: string;
+      questionIndex: number;
+      totalQuestions: number;
+      durationSeconds: number;
+    }) => {
       const supabase = createClient();
-      const endsAt = new Date(Date.now() + 30_000).toISOString();
+      const endsAt = new Date(Date.now() + input.durationSeconds * 1000).toISOString();
       const { error } = await supabase.from("room_events").insert({
         room_id: roomId,
         type: "question_shown",

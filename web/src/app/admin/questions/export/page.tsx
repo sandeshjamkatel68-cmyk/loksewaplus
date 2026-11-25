@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { downloadCsv, exportSetsToCsv } from "@/lib/queries/admin/export";
 import { useAdminCategories, useAdminLevels, useAdminSubjects, useAdminTopics } from "@/lib/queries/admin/taxonomy";
 import { useAdminSets } from "@/lib/queries/admin/sets";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   published: "success",
@@ -89,6 +90,22 @@ function Column({
 }
 
 export default function ExportQuestionsPage() {
+  const { profile, isLoading: profileLoading } = useCurrentProfile();
+
+  if (!profileLoading && profile && profile.role !== "admin") {
+    return (
+      <AdminShell title="Export Question Bank">
+        <Card className="p-6 text-center text-sm text-muted-foreground">
+          Exporting the question bank is restricted to admins. Ask an admin if you need a CSV export.
+        </Card>
+      </AdminShell>
+    );
+  }
+
+  return <ExportQuestionsPageInner />;
+}
+
+function ExportQuestionsPageInner() {
   const [categoryId, setCategoryId] = useState<string | undefined>();
   const [levelId, setLevelId] = useState<string | undefined>();
   const [subjectId, setSubjectId] = useState<string | undefined>();

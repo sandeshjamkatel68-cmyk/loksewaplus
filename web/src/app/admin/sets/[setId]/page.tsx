@@ -33,6 +33,7 @@ import {
   useSetStatus,
   useUpdateSet,
 } from "@/lib/queries/admin/sets";
+import { useCurrentProfile } from "@/lib/queries/profile";
 
 const statusVariant: Record<string, "success" | "warning" | "default" | "danger"> = {
   published: "success",
@@ -294,6 +295,8 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
   const updateSet = useUpdateSet(setId);
   const setStatus = useSetStatus(setId);
   const deleteSet = useDeleteSet();
+  const { profile } = useCurrentProfile();
+  const isAdmin = profile?.role === "admin";
   const shuffleQuestions = useShuffleSetQuestions(setId);
   const unshuffleQuestions = useUnshuffleSetQuestions(setId);
   const setShuffleFlag = useSetShuffleQuestionsFlag(setId);
@@ -412,9 +415,11 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
               Archive
             </Button>
           )}
-          <Button size="sm" variant="destructive" onClick={handleDelete} disabled={deleteSet.isPending}>
-            <Trash2 className="size-4" /> Delete
-          </Button>
+          {isAdmin && (
+            <Button size="sm" variant="destructive" onClick={handleDelete} disabled={deleteSet.isPending}>
+              <Trash2 className="size-4" /> Delete
+            </Button>
+          )}
         </div>
       </div>
 
