@@ -101,23 +101,23 @@ export default function AdminRoomsPage() {
   function handleDelete(e: React.MouseEvent, roomId: string, title: string) {
     e.preventDefault();
     e.stopPropagation();
-    if (!confirm(`Delete room "${title}" permanently? This cannot be undone.`)) return;
+    if (!confirm(`Delete contest "${title}" permanently? This cannot be undone.`)) return;
     deleteRoom.mutate(roomId);
   }
 
   return (
-    <AdminShell title="Live Rooms">
+    <AdminShell title="Contests">
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">Host synchronized live quiz sessions.</p>
+        <p className="text-sm text-muted-foreground">Host synchronized live quiz contests.</p>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="size-4" /> New room
+              <Plus className="size-4" /> New contest
             </Button>
           </DialogTrigger>
           <DialogContent className="max-h-[85vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Create a live room</DialogTitle>
+              <DialogTitle>Create a contest</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               {error && <p className="text-sm text-wrong-fg">{error}</p>}
@@ -175,7 +175,7 @@ export default function AdminRoomsPage() {
                 <Input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} />
               </div>
               <Button className="w-full" onClick={handleCreate} disabled={createRoom.isPending}>
-                {createRoom.isPending && <Loader2 className="size-4 animate-spin" />} Create room
+                {createRoom.isPending && <Loader2 className="size-4 animate-spin" />} Create contest
               </Button>
             </div>
           </DialogContent>
@@ -184,12 +184,12 @@ export default function AdminRoomsPage() {
 
       {isLoading && (
         <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" /> Loading rooms...
+          <Loader2 className="size-4 animate-spin" /> Loading contests...
         </div>
       )}
 
       {!isLoading && rooms && rooms.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">No rooms yet. Create one.</Card>
+        <Card className="p-6 text-center text-sm text-muted-foreground">No contests yet. Create one.</Card>
       )}
 
       <div className="space-y-3">

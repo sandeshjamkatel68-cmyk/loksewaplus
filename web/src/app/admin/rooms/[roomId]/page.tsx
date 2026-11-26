@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useEffect, useRef, useState } from "react";
-import { Check, Loader2, Pencil, Timer, X } from "lucide-react";
+import { Check, Loader2, Pencil, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -84,7 +84,7 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
 
   if (roomLoading || !room) {
     return (
-      <AdminShell title="Live Room Control">
+      <AdminShell title="Contest Control">
         <div className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" /> Loading room...
         </div>
@@ -128,7 +128,7 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
   const questionsById = new Map((questions ?? []).map((q) => [q.id, q]));
 
   return (
-    <AdminShell title="Live Room Control">
+    <AdminShell title="Contest Control">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-headline text-xl font-semibold">{room.title_en}</h2>
@@ -187,17 +187,49 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
             <Card className="p-5">
               <div className="mb-2 flex items-start justify-between gap-3">
                 <h3 className="lang-ne text-lg font-semibold">{currentQuestion.question_ne}</h3>
-                {secondsLeft !== null && (
-                  <span
-                    className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 font-data text-sm font-semibold tabular-nums ${
-                      secondsLeft <= 5 ? "bg-wrong/15 text-wrong-fg" : "bg-muted text-foreground"
-                    }`}
-                  >
-                    <Timer className="size-4" /> {secondsLeft}s
-                  </span>
-                )}
+                {secondsLeft !== null && (() => {
+                  const totalSecs = room.question_duration_seconds || 1;
+                  const pct = Math.max(0, Math.min(100, (secondsLeft / totalSecs) * 100));
+                  const urgent = secondsLeft <= 5;
+                  return (
+                    <div className="flex shrink-0 flex-col items-center gap-1">
+                      <div
+                        className={`relative flex size-16 items-center justify-center rounded-full ${
+                          urgent ? "animate-pulse" : ""
+                        }`}
+                        style={{
+                          background: `conic-gradient(${urgent ? "var(--color-wrong)" : "var(--color-secondary)"} ${pct}%, var(--color-muted) ${pct}%)`,
+                        }}
+                      >
+                        <div className="flex size-12 items-center justify-center rounded-full bg-card">
+                          <span className={`font-data text-xl font-bold tabular-nums ${urgent ? "text-wrong-fg" : "text-foreground"}`}>
+                            {secondsLeft}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        seconds left
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
               <p className="mb-4 text-sm text-muted-foreground">{currentQuestion.question_en}</p>
+
+              {/* Host-only option list - visible as soon as a question is
+                  queued up, not just once students have answered. Lets
+                  the host actually read the options aloud while narrating,
+                  same as a live quizmaster would off a cue card. */}
+              <div className="mb-4 space-y-1.5">
+                {currentQuestion.options.map((opt) => (
+                  <div key={opt.id} className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2 text-sm">
+                    <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-data text-xs text-muted-foreground">
+                      {opt.label}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{opt.text_en}</span>
+                  </div>
+                ))}
+              </div>
 
               <div className="flex flex-wrap gap-3">
                 <Button
@@ -217,6 +249,18 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
                   Next question
                 </Button>
               </div>
+
+              {isRevealed && (currentQuestion.explanation_en || currentQuestion.explanation_ne) && (
+                <div className="mt-4 rounded-lg border border-dashed border-border bg-muted/30 p-3">
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Explanation &middot; narrate after revealing
+                  </p>
+                  {currentQuestion.explanation_en && <p className="text-sm">{currentQuestion.explanation_en}</p>}
+                  {currentQuestion.explanation_ne && (
+                    <p className="lang-ne mt-1 text-sm text-muted-foreground">{currentQuestion.explanation_ne}</p>
+                  )}
+                </div>
+              )}
             </Card>
           )}
 

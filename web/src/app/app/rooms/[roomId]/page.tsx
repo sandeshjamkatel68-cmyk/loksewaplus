@@ -128,7 +128,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
     <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
       <div className="space-y-4">
         <div className="flex items-center justify-between rounded-xl bg-ink px-4 py-3 text-paper">
-          <p className="font-headline text-sm font-semibold sm:text-base">{room?.title_en ?? "Live room"}</p>
+          <p className="font-headline text-sm font-semibold sm:text-base">{room?.title_en ?? "Contest"}</p>
           <Badge variant={room?.status === "live" ? "sindoor" : "outline"} className="uppercase">
             {room?.status ?? "…"}
           </Badge>

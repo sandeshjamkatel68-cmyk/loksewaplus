@@ -224,7 +224,7 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Live room banner, only shown when a room is actually live */}
+        {/* Live contest banner, only shown when a contest is actually live */}
         {liveRoom && (
           <Card className="flex items-center justify-between border-ink bg-ink p-4 text-paper">
             <div className="flex items-center gap-3">
@@ -239,7 +239,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <Button asChild variant="inverted" size="sm">
-              <Link href={`/app/rooms/${liveRoom.id}`}>Join room</Link>
+              <Link href={`/app/rooms/${liveRoom.id}`}>Join contest</Link>
             </Button>
           </Card>
         )}
@@ -336,7 +336,7 @@ export default function DashboardPage() {
           <SectionLabel>Explore</SectionLabel>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {[
-            { href: "/app/rooms", label: "Live Rooms", icon: Radio },
+            { href: "/app/rooms", label: "Contests", icon: Radio },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map },
@@ -378,7 +378,7 @@ export default function DashboardPage() {
             Explore
           </p>
           {[
-            { href: "/app/rooms", label: "Live Rooms", icon: Radio },
+            { href: "/app/rooms", label: "Contests", icon: Radio },
             { href: "/app/bookmarks", label: "Bookmarks", icon: Bookmark },
             { href: "/app/leaderboard", label: "Leaderboard", icon: Trophy },
             { href: "/app/nepal-map", label: "Nepal Map", icon: Map },

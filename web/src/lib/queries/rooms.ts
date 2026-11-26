@@ -71,6 +71,8 @@ export type RoomQuestion = {
   id: string;
   question_en: string;
   question_ne: string;
+  explanation_en: string;
+  explanation_ne: string;
   marks: number;
   options: RoomQuestionOption[];
 };
@@ -83,13 +85,13 @@ export function useRoomQuestions(setId: string | undefined) {
       const supabase = createClient();
       const { data: setQuestions, error } = await supabase
         .from("set_questions")
-        .select("sort_order, questions(id, question_en, question_ne, marks)")
+        .select("sort_order, questions(id, question_en, question_ne, marks, explanation_en, explanation_ne)")
         .eq("set_id", setId!)
         .order("sort_order");
       if (error) throw error;
 
       const questions = setQuestions.map((sq) => sq.questions as unknown as {
-        id: string; question_en: string; question_ne: string; marks: number;
+        id: string; question_en: string; question_ne: string; marks: number; explanation_en: string; explanation_ne: string;
       });
       const ids = questions.map((q) => q.id);
       // The host needs real option text (what the distribution/correct-

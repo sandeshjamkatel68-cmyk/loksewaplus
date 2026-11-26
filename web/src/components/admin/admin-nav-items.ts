@@ -35,7 +35,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/evaluation", label: "Evaluation", icon: ClipboardCheck },
   { href: "/admin/taxonomy", label: "Taxonomy", icon: FolderTree },
   { href: "/admin/content-health", label: "Content Health", icon: Stethoscope },
-  { href: "/admin/rooms", label: "Live", icon: Radio },
+  { href: "/admin/rooms", label: "Contests", icon: Radio },
   { href: "/admin/live-classes", label: "Live Classes", icon: Video },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/question-reports", label: "Question Reports", icon: Flag },
