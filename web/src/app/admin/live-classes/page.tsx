@@ -211,7 +211,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
   return (
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (v && !liveClass) setForm(EMPTY); }}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{liveClass ? "Edit live class" : "New live class"}</DialogTitle>
         </DialogHeader>
@@ -232,11 +232,11 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input placeholder="Title (English)" value={form.titleEn} onChange={(e) => setForm((f) => ({ ...f, titleEn: e.target.value }))} />
             <Input placeholder="शीर्षक (नेपाली)" className="lang-ne" value={form.titleNe} onChange={(e) => setForm((f) => ({ ...f, titleNe: e.target.value }))} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Textarea placeholder="Description (English, optional)" value={form.descriptionEn} onChange={(e) => setForm((f) => ({ ...f, descriptionEn: e.target.value }))} />
             <Textarea placeholder="विवरण (नेपाली, वैकल्पिक)" className="lang-ne" value={form.descriptionNe} onChange={(e) => setForm((f) => ({ ...f, descriptionNe: e.target.value }))} />
           </div>
@@ -252,7 +252,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
             onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))}
           />
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Starts at</p>
               <Input type="datetime-local" value={form.startsAt} onChange={(e) => setForm((f) => ({ ...f, startsAt: e.target.value }))} />
@@ -300,13 +300,13 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
 
           <div>
             <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Status</p>
-            <div className="flex gap-1 rounded-lg border border-border p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-lg border border-border p-1 sm:grid-cols-4">
               {(["scheduled", "live", "ended", "cancelled"] as const).map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => setForm((f) => ({ ...f, status: s }))}
-                  className={`flex-1 rounded-md py-1.5 text-sm capitalize ${form.status === s ? "bg-ink text-paper" : "text-muted-foreground"}`}
+                  className={`rounded-md py-1.5 text-sm capitalize ${form.status === s ? "bg-ink text-paper" : "text-muted-foreground"}`}
                 >
                   {s}
                 </button>
