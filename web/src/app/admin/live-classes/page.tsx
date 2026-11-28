@@ -81,9 +81,9 @@ function AttendanceDialog({ liveClass, trigger }: { liveClass: LiveClass; trigge
           <DialogTitle>Who joined - {liveClass.title_en}</DialogTitle>
         </DialogHeader>
         <p className="text-xs text-muted-foreground">
-          This is who clicked <span className="font-medium">Join</span> on our site and when, not real in-meeting
-          duration. Exact join/leave time per person is tracked by Google Meet itself (your Workspace premium plan's
-          own attendance report), not something we can see once they leave our tab.
+          This is who clicked <span className="font-medium">Join</span> on our site and when, not real in-session
+          duration. Exact join/leave time per person is tracked by whatever platform you&apos;re streaming from, not
+          something we can see once they leave our tab.
         </p>
         {isLoading && (
           <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
@@ -192,7 +192,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
       return;
     }
     if (!form.joinUrl.trim() && form.status !== "cancelled") {
-      setError("Paste the Google Meet link students will join. Create it in Google Meet or your Classroom course first, then paste the link here.");
+      setError("Paste the streaming link students will join.");
       return;
     }
     try {
@@ -217,9 +217,9 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
         </DialogHeader>
         <div className="max-h-[70vh] space-y-3 overflow-y-auto">
           <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-            Start the meeting yourself in Google Meet (or from your Classroom course, so it uses your Workspace
-            premium features - bigger participant cap, recording, live streaming), copy its link, and paste it as
-            the Join URL below. Students click Join here and it opens the real Meet call in a new tab.
+            Start the session yourself on whatever platform you&apos;re streaming from (Google Meet, Zoom, YouTube
+            Live, etc.), copy its link, and paste it as the streaming link below. Students click Join here and it
+            opens your real call or stream in a new tab.
           </p>
 
           {liveClass && (
@@ -247,7 +247,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
             onChange={(e) => setForm((f) => ({ ...f, instructor: e.target.value }))}
           />
           <Input
-            placeholder="Google Meet join link - https://meet.google.com/..."
+            placeholder="Streaming link - https://..."
             value={form.joinUrl}
             onChange={(e) => setForm((f) => ({ ...f, joinUrl: e.target.value }))}
           />
@@ -313,7 +313,7 @@ function LiveClassFormDialog({ liveClass, trigger }: { liveClass?: LiveClass; tr
               ))}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Flip to &quot;Live&quot; yourself when you actually start the Meet call, and &quot;Ended&quot; when it&apos;s over; status doesn&apos;t change on its own.
+              Flip to &quot;Live&quot; yourself when you actually start streaming, and &quot;Ended&quot; when it&apos;s over; status doesn&apos;t change on its own.
             </p>
           </div>
 
@@ -359,8 +359,8 @@ export default function AdminLiveClassesPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           <Badge variant="outline" className="mr-2">{liveClasses?.length ?? 0} total</Badge>
-          Schedule a live class with a real Google Meet link. Students see it under Live Classes and join the
-          actual Meet call.
+          Schedule a live class with a real streaming link. Students see it under Live Classes and join the
+          actual session.
         </p>
         <LiveClassFormDialog
           trigger={
@@ -379,7 +379,7 @@ export default function AdminLiveClassesPage() {
 
       {!isLoading && liveClasses && liveClasses.length === 0 && (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No live classes yet. Create one and paste in a Google Meet link to get started.
+          No live classes yet. Create one and paste in a streaming link to get started.
         </Card>
       )}
 
@@ -403,10 +403,10 @@ export default function AdminLiveClassesPage() {
                 <div className="mt-1.5 flex items-center gap-3">
                   {c.join_url ? (
                     <a href={c.join_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-secondary-fg hover:underline">
-                      <Video className="size-3.5" /> Open Meet link
+                      <Video className="size-3.5" /> Open streaming link
                     </a>
                   ) : (
-                    <span className="text-xs text-wrong-fg">No Meet link set yet</span>
+                    <span className="text-xs text-wrong-fg">No streaming link set yet</span>
                   )}
                   <AttendanceCount liveClass={c} />
                 </div>

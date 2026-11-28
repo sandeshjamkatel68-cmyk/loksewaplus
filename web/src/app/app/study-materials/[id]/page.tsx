@@ -11,6 +11,8 @@ import { useT, type Language } from "@/lib/i18n/language-context";
 import { useStudyMaterial } from "@/lib/queries/study-materials";
 import { exportStudyMaterialPdf } from "@/lib/pdf-export";
 import { cn } from "@/lib/utils";
+import { useCurrentProfile } from "@/lib/queries/profile";
+import { PremiumLock } from "@/components/premium-lock";
 
 export default function StudyMaterialReaderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -18,6 +20,7 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
   // toggle: this switches the document's language, not the app's UI
   // language, and never writes back to the global preference.
   const { language: appLanguage } = useT();
+  const { profile } = useCurrentProfile();
   const [language, setLanguage] = useState<Language>(appLanguage);
   const { data: material, isLoading, isError } = useStudyMaterial(id);
 
@@ -39,6 +42,20 @@ export default function StudyMaterialReaderPage({ params }: { params: Promise<{ 
           </Button>
         </div>
       </Card>
+    );
+  }
+
+  if (material.access === "premium" && !profile?.is_premium) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-4">
+        <Link href="/app/study-materials" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ChevronLeft className="size-4" /> Back
+        </Link>
+        <PremiumLock
+          title="This study material is premium"
+          description={`Upgrade to Premium to read "${language === "ne" ? material.title_ne : material.title_en}" in full.`}
+        />
+      </div>
     );
   }
 

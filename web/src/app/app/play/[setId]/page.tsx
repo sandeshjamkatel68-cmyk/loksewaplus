@@ -36,6 +36,8 @@ import { useOfflineSet } from "@/lib/offline/downloads";
 import { OfflinePlayer } from "./offline-player";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CloudOff } from "lucide-react";
+import { PremiumLock } from "@/components/premium-lock";
+import { useCurrentProfile } from "@/lib/queries/profile";
 import {
   useClearAnswer,
   useLinkComprehensionMcqAttempt,
@@ -62,6 +64,7 @@ export default function QuizRunnerPage({
   // Seeded from the app-wide language as a sensible starting point,
   // but changing it must never write back to the global preference.
   const { language: appLanguage } = useT();
+  const { profile } = useCurrentProfile();
   const [language, setLanguage] = useState<Language>(appLanguage);
   const [current, setCurrent] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -272,6 +275,15 @@ export default function QuizRunnerPage({
           </Button>
         </div>
       </Card>
+    );
+  }
+
+  if (setData.set.access === "premium" && !profile?.is_premium) {
+    return (
+      <PremiumLock
+        title="This set is a premium set"
+        description="Upgrade to Premium to play it. Your progress on free sets is never affected."
+      />
     );
   }
 

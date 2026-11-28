@@ -399,11 +399,13 @@ export default function DashboardPage() {
         </Card>
 
 
-        {/* Web only: this week's top three */}
-        <Card className="hidden overflow-hidden p-0 lg:block">
+        {/* This week's top three - visible on every screen size now that
+            Rank isn't a persistent mobile nav tab; a student scrolls to
+            it on the dashboard instead of it living in the nav bar. */}
+        <Card className="overflow-hidden p-0">
           <div className="flex items-center justify-between border-b border-dashed border-border px-5 py-3">
-            <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-              Top this week
+            <p className="flex items-center gap-1.5 font-data text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+              <Trophy className="size-3.5" /> Top this week
             </p>
             <Link href="/app/leaderboard" className="text-xs font-medium text-secondary-fg hover:underline">
               View all

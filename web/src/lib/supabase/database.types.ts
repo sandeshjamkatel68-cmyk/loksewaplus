@@ -100,6 +100,7 @@ export type Database = {
           target_exam_date: string | null;
           target_exam_category_id: string | null;
           status: "active" | "suspended" | "deleted";
+          is_premium: boolean;
           created_at: string;
           updated_at: string;
         },

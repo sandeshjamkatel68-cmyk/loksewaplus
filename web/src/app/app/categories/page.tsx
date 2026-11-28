@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Landmark, FileLock2, GraduationCap, Shield, Loader2 } from "lucide-react";
+import { ChevronRight, Landmark, FileLock2, GraduationCap, Library, Shield, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useT } from "@/lib/i18n/language-context";
 import { useCategories } from "@/lib/queries/taxonomy";
@@ -21,7 +21,7 @@ export default function ExamsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="font-headline text-2xl font-semibold sm:text-3xl">
-          {language === "ne" ? "परीक्षा श्रेणीहरू" : "Exam Categories"}
+          {language === "ne" ? "अन्वेषण" : "Explore"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {language === "ne"
@@ -29,6 +29,21 @@ export default function ExamsPage() {
             : "Select a category to begin your preparation. All materials are reviewed by our team."}
         </p>
       </div>
+
+      <Link href="/app/study-materials">
+        <Card className="flex items-center gap-4 border-dashed p-4 transition-all hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-sm sm:p-5">
+          <Library className="size-7 shrink-0 text-secondary-fg" strokeWidth={1.5} />
+          <div className="min-w-0 flex-1">
+            <h3 className="font-headline text-base font-semibold leading-snug sm:text-lg">
+              {language === "ne" ? "अध्ययन सामग्री" : "Study Materials"}
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              {language === "ne" ? "नोट्स र सन्दर्भ सामग्री" : "Notes and reference reading, outside the question bank"}
+            </p>
+          </div>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Card>
+      </Link>
 
       {isLoading && (
         <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">

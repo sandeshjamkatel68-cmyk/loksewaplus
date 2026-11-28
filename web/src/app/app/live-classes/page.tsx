@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarPlus, Search, Users, Video } from "lucide-react";
+import { CalendarPlus, Lock, Search, Users, Video } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { EmptyState } from "@/components/ui/empty-state";
 import { useT } from "@/lib/i18n/language-context";
 import { useCategories } from "@/lib/queries/taxonomy";
+import { useCurrentProfile } from "@/lib/queries/profile";
 import { useLiveClasses, useLiveClassJoinCounts, useRecordLiveClassJoin, type LiveClass } from "@/lib/queries/live-classes";
 import { buildIcsDataUrl } from "@/lib/ics-event";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,8 @@ function ClassRow({
   joinCount: number | undefined;
 }) {
   const recordJoin = useRecordLiveClassJoin();
+  const { profile } = useCurrentProfile();
+  const locked = liveClass.access === "premium" && !profile?.is_premium;
   const startMs = new Date(liveClass.starts_at).getTime();
   const endMs = startMs + liveClass.duration_minutes * 60000;
   const canJoin = liveClass.status === "live" || (now >= startMs - 10 * 60000 && now <= endMs);
@@ -66,7 +69,14 @@ function ClassRow({
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate text-sm font-medium", language === "ne" && "lang-ne")}>{title}</p>
+        <p className={cn("flex items-center gap-1.5 truncate text-sm font-medium", language === "ne" && "lang-ne")}>
+          {title}
+          {liveClass.access === "premium" && (
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-flag/15 px-1.5 py-0.5 text-[10px] font-semibold text-flag-fg">
+              <Lock className="size-2.5" /> Premium
+            </span>
+          )}
+        </p>
         <p className="truncate text-xs text-muted-foreground">
           {liveClass.instructor || "Loksewa Plus"}
           {liveClass.categories && ` · ${liveClass.categories.name_en}`}
@@ -100,12 +110,17 @@ function ClassRow({
             </a>
           </Button>
         )}
-        {isLiveNow && liveClass.join_url && (
+        {locked && (isLiveNow || canJoin) && liveClass.join_url && (
+          <Button size="sm" variant="outlined" disabled title="Premium subscriptions aren't open yet - check back soon.">
+            <Lock className="size-3.5" /> Premium
+          </Button>
+        )}
+        {!locked && isLiveNow && liveClass.join_url && (
           <Button size="sm" onClick={() => recordJoin.mutate(liveClass.id)} asChild>
             <a href={liveClass.join_url} target="_blank" rel="noreferrer">Join now</a>
           </Button>
         )}
-        {!isLiveNow && canJoin && liveClass.join_url && (
+        {!locked && !isLiveNow && canJoin && liveClass.join_url && (
           <Button size="sm" variant="outlined" onClick={() => recordJoin.mutate(liveClass.id)} asChild>
             <a href={liveClass.join_url} target="_blank" rel="noreferrer">Join</a>
           </Button>

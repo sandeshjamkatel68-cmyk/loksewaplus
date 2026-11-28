@@ -17,11 +17,10 @@ export function DesktopSidebar() {
     ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || user?.email || "Student"
     : user?.email ?? "…";
 
-  // slice(0, 4) pulls in Contests alongside Home/Study/Rank - without
-  // it, Contests only ever showed up in the mobile bottom nav and as a
-  // dashboard tile, never in this always-visible desktop sidebar, so a
-  // desktop user had no persistent way to find it at all.
-  const items = [...primaryNav.slice(0, 4), ...secondaryNav];
+  // primaryNav is the full mobile bottom nav (exactly 4 tabs) - all of
+  // it also belongs at the top of the desktop sidebar, with
+  // secondaryNav (Rank, Study Materials, and the rest) filling in below.
+  const items = [...primaryNav, ...secondaryNav];
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-border bg-card px-4 py-6 md:flex">
