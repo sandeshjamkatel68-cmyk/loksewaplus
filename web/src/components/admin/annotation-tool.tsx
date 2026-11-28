@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Eraser, PenLine, Type, X } from "lucide-react";
+import { Eraser, PenLine, Trash2, Type, X } from "lucide-react";
 import { useWhiteboardBroadcast, drawTextOnCanvas } from "@/lib/queries/whiteboard";
 
 const COLORS = ["#101b2d", "#c8102e", "#0f8a5f", "#e0a800", "#2563eb", "#ffffff"];
@@ -10,6 +10,13 @@ const STROKE_WIDTHS = [
   { label: "Thin", value: 3 },
   { label: "Medium", value: 6 },
   { label: "Thick", value: 12 },
+];
+// Erasers are naturally thicker than pen strokes - a finger/stylus
+// trying to erase with a 3px-wide hit area on a tablet is unusable.
+const ERASER_WIDTHS = [
+  { label: "Small", value: 18 },
+  { label: "Medium", value: 32 },
+  { label: "Large", value: 50 },
 ];
 const FONT_FAMILIES = ["Arial", "Georgia", "Times New Roman", "Courier New", "Verdana", "Comic Sans MS", "Impact"];
 const FONT_WEIGHTS = [
@@ -27,9 +34,10 @@ const FONT_WEIGHTS = [
 function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef<{ id: string; last: { x: number; y: number } } | null>(null);
-  const [mode, setMode] = useState<"pen" | "text">("pen");
+  const [mode, setMode] = useState<"pen" | "eraser" | "text">("pen");
   const [color, setColor] = useState(COLORS[0]);
   const [strokeWidth, setStrokeWidth] = useState(STROKE_WIDTHS[1].value);
+  const [eraserWidth, setEraserWidth] = useState(ERASER_WIDTHS[1].value);
   const [fontFamily, setFontFamily] = useState(FONT_FAMILIES[0]);
   const [fontWeight, setFontWeight] = useState(FONT_WEIGHTS[0].value);
   const [textDraft, setTextDraft] = useState<{ x: number; y: number } | null>(null);
@@ -55,6 +63,38 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     return () => observer.disconnect();
   }, []);
 
+  // Locks the page in place for as long as this overlay is open - on a
+  // phone/tablet, a finger dragging across the "canvas" would otherwise
+  // scroll or rubber-band the page underneath (and a two-finger touch
+  // can pinch-zoom it), which reads as the whole screen "moving" while
+  // someone is mid-stroke. touch-action: none on the canvas itself
+  // stops gestures that start there, but iOS Safari can still let a
+  // stray touch scroll the body, so this belt-and-braces locks html/body
+  // scroll outright and restores whatever they were on close.
+  useEffect(() => {
+    const { style } = document.documentElement;
+    const bodyStyle = document.body.style;
+    const prev = {
+      htmlOverflow: style.overflow,
+      htmlOverscroll: style.overscrollBehavior,
+      bodyOverflow: bodyStyle.overflow,
+      bodyOverscroll: bodyStyle.overscrollBehavior,
+      bodyTouchAction: bodyStyle.touchAction,
+    };
+    style.overflow = "hidden";
+    style.overscrollBehavior = "none";
+    bodyStyle.overflow = "hidden";
+    bodyStyle.overscrollBehavior = "none";
+    bodyStyle.touchAction = "none";
+    return () => {
+      style.overflow = prev.htmlOverflow;
+      style.overscrollBehavior = prev.htmlOverscroll;
+      bodyStyle.overflow = prev.bodyOverflow;
+      bodyStyle.overscrollBehavior = prev.bodyOverscroll;
+      bodyStyle.touchAction = prev.bodyTouchAction;
+    };
+  }, []);
+
   function fraction(clientX: number, clientY: number) {
     return { x: clientX / window.innerWidth, y: clientY / window.innerHeight };
   }
@@ -74,13 +114,17 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
+    const erase = mode === "eraser";
+    const width = erase ? eraserWidth : strokeWidth;
     const id = crypto.randomUUID();
     drawingRef.current = { id, last: { x: e.clientX, y: e.clientY } };
+    ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(e.clientX, e.clientY, strokeWidth / 2, 0, Math.PI * 2);
+    ctx.arc(e.clientX, e.clientY, width / 2, 0, Math.PI * 2);
     ctx.fill();
-    startStroke(id, fraction(e.clientX, e.clientY), color, strokeWidth);
+    ctx.globalCompositeOperation = "source-over";
+    startStroke(id, fraction(e.clientX, e.clientY), color, width, erase);
     canvas.setPointerCapture(e.pointerId);
   }
 
@@ -93,14 +137,17 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     const dx = e.clientX - last.x;
     const dy = e.clientY - last.y;
     if (dx * dx + dy * dy < 4) return; // skip sub-pixel jitter, cuts broadcast chatter
+    const erase = mode === "eraser";
+    ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
     ctx.strokeStyle = color;
-    ctx.lineWidth = strokeWidth;
+    ctx.lineWidth = erase ? eraserWidth : strokeWidth;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.beginPath();
     ctx.moveTo(last.x, last.y);
     ctx.lineTo(e.clientX, e.clientY);
     ctx.stroke();
+    ctx.globalCompositeOperation = "source-over";
     drawingRef.current.last = { x: e.clientX, y: e.clientY };
     addPoint(drawingRef.current.id, fraction(e.clientX, e.clientY));
   }
@@ -187,6 +234,13 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
             </button>
             <button
               type="button"
+              onClick={() => setMode("eraser")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${mode === "eraser" ? "bg-ink text-paper" : "text-muted-foreground hover:bg-muted"}`}
+            >
+              <Eraser className="size-3.5" /> Erase
+            </button>
+            <button
+              type="button"
               onClick={() => setMode("text")}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${mode === "text" ? "bg-ink text-paper" : "text-muted-foreground hover:bg-muted"}`}
             >
@@ -194,18 +248,20 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
             </button>
           </div>
 
-          <div className="flex items-center gap-1 px-1">
-            {COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-label={`Color ${c}`}
-                onClick={() => setColor(c)}
-                className={`size-6 rounded-full border-2 ${color === c ? "border-secondary-fg" : "border-border"}`}
-                style={{ backgroundColor: c }}
-              />
-            ))}
-          </div>
+          {mode !== "eraser" && (
+            <div className="flex items-center gap-1 px-1">
+              {COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-label={`Color ${c}`}
+                  onClick={() => setColor(c)}
+                  className={`size-6 rounded-full border-2 ${color === c ? "border-secondary-fg" : "border-border"}`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+          )}
 
           {mode === "pen" && (
             <select
@@ -214,6 +270,18 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
               className="rounded-lg border border-input bg-surface px-2 py-1.5 text-xs"
             >
               {STROKE_WIDTHS.map((w) => (
+                <option key={w.value} value={w.value}>{w.label}</option>
+              ))}
+            </select>
+          )}
+
+          {mode === "eraser" && (
+            <select
+              value={eraserWidth}
+              onChange={(e) => setEraserWidth(Number(e.target.value))}
+              className="rounded-lg border border-input bg-surface px-2 py-1.5 text-xs"
+            >
+              {ERASER_WIDTHS.map((w) => (
                 <option key={w.value} value={w.value}>{w.label}</option>
               ))}
             </select>
@@ -248,7 +316,7 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
             title="Clear the board for everyone"
             className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted"
           >
-            <Eraser className="size-3.5" /> Clear
+            <Trash2 className="size-3.5" /> Clear
           </button>
 
           <button

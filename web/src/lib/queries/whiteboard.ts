@@ -50,8 +50,8 @@ export function useWhiteboardBroadcast(roomId: string | undefined) {
     };
   }, [roomId]);
 
-  function startStroke(id: string, point: WhiteboardPoint, color: string, width: number) {
-    channelRef.current?.send({ type: "broadcast", event: "stroke_start", payload: { id, point, color, width } });
+  function startStroke(id: string, point: WhiteboardPoint, color: string, width: number, erase = false) {
+    channelRef.current?.send({ type: "broadcast", event: "stroke_start", payload: { id, point, color, width, erase } });
   }
   function addPoint(id: string, point: WhiteboardPoint) {
     channelRef.current?.send({ type: "broadcast", event: "stroke_point", payload: { id, point } });
@@ -80,7 +80,7 @@ function drawTextOnCanvas(ctx: CanvasRenderingContext2D, item: WhiteboardTextPay
  *  walking into a room mid-sentence. */
 export function useWhiteboardViewer(roomId: string | undefined, canvasRef: React.RefObject<HTMLCanvasElement | null>) {
   const lastPointRef = useRef<Map<string, WhiteboardPoint>>(new Map());
-  const strokeStyleRef = useRef<Map<string, { color: string; width: number }>>(new Map());
+  const strokeStyleRef = useRef<Map<string, { color: string; width: number; erase: boolean }>>(new Map());
 
   useEffect(() => {
     if (!roomId) return;
@@ -95,14 +95,18 @@ export function useWhiteboardViewer(roomId: string | undefined, canvasRef: React
     const channel = supabase
       .channel(channelName(roomId))
       .on("broadcast", { event: "stroke_start" }, ({ payload }) => {
-        const { id, point, color, width } = payload as { id: string; point: WhiteboardPoint; color: string; width: number };
+        const { id, point, color, width, erase } = payload as {
+          id: string; point: WhiteboardPoint; color: string; width: number; erase?: boolean;
+        };
         lastPointRef.current.set(id, point);
-        strokeStyleRef.current.set(id, { color, width });
+        strokeStyleRef.current.set(id, { color, width, erase: !!erase });
         withCtx((ctx, canvas) => {
+          ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
           ctx.fillStyle = color;
           ctx.beginPath();
           ctx.arc(point.x * canvas.clientWidth, point.y * canvas.clientHeight, width / 2, 0, Math.PI * 2);
           ctx.fill();
+          ctx.globalCompositeOperation = "source-over";
         });
       })
       .on("broadcast", { event: "stroke_point" }, ({ payload }) => {
@@ -112,6 +116,7 @@ export function useWhiteboardViewer(roomId: string | undefined, canvasRef: React
         lastPointRef.current.set(id, point);
         if (!prev || !style) return;
         withCtx((ctx, canvas) => {
+          ctx.globalCompositeOperation = style.erase ? "destination-out" : "source-over";
           ctx.strokeStyle = style.color;
           ctx.lineWidth = style.width;
           ctx.lineCap = "round";
@@ -120,6 +125,7 @@ export function useWhiteboardViewer(roomId: string | undefined, canvasRef: React
           ctx.moveTo(prev.x * canvas.clientWidth, prev.y * canvas.clientHeight);
           ctx.lineTo(point.x * canvas.clientWidth, point.y * canvas.clientHeight);
           ctx.stroke();
+          ctx.globalCompositeOperation = "source-over";
         });
       })
       .on("broadcast", { event: "text" }, ({ payload }) => {
