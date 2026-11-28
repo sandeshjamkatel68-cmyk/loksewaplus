@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { roleLabel } from "@/lib/role-labels";
+import { AnnotationTool } from "./annotation-tool";
 
 // Staff-facing tool - always English, independent of the student-facing
 // EN/NE toggle (which is a per-browser localStorage value, so an admin
@@ -92,6 +93,7 @@ export function AdminShell({ children, title }: { children: React.ReactNode; tit
           <AdminSearch />
           <h1 className="font-headline text-lg font-semibold text-foreground lg:hidden">{title}</h1>
           <div className="ml-auto flex items-center gap-3">
+            <AnnotationTool />
             <button
               type="button"
               disabled

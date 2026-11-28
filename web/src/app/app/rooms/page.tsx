@@ -13,7 +13,7 @@ export default function RoomsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Contests</h1>
+      <h1 className="font-headline text-2xl font-semibold sm:text-3xl">Live Contests</h1>
 
       {isLoading && (
         <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
@@ -24,8 +24,8 @@ export default function RoomsPage() {
       {!isLoading && rooms && rooms.length === 0 && (
         <EmptyState
           icon={Radio}
-          title="No contests right now"
-          hint="Contests are timed quizzes everyone plays together. When one is scheduled or live, it shows up here and on your dashboard."
+          title="No live contests right now"
+          hint="Live contests are timed quizzes everyone plays together. When one is scheduled or live, it shows up here and on your dashboard."
           action={{ label: "Practice meanwhile", href: "/app/categories" }}
         />
       )}

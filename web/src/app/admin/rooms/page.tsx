@@ -106,7 +106,7 @@ export default function AdminRoomsPage() {
   }
 
   return (
-    <AdminShell title="Contests">
+    <AdminShell title="Live Contests">
       <div className="mb-4 flex items-center justify-between">
         <p className="text-sm text-muted-foreground">Host synchronized live quiz contests.</p>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -117,7 +117,7 @@ export default function AdminRoomsPage() {
           </DialogTrigger>
           <DialogContent className="max-h-[85vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Create a contest</DialogTitle>
+              <DialogTitle>Create a live contest</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               {error && <p className="text-sm text-wrong-fg">{error}</p>}
@@ -175,7 +175,7 @@ export default function AdminRoomsPage() {
                 <Input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} />
               </div>
               <Button className="w-full" onClick={handleCreate} disabled={createRoom.isPending}>
-                {createRoom.isPending && <Loader2 className="size-4 animate-spin" />} Create contest
+                {createRoom.isPending && <Loader2 className="size-4 animate-spin" />} Create live contest
               </Button>
             </div>
           </DialogContent>
@@ -189,7 +189,7 @@ export default function AdminRoomsPage() {
       )}
 
       {!isLoading && rooms && rooms.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">No contests yet. Create one.</Card>
+        <Card className="p-6 text-center text-sm text-muted-foreground">No live contests yet. Create one.</Card>
       )}
 
       <div className="space-y-3">

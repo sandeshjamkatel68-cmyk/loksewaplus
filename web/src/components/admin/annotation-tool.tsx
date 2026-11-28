@@ -1,0 +1,304 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Eraser, PenLine, Type, X } from "lucide-react";
+import { useWhiteboardBroadcast, drawTextOnCanvas } from "@/lib/queries/whiteboard";
+
+const COLORS = ["#101b2d", "#c8102e", "#0f8a5f", "#e0a800", "#2563eb", "#ffffff"];
+const STROKE_WIDTHS = [
+  { label: "Thin", value: 3 },
+  { label: "Medium", value: 6 },
+  { label: "Thick", value: 12 },
+];
+const FONT_FAMILIES = ["Arial", "Georgia", "Times New Roman", "Courier New", "Verdana", "Comic Sans MS", "Impact"];
+const FONT_WEIGHTS = [
+  { label: "Regular", value: "400" },
+  { label: "Medium", value: "500" },
+  { label: "Semibold", value: "600" },
+  { label: "Bold", value: "700" },
+  { label: "Black", value: "800" },
+];
+
+/** The actual drawing surface - a transparent full-screen canvas the
+ *  host draws/writes directly onto, mirrored live to anyone on the
+ *  matching /app/rooms/[roomId] page via useWhiteboardBroadcast. Only
+ *  mounted while the toggle in AdminShell's header is active. */
+function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; onClose: () => void }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const drawingRef = useRef<{ id: string; last: { x: number; y: number } } | null>(null);
+  const [mode, setMode] = useState<"pen" | "text">("pen");
+  const [color, setColor] = useState(COLORS[0]);
+  const [strokeWidth, setStrokeWidth] = useState(STROKE_WIDTHS[1].value);
+  const [fontFamily, setFontFamily] = useState(FONT_FAMILIES[0]);
+  const [fontWeight, setFontWeight] = useState(FONT_WEIGHTS[0].value);
+  const [textDraft, setTextDraft] = useState<{ x: number; y: number } | null>(null);
+  const [textValue, setTextValue] = useState("");
+
+  const { startStroke, addPoint, addText, clear, isLive } = useWhiteboardBroadcast(roomId);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      canvas.getContext("2d")?.scale(dpr, dpr);
+    };
+    resize();
+    // See the matching comment on the viewer side (useWhiteboardViewer
+    // callers) - a ResizeObserver, not a one-off measurement, is what
+    // catches this box settling into its final full-viewport size.
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+
+  function fraction(clientX: number, clientY: number) {
+    return { x: clientX / window.innerWidth, y: clientY / window.innerHeight };
+  }
+
+  function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (mode === "text") {
+      // Without this, the browser's own default mousedown focus
+      // handling runs right after this handler and blurs the text
+      // input we're about to mount+autofocus below (canvas itself
+      // isn't focusable, so the browser's default action is to blur
+      // whatever currently has focus) - a well-known "focus from a
+      // mousedown handler gets undone" gotcha.
+      e.preventDefault();
+      setTextDraft({ x: e.clientX, y: e.clientY });
+      return;
+    }
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const id = crypto.randomUUID();
+    drawingRef.current = { id, last: { x: e.clientX, y: e.clientY } };
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(e.clientX, e.clientY, strokeWidth / 2, 0, Math.PI * 2);
+    ctx.fill();
+    startStroke(id, fraction(e.clientX, e.clientY), color, strokeWidth);
+    canvas.setPointerCapture(e.pointerId);
+  }
+
+  function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drawingRef.current) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const { last } = drawingRef.current;
+    const dx = e.clientX - last.x;
+    const dy = e.clientY - last.y;
+    if (dx * dx + dy * dy < 4) return; // skip sub-pixel jitter, cuts broadcast chatter
+    ctx.strokeStyle = color;
+    ctx.lineWidth = strokeWidth;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(e.clientX, e.clientY);
+    ctx.stroke();
+    drawingRef.current.last = { x: e.clientX, y: e.clientY };
+    addPoint(drawingRef.current.id, fraction(e.clientX, e.clientY));
+  }
+
+  function handlePointerUp() {
+    drawingRef.current = null;
+  }
+
+  function confirmText() {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || !textDraft || !textValue.trim()) {
+      setTextDraft(null);
+      setTextValue("");
+      return;
+    }
+    const item = {
+      id: crypto.randomUUID(),
+      x: textDraft.x / window.innerWidth,
+      y: textDraft.y / window.innerHeight,
+      text: textValue,
+      color,
+      fontFamily,
+      fontWeight,
+    };
+    drawTextOnCanvas(ctx, item, canvas);
+    addText(item);
+    setTextDraft(null);
+    setTextValue("");
+  }
+
+  function handleClear() {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    ctx?.clearRect(0, 0, canvas!.clientWidth, canvas!.clientHeight);
+    clear();
+  }
+
+  return (
+    <div className="fixed inset-0 z-70">
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 size-full touch-none"
+        style={{ width: "100%", height: "100%" }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerLeave={handlePointerUp}
+      />
+
+      {textDraft && (
+        <input
+          autoFocus
+          value={textValue}
+          onChange={(e) => setTextValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") confirmText();
+            if (e.key === "Escape") { setTextDraft(null); setTextValue(""); }
+          }}
+          onBlur={confirmText}
+          placeholder="Type, then press Enter"
+          style={{
+            position: "fixed",
+            left: textDraft.x,
+            top: textDraft.y,
+            color,
+            fontFamily,
+            fontWeight,
+            fontSize: Math.round(window.innerHeight * 0.032),
+          }}
+          className="z-75 min-w-40 rounded-md border border-dashed border-ink/40 bg-white/80 px-1.5 py-0.5 outline-none"
+        />
+      )}
+
+      <div className="fixed inset-x-0 bottom-4 z-80 flex flex-wrap items-center justify-center gap-2 px-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/95 p-2 shadow-lg backdrop-blur">
+          <div className="flex overflow-hidden rounded-lg border border-border">
+            <button
+              type="button"
+              onClick={() => setMode("pen")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${mode === "pen" ? "bg-ink text-paper" : "text-muted-foreground hover:bg-muted"}`}
+            >
+              <PenLine className="size-3.5" /> Draw
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("text")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${mode === "text" ? "bg-ink text-paper" : "text-muted-foreground hover:bg-muted"}`}
+            >
+              <Type className="size-3.5" /> Text
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1 px-1">
+            {COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={`Color ${c}`}
+                onClick={() => setColor(c)}
+                className={`size-6 rounded-full border-2 ${color === c ? "border-secondary-fg" : "border-border"}`}
+                style={{ backgroundColor: c }}
+              />
+            ))}
+          </div>
+
+          {mode === "pen" && (
+            <select
+              value={strokeWidth}
+              onChange={(e) => setStrokeWidth(Number(e.target.value))}
+              className="rounded-lg border border-input bg-surface px-2 py-1.5 text-xs"
+            >
+              {STROKE_WIDTHS.map((w) => (
+                <option key={w.value} value={w.value}>{w.label}</option>
+              ))}
+            </select>
+          )}
+
+          {mode === "text" && (
+            <>
+              <select
+                value={fontFamily}
+                onChange={(e) => setFontFamily(e.target.value)}
+                className="rounded-lg border border-input bg-surface px-2 py-1.5 text-xs"
+              >
+                {FONT_FAMILIES.map((f) => (
+                  <option key={f} value={f} style={{ fontFamily: f }}>{f}</option>
+                ))}
+              </select>
+              <select
+                value={fontWeight}
+                onChange={(e) => setFontWeight(e.target.value)}
+                className="rounded-lg border border-input bg-surface px-2 py-1.5 text-xs"
+              >
+                {FONT_WEIGHTS.map((w) => (
+                  <option key={w.value} value={w.value}>{w.label}</option>
+                ))}
+              </select>
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={handleClear}
+            title="Clear the board for everyone"
+            className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted"
+          >
+            <Eraser className="size-3.5" /> Clear
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            title="Close (drawing stays visible until Clear)"
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold hover:bg-muted"
+          >
+            <X className="size-3.5" /> Close
+          </button>
+        </div>
+      </div>
+
+      {!isLive && (
+        <p className="fixed left-1/2 top-4 z-80 -translate-x-1/2 rounded-full border border-dashed border-border bg-card/95 px-3 py-1 text-[11px] text-muted-foreground shadow">
+          Not on a live contest page - this is a local scratchpad only, nothing is broadcast.
+        </p>
+      )}
+      {isLive && (
+        <p className="fixed left-1/2 top-4 z-80 -translate-x-1/2 rounded-full border border-correct/30 bg-correct/10 px-3 py-1 text-[11px] font-semibold text-correct-fg shadow">
+          Live - candidates in this contest see this as you draw
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The header toggle: a pen icon beside the notification bell that
+ *  turns solid/"bold" while the annotation overlay is open, dull/
+ *  outline otherwise - mirrors the active-state treatment used for nav
+ *  icons elsewhere (e.g. the mobile bottom nav). */
+export function AnnotationTool() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const roomMatch = pathname.match(/^\/admin\/rooms\/([^/]+)$/);
+  const roomId = roomMatch?.[1];
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        title={open ? "Close the annotation tool" : "Draw or write on screen to narrate a topic"}
+        className={`flex size-9 items-center justify-center rounded-full border transition-colors ${
+          open ? "border-ink bg-ink text-paper" : "border-border text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        <PenLine className="size-4" strokeWidth={open ? 2.5 : 2} />
+      </button>
+      {open && <AnnotationOverlay roomId={roomId} onClose={() => setOpen(false)} />}
+    </>
+  );
+}

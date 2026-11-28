@@ -28,7 +28,7 @@ export const primaryNav: NavItem[] = [
   { href: "/app/dashboard", labelKey: "nav.home", labelEn: "Home", icon: Home },
   { href: "/app/study-materials", labelKey: "nav.studyMaterials", labelEn: "Study", icon: Library },
   { href: "/app/leaderboard", labelKey: "nav.rank", labelEn: "Rank", icon: BarChart3 },
-  { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Contests", icon: Radio },
+  { href: "/app/rooms", labelKey: "nav.rooms", labelEn: "Live Contests", icon: Radio },
   { href: "/app/live-classes", labelKey: "nav.liveClasses", labelEn: "Live Classes", icon: Video },
   { href: "/app/settings", labelKey: "nav.profile", labelEn: "Profile", icon: User },
 ];

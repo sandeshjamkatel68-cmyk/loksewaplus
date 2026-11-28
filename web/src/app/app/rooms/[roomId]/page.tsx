@@ -18,6 +18,7 @@ import {
   useRoomParticipants,
   useSubmitRoomAnswer,
 } from "@/lib/queries/rooms";
+import { useWhiteboardViewer } from "@/lib/queries/whiteboard";
 import { useCurrentProfile } from "@/lib/queries/profile";
 import { useT } from "@/lib/i18n/language-context";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,29 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
   const [submittedResult, setSubmittedResult] = useState<{ isCorrect: boolean; points: number } | null>(null);
   const [answeredQuestionId, setAnsweredQuestionId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const whiteboardCanvasRef = useRef<HTMLCanvasElement>(null);
+  useWhiteboardViewer(roomId, whiteboardCanvasRef);
+
+  useEffect(() => {
+    const canvas = whiteboardCanvasRef.current;
+    if (!canvas) return;
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      canvas.getContext("2d")?.scale(dpr, dpr);
+    };
+    resize();
+    // A plain window "resize" listener misses this box settling into
+    // its final fixed-viewport size after mount (e.g. while an entrance
+    // transition elsewhere on the page still has a transform applied,
+    // which briefly gives position:fixed a different containing block
+    // than the viewport) - a ResizeObserver catches every actual box
+    // change, not just literal window resizes.
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     joinRoom.mutate();
@@ -126,6 +150,15 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+      {/* Read-only mirror of whatever the host draws/writes via the
+          admin annotation tool - narration aid only, never intercepts
+          clicks on the real quiz UI underneath. */}
+      <canvas
+        ref={whiteboardCanvasRef}
+        className="pointer-events-none fixed inset-0 z-40 size-full"
+        style={{ width: "100%", height: "100%" }}
+      />
+
       <div className="space-y-4">
         <div className="flex items-center justify-between rounded-xl bg-ink px-4 py-3 text-paper">
           <p className="font-headline text-sm font-semibold sm:text-base">{room?.title_en ?? "Contest"}</p>

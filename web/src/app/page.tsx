@@ -244,7 +244,7 @@ export default async function LandingPage() {
                   </table>
                 </div>
                 <div className="flex-1 p-4 sm:p-5">
-                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit C &middot; Contests</p>
+                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit C &middot; Live Contests</p>
                   <div className="mt-1.5 flex items-center justify-between gap-3">
                     <p className="text-sm font-semibold">Compete live, same question, same moment</p>
                     <span className="flex shrink-0 items-center gap-1 font-data text-[10px] font-semibold text-wrong-fg">
