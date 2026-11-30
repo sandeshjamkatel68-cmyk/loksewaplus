@@ -199,13 +199,14 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
             </p>
             <div className="grid w-full gap-2.5 sm:grid-cols-2">
               {liveQuestion.options.map((opt) => (
-                <OMRBubble
-                  key={opt.id}
-                  letter={opt.label}
-                  label={language === "ne" ? opt.text_ne : opt.text_en}
-                  state={selectedOptionId === opt.id ? "selected" : "default"}
-                  onClick={() => handleSelect(opt.id)}
-                />
+                <div key={opt.id} data-whiteboard-option={opt.label}>
+                  <OMRBubble
+                    letter={opt.label}
+                    label={language === "ne" ? opt.text_ne : opt.text_en}
+                    state={selectedOptionId === opt.id ? "selected" : "default"}
+                    onClick={() => handleSelect(opt.id)}
+                  />
+                </div>
               ))}
             </div>
             {answeredQuestionId === currentQuestionId && (

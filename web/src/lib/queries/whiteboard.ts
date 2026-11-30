@@ -26,7 +26,15 @@ import { createClient } from "@/lib/supabase/client";
 // dragging a text item (mutate its position, redraw) possible. A
 // narration session is short enough that full redraws are free.
 
-export type WhiteboardPoint = { x: number; y: number };
+// Points land relative to whichever tagged option row ([data-whiteboard-
+// option="A"|"B"|"C"|"D"]) they were drawn nearest to, not just the
+// overall question card - a host narrates across several places that
+// all show the same 4 options (the pre-show preview list, the live
+// poll bars once revealed), and only option identity ("this is option
+// B") is actually meaningful to carry across to a student's own
+// differently-laid-out options. Points far from every option (e.g.
+// free text in blank space) fall back to the whole-card anchor.
+export type WhiteboardPoint = { x: number; y: number; optionLabel?: string };
 export type WhiteboardStroke = {
   kind: "stroke";
   id: string;
@@ -59,13 +67,62 @@ export function getAnchorRect(): DOMRect | null {
   return rect.width > 0 && rect.height > 0 ? rect : null;
 }
 
+function getOptionRect(label: string): DOMRect | null {
+  if (typeof document === "undefined") return null;
+  const el = document.querySelector(`[data-whiteboard-option="${label}"]`);
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0 ? rect : null;
+}
+
+// How far outside an option row's own box a point can land and still
+// count as "about that option" - generous enough to cover a circled
+// option or an arrow pointing at one from just above/below it.
+const OPTION_SNAP_DISTANCE = 70;
+
+function distanceToRect(x: number, y: number, rect: DOMRect): number {
+  const dx = Math.max(rect.left - x, 0, x - rect.right);
+  const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+  return Math.hypot(dx, dy);
+}
+
+function nearestOption(clientX: number, clientY: number): { label: string; rect: DOMRect } | null {
+  if (typeof document === "undefined") return null;
+  const els = document.querySelectorAll("[data-whiteboard-option]");
+  let best: { label: string; rect: DOMRect; dist: number } | null = null;
+  for (const el of els) {
+    const label = el.getAttribute("data-whiteboard-option");
+    if (!label) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) continue;
+    const dist = distanceToRect(clientX, clientY, rect);
+    if (dist <= OPTION_SNAP_DISTANCE && (!best || dist < best.dist)) best = { label, rect, dist };
+  }
+  return best ? { label: best.label, rect: best.rect } : null;
+}
+
 export function toFraction(clientX: number, clientY: number): WhiteboardPoint {
+  const option = nearestOption(clientX, clientY);
+  if (option) {
+    return {
+      x: (clientX - option.rect.left) / option.rect.width,
+      y: (clientY - option.rect.top) / option.rect.height,
+      optionLabel: option.label,
+    };
+  }
   const rect = getAnchorRect();
   if (rect) return { x: (clientX - rect.left) / rect.width, y: (clientY - rect.top) / rect.height };
   return { x: clientX / window.innerWidth, y: clientY / window.innerHeight };
 }
 
 export function toPixel(p: WhiteboardPoint): { x: number; y: number } {
+  if (p.optionLabel) {
+    const rect = getOptionRect(p.optionLabel);
+    if (rect) return { x: rect.left + p.x * rect.width, y: rect.top + p.y * rect.height };
+    // This device's layout has no matching option row right now (e.g.
+    // a different question is showing) - fall through to the card
+    // anchor rather than vanishing the point entirely.
+  }
   const rect = getAnchorRect();
   if (rect) return { x: rect.left + p.x * rect.width, y: rect.top + p.y * rect.height };
   return { x: p.x * window.innerWidth, y: p.y * window.innerHeight };

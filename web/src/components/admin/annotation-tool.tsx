@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Eraser, PenLine, Trash2, Type, Undo2, X } from "lucide-react";
+import { Eraser, Hand, PenLine, Trash2, Type, Undo2, X } from "lucide-react";
 import {
   applyWhiteboardEvent,
   hitTestText,
@@ -48,7 +48,7 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
   const itemsRef = useRef<WhiteboardItem[]>([]);
   const drawingIdRef = useRef<string | null>(null);
   const draggingRef = useRef<{ id: string; grabDx: number; grabDy: number } | null>(null);
-  const [mode, setMode] = useState<"pen" | "eraser" | "text">("pen");
+  const [mode, setMode] = useState<"pen" | "eraser" | "text" | "scroll">("pen");
   const [color, setColor] = useState(COLORS[0]);
   const [strokeWidth, setStrokeWidth] = useState(STROKE_WIDTHS[1].value);
   const [eraserWidth, setEraserWidth] = useState(ERASER_WIDTHS[1].value);
@@ -221,8 +221,19 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     <div className="fixed inset-0 z-70">
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 size-full touch-none"
-        style={{ width: "100%", height: "100%", cursor: mode === "text" ? "text" : "crosshair" }}
+        className={`absolute inset-0 size-full ${mode === "scroll" ? "" : "touch-none"}`}
+        style={{
+          width: "100%",
+          height: "100%",
+          cursor: mode === "text" ? "text" : mode === "scroll" ? "default" : "crosshair",
+          // Scroll mode makes the canvas fully transparent to input - no
+          // pointer/touch event even reaches it, so a swipe or a click-
+          // drag behaves exactly as if this overlay weren't there at
+          // all (native touch-scroll, trackpad swipe, text selection,
+          // clicking real buttons underneath). Switch back to Draw/
+          // Erase/Text to resume capturing input for annotating.
+          pointerEvents: mode === "scroll" ? "none" : "auto",
+        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -278,9 +289,17 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
             >
               <Type className="size-3.5" /> Text
             </button>
+            <button
+              type="button"
+              onClick={() => setMode("scroll")}
+              title="Scroll/pan the real page - swipe or drag freely, nothing is drawn"
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${mode === "scroll" ? "bg-ink text-paper" : "text-muted-foreground hover:bg-muted"}`}
+            >
+              <Hand className="size-3.5" /> Scroll
+            </button>
           </div>
 
-          {mode !== "eraser" && (
+          {(mode === "pen" || mode === "text") && (
             <div className="flex items-center gap-1 px-1">
               {COLORS.map((c) => (
                 <button

@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Check, Loader2, Pencil, X } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { Card } from "@/components/ui/card";
@@ -61,26 +61,18 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
   // for the first time once loading finishes) - so they're declared
   // before that early return, not after it.
   const [now, setNow] = useState(() => Date.now());
-  const autoLockedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!endsAt) return;
     const id = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(id);
   }, [endsAt]);
+  // Hitting 0 only stops the countdown display and (server-side, see
+  // submit_room_answer) stops accepting new answers - it deliberately
+  // does NOT auto-reveal. Reveal, and the explanation that comes with
+  // it, only happens when the host actually clicks "Lock & reveal":
+  // some hosts want a beat to keep talking before showing the answer,
+  // and auto-revealing the instant the clock hit zero took that away.
   const secondsLeft = endsAt ? Math.max(0, Math.ceil((new Date(endsAt).getTime() - now) / 1000)) : null;
-
-  useEffect(() => {
-    if (
-      secondsLeft === 0 &&
-      currentQuestion &&
-      autoLockedRef.current !== currentQuestion.id &&
-      !lockAndReveal.isPending
-    ) {
-      autoLockedRef.current = currentQuestion.id;
-      lockAndReveal.mutate(currentQuestion.id);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [secondsLeft, currentQuestion?.id]);
 
   if (roomLoading || !room) {
     return (
@@ -94,7 +86,6 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
 
   async function handleShowQuestion() {
     if (!currentQuestion || !room) return;
-    autoLockedRef.current = null;
     await showQuestion.mutateAsync({
       questionId: currentQuestion.id,
       questionIndex,
@@ -105,7 +96,6 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
 
   async function handleLockAndReveal() {
     if (!currentQuestion) return;
-    autoLockedRef.current = currentQuestion.id;
     await lockAndReveal.mutateAsync(currentQuestion.id);
   }
 
@@ -226,7 +216,7 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
                   a single-column list mapping onto a 2-column grid. */}
               <div className="mb-4 grid gap-1.5 sm:grid-cols-2">
                 {currentQuestion.options.map((opt) => (
-                  <div key={opt.id} className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2 text-sm">
+                  <div key={opt.id} data-whiteboard-option={opt.label} className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2 text-sm">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-data text-xs text-muted-foreground">
                       {opt.label}
                     </span>
@@ -286,6 +276,7 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
                     return (
                       <div
                         key={opt.id}
+                        data-whiteboard-option={opt.label}
                         className={`relative h-11 overflow-hidden rounded-lg border ${
                           isCorrect ? "border-correct" : "border-border"
                         }`}
