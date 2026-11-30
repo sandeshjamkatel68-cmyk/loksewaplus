@@ -89,18 +89,24 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     return () => observer.disconnect();
   }, []);
 
-  // Locks the page in place for as long as this overlay is open - on a
-  // phone/tablet, a finger dragging across the "canvas" would otherwise
-  // scroll or rubber-band the page underneath (and a two-finger touch
-  // can pinch-zoom it), which reads as the whole screen "moving" while
-  // someone is mid-stroke. touch-action: none on the canvas itself
-  // stops gestures that start there, but iOS Safari can still let a
-  // stray touch scroll the body, so this belt-and-braces locks html/body
-  // scroll outright and restores whatever they were on close.
-  useEffect(() => {
+  // Locking page scroll for as long as the whole overlay is open (not
+  // just while a stroke is actually in progress) meant mouse-wheel/
+  // scrollbar scrolling never worked at all while the tool was open,
+  // even standing still - the page underneath should stay reachable
+  // the rest of the time. Instead, lock only for the duration of an
+  // actual pointer-down drag: that's the one moment a phone/tablet
+  // finger dragging across the canvas would otherwise scroll or
+  // rubber-band the page underneath it (and a two-finger touch could
+  // pinch-zoom it), which is what reads as the screen "moving" mid-
+  // stroke. touch-action: none on the canvas itself already stops
+  // gestures that start there; this is the iOS Safari belt-and-braces
+  // on top of that, scoped to just the drag.
+  const scrollLockPrevRef = useRef<{ htmlOverflow: string; htmlOverscroll: string; bodyOverflow: string; bodyOverscroll: string; bodyTouchAction: string } | null>(null);
+  function lockPageScroll() {
+    if (scrollLockPrevRef.current) return;
     const { style } = document.documentElement;
     const bodyStyle = document.body.style;
-    const prev = {
+    scrollLockPrevRef.current = {
       htmlOverflow: style.overflow,
       htmlOverscroll: style.overscrollBehavior,
       bodyOverflow: bodyStyle.overflow,
@@ -112,14 +118,20 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     bodyStyle.overflow = "hidden";
     bodyStyle.overscrollBehavior = "none";
     bodyStyle.touchAction = "none";
-    return () => {
-      style.overflow = prev.htmlOverflow;
-      style.overscrollBehavior = prev.htmlOverscroll;
-      bodyStyle.overflow = prev.bodyOverflow;
-      bodyStyle.overscrollBehavior = prev.bodyOverscroll;
-      bodyStyle.touchAction = prev.bodyTouchAction;
-    };
-  }, []);
+  }
+  function unlockPageScroll() {
+    const prev = scrollLockPrevRef.current;
+    if (!prev) return;
+    const { style } = document.documentElement;
+    const bodyStyle = document.body.style;
+    style.overflow = prev.htmlOverflow;
+    style.overscrollBehavior = prev.htmlOverscroll;
+    bodyStyle.overflow = prev.bodyOverflow;
+    bodyStyle.overscrollBehavior = prev.bodyOverscroll;
+    bodyStyle.touchAction = prev.bodyTouchAction;
+    scrollLockPrevRef.current = null;
+  }
+  useEffect(() => unlockPageScroll, []);
 
   function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
@@ -136,6 +148,7 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
         const { x: px, y: py } = toPixel(hit);
         draggingRef.current = { id: hit.id, grabDx: e.clientX - px, grabDy: e.clientY - py };
         canvas.setPointerCapture(e.pointerId);
+        lockPageScroll();
         return;
       }
       // Without this, the browser's own default mousedown focus
@@ -157,6 +170,7 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     apply({ event: "stroke_start", payload: { id, point, color, width, erase } });
     send({ event: "stroke_start", payload: { id, point, color, width, erase } });
     canvas.setPointerCapture(e.pointerId);
+    lockPageScroll();
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
@@ -176,6 +190,7 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
   function handlePointerUp() {
     drawingIdRef.current = null;
     draggingRef.current = null;
+    unlockPageScroll();
   }
 
   function confirmText() {
