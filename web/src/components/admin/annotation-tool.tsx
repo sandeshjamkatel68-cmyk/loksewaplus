@@ -7,9 +7,11 @@ import {
   applyWhiteboardEvent,
   hitTestText,
   redrawAll,
+  resolveAnchor,
   toFraction,
   toPixel,
   useWhiteboardBroadcast,
+  type WhiteboardAnchor,
   type WhiteboardItem,
   type WhiteboardText,
 } from "@/lib/queries/whiteboard";
@@ -46,8 +48,8 @@ const FONT_WEIGHTS = [
 function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const itemsRef = useRef<WhiteboardItem[]>([]);
-  const drawingIdRef = useRef<string | null>(null);
-  const draggingRef = useRef<{ id: string; grabDx: number; grabDy: number } | null>(null);
+  const drawingRef = useRef<{ id: string; anchor: WhiteboardAnchor } | null>(null);
+  const draggingRef = useRef<{ id: string; anchor: WhiteboardAnchor; grabDx: number; grabDy: number } | null>(null);
   const [mode, setMode] = useState<"pen" | "eraser" | "text" | "scroll">("pen");
   const [color, setColor] = useState(COLORS[0]);
   const [strokeWidth, setStrokeWidth] = useState(STROKE_WIDTHS[1].value);
@@ -145,8 +147,15 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
       // nearest blank space once they're done.
       const hit = hitTestText(ctx, canvas, itemsRef.current, e.clientX, e.clientY);
       if (hit) {
-        const { x: px, y: py } = toPixel(hit);
-        draggingRef.current = { id: hit.id, grabDx: e.clientX - px, grabDy: e.clientY - py };
+        const { x: px, y: py } = toPixel(hit.anchor, hit);
+        // Re-resolving the anchor at the start of THIS drag (rather
+        // than reusing wherever the text was first created) is correct
+        // here: a drag is a fresh, discrete gesture - sliding a label
+        // from next to an option into blank space should re-anchor it
+        // to blank space, not keep dragging it "relative to Option B"
+        // forever.
+        const anchor = resolveAnchor(e.clientX, e.clientY);
+        draggingRef.current = { id: hit.id, anchor, grabDx: e.clientX - px, grabDy: e.clientY - py };
         canvas.setPointerCapture(e.pointerId);
         lockPageScroll();
         return;
@@ -165,30 +174,34 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     const erase = mode === "eraser";
     const width = erase ? eraserWidth : strokeWidth;
     const id = crypto.randomUUID();
-    drawingIdRef.current = id;
-    const point = toFraction(e.clientX, e.clientY);
-    apply({ event: "stroke_start", payload: { id, point, color, width, erase } });
-    send({ event: "stroke_start", payload: { id, point, color, width, erase } });
+    // Resolved ONCE here and reused for every point this stroke adds -
+    // see the top-of-file comment in whiteboard.ts for why.
+    const anchor = resolveAnchor(e.clientX, e.clientY);
+    drawingRef.current = { id, anchor };
+    const point = toFraction(anchor, e.clientX, e.clientY);
+    apply({ event: "stroke_start", payload: { id, anchor, point, color, width, erase } });
+    send({ event: "stroke_start", payload: { id, anchor, point, color, width, erase } });
     canvas.setPointerCapture(e.pointerId);
     lockPageScroll();
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
     if (draggingRef.current) {
-      const { id, grabDx, grabDy } = draggingRef.current;
-      const point = toFraction(e.clientX - grabDx, e.clientY - grabDy);
-      apply({ event: "text_move", payload: { id, x: point.x, y: point.y } });
-      send({ event: "text_move", payload: { id, x: point.x, y: point.y } });
+      const { id, anchor, grabDx, grabDy } = draggingRef.current;
+      const point = toFraction(anchor, e.clientX - grabDx, e.clientY - grabDy);
+      apply({ event: "text_move", payload: { id, anchor, x: point.x, y: point.y } });
+      send({ event: "text_move", payload: { id, anchor, x: point.x, y: point.y } });
       return;
     }
-    if (!drawingIdRef.current) return;
-    const point = toFraction(e.clientX, e.clientY);
-    apply({ event: "stroke_point", payload: { id: drawingIdRef.current, point } });
-    send({ event: "stroke_point", payload: { id: drawingIdRef.current, point } });
+    if (!drawingRef.current) return;
+    const { id, anchor } = drawingRef.current;
+    const point = toFraction(anchor, e.clientX, e.clientY);
+    apply({ event: "stroke_point", payload: { id, point } });
+    send({ event: "stroke_point", payload: { id, point } });
   }
 
   function handlePointerUp() {
-    drawingIdRef.current = null;
+    drawingRef.current = null;
     draggingRef.current = null;
     unlockPageScroll();
   }
@@ -199,8 +212,9 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
       setTextValue("");
       return;
     }
-    const point = toFraction(textDraft.x, textDraft.y);
-    const item: WhiteboardText = { kind: "text", id: crypto.randomUUID(), x: point.x, y: point.y, text: textValue, color, fontFamily, fontWeight };
+    const anchor = resolveAnchor(textDraft.x, textDraft.y);
+    const point = toFraction(anchor, textDraft.x, textDraft.y);
+    const item: WhiteboardText = { kind: "text", id: crypto.randomUUID(), anchor, x: point.x, y: point.y, text: textValue, color, fontFamily, fontWeight };
     apply({ event: "text", payload: item });
     send({ event: "text", payload: item });
     setTextDraft(null);

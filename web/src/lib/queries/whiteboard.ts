@@ -6,19 +6,20 @@ import { createClient } from "@/lib/supabase/client";
 // matching contest room page. Deliberately NOT backed by a database
 // table - purely transient narration aids, no migration needed.
 //
-// Coordinates are fractions of a shared ANCHOR element - the question/
-// options card, tagged with [data-whiteboard-anchor] on both the
-// host's Contest Control page and a student's room page - not the raw
-// viewport. The host's layout (sidebar, wide question card) and a
-// student's layout (no sidebar, narrower card) are never pixel-
-// identical, so viewport-fraction coordinates land a mark next to
-// Option A on the host next to Option B/C/D (or off to the side
-// entirely) on a student's screen. Anchoring to the one element both
-// screens actually share in content - the options card - keeps a mark
-// near Option A next to Option A everywhere, regardless of how
-// differently the rest of the page is laid out. Falls back to the
-// viewport when no such element exists (e.g. using the tool outside a
-// contest, as a local scratchpad).
+// Coordinates are fractions of a shared ANCHOR, resolved ONCE per
+// gesture (at pointerdown / text-confirm / drag-start) and then reused
+// for every point in that same stroke - not re-resolved point by
+// point. A natural "circle this option" gesture almost always overshoots
+// the option row's own small box (people draw bigger than the target),
+// so re-resolving per point let a single stroke silently flip between
+// reference frames partway through: the first few points near Option A
+// resolve against A's box, later points that drift past A's bottom
+// edge resolve against the whole-card box instead, and a receiver with
+// a differently-shaped layout reconstructs those two halves in two
+// unrelated places - the stroke still looks clean, just relocated.
+// Locking the anchor at gesture start keeps the WHOLE shape - even the
+// parts that overshoot - consistently positioned relative to the one
+// thing (an option row, or the question card) both sides share.
 //
 // Both sides keep the SAME ordered item list (WhiteboardItem[]) and
 // redraw it from scratch on every change, rather than drawing once and
@@ -26,18 +27,12 @@ import { createClient } from "@/lib/supabase/client";
 // dragging a text item (mutate its position, redraw) possible. A
 // narration session is short enough that full redraws are free.
 
-// Points land relative to whichever tagged option row ([data-whiteboard-
-// option="A"|"B"|"C"|"D"]) they were drawn nearest to, not just the
-// overall question card - a host narrates across several places that
-// all show the same 4 options (the pre-show preview list, the live
-// poll bars once revealed), and only option identity ("this is option
-// B") is actually meaningful to carry across to a student's own
-// differently-laid-out options. Points far from every option (e.g.
-// free text in blank space) fall back to the whole-card anchor.
-export type WhiteboardPoint = { x: number; y: number; optionLabel?: string };
+export type WhiteboardAnchor = { kind: "option"; label: string } | { kind: "card" } | { kind: "viewport" };
+export type WhiteboardPoint = { x: number; y: number };
 export type WhiteboardStroke = {
   kind: "stroke";
   id: string;
+  anchor: WhiteboardAnchor;
   color: string;
   width: number;
   erase: boolean;
@@ -46,6 +41,7 @@ export type WhiteboardStroke = {
 export type WhiteboardText = {
   kind: "text";
   id: string;
+  anchor: WhiteboardAnchor;
   x: number;
   y: number;
   text: string;
@@ -59,7 +55,7 @@ function channelName(roomId: string) {
   return `whiteboard-${roomId}`;
 }
 
-export function getAnchorRect(): DOMRect | null {
+function getAnchorRect(): DOMRect | null {
   if (typeof document === "undefined") return null;
   const el = document.querySelector("[data-whiteboard-anchor]");
   if (!el) return null;
@@ -75,10 +71,21 @@ function getOptionRect(label: string): DOMRect | null {
   return rect.width > 0 && rect.height > 0 ? rect : null;
 }
 
-// How far outside an option row's own box a point can land and still
-// count as "about that option" - generous enough to cover a circled
-// option or an arrow pointing at one from just above/below it.
-const OPTION_SNAP_DISTANCE = 70;
+function rectFor(anchor: WhiteboardAnchor): DOMRect | null {
+  if (anchor.kind === "option") {
+    // Falls through to the card if this device's layout has no
+    // matching option row right now (e.g. a different question is
+    // showing) rather than vanishing the item entirely.
+    return getOptionRect(anchor.label) ?? getAnchorRect();
+  }
+  if (anchor.kind === "card") return getAnchorRect();
+  return null;
+}
+
+// How far outside an option row's own box the gesture can START and
+// still count as "about that option" - generous enough to start a
+// circle gesture just above/beside the row, not only dead on it.
+const OPTION_SNAP_DISTANCE = 40;
 
 function distanceToRect(x: number, y: number, rect: DOMRect): number {
   const dx = Math.max(rect.left - x, 0, x - rect.right);
@@ -86,44 +93,33 @@ function distanceToRect(x: number, y: number, rect: DOMRect): number {
   return Math.hypot(dx, dy);
 }
 
-function nearestOption(clientX: number, clientY: number): { label: string; rect: DOMRect } | null {
-  if (typeof document === "undefined") return null;
-  const els = document.querySelectorAll("[data-whiteboard-option]");
-  let best: { label: string; rect: DOMRect; dist: number } | null = null;
-  for (const el of els) {
-    const label = el.getAttribute("data-whiteboard-option");
-    if (!label) continue;
-    const rect = el.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) continue;
-    const dist = distanceToRect(clientX, clientY, rect);
-    if (dist <= OPTION_SNAP_DISTANCE && (!best || dist < best.dist)) best = { label, rect, dist };
+/** Resolves the ONE anchor a whole gesture (a stroke, a text item, a
+ *  drag) will be expressed relative to - call this once, at gesture
+ *  start, and reuse the result for every subsequent point. */
+export function resolveAnchor(clientX: number, clientY: number): WhiteboardAnchor {
+  if (typeof document !== "undefined") {
+    let best: { label: string; dist: number } | null = null;
+    for (const el of document.querySelectorAll("[data-whiteboard-option]")) {
+      const label = el.getAttribute("data-whiteboard-option");
+      if (!label) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const dist = distanceToRect(clientX, clientY, rect);
+      if (dist <= OPTION_SNAP_DISTANCE && (!best || dist < best.dist)) best = { label, dist };
+    }
+    if (best) return { kind: "option", label: best.label };
   }
-  return best ? { label: best.label, rect: best.rect } : null;
+  return getAnchorRect() ? { kind: "card" } : { kind: "viewport" };
 }
 
-export function toFraction(clientX: number, clientY: number): WhiteboardPoint {
-  const option = nearestOption(clientX, clientY);
-  if (option) {
-    return {
-      x: (clientX - option.rect.left) / option.rect.width,
-      y: (clientY - option.rect.top) / option.rect.height,
-      optionLabel: option.label,
-    };
-  }
-  const rect = getAnchorRect();
+export function toFraction(anchor: WhiteboardAnchor, clientX: number, clientY: number): WhiteboardPoint {
+  const rect = rectFor(anchor);
   if (rect) return { x: (clientX - rect.left) / rect.width, y: (clientY - rect.top) / rect.height };
   return { x: clientX / window.innerWidth, y: clientY / window.innerHeight };
 }
 
-export function toPixel(p: WhiteboardPoint): { x: number; y: number } {
-  if (p.optionLabel) {
-    const rect = getOptionRect(p.optionLabel);
-    if (rect) return { x: rect.left + p.x * rect.width, y: rect.top + p.y * rect.height };
-    // This device's layout has no matching option row right now (e.g.
-    // a different question is showing) - fall through to the card
-    // anchor rather than vanishing the point entirely.
-  }
-  const rect = getAnchorRect();
+export function toPixel(anchor: WhiteboardAnchor, p: WhiteboardPoint): { x: number; y: number } {
+  const rect = rectFor(anchor);
   if (rect) return { x: rect.left + p.x * rect.width, y: rect.top + p.y * rect.height };
   return { x: p.x * window.innerWidth, y: p.y * window.innerHeight };
 }
@@ -134,7 +130,7 @@ export function textFontSize(canvas: HTMLCanvasElement): number {
 
 export function drawItem(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, item: WhiteboardItem) {
   if (item.kind === "text") {
-    const { x, y } = toPixel(item);
+    const { x, y } = toPixel(item.anchor, item);
     ctx.globalCompositeOperation = "source-over";
     ctx.font = `${item.fontWeight} ${textFontSize(canvas)}px ${item.fontFamily}`;
     ctx.fillStyle = item.color;
@@ -145,7 +141,7 @@ export function drawItem(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElemen
   ctx.globalCompositeOperation = item.erase ? "destination-out" : "source-over";
   if (item.points.length === 0) return;
   if (item.points.length === 1) {
-    const p = toPixel(item.points[0]);
+    const p = toPixel(item.anchor, item.points[0]);
     ctx.fillStyle = item.color;
     ctx.beginPath();
     ctx.arc(p.x, p.y, item.width / 2, 0, Math.PI * 2);
@@ -156,10 +152,10 @@ export function drawItem(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElemen
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.beginPath();
-    const first = toPixel(item.points[0]);
+    const first = toPixel(item.anchor, item.points[0]);
     ctx.moveTo(first.x, first.y);
     for (let i = 1; i < item.points.length; i++) {
-      const p = toPixel(item.points[i]);
+      const p = toPixel(item.anchor, item.points[i]);
       ctx.lineTo(p.x, p.y);
     }
     ctx.stroke();
@@ -187,7 +183,7 @@ export function hitTestText(
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i];
     if (item.kind !== "text") continue;
-    const { x, y } = toPixel(item);
+    const { x, y } = toPixel(item.anchor, item);
     const fontSize = textFontSize(canvas);
     ctx.font = `${item.fontWeight} ${fontSize}px ${item.fontFamily}`;
     const width = ctx.measureText(item.text).width;
@@ -200,10 +196,10 @@ export function hitTestText(
 }
 
 type BroadcastEvent =
-  | { event: "stroke_start"; payload: { id: string; point: WhiteboardPoint; color: string; width: number; erase: boolean } }
+  | { event: "stroke_start"; payload: { id: string; anchor: WhiteboardAnchor; point: WhiteboardPoint; color: string; width: number; erase: boolean } }
   | { event: "stroke_point"; payload: { id: string; point: WhiteboardPoint } }
   | { event: "text"; payload: WhiteboardText }
-  | { event: "text_move"; payload: { id: string; x: number; y: number } }
+  | { event: "text_move"; payload: { id: string; anchor: WhiteboardAnchor; x: number; y: number } }
   | { event: "undo"; payload: Record<string, never> }
   | { event: "clear"; payload: Record<string, never> };
 
@@ -239,13 +235,13 @@ export function useWhiteboardBroadcast(roomId: string | undefined) {
 export function applyWhiteboardEvent(items: WhiteboardItem[], e: BroadcastEvent): WhiteboardItem[] {
   switch (e.event) {
     case "stroke_start":
-      return [...items, { kind: "stroke", id: e.payload.id, color: e.payload.color, width: e.payload.width, erase: e.payload.erase, points: [e.payload.point] }];
+      return [...items, { kind: "stroke", id: e.payload.id, anchor: e.payload.anchor, color: e.payload.color, width: e.payload.width, erase: e.payload.erase, points: [e.payload.point] }];
     case "stroke_point":
       return items.map((it) => (it.kind === "stroke" && it.id === e.payload.id ? { ...it, points: [...it.points, e.payload.point] } : it));
     case "text":
       return [...items, e.payload];
     case "text_move":
-      return items.map((it) => (it.kind === "text" && it.id === e.payload.id ? { ...it, x: e.payload.x, y: e.payload.y } : it));
+      return items.map((it) => (it.kind === "text" && it.id === e.payload.id ? { ...it, anchor: e.payload.anchor, x: e.payload.x, y: e.payload.y } : it));
     case "undo":
       return items.slice(0, -1);
     case "clear":
