@@ -101,6 +101,11 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
 
   function handleNext() {
     setQuestionIndex((i) => Math.min(total - 1, i + 1));
+    // Whatever was drawn narrating the question just left behind is
+    // meaningless once a different question is up - clears it for
+    // the host and broadcasts the clear so a candidate's screen
+    // doesn't keep carrying it either.
+    window.dispatchEvent(new CustomEvent("loksewaplus:whiteboard-clear"));
   }
 
   function startEditingDuration() {

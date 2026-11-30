@@ -40,12 +40,13 @@ const FONT_WEIGHTS = [
 
 /** The actual drawing surface - a transparent full-screen canvas the
  *  host draws/writes directly onto, mirrored live to anyone on the
- *  matching /app/rooms/[roomId] page. Only mounted while the toggle in
- *  AdminShell's header is active. Keeps every stroke/text as an item
- *  in `itemsRef` and redraws all of them on every change (not just the
- *  newest pixels) - that's what makes Undo and dragging a text item
- *  possible without a full page reload. */
-function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; onClose: () => void }) {
+ *  matching /app/rooms/[roomId] page. Always mounted (see AnnotationTool
+ *  below) so `itemsRef` survives the toolbar being closed and reopened;
+ *  `open` only toggles whether it actually renders anything. Keeps
+ *  every stroke/text as an item in `itemsRef` and redraws all of them
+ *  on every change (not just the newest pixels) - that's what makes
+ *  Undo and dragging a text item possible without a full page reload. */
+function AnnotationOverlay({ roomId, open, onClose }: { roomId: string | undefined; open: boolean; onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const itemsRef = useRef<WhiteboardItem[]>([]);
   const drawingRef = useRef<{ id: string; anchor: WhiteboardAnchor } | null>(null);
@@ -70,6 +71,14 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
   }
 
   useEffect(() => {
+    // Depends on `open`: the canvas element itself only exists in the
+    // DOM while this component is actually rendering its UI (see the
+    // early `if (!open) return null` below), so a mount-only effect
+    // would see a null ref forever if the tool happened to start
+    // closed - this re-attempts setup every time it opens, restoring
+    // (redrawing from itemsRef, not re-fetching anything) whatever was
+    // already there.
+    if (!open) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const resize = () => {
@@ -89,7 +98,23 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     const anchor = document.querySelector("[data-whiteboard-anchor]");
     if (anchor) observer.observe(anchor);
     return () => observer.disconnect();
-  }, []);
+  }, [open]);
+
+  // A new question coming up invalidates any narration drawn for the
+  // previous one - without this, marks drawn on Question 1 kept
+  // getting silently relabeled onto Question 2's option positions
+  // (option identity, not question identity, is what an item is keyed
+  // to) every time the board redrew, piling up into an unrelated mess
+  // the longer a contest ran.
+  useEffect(() => {
+    function onQuestionChanged() {
+      apply({ event: "clear", payload: {} });
+      send({ event: "clear", payload: {} });
+    }
+    window.addEventListener("loksewaplus:whiteboard-clear", onQuestionChanged);
+    return () => window.removeEventListener("loksewaplus:whiteboard-clear", onQuestionChanged);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId]);
 
   // Locking page scroll for as long as the whole overlay is open (not
   // just while a stroke is actually in progress) meant mouse-wheel/
@@ -230,6 +255,10 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     apply({ event: "clear", payload: {} });
     send({ event: "clear", payload: {} });
   }
+
+  // After every hook (Rules of Hooks) - this component stays mounted
+  // even while closed (see AnnotationTool), it just renders nothing.
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-70">
@@ -441,7 +470,16 @@ export function AnnotationTool() {
       >
         <PenLine className="size-4" strokeWidth={open ? 2.5 : 2} />
       </button>
-      {open && <AnnotationOverlay roomId={roomId} onClose={() => setOpen(false)} />}
+      {/* Always mounted (not `{open && ...}`) so its item history
+          survives closing/reopening the tool - a viewer's own copy
+          lives for as long as they're on the room page, completely
+          independent of the host's toolbar being open or closed, so
+          unmounting here on every close used to silently wipe only the
+          HOST's local copy: they'd see a blank board on reopen while
+          students still carried everything drawn before, and the two
+          sides drifted further apart every time the tool was toggled.
+          `open` now only controls this component's own visibility. */}
+      <AnnotationOverlay roomId={roomId} open={open} onClose={() => setOpen(false)} />
     </>
   );
 }
