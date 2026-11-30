@@ -175,7 +175,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
         )}
 
         {phase === "question_shown" && liveQuestion && (
-          <Card className="flex flex-col items-center gap-6 p-8 text-center">
+          <Card className="flex flex-col items-center gap-6 p-8 text-center" data-whiteboard-anchor>
             <div className="flex w-full items-center justify-between font-data text-xs text-muted-foreground">
               <span>
                 Question {(latestEvent?.payload.question_index ?? 0) + 1} / {latestEvent?.payload.total_questions ?? "?"}
@@ -215,7 +215,7 @@ export default function RoomPage({ params }: { params: Promise<{ roomId: string 
         )}
 
         {phase === "answers_locked" && liveQuestion && (
-          <Card className="space-y-5 p-6">
+          <Card className="space-y-5 p-6" data-whiteboard-anchor>
             <div className="flex items-center justify-between font-data text-xs text-muted-foreground">
               <span>Answers locked</span>
               {submittedResult && (

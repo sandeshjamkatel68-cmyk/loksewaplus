@@ -184,7 +184,7 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
             Question {questionIndex + 1} of {total}
           </p>
           {currentQuestion && (
-            <Card className="p-5">
+            <Card className="p-5" data-whiteboard-anchor>
               <div className="mb-2 flex items-start justify-between gap-3">
                 <h3 className="lang-ne text-lg font-semibold">{currentQuestion.question_ne}</h3>
                 {secondsLeft !== null && (() => {
@@ -219,8 +219,12 @@ export default function AdminRoomControlPage({ params }: { params: Promise<{ roo
               {/* Host-only option list - visible as soon as a question is
                   queued up, not just once students have answered. Lets
                   the host actually read the options aloud while narrating,
-                  same as a live quizmaster would off a cue card. */}
-              <div className="mb-4 space-y-1.5">
+                  same as a live quizmaster would off a cue card. Laid out
+                  as the same sm:grid-cols-2 grid the student's own option
+                  grid uses, so a mark drawn "near option B" here lands in
+                  the same relative spot on a student's screen instead of
+                  a single-column list mapping onto a 2-column grid. */}
+              <div className="mb-4 grid gap-1.5 sm:grid-cols-2">
                 {currentQuestion.options.map((opt) => (
                   <div key={opt.id} className="flex items-center gap-2.5 rounded-lg border border-border px-3 py-2 text-sm">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-data text-xs text-muted-foreground">

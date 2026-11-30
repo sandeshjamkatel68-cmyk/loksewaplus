@@ -2,8 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Eraser, PenLine, Trash2, Type, X } from "lucide-react";
-import { useWhiteboardBroadcast, drawTextOnCanvas } from "@/lib/queries/whiteboard";
+import { Eraser, PenLine, Trash2, Type, Undo2, X } from "lucide-react";
+import {
+  applyWhiteboardEvent,
+  hitTestText,
+  redrawAll,
+  toFraction,
+  toPixel,
+  useWhiteboardBroadcast,
+  type WhiteboardItem,
+  type WhiteboardText,
+} from "@/lib/queries/whiteboard";
 
 const COLORS = ["#101b2d", "#c8102e", "#0f8a5f", "#e0a800", "#2563eb", "#ffffff"];
 const STROKE_WIDTHS = [
@@ -29,11 +38,16 @@ const FONT_WEIGHTS = [
 
 /** The actual drawing surface - a transparent full-screen canvas the
  *  host draws/writes directly onto, mirrored live to anyone on the
- *  matching /app/rooms/[roomId] page via useWhiteboardBroadcast. Only
- *  mounted while the toggle in AdminShell's header is active. */
+ *  matching /app/rooms/[roomId] page. Only mounted while the toggle in
+ *  AdminShell's header is active. Keeps every stroke/text as an item
+ *  in `itemsRef` and redraws all of them on every change (not just the
+ *  newest pixels) - that's what makes Undo and dragging a text item
+ *  possible without a full page reload. */
 function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const drawingRef = useRef<{ id: string; last: { x: number; y: number } } | null>(null);
+  const itemsRef = useRef<WhiteboardItem[]>([]);
+  const drawingIdRef = useRef<string | null>(null);
+  const draggingRef = useRef<{ id: string; grabDx: number; grabDy: number } | null>(null);
   const [mode, setMode] = useState<"pen" | "eraser" | "text">("pen");
   const [color, setColor] = useState(COLORS[0]);
   const [strokeWidth, setStrokeWidth] = useState(STROKE_WIDTHS[1].value);
@@ -42,8 +56,16 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
   const [fontWeight, setFontWeight] = useState(FONT_WEIGHTS[0].value);
   const [textDraft, setTextDraft] = useState<{ x: number; y: number } | null>(null);
   const [textValue, setTextValue] = useState("");
+  const [canUndo, setCanUndo] = useState(false);
 
-  const { startStroke, addPoint, addText, clear, isLive } = useWhiteboardBroadcast(roomId);
+  const { send, isLive } = useWhiteboardBroadcast(roomId);
+
+  function apply(e: Parameters<typeof applyWhiteboardEvent>[1]) {
+    itemsRef.current = applyWhiteboardEvent(itemsRef.current, e);
+    setCanUndo(itemsRef.current.length > 0);
+    const canvas = canvasRef.current;
+    if (canvas) redrawAll(canvas, itemsRef.current);
+  }
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -53,13 +75,17 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
       canvas.width = canvas.clientWidth * dpr;
       canvas.height = canvas.clientHeight * dpr;
       canvas.getContext("2d")?.scale(dpr, dpr);
+      redrawAll(canvas, itemsRef.current);
     };
     resize();
-    // See the matching comment on the viewer side (useWhiteboardViewer
-    // callers) - a ResizeObserver, not a one-off measurement, is what
-    // catches this box settling into its final full-viewport size.
+    // A ResizeObserver (not a one-off measurement) catches this box
+    // settling into its final full-viewport size, and also re-lays-out
+    // existing items if the question card (the coordinate anchor)
+    // itself resizes.
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    const anchor = document.querySelector("[data-whiteboard-anchor]");
+    if (anchor) observer.observe(anchor);
     return () => observer.disconnect();
   }, []);
 
@@ -95,12 +121,23 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
     };
   }, []);
 
-  function fraction(clientX: number, clientY: number) {
-    return { x: clientX / window.innerWidth, y: clientY / window.innerHeight };
-  }
-
   function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+
     if (mode === "text") {
+      // Clicking an existing text item drags it instead of starting a
+      // new one - the whole point of making text draggable is to let a
+      // host narrate near an option, then slide the label into the
+      // nearest blank space once they're done.
+      const hit = hitTestText(ctx, canvas, itemsRef.current, e.clientX, e.clientY);
+      if (hit) {
+        const { x: px, y: py } = toPixel(hit);
+        draggingRef.current = { id: hit.id, grabDx: e.clientX - px, grabDy: e.clientY - py };
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
       // Without this, the browser's own default mousedown focus
       // handling runs right after this handler and blurs the text
       // input we're about to mount+autofocus below (canvas itself
@@ -111,79 +148,58 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
       setTextDraft({ x: e.clientX, y: e.clientY });
       return;
     }
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+
     const erase = mode === "eraser";
     const width = erase ? eraserWidth : strokeWidth;
     const id = crypto.randomUUID();
-    drawingRef.current = { id, last: { x: e.clientX, y: e.clientY } };
-    ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(e.clientX, e.clientY, width / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = "source-over";
-    startStroke(id, fraction(e.clientX, e.clientY), color, width, erase);
+    drawingIdRef.current = id;
+    const point = toFraction(e.clientX, e.clientY);
+    apply({ event: "stroke_start", payload: { id, point, color, width, erase } });
+    send({ event: "stroke_start", payload: { id, point, color, width, erase } });
     canvas.setPointerCapture(e.pointerId);
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (!drawingRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const { last } = drawingRef.current;
-    const dx = e.clientX - last.x;
-    const dy = e.clientY - last.y;
-    if (dx * dx + dy * dy < 4) return; // skip sub-pixel jitter, cuts broadcast chatter
-    const erase = mode === "eraser";
-    ctx.globalCompositeOperation = erase ? "destination-out" : "source-over";
-    ctx.strokeStyle = color;
-    ctx.lineWidth = erase ? eraserWidth : strokeWidth;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(last.x, last.y);
-    ctx.lineTo(e.clientX, e.clientY);
-    ctx.stroke();
-    ctx.globalCompositeOperation = "source-over";
-    drawingRef.current.last = { x: e.clientX, y: e.clientY };
-    addPoint(drawingRef.current.id, fraction(e.clientX, e.clientY));
+    if (draggingRef.current) {
+      const { id, grabDx, grabDy } = draggingRef.current;
+      const point = toFraction(e.clientX - grabDx, e.clientY - grabDy);
+      apply({ event: "text_move", payload: { id, x: point.x, y: point.y } });
+      send({ event: "text_move", payload: { id, x: point.x, y: point.y } });
+      return;
+    }
+    if (!drawingIdRef.current) return;
+    const point = toFraction(e.clientX, e.clientY);
+    apply({ event: "stroke_point", payload: { id: drawingIdRef.current, point } });
+    send({ event: "stroke_point", payload: { id: drawingIdRef.current, point } });
   }
 
   function handlePointerUp() {
-    drawingRef.current = null;
+    drawingIdRef.current = null;
+    draggingRef.current = null;
   }
 
   function confirmText() {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || !textDraft || !textValue.trim()) {
+    if (!textDraft || !textValue.trim()) {
       setTextDraft(null);
       setTextValue("");
       return;
     }
-    const item = {
-      id: crypto.randomUUID(),
-      x: textDraft.x / window.innerWidth,
-      y: textDraft.y / window.innerHeight,
-      text: textValue,
-      color,
-      fontFamily,
-      fontWeight,
-    };
-    drawTextOnCanvas(ctx, item, canvas);
-    addText(item);
+    const point = toFraction(textDraft.x, textDraft.y);
+    const item: WhiteboardText = { kind: "text", id: crypto.randomUUID(), x: point.x, y: point.y, text: textValue, color, fontFamily, fontWeight };
+    apply({ event: "text", payload: item });
+    send({ event: "text", payload: item });
     setTextDraft(null);
     setTextValue("");
   }
 
+  function handleUndo() {
+    apply({ event: "undo", payload: {} });
+    send({ event: "undo", payload: {} });
+  }
+
   function handleClear() {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    ctx?.clearRect(0, 0, canvas!.clientWidth, canvas!.clientHeight);
-    clear();
+    apply({ event: "clear", payload: {} });
+    send({ event: "clear", payload: {} });
   }
 
   return (
@@ -191,7 +207,7 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
       <canvas
         ref={canvasRef}
         className="absolute inset-0 size-full touch-none"
-        style={{ width: "100%", height: "100%" }}
+        style={{ width: "100%", height: "100%", cursor: mode === "text" ? "text" : "crosshair" }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -242,6 +258,7 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
             <button
               type="button"
               onClick={() => setMode("text")}
+              title="Tap existing text to drag it"
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${mode === "text" ? "bg-ink text-paper" : "text-muted-foreground hover:bg-muted"}`}
             >
               <Type className="size-3.5" /> Text
@@ -312,8 +329,18 @@ function AnnotationOverlay({ roomId, onClose }: { roomId: string | undefined; on
 
           <button
             type="button"
+            onClick={handleUndo}
+            disabled={!canUndo}
+            title="Undo the last stroke or text"
+            className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-40"
+          >
+            <Undo2 className="size-3.5" /> Undo
+          </button>
+
+          <button
+            type="button"
             onClick={handleClear}
-            title="Clear the board for everyone"
+            title="Clear the whole board for everyone"
             className="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted"
           >
             <Trash2 className="size-3.5" /> Clear
