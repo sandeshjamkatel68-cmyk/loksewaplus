@@ -20,12 +20,14 @@ const supabaseHost = supabaseUrl.replace(/^https?:\/\//, "");
 // without a visible error anywhere but the console.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://partner.googleadservices.com https://www.googletagservices.com https://adservice.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://partner.googleadservices.com https://www.googletagservices.com https://adservice.google.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google",
   "style-src 'self' 'unsafe-inline'",
   // gorkhapatraonline.com serves the thumbnail images on the daily
-  // Gorkhapatra news pull (web/src/lib/gorkhapatra-pull.ts) — without
-  // this the browser silently drops those <img> requests.
-  `img-src 'self' data: https://${supabaseHost} https://gorkhapatraonline.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.google.com.np https://*.adtrafficquality.google`,
+  // Gorkhapatra news pull (web/src/lib/gorkhapatra-pull.ts); c.clarity.ms
+  // is Clarity's own tracking-pixel beacon (scripts.clarity.ms loads the
+  // actual script, covered by the *.clarity.ms script-src entry above) —
+  // without these the browser silently drops those requests.
+  `img-src 'self' data: https://${supabaseHost} https://gorkhapatraonline.com https://*.clarity.ms https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.google.com.np https://*.adtrafficquality.google`,
   "font-src 'self'",
   `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://www.googletagmanager.com https://*.google-analytics.com https://*.sentry.io https://www.clarity.ms https://*.clarity.ms https://pagead2.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://fundingchoicesmessages.google.com`,
   // Supabase Storage signed URLs are embedded directly in an <iframe>
