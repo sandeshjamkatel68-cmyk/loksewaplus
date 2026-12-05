@@ -57,15 +57,7 @@ import {
   useMistakeBankSummary,
   useRecentPerformance,
 } from "@/lib/queries/dashboard";
-
-function formatStartsIn(scheduledAt: string): string {
-  const diffMs = new Date(scheduledAt).getTime() - Date.now();
-  if (diffMs <= 0) return "starting soon";
-  const minutes = Math.round(diffMs / 60000);
-  if (minutes < 60) return `starts in ${minutes} min`;
-  const hours = Math.round(minutes / 60);
-  return `starts in ${hours} hour${hours === 1 ? "" : "s"}`;
-}
+import { formatStartsIn, formatScheduledTime } from "@/lib/format-starts-in";
 
 // Same lookup as /app/categories, kept in sync there - dashboard quick
 // actions show categories directly instead of a single "Exams" tile
@@ -144,6 +136,16 @@ export default function DashboardPage() {
   const nextScheduledRoom = rooms
     ?.filter((r) => r.status === "scheduled" && r.scheduled_at)
     .sort((a, b) => new Date(a.scheduled_at!).getTime() - new Date(b.scheduled_at!).getTime())[0];
+
+  // formatStartsIn reads Date.now() itself, so without a re-render
+  // ticking it over, "starts in 45 min" would just sit there stale
+  // until something else happened to refresh the page.
+  const [, forceTick] = useState(0);
+  useEffect(() => {
+    if (!nextScheduledRoom) return;
+    const id = setInterval(() => forceTick((t) => t + 1), 30000);
+    return () => clearInterval(id);
+  }, [nextScheduledRoom]);
 
   const displayName = profile
     ? [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Student"
@@ -500,7 +502,7 @@ export default function DashboardPage() {
             <CardContent>
               <p className={`text-sm text-muted-foreground ${language === "ne" ? "lang-ne" : ""}`}>
                 {nextScheduledRoom &&
-                  `${language === "ne" ? nextScheduledRoom.title_ne : nextScheduledRoom.title_en} · ${formatStartsIn(nextScheduledRoom.scheduled_at!)}`}
+                  `${language === "ne" ? nextScheduledRoom.title_ne : nextScheduledRoom.title_en} · ${formatScheduledTime(nextScheduledRoom.scheduled_at!)} (${formatStartsIn(nextScheduledRoom.scheduled_at!)})`}
               </p>
               <Button asChild variant="outlined" size="sm" className="mt-3">
                 <Link href="/app/rooms">

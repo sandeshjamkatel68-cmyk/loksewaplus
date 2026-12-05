@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, Radio, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -7,9 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useRoomsList } from "@/lib/queries/rooms";
+import { formatStartsIn, formatScheduledTime } from "@/lib/format-starts-in";
 
 export default function RoomsPage() {
   const { data: rooms, isLoading } = useRoomsList();
+
+  // formatStartsIn reads Date.now() itself - without a re-render
+  // ticking it over, a scheduled room's countdown would just sit
+  // there stale ("starts in 45 min") until something else refreshed
+  // the page.
+  const [, forceTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => forceTick((t) => t + 1), 30000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -41,6 +53,11 @@ export default function RoomsPage() {
               {r.status === "live" ? (
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                   <Users className="size-3.5" /> Live now
+                </p>
+              ) : r.scheduled_at ? (
+                <p className="text-xs text-muted-foreground">
+                  {formatScheduledTime(r.scheduled_at)}
+                  <span className="font-medium text-secondary-fg"> · {formatStartsIn(r.scheduled_at)}</span>
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">Scheduled</p>
