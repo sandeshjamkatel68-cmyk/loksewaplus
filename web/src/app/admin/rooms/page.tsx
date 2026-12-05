@@ -74,11 +74,17 @@ export default function AdminRoomsPage() {
   }, [topicId]);
 
   const [duration, setDuration] = useState("30");
+  const [scheduledAt, setScheduledAt] = useState("");
+  const [autopilot, setAutopilot] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleCreate() {
     if (!titleEn.trim() || !titleNe.trim() || !setId) {
       setError("Title (both languages) and a question set are required.");
+      return;
+    }
+    if (autopilot && !scheduledAt) {
+      setError("Autopilot needs a scheduled start time - it's what tells the room when to go live on its own.");
       return;
     }
     setError(null);
@@ -88,10 +94,14 @@ export default function AdminRoomsPage() {
         titleNe: titleNe.trim(),
         setId,
         questionDurationSeconds: Number(duration) || 30,
+        scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+        autopilot,
       });
       setTitleEn("");
       setTitleNe("");
       setCategoryId("");
+      setScheduledAt("");
+      setAutopilot(false);
       setOpen(false);
     } catch (e) {
       setError((e as Error).message);
@@ -174,6 +184,29 @@ export default function AdminRoomsPage() {
                 <p className="mb-1.5 text-xs text-muted-foreground">Seconds per question</p>
                 <Input type="number" value={duration} onChange={(e) => setDuration(e.target.value)} />
               </div>
+
+              <div>
+                <p className="mb-1.5 text-xs text-muted-foreground">Scheduled start (optional - leave blank to start it yourself)</p>
+                <Input type="datetime-local" value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
+              </div>
+
+              <label className="flex items-start gap-2.5 rounded-lg border border-dashed border-border p-3 text-sm">
+                <input
+                  type="checkbox"
+                  checked={autopilot}
+                  onChange={(e) => setAutopilot(e.target.checked)}
+                  className="mt-0.5 size-4 shrink-0"
+                />
+                <span>
+                  <span className="font-medium">Autopilot - runs without a host</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Goes live at the scheduled time on its own, shows each question for the duration above, auto-locks
+                    &amp; reveals, then moves to the next one - all the way through the set, with nobody needing to be
+                    on this page. Needs a scheduled start time above.
+                  </span>
+                </span>
+              </label>
+
               <Button className="w-full" onClick={handleCreate} disabled={createRoom.isPending}>
                 {createRoom.isPending && <Loader2 className="size-4 animate-spin" />} Create live contest
               </Button>
@@ -203,6 +236,9 @@ export default function AdminRoomsPage() {
                 <p className="truncate font-semibold">{r.title_en}</p>
                 <p className="truncate text-sm text-muted-foreground">{r.title_ne}</p>
               </div>
+              {r.autopilot && (
+                <Badge variant="outline" title="Runs on its own - no host needed">Autopilot</Badge>
+              )}
               <Badge variant={statusVariant[r.status]} className="uppercase">{r.status}</Badge>
               <Button
                 size="sm"

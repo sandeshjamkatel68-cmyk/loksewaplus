@@ -128,14 +128,66 @@ export function textFontSize(canvas: HTMLCanvasElement): number {
   return Math.round(canvas.clientHeight * 0.032);
 }
 
+// A canvas <text> draw ignores \n entirely and never wraps on its
+// own - a longer narration (now composed in a real multi-line,
+// scrollable textarea, see annotation-tool.tsx) needs both: hard
+// breaks where the author pressed Enter, and soft-wrapping anything
+// still too wide for the screen it's rendered on, which can be a very
+// different width than wherever it was written.
+function wrapTextLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const lines: string[] = [];
+  for (const paragraph of text.split("\n")) {
+    const words = paragraph.split(" ");
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+// How much blank margin to always leave at the canvas's right edge,
+// and the narrowest a wrapped block is ever allowed to get - below
+// that it starts shifting the whole block left instead of squeezing
+// lines down to one word each.
+const TEXT_EDGE_MARGIN = 16;
+const TEXT_MIN_WRAP_WIDTH = 160;
+
+/** Shared by drawing and hit-testing so a text item's clickable box
+ *  always matches exactly where it actually rendered. Wrapping to a
+ *  fixed fraction of the canvas regardless of WHERE on it the text
+ *  starts ran lines straight off the right edge whenever the anchor
+ *  point was already more than ~40% of the way across - the available
+ *  room is canvas width minus that x, not canvas width alone. If that's
+ *  too tight to wrap into anything reasonable, the whole block's start
+ *  shifts left instead (clamped to the left edge too) rather than
+ *  wrapping down to one word per line. */
+function layoutText(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, item: WhiteboardText) {
+  const { x, y } = toPixel(item.anchor, item);
+  const fontSize = textFontSize(canvas);
+  ctx.font = `${item.fontWeight} ${fontSize}px ${item.fontFamily}`;
+  const desiredMaxWidth = Math.max(canvas.clientWidth * 0.6, 200);
+  const drawX = Math.max(TEXT_EDGE_MARGIN, Math.min(x, canvas.clientWidth - TEXT_EDGE_MARGIN - TEXT_MIN_WRAP_WIDTH));
+  const maxWidth = Math.min(desiredMaxWidth, canvas.clientWidth - TEXT_EDGE_MARGIN - drawX);
+  const lines = wrapTextLines(ctx, item.text, maxWidth);
+  const lineHeight = fontSize * 1.25;
+  return { drawX, y, lines, lineHeight, fontSize };
+}
+
 export function drawItem(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, item: WhiteboardItem) {
   if (item.kind === "text") {
-    const { x, y } = toPixel(item.anchor, item);
     ctx.globalCompositeOperation = "source-over";
-    ctx.font = `${item.fontWeight} ${textFontSize(canvas)}px ${item.fontFamily}`;
     ctx.fillStyle = item.color;
     ctx.textBaseline = "top";
-    ctx.fillText(item.text, x, y);
+    const { drawX, y, lines, lineHeight } = layoutText(ctx, canvas, item);
+    lines.forEach((line, i) => ctx.fillText(line, drawX, y + i * lineHeight));
     return;
   }
   ctx.globalCompositeOperation = item.erase ? "destination-out" : "source-over";
@@ -183,12 +235,10 @@ export function hitTestText(
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i];
     if (item.kind !== "text") continue;
-    const { x, y } = toPixel(item.anchor, item);
-    const fontSize = textFontSize(canvas);
-    ctx.font = `${item.fontWeight} ${fontSize}px ${item.fontFamily}`;
-    const width = ctx.measureText(item.text).width;
-    const height = fontSize * 1.3;
-    if (clientX >= x - 4 && clientX <= x + width + 4 && clientY >= y - 4 && clientY <= y + height + 4) {
+    const { drawX, y, lines, lineHeight } = layoutText(ctx, canvas, item);
+    const width = Math.max(...lines.map((l) => ctx.measureText(l).width), 0);
+    const height = lines.length * lineHeight;
+    if (clientX >= drawX - 4 && clientX <= drawX + width + 4 && clientY >= y - 4 && clientY <= y + height + 4) {
       return item;
     }
   }

@@ -567,6 +567,8 @@ export type Database = {
           max_participants: number | null;
           access: "public" | "invite" | "institution";
           join_code: string | null;
+          autopilot: boolean;
+          autopilot_reveal_pause_seconds: number;
           created_at: string;
           updated_at: string;
         },

@@ -269,13 +269,16 @@ function AnnotationOverlay({ roomId, open, onClose }: { roomId: string | undefin
           width: "100%",
           height: "100%",
           cursor: mode === "text" ? "text" : mode === "scroll" ? "default" : "crosshair",
-          // Scroll mode makes the canvas fully transparent to input - no
-          // pointer/touch event even reaches it, so a swipe or a click-
-          // drag behaves exactly as if this overlay weren't there at
-          // all (native touch-scroll, trackpad swipe, text selection,
-          // clicking real buttons underneath). Switch back to Draw/
-          // Erase/Text to resume capturing input for annotating.
-          pointerEvents: mode === "scroll" ? "none" : "auto",
+          // Scroll mode - or actively composing a text annotation, see
+          // the docked composer below - makes the canvas fully
+          // transparent to input, so a swipe or a click-drag behaves
+          // exactly as if this overlay weren't there at all (native
+          // touch-scroll, trackpad swipe, clicking real buttons
+          // underneath). Writing something longer than fits on screen,
+          // or just wanting to see other content while deciding what
+          // to write, needs the real page scrollable while typing -
+          // not just while idle between strokes.
+          pointerEvents: mode === "scroll" || textDraft ? "none" : "auto",
         }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -284,27 +287,48 @@ function AnnotationOverlay({ roomId, open, onClose }: { roomId: string | undefin
       />
 
       {textDraft && (
-        <input
-          autoFocus
-          value={textValue}
-          onChange={(e) => setTextValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") confirmText();
-            if (e.key === "Escape") { setTextDraft(null); setTextValue(""); }
-          }}
-          onBlur={confirmText}
-          placeholder="Type, then press Enter"
-          style={{
-            position: "fixed",
-            left: textDraft.x,
-            top: textDraft.y,
-            color,
-            fontFamily,
-            fontWeight,
-            fontSize: Math.round(window.innerHeight * 0.032),
-          }}
-          className="z-75 min-w-40 rounded-md border border-dashed border-ink/40 bg-white/80 px-1.5 py-0.5 outline-none"
-        />
+        // Docked at a fixed spot (not glued to wherever was tapped) on
+        // purpose: that tap point can be anywhere, including right
+        // where a phone's on-screen keyboard would cover it, and
+        // writing more than a short label needs room to wrap and grow
+        // rather than scrolling sideways inside a one-line box. The
+        // composer's own position never moves regardless of where the
+        // final text lands (that's still `textDraft.x/y`, used only
+        // once this is confirmed) or how far the real page is
+        // scrolled underneath it (pointer-events: none on the canvas
+        // above is what makes that scrolling possible while this is open).
+        <div className="fixed inset-x-3 bottom-20 z-75 mx-auto max-w-lg rounded-xl border border-border bg-card p-3 shadow-xl sm:inset-x-auto sm:left-1/2 sm:w-full sm:-translate-x-1/2">
+          <textarea
+            autoFocus
+            rows={3}
+            value={textValue}
+            onChange={(e) => setTextValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); confirmText(); }
+              if (e.key === "Escape") { setTextDraft(null); setTextValue(""); }
+            }}
+            placeholder="Type here - wraps and scrolls as you go, Ctrl/Cmd+Enter to place it"
+            style={{ color, fontFamily, fontWeight }}
+            className="max-h-40 w-full resize-y overflow-y-auto rounded-lg border border-dashed border-border bg-surface p-2 text-base outline-none"
+          />
+          <div className="mt-2 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => { setTextDraft(null); setTextValue(""); }}
+              className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={confirmText}
+              disabled={!textValue.trim()}
+              className="rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-paper disabled:opacity-40"
+            >
+              Place text
+            </button>
+          </div>
+        </div>
       )}
 
       <div className="fixed inset-x-0 bottom-4 z-80 flex flex-wrap items-center justify-center gap-2 px-3">

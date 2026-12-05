@@ -324,7 +324,14 @@ export function useCreateRoom() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (input: { titleEn: string; titleNe: string; setId: string; questionDurationSeconds: number }) => {
+    mutationFn: async (input: {
+      titleEn: string;
+      titleNe: string;
+      setId: string;
+      questionDurationSeconds: number;
+      scheduledAt?: string | null;
+      autopilot?: boolean;
+    }) => {
       if (!user) throw new Error("Not signed in");
       const supabase = createClient();
       const { data, error } = await supabase
@@ -336,6 +343,8 @@ export function useCreateRoom() {
           host_id: user.id,
           question_duration_seconds: input.questionDurationSeconds,
           status: "scheduled",
+          scheduled_at: input.scheduledAt || null,
+          autopilot: input.autopilot ?? false,
         })
         .select()
         .single();
