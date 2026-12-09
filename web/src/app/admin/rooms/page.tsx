@@ -46,13 +46,17 @@ export default function AdminRoomsPage() {
   const { data: categories } = useAdminCategories();
   const { data: levels } = useAdminLevels(categoryId || undefined);
   const { data: subjects } = useAdminSubjects(levelId || undefined);
-  const { data: sets } = useAdminSets({
+  // Drafts are allowed here on purpose - a contest can run off a set
+  // that's still draft (and students can't find it in Practice while
+  // it's draft or while a room is using it anyway, see migrations
+  // 0102/0103), and it gets auto-published the moment the room ends.
+  const { data: allSets } = useAdminSets({
     categoryId: categoryId || undefined,
     levelId: levelId || undefined,
     subjectId: subjectId || undefined,
     topicId,
-    status: "published",
   });
+  const sets = allSets?.filter((s) => s.status === "published" || s.status === "draft");
 
   useEffect(() => {
     setLevelId("");
@@ -176,7 +180,12 @@ export default function AdminRoomsPage() {
                   disabled={!subjectId}
                 >
                   <option value="">Set...</option>
-                  {sets?.map((s) => <option key={s.id} value={s.id}>{s.title_en}</option>)}
+                  {sets?.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title_en}
+                      {s.status === "draft" ? " (draft - hidden from Practice, publishes when the contest ends)" : ""}
+                    </option>
+                  ))}
                 </select>
               </div>
 

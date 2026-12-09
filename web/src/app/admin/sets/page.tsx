@@ -123,9 +123,14 @@ export default function AdminSetsPage() {
                   <TableCell>{s.total_marks}</TableCell>
                   <TableCell><Badge variant={statusVariant[s.status]}>{s.status}</Badge></TableCell>
                   <TableCell>
-                    <Button asChild size="sm" variant="outlined">
-                      <Link href={`/admin/sets/${s.id}`}>Manage</Link>
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button asChild size="sm" variant="outlined">
+                        <Link href={`/admin/sets/${s.id}`}>Manage</Link>
+                      </Button>
+                      <Button asChild size="sm" variant="outlined">
+                        <Link href={`/admin/sets/${s.id}/play`}>Play</Link>
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

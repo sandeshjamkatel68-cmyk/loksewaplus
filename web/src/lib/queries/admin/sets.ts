@@ -579,3 +579,84 @@ export function useSetShuffleQuestionsFlag(setId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-set", setId] }),
   });
 }
+
+export type AdminPreviewQuestion = {
+  id: string;
+  status: string;
+  type: string;
+  questionEn: string;
+  questionNe: string;
+  explanationEn: string | null;
+  explanationNe: string | null;
+  imageUrl: string | null;
+  marks: number;
+  correctText: string | null;
+  correctNumeric: number | null;
+  options: { id: string; label: string; textEn: string; textNe: string; isCorrect: boolean }[];
+};
+
+/** Staff-only preview/play - unlike the student useSetWithQuestions
+ *  (quiz.ts), this never filters by question or set status and reads
+ *  question_options directly (is_correct included) rather than the
+ *  public, answer-stripped view, so admins can actually review or try
+ *  out a set while it's still a draft or currently locked behind a
+ *  scheduled/live room - both of which are intentionally invisible to
+ *  students (see migrations 0102/0103). RLS still backs this: it only
+ *  works because question_options_select/questions_select grant full
+ *  access to is_staff_or_above(), which this page is already gated by. */
+export function useAdminPreviewSet(setId: string) {
+  return useQuery({
+    queryKey: ["admin-preview-set", setId],
+    enabled: !!setId,
+    queryFn: async () => {
+      const supabase = createClient();
+      const [{ data: set, error: setErr }, { data: setQuestions, error: sqErr }] = await Promise.all([
+        supabase.from("question_sets").select("*").eq("id", setId).single(),
+        supabase.from("set_questions").select("sort_order, marks_override, questions(*)").eq("set_id", setId).order("sort_order"),
+      ]);
+      if (setErr) throw setErr;
+      if (sqErr) throw sqErr;
+
+      const questionIds = setQuestions.map((sq) => (sq.questions as { id: string }).id);
+      const [{ data: options, error: optErr }, { data: answerKeys, error: keyErr }] = await Promise.all([
+        supabase.from("question_options").select("*").in("question_id", questionIds).order("sort_order"),
+        supabase.from("question_answer_key").select("*").in("question_id", questionIds),
+      ]);
+      if (optErr) throw optErr;
+      if (keyErr) throw keyErr;
+
+      const questions: AdminPreviewQuestion[] = setQuestions.map((sq) => {
+        const q = sq.questions as {
+          id: string;
+          status: string;
+          type: string;
+          question_en: string;
+          question_ne: string;
+          explanation_en: string | null;
+          explanation_ne: string | null;
+          image_url: string | null;
+          marks: number;
+        };
+        const key = answerKeys.find((k) => k.question_id === q.id);
+        return {
+          id: q.id,
+          status: q.status,
+          type: q.type,
+          questionEn: q.question_en,
+          questionNe: q.question_ne,
+          explanationEn: q.explanation_en,
+          explanationNe: q.explanation_ne,
+          imageUrl: q.image_url,
+          marks: sq.marks_override ?? q.marks,
+          correctText: key?.correct_text ?? null,
+          correctNumeric: key?.correct_numeric ?? null,
+          options: options
+            .filter((o) => o.question_id === q.id)
+            .map((o) => ({ id: o.id, label: o.label, textEn: o.text_en, textNe: o.text_ne, isCorrect: o.is_correct })),
+        };
+      });
+
+      return { set, questions };
+    },
+  });
+}

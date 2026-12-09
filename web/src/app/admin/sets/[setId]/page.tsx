@@ -384,6 +384,9 @@ export default function EditSetPage({ params }: { params: Promise<{ setId: strin
           )}
         </div>
         <div className="flex gap-2">
+          <Button size="sm" variant="outlined" asChild>
+            <Link href={`/admin/sets/${setId}/play`}>Play / Preview</Link>
+          </Button>
           {isAdmin ? (
             <>
               {data.set.status !== "published" && (
