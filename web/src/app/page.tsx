@@ -4,11 +4,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpenCheck,
+  Building2,
+  ClipboardList,
   FileLock2,
   GraduationCap,
   Landmark,
   Keyboard,
+  Laptop2,
+  Newspaper,
+  Scale,
   Shield,
+  Sprout,
   Trophy,
   MessageCircleQuestion,
 } from "lucide-react";
@@ -51,6 +57,34 @@ const CATEGORY_ICONS: Record<string, typeof Shield> = {
   bank: Landmark,
   "file-lock": FileLock2,
 };
+
+// Most categories have no `icon` column set yet, so fall back to a
+// slug match before defaulting to the generic Shield - without this
+// every category row renders the same icon, which made an 8-row list
+// look like one row repeated.
+const SLUG_ICONS: Record<string, typeof Shield> = {
+  "llb-entrance-prep": Scale,
+  "current-affairs": Newspaper,
+  loksewa: Landmark,
+  "sangathit-sanstha-pretest": Building2,
+  bca: Laptop2,
+  "agriculture-and-veterinary-special-gk": Sprout,
+  "pretest-full-set": ClipboardList,
+  "gorkhapatra-mcq-2083": FileLock2,
+};
+
+function iconForCategory(cat: { icon: string | null; slug: string }) {
+  return CATEGORY_ICONS[cat.icon ?? ""] ?? SLUG_ICONS[cat.slug] ?? Shield;
+}
+
+// Rotating accent so the category list (and anywhere else that needs
+// a per-row chip color) doesn't read as one flat monochrome column.
+const ROW_ACCENTS = [
+  "bg-secondary/10 text-secondary-fg",
+  "bg-flag/15 text-flag-fg",
+  "bg-wrong/10 text-wrong-fg",
+  "bg-correct/10 text-correct-fg",
+];
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -165,7 +199,7 @@ export default async function LandingPage() {
             <Button asChild variant="outlined" size="lg" className="w-full sm:w-auto">
               <Link href="/categories">Browse exam categories</Link>
             </Button>
-            <PlayStoreButton className="sm:ml-1" />
+            <PlayStoreButton size="lg" className="sm:ml-1" />
           </div>
 
           {/* Stat ledger spans the full hero width now, like a real
@@ -173,23 +207,28 @@ export default async function LandingPage() {
               stopping halfway and leaving the rest of a wide screen
               empty (the actual cause of the hero "feeling empty" on a
               real desktop monitor - it wasn't the font or the content,
-              it was dead space nothing else filled). */}
+              it was dead space nothing else filled). Each cell now
+              carries a colored top bar and a bigger number so the
+              strip reads as a real trust signal instead of a plain
+              data table floating in whitespace. */}
           <div className="mt-10 grid grid-cols-2 divide-x divide-border border-y border-border sm:grid-cols-4">
             {[
-              { value: stats?.total_questions ?? 0, suffix: "+", label: "Questions", delay: 150 },
-              { value: stats?.total_users ?? 0, suffix: "", label: "Aspirants", delay: 350 },
-              { value: stats?.total_categories ?? 0, suffix: "", label: "Categories", delay: 550 },
+              { value: stats?.total_questions ?? 0, suffix: "+", label: "Questions", delay: 150, bar: "bg-secondary" },
+              { value: stats?.total_users ?? 0, suffix: "", label: "Aspirants", delay: 350, bar: "bg-flag" },
+              { value: stats?.total_categories ?? 0, suffix: "", label: "Categories", delay: 550, bar: "bg-correct" },
             ].map((s) => (
-              <div key={s.label} className="px-4 py-4 first:pl-0 sm:px-6">
-                <p className="font-data text-xl font-semibold tabular-nums sm:text-2xl">
+              <div key={s.label} className="relative px-4 py-5 first:pl-0 sm:px-6">
+                <span className={`absolute inset-x-4 top-0 h-0.5 sm:inset-x-6 ${s.bar}`} aria-hidden />
+                <p className="font-data text-2xl font-bold tabular-nums sm:text-3xl">
                   <AnimatedCounter value={s.value} suffix={s.suffix} delay={s.delay} />
                 </p>
-                <p className="mt-0.5 text-[11px] uppercase tracking-wide text-slate sm:text-xs">{s.label}</p>
+                <p className="mt-1 text-[11px] uppercase tracking-wide text-slate sm:text-xs">{s.label}</p>
               </div>
             ))}
-            <div className="px-4 py-4 sm:px-6">
-              <p className="font-data text-xl font-semibold tabular-nums sm:text-2xl">24/7</p>
-              <p className="mt-0.5 text-[11px] uppercase tracking-wide text-slate sm:text-xs">Access</p>
+            <div className="relative px-4 py-5 sm:px-6">
+              <span className="absolute inset-x-4 top-0 h-0.5 bg-wrong sm:inset-x-6" aria-hidden />
+              <p className="font-data text-2xl font-bold tabular-nums sm:text-3xl">24/7</p>
+              <p className="mt-1 text-[11px] uppercase tracking-wide text-slate sm:text-xs">Access</p>
             </div>
           </div>
         </div>
@@ -210,7 +249,7 @@ export default async function LandingPage() {
           <div className="mt-10 grid gap-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch">
             <Reveal>
               <article id="try-it" className="flex h-full flex-col overflow-hidden rounded-xl border border-ink/15">
-                <p className="flex items-center gap-1.5 border-b border-dashed border-border bg-surface px-4 py-2 font-data text-[10px] uppercase tracking-widest text-slate">
+                <p className="flex items-center gap-1.5 border-b border-dashed border-border bg-flag/10 px-4 py-2 font-data text-[10px] font-semibold uppercase tracking-widest text-flag-fg">
                   <span className="relative flex size-1.5">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flag opacity-75" />
                     <span className="relative inline-flex size-1.5 rounded-full bg-flag" />
@@ -230,7 +269,7 @@ export default async function LandingPage() {
             <Reveal delayMs={60}>
               <article className="flex h-full flex-col divide-y divide-dashed divide-border overflow-hidden rounded-xl border border-ink/15">
                 <div className="flex-1 p-4 sm:p-5">
-                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit B &middot; Data table</p>
+                  <p className="inline-block rounded bg-secondary/10 px-1.5 py-0.5 font-data text-[10px] font-semibold uppercase tracking-widest text-secondary-fg">Exhibit B &middot; Data table</p>
                   <p className="mt-1.5 text-sm font-semibold">Province-wise literacy rate (2078 census)</p>
                   <table className="mt-2.5 w-full max-w-xs border-collapse text-xs">
                     <tbody className="font-data">
@@ -244,10 +283,10 @@ export default async function LandingPage() {
                   </table>
                 </div>
                 <div className="flex-1 p-4 sm:p-5">
-                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit C &middot; Live Contests</p>
+                  <p className="inline-block rounded bg-wrong/10 px-1.5 py-0.5 font-data text-[10px] font-semibold uppercase tracking-widest text-wrong-fg">Exhibit C &middot; Live Contests</p>
                   <div className="mt-1.5 flex items-center justify-between gap-3">
                     <p className="text-sm font-semibold">Compete live, same question, same moment</p>
-                    <span className="flex shrink-0 items-center gap-1 font-data text-[10px] font-semibold text-wrong-fg">
+                    <span className="flex shrink-0 items-center gap-1 rounded-full border border-wrong/30 bg-wrong/10 px-2 py-0.5 font-data text-[10px] font-semibold text-wrong-fg">
                       <span className="relative flex size-1.5">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-wrong opacity-75" />
                         <span className="relative inline-flex size-1.5 rounded-full bg-wrong" />
@@ -266,10 +305,10 @@ export default async function LandingPage() {
                   </div>
                 </div>
                 <div className="flex-1 p-4 sm:p-5">
-                  <p className="font-data text-[10px] uppercase tracking-widest text-slate">Exhibit D &middot; Typing + comprehension</p>
+                  <p className="inline-block rounded bg-correct/10 px-1.5 py-0.5 font-data text-[10px] font-semibold uppercase tracking-widest text-correct-fg">Exhibit D &middot; Typing + comprehension</p>
                   <p className="mt-1.5 font-data text-xs leading-relaxed">
                     <span className="text-muted-foreground">Ordinary men and women are, for the most</span>{" "}
-                    <span className="bg-flag/40">part, aware</span>
+                    <span className="rounded bg-flag/40 px-0.5 font-semibold text-flag-fg">part, aware</span>
                     <span className="text-muted-foreground"> that there are many matters...</span>
                   </p>
                   <div className="mt-2 flex items-center gap-4 font-data text-xs text-muted-foreground">
@@ -300,15 +339,20 @@ export default async function LandingPage() {
                   <span className="shrink-0 font-data text-sm text-slate sm:text-base">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <Icon className="mt-0.5 size-5 shrink-0 text-secondary-fg sm:size-6" strokeWidth={1.6} />
+                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10 ${ROW_ACCENTS[i % ROW_ACCENTS.length]}`}>
+                    <Icon className="size-4.5 sm:size-5" strokeWidth={1.8} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-headline text-lg font-semibold sm:text-xl">{title}</h3>
                     <p className="mt-1.5 max-w-xl text-sm text-slate sm:text-base">{desc}</p>
                   </div>
                   {i === 0 && (
-                    <p className="font-stat hidden shrink-0 self-center text-3xl font-bold text-ink sm:block">
-                      <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={100} />
-                    </p>
+                    <div className="hidden shrink-0 self-center border-l border-border pl-5 text-right sm:block">
+                      <p className="font-stat text-3xl font-bold text-secondary-fg">
+                        <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={100} />
+                      </p>
+                      <p className="mt-0.5 text-[10px] uppercase tracking-wide text-slate">in the bank</p>
+                    </div>
                   )}
                 </div>
               </Reveal>
@@ -326,12 +370,14 @@ export default async function LandingPage() {
         </Reveal>
         <div className="mt-10 divide-y divide-border border-y border-border">
           {categories?.map((cat, i) => {
-            const Icon = CATEGORY_ICONS[cat.icon ?? ""] ?? Shield;
+            const Icon = iconForCategory(cat);
             return (
               <Reveal key={cat.id} delayMs={i * 60}>
                 <Link href={`/${cat.slug}`} className="group flex items-center gap-4 py-5 sm:gap-6 sm:py-6">
                   <span className="font-data text-sm text-slate sm:text-base">{String(i + 1).padStart(2, "0")}</span>
-                  <Icon className="size-5 shrink-0 text-secondary-fg sm:size-6" strokeWidth={1.6} />
+                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10 ${ROW_ACCENTS[i % ROW_ACCENTS.length]}`}>
+                    <Icon className="size-4.5 sm:size-5" strokeWidth={1.8} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-headline text-lg font-semibold sm:text-xl">{cat.name_en}</h3>
                     {cat.name_ne && cat.name_ne !== cat.name_en && (
@@ -373,18 +419,18 @@ export default async function LandingPage() {
           <Reveal>
             <div className="grid overflow-hidden rounded-xl border border-ink/15 bg-ink text-paper sm:grid-cols-[1fr_auto]">
               <div className="p-7 sm:p-10">
-                <p className="font-data text-[11px] uppercase tracking-[0.18em] text-paper/50">Admit one</p>
+                <p className="font-data text-[11px] font-semibold uppercase tracking-[0.18em] text-flag">Admit one</p>
                 <h2 className="mt-2 font-headline text-2xl font-semibold sm:text-3xl">
                   Ready to start your preparation?
                 </h2>
-                <p className="mt-2 text-paper/70">Join the early aspirants preparing for excellence.</p>
+                <p className="mt-2 text-paper/80">Join the early aspirants preparing for excellence.</p>
                 <Button asChild size="lg" className="mt-6 bg-paper text-ink hover:bg-paper/90">
                   <Link href="/signup">Create your free account</Link>
                 </Button>
               </div>
-              <div className="relative flex items-center justify-center border-t border-dashed border-paper/20 p-7 sm:border-l sm:border-t-0 sm:p-8">
-                <div className="absolute -left-2.5 top-1/2 hidden size-5 -translate-y-1/2 rounded-full bg-background sm:block" aria-hidden />
-                <div className="absolute -top-2.5 left-1/2 size-5 -translate-x-1/2 rounded-full bg-background sm:hidden" aria-hidden />
+              <div className="relative flex items-center justify-center border-t border-dashed border-paper/25 p-7 sm:border-l sm:border-t-0 sm:p-8">
+                <div className="absolute -left-3 top-1/2 hidden size-6 -translate-y-1/2 rounded-full border-2 border-dashed border-paper/25 bg-background sm:block" aria-hidden />
+                <div className="absolute -top-3 left-1/2 size-6 -translate-x-1/2 rounded-full border-2 border-dashed border-paper/25 bg-background sm:hidden" aria-hidden />
                 <PlayStoreButton />
               </div>
             </div>

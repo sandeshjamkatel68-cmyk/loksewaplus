@@ -18,7 +18,7 @@ export default function ExamsPage() {
   const { data: categories, isLoading, isError } = useCategories();
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-5 pt-4 sm:pt-6">
       <div>
         <h1 className="font-headline text-2xl font-semibold sm:text-3xl">
           {language === "ne" ? "अन्वेषण" : "Explore"}
