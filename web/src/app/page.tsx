@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   BookOpenCheck,
@@ -19,11 +18,9 @@ import {
   MessageCircleQuestion,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { createPublicClient } from "@/lib/supabase/public";
 import { Reveal } from "@/components/landing/reveal";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
-import { HomepageMiniQuiz } from "@/components/landing/homepage-mini-quiz";
 import { PlayStoreButton } from "@/components/landing/play-store-button";
 import { BrandMark } from "@/components/brand-mark";
 import { AdSenseTag } from "@/components/public/adsense-tag";
@@ -100,37 +97,14 @@ export const revalidate = 3600;
 
 export default async function LandingPage() {
   const supabase = createPublicClient();
-  const [{ data: stats }, { data: categories }, { data: demoRows }] = await Promise.all([
+  const [{ data: stats }, { data: categories }] = await Promise.all([
     supabase.rpc("get_public_stats").maybeSingle(),
     supabase
       .from("categories")
       .select("id, name_en, name_ne, slug, description_en, icon, code")
       .eq("is_active", true)
       .order("sort_order"),
-    // A real interactive 5-question practice round for the homepage
-    // specimen, not a scripted animation. question_options itself is
-    // staff-only (see 0013_fix_options_exposure.sql - a real leak fix,
-    // not just a convention) so this goes through a dedicated,
-    // narrowly-scoped RPC that deliberately exposes is_correct for a
-    // small random public sample only - the same trade-off the old
-    // hardcoded demo question already made, just real and rotating
-    // instead of one fixed question baked into the client bundle (see
-    // 0095_homepage_demo_quiz.sql).
-    supabase.rpc("get_homepage_demo_questions", { p_limit: 5 }),
   ]);
-  const demoQuestionsMap = new Map<string, { id: string; questionEn: string; options: { id: string; label: string; textEn: string; isCorrect: boolean }[] }>();
-  for (const row of demoRows ?? []) {
-    if (!demoQuestionsMap.has(row.question_id)) {
-      demoQuestionsMap.set(row.question_id, { id: row.question_id, questionEn: row.question_en, options: [] });
-    }
-    demoQuestionsMap.get(row.question_id)!.options.push({
-      id: row.option_id,
-      label: row.label,
-      textEn: row.text_en,
-      isCorrect: row.is_correct,
-    });
-  }
-  const demoQuestions = Array.from(demoQuestionsMap.values()).filter((q) => q.options.length >= 2);
 
   return (
     <div className="min-h-screen overflow-x-clip bg-paper text-ink" data-theme="light">
@@ -159,38 +133,20 @@ export default async function LandingPage() {
       </header>
       <main>
 
-      {/* Hero - deliberately NOT the headline-left/app-screenshot-right
-          split that nearly every SaaS template uses: no floating UI
-          mockup card at all here. Full-width, text-first, like a
-          notice/circular heading - the actual product demo moved down
-          into the specimen exhibits below, on equal footing with the
-          other real content instead of posed next to the headline. */}
-      <section className="relative overflow-hidden bg-paper">
-        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
-          <div className="flex items-center gap-3 border-y border-border py-2 font-data text-[10px] uppercase tracking-[0.18em] text-slate sm:text-xs">
-            <span>Reg. No. LP/2082</span>
-            <span className="h-3 w-px bg-border" />
-            <span>Lok Sewa Aayog syllabus aligned</span>
-            <span className="hidden h-3 w-px bg-border sm:block" />
-            <span className="hidden sm:block">Nepali &amp; English parity</span>
-          </div>
-        </div>
-
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
+      {/* Hero: a plain, warm introduction - headline, a human sentence,
+          two calls to action. No fake registration numbers, no ledger
+          strip, nothing dressed up to look like a form - just what
+          the site is and what to do next. */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-secondary/10 via-paper to-paper">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <h1 className="max-w-3xl font-headline text-[2.25rem] font-semibold leading-[1.1] sm:text-6xl md:text-[4rem]">
-            Prepare for Loksewa in नेपाली and English.
+            Prepare for Loksewa in <span className="text-secondary-fg">नेपाली</span> and English.
           </h1>
-          <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-slate sm:text-lg">
+          <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-slate sm:text-lg">
             A trustworthy, reviewed question bank, the official syllabus, a typing test and practice that
             adapts to your mistakes: everything the guide books and Facebook groups never gave you.
           </p>
-          <a
-            href="#try-it"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-secondary-fg underline decoration-secondary/40 underline-offset-4 hover:decoration-secondary"
-          >
-            Try 5 real questions free, no signup <ArrowDown className="size-3.5" />
-          </a>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button asChild size="lg" className="w-full sm:w-auto">
               <Link href="/signup">
                 Start preparing free <ArrowRight className="size-4" />
@@ -202,158 +158,46 @@ export default async function LandingPage() {
             <PlayStoreButton size="lg" className="sm:ml-1" />
           </div>
 
-          {/* Stat ledger spans the full hero width now, like a real
-              tally line running the width of a page, not a small table
-              stopping halfway and leaving the rest of a wide screen
-              empty (the actual cause of the hero "feeling empty" on a
-              real desktop monitor - it wasn't the font or the content,
-              it was dead space nothing else filled). Each cell now
-              carries a colored top bar and a bigger number so the
-              strip reads as a real trust signal instead of a plain
-              data table floating in whitespace. */}
-          <div className="mt-10 grid grid-cols-2 divide-x divide-border border-y border-border sm:grid-cols-4">
+          <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
               { value: stats?.total_questions ?? 0, suffix: "+", label: "Questions", delay: 150, bar: "bg-secondary" },
               { value: stats?.total_users ?? 0, suffix: "", label: "Aspirants", delay: 350, bar: "bg-flag" },
               { value: stats?.total_categories ?? 0, suffix: "", label: "Categories", delay: 550, bar: "bg-correct" },
             ].map((s) => (
-              <div key={s.label} className="relative px-4 py-5 first:pl-0 sm:px-6">
-                <span className={`absolute inset-x-4 top-0 h-0.5 sm:inset-x-6 ${s.bar}`} aria-hidden />
-                <p className="font-data text-2xl font-bold tabular-nums sm:text-3xl">
+              <div key={s.label} className="rounded-xl border border-border bg-surface px-5 py-4 shadow-sm">
+                <p className={`mb-2 h-1 w-8 rounded-full ${s.bar}`} aria-hidden />
+                <p className="text-2xl font-bold tabular-nums sm:text-3xl">
                   <AnimatedCounter value={s.value} suffix={s.suffix} delay={s.delay} />
                 </p>
-                <p className="mt-1 text-[11px] uppercase tracking-wide text-slate sm:text-xs">{s.label}</p>
+                <p className="mt-0.5 text-sm text-slate">{s.label}</p>
               </div>
             ))}
-            <div className="relative px-4 py-5 sm:px-6">
-              <span className="absolute inset-x-4 top-0 h-0.5 bg-wrong sm:inset-x-6" aria-hidden />
-              <p className="font-data text-2xl font-bold tabular-nums sm:text-3xl">24/7</p>
-              <p className="mt-1 text-[11px] uppercase tracking-wide text-slate sm:text-xs">Access</p>
+            <div className="rounded-xl border border-border bg-surface px-5 py-4 shadow-sm">
+              <p className="mb-2 h-1 w-8 rounded-full bg-wrong" aria-hidden />
+              <p className="text-2xl font-bold tabular-nums sm:text-3xl">24/7</p>
+              <p className="mt-0.5 text-sm text-slate">Access</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Specimen exhibits: real question formats the bank actually
-          contains (table, geometry, reading passage), shown as static
-          exam-paper exhibits instead of a scroll-jacked phone mockup
-          cycling through generic dashboard/mistake-bank screens - this
-          shows the product's real range, not a marketing simulation
-          of it, and ships zero extra client JS to do it. */}
-      <section className="border-y border-border bg-paper py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal>
-            <p className="font-data text-[11px] font-semibold uppercase tracking-widest text-slate">Specimen</p>
-            <h2 className="mt-1.5 font-headline text-3xl font-semibold">Every real exam format, not just plain MCQs</h2>
-          </Reveal>
-          <div className="mt-10 grid gap-5 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch">
-            <Reveal>
-              <article id="try-it" className="flex h-full flex-col overflow-hidden rounded-xl border border-ink/15">
-                <p className="flex items-center gap-1.5 border-b border-dashed border-border bg-flag/10 px-4 py-2 font-data text-[10px] font-semibold uppercase tracking-widest text-flag-fg">
-                  <span className="relative flex size-1.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flag opacity-75" />
-                    <span className="relative inline-flex size-1.5 rounded-full bg-flag" />
-                  </span>
-                  Exhibit A &middot; Try it now
-                </p>
-                <div className="flex-1">
-                  <HomepageMiniQuiz questions={demoQuestions} />
-                </div>
-              </article>
-            </Reveal>
-
-            {/* The other three specimens as compact ledger rows in one
-                card - matches the live demo's height naturally instead
-                of forcing four very different content shapes into
-                equal-height boxes. */}
-            <Reveal delayMs={60}>
-              <article className="flex h-full flex-col divide-y divide-dashed divide-border overflow-hidden rounded-xl border border-ink/15">
-                <div className="flex-1 p-4 sm:p-5">
-                  <p className="inline-block rounded bg-secondary/10 px-1.5 py-0.5 font-data text-[10px] font-semibold uppercase tracking-widest text-secondary-fg">Exhibit B &middot; Data table</p>
-                  <p className="mt-1.5 text-sm font-semibold">Province-wise literacy rate (2078 census)</p>
-                  <table className="mt-2.5 w-full max-w-xs border-collapse text-xs">
-                    <tbody className="font-data">
-                      {[["Bagmati", "82.4%"], ["Gandaki", "79.3%"], ["Koshi", "74.8%"]].map(([p, r]) => (
-                        <tr key={p} className="border-b border-border/60 last:border-0">
-                          <td className="py-1 pr-4 text-foreground">{p}</td>
-                          <td className="py-1 text-muted-foreground">{r}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="flex-1 p-4 sm:p-5">
-                  <p className="inline-block rounded bg-wrong/10 px-1.5 py-0.5 font-data text-[10px] font-semibold uppercase tracking-widest text-wrong-fg">Exhibit C &middot; Live Contests</p>
-                  <div className="mt-1.5 flex items-center justify-between gap-3">
-                    <p className="text-sm font-semibold">Compete live, same question, same moment</p>
-                    <span className="flex shrink-0 items-center gap-1 rounded-full border border-wrong/30 bg-wrong/10 px-2 py-0.5 font-data text-[10px] font-semibold text-wrong-fg">
-                      <span className="relative flex size-1.5">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-wrong opacity-75" />
-                        <span className="relative inline-flex size-1.5 rounded-full bg-wrong" />
-                      </span>
-                      LIVE
-                    </span>
-                  </div>
-                  <div className="mt-2 space-y-1">
-                    {[["1", "Sandesh J.", "480"], ["2", "Priya R.", "420"], ["3", "You", "390"]].map(([rank, name, score]) => (
-                      <div key={rank} className="flex items-center gap-2 font-data text-xs">
-                        <span className="w-4 text-muted-foreground">{rank}</span>
-                        <span className="flex-1 truncate text-foreground">{name}</span>
-                        <span className="font-semibold text-ink">{score}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex-1 p-4 sm:p-5">
-                  <p className="inline-block rounded bg-correct/10 px-1.5 py-0.5 font-data text-[10px] font-semibold uppercase tracking-widest text-correct-fg">Exhibit D &middot; Typing + comprehension</p>
-                  <p className="mt-1.5 font-data text-xs leading-relaxed">
-                    <span className="text-muted-foreground">Ordinary men and women are, for the most</span>{" "}
-                    <span className="rounded bg-flag/40 px-0.5 font-semibold text-flag-fg">part, aware</span>
-                    <span className="text-muted-foreground"> that there are many matters...</span>
-                  </p>
-                  <div className="mt-2 flex items-center gap-4 font-data text-xs text-muted-foreground">
-                    <span>32 net wpm</span>
-                    <span>96% accuracy</span>
-                    <span className="font-semibold text-ink">2.00/2.5</span>
-                  </div>
-                </div>
-              </article>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* Features: a numbered ledger of rows, not a grid of identical
-          icon-in-a-box cards - the question bank keeps real visual
-          weight (its own stat), the rest read like line items in a
-          register rather than marketing tiles. */}
+      {/* Features */}
       <section id="features" className="border-y border-border bg-surface py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal>
             <h2 className="font-headline text-3xl font-semibold">Built for the exam hall, not trivia night</h2>
           </Reveal>
-          <div className="mt-10 divide-y divide-border border-y border-border">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {features.map(({ icon: Icon, title, desc }, i) => (
               <Reveal key={title} delayMs={i * 80}>
-                <div className="group flex items-start gap-5 py-6 sm:gap-8 sm:py-7">
-                  <span className="shrink-0 font-data text-sm text-slate sm:text-base">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10 ${ROW_ACCENTS[i % ROW_ACCENTS.length]}`}>
-                    <Icon className="size-4.5 sm:size-5" strokeWidth={1.8} />
+                <div className="flex items-start gap-4 rounded-xl border border-border bg-paper p-5">
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${ROW_ACCENTS[i % ROW_ACCENTS.length]}`}>
+                    <Icon className="size-5" strokeWidth={1.8} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-headline text-lg font-semibold sm:text-xl">{title}</h3>
-                    <p className="mt-1.5 max-w-xl text-sm text-slate sm:text-base">{desc}</p>
+                    <h3 className="font-headline text-lg font-semibold">{title}</h3>
+                    <p className="mt-1.5 text-sm text-slate sm:text-base">{desc}</p>
                   </div>
-                  {i === 0 && (
-                    <div className="hidden shrink-0 self-center border-l border-border pl-5 text-right sm:block">
-                      <p className="font-stat text-3xl font-bold text-secondary-fg">
-                        <AnimatedCounter value={stats?.total_questions ?? 0} suffix="+" delay={100} />
-                      </p>
-                      <p className="mt-0.5 text-[10px] uppercase tracking-wide text-slate">in the bank</p>
-                    </div>
-                  )}
                 </div>
               </Reveal>
             ))}
@@ -368,18 +212,20 @@ export default async function LandingPage() {
             Every category is reviewed by our team before it reaches you.
           </p>
         </Reveal>
-        <div className="mt-10 divide-y divide-border border-y border-border">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {categories?.map((cat, i) => {
             const Icon = iconForCategory(cat);
             return (
               <Reveal key={cat.id} delayMs={i * 60}>
-                <Link href={`/${cat.slug}`} className="group flex items-center gap-4 py-5 sm:gap-6 sm:py-6">
-                  <span className="font-data text-sm text-slate sm:text-base">{String(i + 1).padStart(2, "0")}</span>
-                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10 ${ROW_ACCENTS[i % ROW_ACCENTS.length]}`}>
-                    <Icon className="size-4.5 sm:size-5" strokeWidth={1.8} />
+                <Link
+                  href={`/${cat.slug}`}
+                  className="group flex h-full items-center gap-4 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-ink/25"
+                >
+                  <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${ROW_ACCENTS[i % ROW_ACCENTS.length]}`}>
+                    <Icon className="size-5" strokeWidth={1.8} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-headline text-lg font-semibold sm:text-xl">{cat.name_en}</h3>
+                    <h3 className="font-headline text-lg font-semibold">{cat.name_en}</h3>
                     {cat.name_ne && cat.name_ne !== cat.name_en && (
                       <p className="lang-ne text-sm text-slate">{cat.name_ne}</p>
                     )}
@@ -395,43 +241,34 @@ export default async function LandingPage() {
               Exam categories are being added. Check back soon.
             </p>
           )}
-          {categories && categories.length > 0 && (
-            <Reveal delayMs={categories.length * 60}>
-              <div className="flex items-center gap-4 py-5 text-slate sm:gap-6 sm:py-6">
-                <span className="font-data text-sm sm:text-base">{String(categories.length + 1).padStart(2, "0")}</span>
-                <div className="min-w-0 flex-1 border-l-2 border-dashed border-border pl-4">
-                  <p className="font-headline text-lg font-semibold text-ink">More exam categories</p>
-                  <p className="mt-1 text-sm">Nayab Subba, Ra.pa. Anamik, Shikshak Sewa, and more: launching soon.</p>
-                </div>
-              </div>
-            </Reveal>
-          )}
         </div>
+        {categories && categories.length > 0 && (
+          <Reveal delayMs={categories.length * 60}>
+            <p className="mt-6 rounded-xl border border-dashed border-border bg-surface/60 p-5 text-sm text-slate">
+              <span className="font-semibold text-ink">More exam categories: </span>
+              Nayab Subba, Ra.pa. Anamik, Shikshak Sewa, and more are launching soon.
+            </p>
+          </Reveal>
+        )}
       </section>
 
-      {/* Final CTA: an admit-card ticket, torn in two along a dashed
-          perforation - the headline/CTA is the main card, the Play
-          Store button sits in a narrow stub, the way a real exam
-          admit card separates the entry half from the office copy.
-          Replaces the dark dotted-grid gradient band. */}
+      {/* Final CTA: a plain, warm banner - no ticket metaphor, just the
+          ask and the two ways to act on it. */}
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal>
-            <div className="grid overflow-hidden rounded-xl border border-ink/15 bg-ink text-paper sm:grid-cols-[1fr_auto]">
-              <div className="p-7 sm:p-10">
-                <p className="font-data text-[11px] font-semibold uppercase tracking-[0.18em] text-flag">Admit one</p>
-                <h2 className="mt-2 font-headline text-2xl font-semibold sm:text-3xl">
+            <div className="flex flex-col items-start gap-6 rounded-2xl bg-ink p-8 text-paper sm:flex-row sm:items-center sm:justify-between sm:p-12">
+              <div>
+                <h2 className="font-headline text-2xl font-semibold sm:text-3xl">
                   Ready to start your preparation?
                 </h2>
                 <p className="mt-2 text-paper/80">Join the early aspirants preparing for excellence.</p>
-                <Button asChild size="lg" className="mt-6 bg-paper text-ink hover:bg-paper/90">
+              </div>
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+                <Button asChild size="lg" className="w-full bg-paper text-ink hover:bg-paper/90 sm:w-auto">
                   <Link href="/signup">Create your free account</Link>
                 </Button>
-              </div>
-              <div className="relative flex items-center justify-center border-t border-dashed border-paper/25 p-7 sm:border-l sm:border-t-0 sm:p-8">
-                <div className="absolute -left-3 top-1/2 hidden size-6 -translate-y-1/2 rounded-full border-2 border-dashed border-paper/25 bg-background sm:block" aria-hidden />
-                <div className="absolute -top-3 left-1/2 size-6 -translate-x-1/2 rounded-full border-2 border-dashed border-paper/25 bg-background sm:hidden" aria-hidden />
-                <PlayStoreButton />
+                <PlayStoreButton size="lg" />
               </div>
             </div>
           </Reveal>
